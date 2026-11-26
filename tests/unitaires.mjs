@@ -581,13 +581,13 @@ async function examenBlanc(t) {
     rep('hta', 'reco', 1, false), rep('hta', 'calcul', 2, false), rep('hta', 'reco', 3, false)
   ];
   const b = E.bilanExamen(reponses);
-  t.ok(b.score === 10 && b.total === 15 && b.sur20 === 13.5 && b.sansReponse === 1 && b.mention === 'Admissible, à consolider',
+  t.ok(b.score === 10 && b.total === 15 && b.sur20 === 13.5 && b.sansReponse === 1 && b.mention === 'Solide, à consolider',
     `10/15 : ${b.sur20}/20, « ${b.mention} », 1 sans réponse`);
   t.ok(b.parDomaine.tri.verdict === 'acquis' && b.parDomaine.securite.verdict === 'a-consolider' && b.parDomaine.hta.verdict === 'a-retravailler'
     && b.parType.reco.total === 9 && b.nonTraitees === 1 && b.parType.calcul.justes === 3 && b.parNiveau[3].justes === 3,
     'bilan par compétence : domaine acquis (3/3), à consolider (1/3), à retravailler (0/3) ; par type et par niveau');
-  t.ok(E.bilanExamen(reponses.map(r => ({ ...r, juste: true }))).mention === 'Prêt pour l\'examen' && E.bilanExamen(reponses.slice(0, 8).concat(reponses.slice(9).map(r => ({ ...r, juste: false })))).mention === 'À retravailler',
-    'mentions : ≥ 80 % « Prêt pour l\'examen », < 60 % « À retravailler »');
+  t.ok(E.bilanExamen(reponses.map(r => ({ ...r, juste: true }))).mention === 'Très solide' && E.bilanExamen(reponses.slice(0, 8).concat(reponses.slice(9).map(r => ({ ...r, juste: false })))).mention === 'À retravailler',
+    'mentions d\'un examen d\'entraînement (pas du diplôme) : ≥ 80 % « Très solide », < 60 % « À retravailler »');
   t.ok(E.minutes(905) === '15:05' && E.minutes(59) === '00:59' && E.DUREE_EXAMEN === 900, 'chronomètre : 15 minutes, affichage mm:ss');
   t.ok(controler({ version: 1, stats: { examen: { sessions: 2, meilleurScore: 12, derniereSession: 1, elements: {} } } }).anomalies.length === 0,
     'sauvegarde : statistiques de l\'examen blanc acceptées à l\'import');

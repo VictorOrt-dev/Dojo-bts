@@ -62,7 +62,7 @@ const MODES = {
   calcul: { titre: 'Calculs flash', desc: 'La valeur à lire avant de mesurer · par domaine et par niveau', record: () => record('calcul') },
   reco: { titre: 'Reconnaissance', desc: 'Symboles normalisés, matériel, repérages · par domaine et par niveau', record: () => record('reco') },
   isolement: { titre: 'Mesure d\'isolement', desc: 'Mégohmmètre 250 / 500 / 1 000 V DC · lecture à 1 min, indice de polarisation', record: () => mesuresReussies() },
-  examen: { titre: 'Bilan · Examen blanc', desc: '15 questions et calculs tirés au sort, 15 minutes, sans aide ni correction avant la fin · bilan par compétence', record: () => recordExamen() }
+  examen: { titre: 'Bilan · Examen d\'entraînement', desc: '15 questions et calculs tirés au sort, 15 minutes, sans aide ni correction avant la fin · bilan par compétence', record: () => recordExamen() }
 };
 
 // Encart « Prochaine étape » : l'action prioritaire de l'accueil, choisie par guidage.js d'après les réponses
@@ -107,7 +107,7 @@ export async function renderEntrainement({ vue, definirTitre }) {
       ${indicateurSerie(etat)}
       <h2 class="salut-titre">${mot}, <em>${esc(n.nom.toLowerCase())}.</em></h2>
       <p class="devise">Simulateur de terrain de l'électricien</p>
-      <p class="devise-sous">Conçu et éprouvé selon la réalité des armoires industrielles et la rigueur des normes en vigueur.</p>
+      <p class="devise-sous">De zéro jusqu'au niveau expert : l'électricité du bâtiment et de l'industrie, comme sur le terrain.</p>
     </header>
 
     ${bandeauSauvegarde(etat)}

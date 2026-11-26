@@ -62,7 +62,7 @@ export default async function ({ t, url: U, navigateur }) {
   {
     const { contexte, page: p } = await nouvellePage(navigateur);
     await p.goto(U + '#/entrainement'); await p.waitForSelector('.mode-examen');
-    t.ok(net(await p.textContent('.mode-examen')).includes('Examen blanc') && (await p.$$eval('.modes .mode', l => l.length)) === 6, 'accueil : sixième mode « Bilan · Examen blanc »');
+    t.ok(net(await p.textContent('.mode-examen')).includes('Examen d\'entraînement') && (await p.$$eval('.modes .mode', l => l.length)) === 6, 'accueil : sixième mode « Bilan · Examen d\'entraînement »');
     await p.click('.mode-examen'); await p.waitForSelector('#commencer-examen');
     t.ok(net(await p.textContent('.regles-examen')).includes('15:00') && net(await p.textContent('.regles-examen')).includes('aucune'), 'consignes : 15 questions, 15:00, aucune aide, correction à la fin');
     await p.click('#commencer-examen'); await p.waitForSelector('.chrono');
@@ -84,8 +84,8 @@ export default async function ({ t, url: U, navigateur }) {
     await p.waitForSelector('.bilan-examen');
     t.ok(aides === 0, 'pendant l\'examen : ni verdict, ni correction, ni fiche mémo');
     const rapport = net(await p.textContent('main'));
-    t.ok(net(await p.textContent('.bilan-score')) === '10/15' && rapport.includes('13,5/20') && rapport.includes('Admissible, à consolider') && rapport.includes('1 passée'),
-      'rapport : 10/15, 13,5/20, « Admissible, à consolider », 1 question passée');
+    t.ok(net(await p.textContent('.bilan-score')) === '10/15' && rapport.includes('67 % de bonnes réponses') && rapport.includes('Solide, à consolider') && !rapport.includes('/20') && rapport.includes('1 passée'),
+      'rapport : 10/15, 67 %, « Solide, à consolider » (plus de note sur 20 ni de « prêt pour l\'examen »), 1 question passée');
     t.ok(await p.locator('.competences .competence').count() >= 8 && await p.locator('.competence-verdict').first().isVisible(), 'bilan par compétence : 5 domaines, types et niveaux, avec un verdict chacun');
     await p.click('.corrige summary');
     t.ok(await p.locator('.liste-corrige li').count() === 15 && await p.locator('.liste-corrige li.faux').count() === 5 && net(await p.textContent('.liste-corrige')).includes('Passée'),

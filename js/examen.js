@@ -1,4 +1,4 @@
-// Bilan · examen blanc : 15 questions et calculs tirés au sort dans les 5 domaines, en temps limité, sans fiche mémo
+// Bilan · examen d'entraînement (et non un examen du diplôme) : 15 questions et calculs tirés au sort dans les 5 domaines, en temps limité, sans fiche mémo
 // ni correction avant la fin. Le rapport donne la note, la mention et un bilan par compétence (domaine, type, niveau),
 // puis le corrigé. Les réponses alimentent la révision espacée comme en séance.
 // La difficulté suit le niveau réel (compositionExamen) : un débutant tire surtout du niveau I, un peu de II, jamais de
@@ -103,7 +103,7 @@ export function bilanExamen(reponses) {
     sansReponse: reponses.filter(r => !r.repondu).length,
     passees: reponses.filter(r => r.passe).length,
     nonTraitees: reponses.filter(r => !r.repondu && !r.passe).length,
-    mention: taux >= 0.8 ? 'Prêt pour l\'examen' : taux >= 0.6 ? 'Admissible, à consolider' : 'À retravailler',
+    mention: taux >= 0.8 ? 'Très solide' : taux >= 0.6 ? 'Solide, à consolider' : 'À retravailler',
     parDomaine: grouper('domaine'),
     parType: grouper('mode'),
     parNiveau: grouper('niveau')
@@ -119,7 +119,7 @@ let examenCourant = null;
 export const examenEnCours = () => examenCourant;   // utilisé par les tests automatisés
 
 export async function renderExamen({ vue, definirTitre, params, auNettoyage }) {
-  definirTitre('Examen blanc');
+  definirTitre('Examen d\'entraînement');
   const questions = await chargerQuestions();
   const duree = Number(params?.get('duree')) > 0 ? Number(params.get('duree')) : DUREE_EXAMEN;   // ?duree= : tests
   const compo = compositionExamen(stockage.lire(), { complet: params?.get('complet') === '1' });
@@ -175,7 +175,7 @@ function commencer({ vue, questions, duree, auNettoyage, quotas, etat = null }) 
   const sauver = () => {
     if (examen.fini || !examen.reponses.length) return;
     reprise.enregistrer('examen', {
-      cle: 'examen', href: `#/entrainement/examen?reprendre=1`, libelle: 'Examen blanc', total: liste.length,
+      cle: 'examen', href: `#/entrainement/examen?reprendre=1`, libelle: 'Examen d\'entraînement', total: liste.length,
       resultats: examen.reponses, score: examen.reponses.filter(r => r.juste).length, liste, ecoule: Math.floor(ecouleMaintenant()), duree
     });
   };
@@ -197,7 +197,7 @@ function commencer({ vue, questions, duree, auNettoyage, quotas, etat = null }) 
       : `<p class="titre-cas-test">${esc(typo(q.titre))}</p>`;
     vue.innerHTML = `
       <div class="examen-entete" data-sans-lexique>
-        <p class="niveau-seance"><span class="pastille-examen">Examen blanc</span> ${etiquetteNiveau(q.niveau)} ${pucesDomaines(q.domaines)}</p>
+        <p class="niveau-seance"><span class="pastille-examen">Examen</span> ${etiquetteNiveau(q.niveau)} ${pucesDomaines(q.domaines)}</p>
         <p class="chrono" role="timer" aria-label="Temps restant"><span id="chrono">${minutes(restant())}</span></p>
       </div>
       <div class="session-entete">
@@ -267,9 +267,9 @@ function commencer({ vue, questions, duree, auNettoyage, quotas, etat = null }) 
     };
     vue.innerHTML = `
       <section class="bilan bilan-examen">
-        <p class="surtitre">Examen blanc · rapport</p>
+        <p class="surtitre">Examen d'entraînement · rapport</p>
         <p class="bilan-score">${deuxChiffres(b.score)}<small>/${deuxChiffres(b.total)}</small></p>
-        <p class="bilan-note mono">${nb(b.sur20)}/20</p>
+        <p class="bilan-note mono">${Math.round(b.taux * 100)} % de bonnes réponses</p>
         <p class="bilan-message mention-${verdictTaux(b.taux)}">${b.mention}</p>
         <p class="bilan-xp">${xp ? `+${xp} XP` : 'Pas d\'XP cette fois'} · ${horsTemps ? 'temps écoulé' : `terminé en ${minutes(tempsPasse)}`}${b.passees ? ` · ${b.passees} passée${b.passees > 1 ? 's' : ''}` : ''}${b.nonTraitees ? ` · ${b.nonTraitees} non traitée${b.nonTraitees > 1 ? 's' : ''}` : ''}</p>
       </section>
@@ -298,7 +298,7 @@ function commencer({ vue, questions, duree, auNettoyage, quotas, etat = null }) 
       </details>
       <p class="discret espace">Les erreurs et les questions passées rejoignent ta révision : elles reviendront dans « À réviser », puis dans tes séances quelques jours plus tard.${b.nonTraitees ? ` Les ${b.nonTraitees > 1 ? `${b.nonTraitees} questions non traitées ne comptent` : 'question non traitée ne compte'} pas comme des erreurs.` : ''}</p>
       <div class="actions pousse-bas">
-        <a class="btn principal" href="#/entrainement/examen?r=${Date.now()}">Nouvel examen blanc</a>
+        <a class="btn principal" href="#/entrainement/examen?r=${Date.now()}">Nouvel examen d'entraînement</a>
         <a class="btn" href="#/entrainement/revision">Voir « À réviser »</a>
         <a class="btn" href="#/entrainement">Retour à l'accueil</a>
       </div>`;

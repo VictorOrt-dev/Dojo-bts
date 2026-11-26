@@ -176,7 +176,8 @@ export async function renderProfil({ vue, definirTitre }) {
 
     <section class="a-propos">
       <p class="a-propos-titre">Elec learning — Simulateur de terrain de l'électricien</p>
-      <p>Conçu et éprouvé selon la réalité des armoires industrielles et la rigueur des normes en vigueur.</p>
+      <p>De zéro jusqu'au niveau expert : l'électricité du bâtiment et de l'industrie, comme sur le terrain.</p>
+      <p class="discret petit">Contenu en cours de relecture par un formateur. Une erreur, un doute ? Signale-le : la sécurité ne tolère pas l'à-peu-près.</p>
       <p class="discret petit">Chaque mise à jour passe un audit d'intégrité automatique : normes citées avec leur édition, calculs recalculés, seuils de mesure, blocs « Le risque, en vrai » et « Le piège en armoire ».</p>
     </section>`;
 

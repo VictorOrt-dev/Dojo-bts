@@ -243,7 +243,7 @@ code { font-size: .85em; padding: 1px 6px; border-radius: 6px; background: var(-
   place-items: center;
   height: 52px;
   border-radius: 14px;
-  color: var(--texte-3);
+  color: var(--texte-2);
   font: 600 13px/1 var(--texte);
   text-decoration: none;
   transition: color 120ms, background 120ms;
@@ -1210,6 +1210,8 @@ code { font-size: .85em; padding: 1px 6px; border-radius: 6px; background: var(-
   text-align: inherit; cursor: help; text-decoration: underline dotted var(--lien); text-decoration-thickness: 1.5px; text-underline-offset: 3px;
   -webkit-tap-highlight-color: rgb(110 149 255 / .2);
 }
+/* Zone de toucher agrandie (le texte ne bouge pas : le remplissage vertical d'un élément en ligne ne change pas l'interligne). */
+.terme { padding-block: .45em; }
 .terme:focus-visible { outline: 2px solid var(--lien); outline-offset: 2px; border-radius: 3px; }
 .bulle-lexique {
   width: min(92vw, 420px); margin: auto auto 96px; padding: 18px 18px 14px; border: 0; border-radius: 18px;
@@ -1377,3 +1379,17 @@ html.sas-actif, html.sas-actif body { overflow: hidden; }
 .carte-reprise-surtitre { font: 700 12px/1.2 var(--mono); color: var(--lien); text-transform: uppercase; letter-spacing: .06em; }
 .carte-reprise-titre { font: 800 18px/1.2 var(--texte); }
 .carte-reprise-desc { font-size: 14px; color: var(--texte-2); }
+
+/* Lisible par les lecteurs d'écran seulement. */
+.visuellement-cache { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.explication .verdict:focus { outline: none; }
+
+/* Petits écrans (iPhone SE…) : au banc, la barre d'onglets s'efface (le bouton Retour reste) et le guide se resserre,
+   pour laisser lire le bon d'intervention. */
+@media (max-height: 700px) {
+  body:has(.console-banc) .tabbar { display: none; }
+  body:has(.console-banc) .console-banc { bottom: env(safe-area-inset-bottom); }
+  .console-banc { gap: 6px; padding: 8px 12px; }
+  .tuto-carte { gap: 6px; padding: 8px 10px; }
+  .tuto-texte, .tuto-remarque { font-size: 14px; line-height: 1.35; }
+}

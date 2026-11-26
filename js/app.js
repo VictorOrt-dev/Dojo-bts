@@ -20,7 +20,7 @@ import { renderMemos } from './memos.js';
 import { premierLancement } from './parcours.js';
 import { appliquerTheme } from './theme.js';
 import * as stockage from './storage.js';
-import { esc } from './util.js';
+import { esc, brancherRaccourcisChoix, suivreVerdicts } from './util.js';
 import { activerHorsConnexion } from './mise-a-jour.js';
 
 let vue = document.getElementById('vue');
@@ -141,6 +141,8 @@ appliquerTheme();
 appliquerProfil();
 stockage.demanderPersistance();
 brancherLexique();
+brancherRaccourcisChoix();
+suivreVerdicts();
 router();
 
 // Mode hors ligne et mises à jour (voir sw.js et mise-a-jour.js).

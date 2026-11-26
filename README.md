@@ -1,9 +1,14 @@
 # Elec learning — simulateur de terrain de l'électricien (PWA)
 
-> *Simulateur de terrain de l'électricien — Conçu et éprouvé selon la réalité des armoires industrielles et la rigueur
-> des normes en vigueur.*
+> *Simulateur de terrain de l'électricien. De zéro jusqu'au niveau expert : l'électricité du bâtiment et de l'industrie,
+> comme sur le terrain.*
 
-Pas une app de révision : un **simulateur d'entraînement pour techniciens électriciens de maintenance**. Le cœur, c'est la
+**Orientation** (validée le 26/11/2026) : devenir un vrai crack de l'électricité en partant de zéro, au **bâtiment** puis à
+l'**industrie**. L'app ne couvre pas l'ensemble du BTS MS (mécanique, hydraulique, organisation de la maintenance) : elle
+se concentre sur l'électricité. Plan pédagogique : [`docs/modules-proposition.md`](docs/modules-proposition.md). Le contenu
+est en cours de relecture par un formateur ; l'app ne prétend pas préparer à une épreuve du diplôme.
+
+Pas une app de révision : un **simulateur d'entraînement pour électriciens**. Le cœur, c'est la
 pratique : diagnostic au **banc de mesure** (panne cachée, multimètre, LoZ, pince, consignation), **cas de panne** pas à pas,
 **calculs** des valeurs à lire avant de mesurer, **reconnaissance** des symboles et du matériel d'armoire. Chaque exercice est
 classé par **niveau** (I à III) et par **domaine technique** ; chaque erreur est corrigée comme le ferait un tuteur de terrain :
@@ -58,7 +63,7 @@ js/bienvenue.js         sas d'entrée : choix du profil obligatoire, plein écra
 js/reprise.js           reprise des séries quittées en route (reconnaissance, calculs, examen blanc)
 js/socle.js             le socle : 4 piliers manipulables (tension, courant, résistance, phase / neutre / terre) et mini-quiz de 3 questions
 js/positionnement.js    test de positionnement (12 questions : reconnaissance, calculs, cas de panne ; sans XP)
-js/examen.js            Bilan · examen blanc (15 questions et calculs chronométrés, calibrés sur le niveau, sans aide, bilan par compétence)
+js/examen.js            Bilan · examen d'entraînement (15 questions et calculs chronométrés, calibrés sur le niveau, sans aide, bilan par compétence)
 js/couleurs.js          couleurs en toutes lettres (daltonisme) : légende BN / BU / GNYE… sous les images colorées
 js/rappel-sauvegarde.js rappel mensuel d'export de la sauvegarde (bandeau de l'accueil)
 js/lexique.js           lexique tactile : 35 termes définis en 20 mots au plus, mots touchables sur tous les écrans, page Lexique
@@ -115,12 +120,12 @@ On peut lancer une seule suite : `node tests/lancer.mjs unitaires` (quelques sec
 |---|---|
 | `tests/lancer.mjs` | Point d'entrée : choisit les suites, démarre le serveur et Chromium, affiche le bilan |
 | `tests/outils.mjs` | Serveur statique, page iPhone 13 qui collecte les erreurs de console, compteur de vérifications |
-| `tests/unitaires.mjs` | Sans navigateur. **U1** : solveur du banc (`circuit.js`), lectures attendues pour l'installation saine et chaque panne (tension fantôme, LoZ, fusible mesuré en place, retour de phase). **U2** : contrôle des sauvegardes (`sauvegarde.js`) : xp en texte, négatif, infini ou démesuré, compteurs incohérents, mode inconnu, profil et positionnement, `__proto__`, nettoyage au démarrage. **U3** : parcours guidé (`parcours.js`) : premier lancement, enchaînement des 10 étapes, mentions, règle du positionnement. **U0** : audit d'intégrité normatif et technique (`outils/audit.mjs`). **U4** : correction en deux temps : essentiel ≤ 70 mots sur tout le contenu. **U5** à **U9** : révision espacée, banc éclairage, guidage et fiches, insignes, corrections de l'audit 360°. **U10** : mégohmmètre dans le temps (lecture à 15 s, 1 min, IP et DAR, interprétation). **U11** : rappels d'erreurs dans les séances (délai, plafond, filtre, places dans la séance). **U12** : examen blanc (3 par domaine, note sur 20, mentions, bilan par compétence). **U13** : guide du banc (cas de démonstration cohérent avec le circuit, étapes, prédiction, geste courant, surbrillance, écarts rattrapés). **U14** : débutants (lexique, recherche des termes, couverture du niveau I, reclassements, niveau socle, examen calibré). **U15** : couleurs en toutes lettres, rappel de sauvegarde, points des schémas, nouveaux contenus. **U16** : audit reproductible (deux exécutions, même détail ; hasard normal rétabli). **U17** : socle (piliers, loi d'Ohm, quiz, révision, sauvegarde). **U18** : reprise (signature, validité) et bilan d'examen sans les non traitées. **U19** : validation durcie (tout voir, 2 séances à 80 % espacées de 24 h, cas sur 2 jours, 3 pannes au banc, tirage priorisé, seuils configurables) et migration v1 → v2 |
+| `tests/unitaires.mjs` | Sans navigateur. **U1** : solveur du banc (`circuit.js`), lectures attendues pour l'installation saine et chaque panne (tension fantôme, LoZ, fusible mesuré en place, retour de phase). **U2** : contrôle des sauvegardes (`sauvegarde.js`) : xp en texte, négatif, infini ou démesuré, compteurs incohérents, mode inconnu, profil et positionnement, `__proto__`, nettoyage au démarrage. **U3** : parcours guidé (`parcours.js`) : premier lancement, enchaînement des 10 étapes, mentions, règle du positionnement. **U0** : audit d'intégrité normatif et technique (`outils/audit.mjs`). **U4** : correction en deux temps : essentiel ≤ 70 mots sur tout le contenu. **U5** à **U9** : révision espacée, banc éclairage, guidage et fiches, insignes, corrections de l'audit 360°. **U10** : mégohmmètre dans le temps (lecture à 15 s, 1 min, IP et DAR, interprétation). **U11** : rappels d'erreurs dans les séances (délai, plafond, filtre, places dans la séance). **U12** : examen d'entraînement (3 par domaine, mentions « Très solide / Solide, à consolider / À retravailler », bilan par compétence). **U13** : guide du banc (cas de démonstration cohérent avec le circuit, étapes, prédiction, geste courant, surbrillance, écarts rattrapés). **U14** : débutants (lexique, recherche des termes, couverture du niveau I, reclassements, niveau socle, examen calibré). **U15** : couleurs en toutes lettres, rappel de sauvegarde, points des schémas, nouveaux contenus. **U16** : audit reproductible (deux exécutions, même détail ; hasard normal rétabli). **U17** : socle (piliers, loi d'Ohm, quiz, révision, sauvegarde). **U18** : reprise (signature, validité) et bilan d'examen sans les non traitées. **U19** : validation durcie (tout voir, 2 séances à 80 % espacées de 24 h, cas sur 2 jours, 3 pannes au banc, tirage priorisé, seuils configurables) et migration v1 → v2 |
 | `tests/non-regression.mjs` | Dans le navigateur. **A** : chaque générateur × 300 tirages, valeur recalculée indépendamment, contenus (domaines, risque, norme sur chaque élément, les 5 domaines couverts), équilibre des réponses, images muettes. **B** Reconnaissance. **C** Calculs. **D** domaines (filtres, séances filtrées, niveaux vides grisés) et retrait du module Cours. **E** Cas de panne (chaque cas joué jusqu'au diagnostic final). **F** ancien nom. **G** hors connexion (`sw.js` doit lister exactement les fichiers de l'app). **H** import de sauvegarde par l'écran Carnet (fichiers trafiqués refusés, données intactes, stockage abîmé nettoyé) |
 | `tests/parcours.mjs` | **J** : premier lancement (« Où en es-tu ? »), « Ta prochaine séance », ordre des modes, mentions sans verrou, progression, test de positionnement, profil dans le Carnet |
 | `tests/ergonomie.mjs` | **L** : banc sous le pouce (console, « Mesurer » sans défilement), bon replié au premier geste, aides du multimètre, volets en accordéon, appareil mémorisé, guide « Première intervention » joué au doigt de bout en bout (déclenchement au premier accès, surbrillances, fin, bouton « ? Guide du banc », « Quitter le guide »), « ? Guide du banc » réellement touchable (rien ne le recouvre) dans 13 états du banc et du guide, déclenchement du guide selon le point d'entrée, aucun texte sous 12 px sur 12 écrans (graduations du cadran comprises), thème Auto qui suit le téléphone |
 | `tests/service-worker.mjs` | **K** : service worker en conditions de production (version injectée) : ouverture depuis le cache avec un réseau à 8 s par requête, hors ligne, mise à jour en arrière-plan avec bandeau, ancien cache supprimé |
-| `tests/apprentissage.mjs` | **Q** : une erreur d'il y a 4 jours revient en 6e question d'une séance de niveau II, marquée « Rappel d'erreur » ; une erreur de 12 h n'y revient pas ; calculs rappelés avec de nouvelles valeurs ; filtre de domaine respecté. **R** : examen blanc joué au doigt (chronomètre, ni verdict ni fiche pendant l'épreuve, 10/15 → 13,5/20, bilan par compétence, corrigé, erreurs en révision, record à l'accueil, arrêt au bout du temps) |
+| `tests/apprentissage.mjs` | **Q** : une erreur d'il y a 4 jours revient en 6e question d'une séance de niveau II, marquée « Rappel d'erreur » ; une erreur de 12 h n'y revient pas ; calculs rappelés avec de nouvelles valeurs ; filtre de domaine respecté. **R** : examen blanc joué au doigt (chronomètre, ni verdict ni fiche pendant l'épreuve, 10/15 → 67 %, « Solide, à consolider », bilan par compétence, corrigé, erreurs en révision, record à l'accueil, arrêt au bout du temps) |
 | `tests/debutant.mjs` | **S** : lexique (mots touchables sans doublon ni bouton imbriqué, bulle, page, section du Carnet, banc), « Je ne sais pas encore » en reconnaissance et en calculs (réponse, fiche dépliée, pas d'XP perdu, révision), examen calibré (aucun niveau III pour un débutant, examen complet au choix, pas de lexique pendant l'épreuve), sigles de l'accueil en clair |
 | `tests/terrain.mjs` | **T** : couleurs écrites sous l'image du câble, rappel de sauvegarde (affichage, export, « Plus tard », une fois par mois, rien pour un nouvel utilisateur), banc libre (pas de chrono ni de rapport ni de statistiques, idées, retour), pointes posées en touchant le schéma des 3 circuits, nouvelles fiches et cas |
 | `tests/reprise.mjs` | **W** : séance quittée puis reprise (carte de l'accueil, bandeau), rien de compté pour le non-joué, calculs repris avec les mêmes valeurs, examen repris avec le chrono en pause (écran quitté, appli en arrière-plan), 13 questions non traitées hors révision, « Tout effacer » |
@@ -559,7 +564,9 @@ la cause, la démarche d'un pro et le piège du cas.
   revient avec de nouvelles valeurs. Le rapport indique « Dont N rappels d'erreurs passées : M retrouvés ». La réponse
   fait avancer (ou redescendre) l'élément dans ses boîtes, comme en révision.
 
-## Bilan · examen blanc (`js/examen.js`)
+## Bilan · examen d'entraînement (`js/examen.js`)
+
+Un entraînement en conditions d'épreuve, pas un examen du diplôme : ni note sur 20 ni « prêt pour l'examen ».
 
 - `#/entrainement/examen`, sixième mode de l'accueil. 15 éléments tirés au sort (`composerExamen`) : **3 par domaine**,
   questions de reconnaissance et calculs alternés, tous niveaux ; les calculs passent en QCM (`calculEnQcm`).
@@ -567,11 +574,8 @@ la cause, la démarche d'un pro et le piège du cas.
   passe en couleur d'alerte. Au bout du temps, l'examen s'arrête seul : les questions restantes comptent sans réponse.
 - **Aucune aide pendant l'épreuve** : ni verdict, ni correction, ni fiche mémo ; « Passer la question » compte comme une
   erreur.
-- **Rapport** (`bilanExamen`) : score sur 15, note sur 20 (au demi-point), mention (≥ 80 % « Prêt pour l'examen »,
-  ≥ 60 % « Admissible, à consolider », sinon « À retravailler »), temps passé, puis **bilan par compétence** : chaque
-  domaine, chaque type (reconnaissance, calculs) et chaque niveau, avec une jauge et un verdict (≥ 2/3 acquis, ≥ 1/3 à
-  consolider, sinon à retravailler) et, pour un domaine non acquis, un lien vers une séance ciblée. Le corrigé des 15
-  questions vient ensuite.
+- **Rapport** (`bilanExamen`) : score sur 15 et pourcentage, mention (≥ 80 % « Très solide », ≥ 60 % « Solide, à
+  consolider », sinon « À retravailler »), bilan par compétence.
 - Les réponses sont enregistrées comme en séance (XP du niveau, révision espacée) ; `stats.examen` garde le nombre
   d'examens et le meilleur score, affiché sur la carte de l'accueil.
 
@@ -713,6 +717,7 @@ le meilleur score par niveau dans `stats.reco.niveaux` / `stats.calcul.niveaux`.
 - [x] Phase 1 : prochaine étape guidée par domaine (lacunes), 23 fiches mémo sous les corrections et dans le Carnet
 - [x] Validation par audit d'intégrité normatif et technique automatique (`outils/audit.mjs`), contenu revu en entier
 - [x] Audit pédagogique, P1 : 12 cas de panne (VAT, isolement, schéma IT, sélectivité, serrures HTA…), 14 questions (CAT III / IV, lecture de schéma, composants d'armoire), 8 calculs de terrain (Iz corrigé, Icc en aval, seuils magnétiques, réglage Ir, isolement attendu, énergie résiduelle, sortie d'automate, glissement)
+- [x] Orientation « de zéro à crack, bâtiment et industrie » ; examen d'entraînement ; accessibilité : verdict annoncé et focalisé, touches A à D, zone d'annonce dédiée, contraste des onglets, zones tactiles du lexique ; banc lisible sur iPhone SE
 - [x] Plan pédagogique, phase 1 : validation durcie (tout voir + 2 séances espacées de 24 h, cas sur 2 jours, 3 pannes au banc), ce qui manque affiché, migration v1 → v2 sans perte
 - [x] Enrichissement terrain : banc étoile-triangle (4 pannes), mégohmmètre à 1 minute avec DAR et indice de polarisation, rappels d'erreurs dans les séances, Bilan · examen blanc
 - [x] Banc pour non-initié : guide « Première intervention » en 4 étapes, volets en accordéon, aides du multimètre, appareil mémorisé

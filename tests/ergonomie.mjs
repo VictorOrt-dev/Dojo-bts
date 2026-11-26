@@ -222,6 +222,31 @@ export default async function ({ t, url: U, navigateur }) {
     }
     await c.close();
   }
+  // ---------- Accessibilité : annonce du verdict, focus, touches A-D, petit écran ----------
+  {
+    const { chargerPlaywright } = await import('./outils.mjs');
+    const { devices } = chargerPlaywright();
+    const { contexte: c2, page: q } = await nouvellePage(navigateur);
+    await q.goto(U + '#/entrainement/reco?n=1'); await q.waitForSelector('.choix-btn:not([disabled])');
+    t.ok(!(await q.getAttribute('#vue', 'aria-live')) && await q.locator('#annonce[aria-live="polite"]').count() === 1,
+      'lecteur d\'écran : l\'écran entier n\'est plus relu à chaque réponse ; une zone d\'annonce dédiée');
+    await q.keyboard.press('b'); await q.waitForSelector('.explication .verdict');
+    await q.waitForTimeout(150);
+    const apres = await q.evaluate(() => ({ choisi: [...document.querySelectorAll('.choix-btn')].findIndex(b => b.classList.contains('juste') || b.classList.contains('faux')), focus: document.activeElement.classList.contains('verdict'), annonce: document.getElementById('annonce').textContent }));
+    t.ok(apres.focus && /^(Juste|Pas encore)/.test(apres.annonce), `après une réponse : focus sur le verdict, annonce « ${apres.annonce.slice(0, 60)} »`);
+    t.ok(apres.choisi >= 0, 'touche B : le deuxième choix est joué au clavier');
+    await c2.close();
+
+    const { contexte: c3, page: s } = await nouvellePage(navigateur, { ...devices['iPhone SE'] });
+    await s.goto(U + '#/entrainement/banc'); await s.waitForSelector('.console-banc');
+    const fixes = await s.evaluate(() => ({ onglets: getComputedStyle(document.querySelector('.tabbar')).display, part: (document.querySelector('.topbar').offsetHeight + document.querySelector('.console-banc').offsetHeight) / innerHeight }));
+    t.ok(fixes.onglets === 'none' && fixes.part < 0.62, `iPhone SE, banc : barre d'onglets masquée, éléments fixes ${Math.round(fixes.part * 100)} % de l'écran (72 % avant)`);
+    await s.goto(U + '#/entrainement'); await s.waitForSelector('.prochaine');
+    const accroche = await s.textContent('.devise-sous');
+    t.ok(/bâtiment et de l'industrie/.test(accroche) && !/éprouvé/.test(await s.textContent('body')), `accroche : « ${accroche.trim()} » (plus de promesse « éprouvé »)`);
+    await c3.close();
+  }
+
   t.ok(p.erreurs.length === 0, 'ergonomie : aucune erreur dans la console' + (p.erreurs.length ? ' — ' + p.erreurs.join(' | ') : ''));
   await contexte.close();
 }

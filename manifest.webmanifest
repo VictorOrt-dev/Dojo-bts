@@ -1,7 +1,7 @@
 {
   "name": "Elec learning",
   "short_name": "Elec learning",
-  "description": "Simulateur de terrain de l'électricien. Conçu et éprouvé selon la réalité des armoires industrielles et la rigueur des normes en vigueur.",
+  "description": "Simulateur de terrain de l'électricien. De zéro jusqu'au niveau expert : l'électricité du bâtiment et de l'industrie, comme sur le terrain.",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",
