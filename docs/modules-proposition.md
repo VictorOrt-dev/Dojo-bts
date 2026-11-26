@@ -8,6 +8,8 @@
 - **12 modules**, chacun avec 2 à 4 objectifs rédigés en « Je sais… », ses prérequis, la liste de tous les
   éléments qui lui sont rattachés (par identifiant), les comptes par mode et ses trous de couverture.
 - Le **graphe des prérequis** et l'ordre de première découverte qui en découle.
+- Le **mode « Schéma électrique »** : symbole, appareil réel et fonction, avec le catalogue des 24 appareils et
+  25 nouveaux dessins.
 - Le **tableau de couverture** module × mode, avec les seuils prévus pour la phase 4.
 - Les **éléments non rattachés** et les **rattachements discutables**.
 - Les **décisions à prendre** avant la phase 3.
@@ -22,24 +24,25 @@ Ce qu'il ne contient pas :
 Le rattachement a été vérifié par un script : 70 questions de reconnaissance, 37 types de calcul,
 30 cas de panne, 14 pannes de banc, 8 mesures d'isolement et 26 fiches mémo,
 soit 185 éléments, chacun rattaché une fois, sans identifiant inconnu, et sans cycle dans les prérequis.
+Le catalogue du mode Schéma est vérifié de la même façon (images présentes, questions et modules existants).
 
 ## 1. Vue d'ensemble
 
-| Module | Titre | Prérequis | Reco. | Calculs | Cas | Banc | Isolement | Fiches | Niveaux |
-|---|---|---|---:|---:|---:|---:|---:|---:|---|
-| M01 | Bases de l'électricité | — | 7 | 4 | 0 | 0 | 0 | 2 | I |
-| M02 | Risque électrique, mesure et habilitation | M01 | 7 | 1 | 0 | 0 | 0 | 3 | I, II, III |
-| M03 | Consignation et vérification d'absence de tension | M02 | 3 | 0 | 3 | 0 | 0 | 1 | I, II, III |
-| M04 | Appareils de protection et de coupure | M01 | 5 | 2 | 2 | 0 | 0 | 2 | I, II, III |
-| M05 | Schémas de liaison à la terre et différentiels | M02, M04 | 3 | 2 | 4 | 0 | 0 | 2 | I, II, III |
-| M06 | Lire un schéma électrique | M01 | 12 | 0 | 0 | 1 | 0 | 2 | I, II, III |
-| M07 | Commande TBT, capteurs et automates | M06 | 9 | 4 | 5 | 3 | 0 | 3 | I, II, III |
-| M08 | Moteur asynchrone, départ moteur et variateur | M04, M07 | 12 | 5 | 5 | 5 | 0 | 3 | I, II, III |
-| M09 | Réseaux triphasés et dimensionnement | M01, M04 | 0 | 11 | 1 | 0 | 0 | 2 | I, II, III |
-| M10 | Installations terminales : éclairage, prises, IRVE, photovoltaïque | M03, M05 | 6 | 0 | 2 | 5 | 0 | 2 | I, II, III |
-| M11 | Mesure d'isolement et vérifications d'installation | M03, M05 | 1 | 4 | 4 | 0 | 8 | 2 | I, II, III |
-| M12 | Poste HTA/BT et transformateur | M03, M09 | 5 | 4 | 4 | 0 | 0 | 2 | I, II, III |
-| | **Total** | | **70** | **37** | **30** | **14** | **8** | **26** | |
+| Module | Titre | Prérequis | Reco. | Calculs | Cas | Banc | Isolement | Fiches | Appareils (mode Schéma) | Niveaux |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|---|
+| M01 | Bases de l'électricité | — | 7 | 4 | 0 | 0 | 0 | 2 | 1 | I |
+| M02 | Risque électrique, mesure et habilitation | M01 | 7 | 1 | 0 | 0 | 0 | 3 | 0 | I, II, III |
+| M03 | Consignation et vérification d'absence de tension | M02 | 3 | 0 | 3 | 0 | 0 | 1 | 1 | I, II, III |
+| M04 | Appareils de protection et de coupure | M01 | 5 | 2 | 2 | 0 | 0 | 2 | 2 | I, II, III |
+| M05 | Schémas de liaison à la terre et différentiels | M02, M04 | 3 | 2 | 4 | 0 | 0 | 2 | 1 | I, II, III |
+| M06 | Schéma électrique : symbole, appareil, fonction | M01 | 12 | 0 | 0 | 1 | 0 | 2 | 3 | I, II, III |
+| M07 | Commande TBT, capteurs et automates | M06 | 9 | 4 | 5 | 3 | 0 | 3 | 6 | I, II, III |
+| M08 | Moteur asynchrone, départ moteur et variateur | M04, M07 | 12 | 5 | 5 | 5 | 0 | 3 | 6 | I, II, III |
+| M09 | Réseaux triphasés et dimensionnement | M01, M04 | 0 | 11 | 1 | 0 | 0 | 2 | 0 | I, II, III |
+| M10 | Installations terminales : éclairage, prises, IRVE, photovoltaïque | M03, M05 | 6 | 0 | 2 | 5 | 0 | 2 | 4 | I, II, III |
+| M11 | Mesure d'isolement et vérifications d'installation | M03, M05 | 1 | 4 | 4 | 0 | 8 | 2 | 0 | I, II, III |
+| M12 | Poste HTA/BT et transformateur | M03, M09 | 5 | 4 | 4 | 0 | 0 | 2 | 0 | I, II, III |
+| | **Total** | | **70** | **37** | **30** | **14** | **8** | **26** | **24** | |
 
 Les niveaux I, II et III existants deviennent une **difficulté à l'intérieur de chaque module** : la première découverte
 d'un module va du niveau I au niveau III.
@@ -53,7 +56,7 @@ graph TD
   M03["M03 · Consignation et vérification d'absence de tension"]
   M04["M04 · Appareils de protection et de coupure"]
   M05["M05 · Schémas de liaison à la terre et différentiels"]
-  M06["M06 · Lire un schéma électrique"]
+  M06["M06 · Schéma électrique : symbole, appareil, fonction"]
   M07["M07 · Commande TBT, capteurs et automates"]
   M08["M08 · Moteur asynchrone, départ moteur et variateur"]
   M09["M09 · Réseaux triphasés et dimensionnement"]
@@ -85,7 +88,7 @@ En texte (« A → B » : A est un prérequis de B) :
 - M02 → **M03** Consignation et vérification d'absence de tension
 - M01 → **M04** Appareils de protection et de coupure
 - M02 + M04 → **M05** Schémas de liaison à la terre et différentiels
-- M01 → **M06** Lire un schéma électrique
+- M01 → **M06** Schéma électrique : symbole, appareil, fonction
 - M06 → **M07** Commande TBT, capteurs et automates
 - M04 + M07 → **M08** Moteur asynchrone, départ moteur et variateur
 - M01 + M04 → **M09** Réseaux triphasés et dimensionnement
@@ -117,7 +120,9 @@ La révision, elle, mélange les modules déjà ouverts (pratique entrelacée, p
 
 **Fiches mémo (2)** : `bases-electricite`, `loi-ohm-puissance`
 
-**Trous** : 7 questions de reconnaissance sur 8 attendues (il en manque 1) ; aucun cas de panne ni panne de banc : le critère « au moins un cas ou une panne réussi » est impossible à remplir ; rien au niveau II ; rien au niveau III.
+**Appareils du mode Schéma électrique (1)** : Borne de terre (PE) (4 questions générées).
+
+**Trous** : aucun cas de panne ni panne de banc : le critère « au moins un cas ou une panne réussi » est impossible à remplir ; rien au niveau II ; rien au niveau III.
 
 ### M02 · Risque électrique, mesure et habilitation
 
@@ -134,7 +139,7 @@ La révision, elle, mélange les modules déjà ouverts (pratique entrelacée, p
 
 **Fiches mémo (3)** : `vat-cat`, `domaines-tension`, `effets-courant`
 
-**Trous** : 7 questions de reconnaissance sur 8 attendues (il en manque 1) ; aucun cas de panne ni panne de banc : le critère « au moins un cas ou une panne réussi » est impossible à remplir.
+**Trous** : 7 questions de reconnaissance, sur 8 attendues (il en manque 1) ; aucun cas de panne ni panne de banc : le critère « au moins un cas ou une panne réussi » est impossible à remplir.
 
 ### M03 · Consignation et vérification d'absence de tension
 
@@ -151,7 +156,9 @@ La révision, elle, mélange les modules déjà ouverts (pratique entrelacée, p
 
 **Fiches mémo (1)** : `consignation`
 
-**Trous** : 3 questions de reconnaissance sur 8 attendues (il en manque 5) ; aucun calcul.
+**Appareils du mode Schéma électrique (1)** : Sectionneur porte-fusibles (4 questions générées).
+
+**Trous** : 3 questions de reconnaissance + 4 générées par le mode Schéma, sur 8 attendues (il en manque 1) ; aucun calcul.
 
 ### M04 · Appareils de protection et de coupure
 
@@ -170,7 +177,9 @@ La révision, elle, mélange les modules déjà ouverts (pratique entrelacée, p
 
 **Fiches mémo (2)** : `appareils-coupure`, `courbes-calibres`
 
-**Trous** : 5 questions de reconnaissance sur 8 attendues (il en manque 3).
+**Appareils du mode Schéma électrique (2)** : Disjoncteur modulaire, Fusible (cartouche) (8 questions générées).
+
+**Trous** : aucun au regard des seuils prévus.
 
 ### M05 · Schémas de liaison à la terre et différentiels
 
@@ -189,14 +198,17 @@ La révision, elle, mélange les modules déjà ouverts (pratique entrelacée, p
 
 **Fiches mémo (2)** : `slt`, `differentiels`
 
-**Trous** : 3 questions de reconnaissance sur 8 attendues (il en manque 5).
+**Appareils du mode Schéma électrique (1)** : Interrupteur différentiel (4 questions générées).
 
-### M06 · Lire un schéma électrique
+**Trous** : 3 questions de reconnaissance + 4 générées par le mode Schéma, sur 8 attendues (il en manque 1).
+
+### M06 · Schéma électrique : symbole, appareil, fonction
 
 - **Prérequis** : M01 (Bases de l'électricité)
 - **competenceReferentiel** : _(vide, à remplir avec le formateur)_
 - **Objectifs** (à relire) :
-  - Je sais reconnaître les symboles normalisés d'un schéma de commande.
+  - Je sais reconnaître les symboles normalisés d'un schéma et l'appareil réel qui correspond à chacun.
+  - Je sais dire à quoi sert chaque appareil dans l'installation.
   - Je sais retrouver un contact ou une bobine par le repérage de ses bornes.
   - Je sais suivre un conducteur d'un folio à l'autre et jusqu'au bornier.
 
@@ -206,11 +218,13 @@ La révision, elle, mélange les modules déjà ouverts (pratique entrelacée, p
 
 **Fiches mémo (2)** : `contacts-no-nf`, `lecture-schema`
 
+**Appareils du mode Schéma électrique (3)** : Bouton-poussoir marche, Bouton-poussoir arrêt, Voyant lumineux (12 questions générées).
+
 **Trous** : aucun calcul.
 
 ### M07 · Commande TBT, capteurs et automates
 
-- **Prérequis** : M06 (Lire un schéma électrique)
+- **Prérequis** : M06 (Schéma électrique : symbole, appareil, fonction)
 - **competenceReferentiel** : _(vide, à remplir avec le formateur)_
 - **Objectifs** (à relire) :
   - Je sais expliquer le fonctionnement d'une commande par auto-maintien et d'un arrêt d'urgence.
@@ -226,6 +240,8 @@ La révision, elle, mélange les modules déjà ouverts (pratique entrelacée, p
 **Banc (3)** : `fu1-fondu` (I), `bobine-coupee` (I), `maintien-coupe` (I)
 
 **Fiches mémo (3)** : `commande-24v`, `capteurs-api`, `arret-urgence`
+
+**Appareils du mode Schéma électrique (6)** : Arrêt d'urgence, Transformateur de commande, Alimentation 24 V continu, Détecteur de proximité inductif, Relais auxiliaire, Module antiparasite (diode de roue libre) (22 questions générées).
 
 **Trous** : aucun au regard des seuils prévus.
 
@@ -249,6 +265,8 @@ La révision, elle, mélange les modules déjà ouverts (pratique entrelacée, p
 
 **Fiches mémo (3)** : `depart-moteur`, `moteur-asynchrone`, `variateurs`
 
+**Appareils du mode Schéma électrique (6)** : Disjoncteur moteur, Contacteur, Relais thermique, Moteur asynchrone triphasé, Temporisateur, Variateur de vitesse (22 questions générées).
+
 **Trous** : aucun au regard des seuils prévus.
 
 ### M09 · Réseaux triphasés et dimensionnement
@@ -266,7 +284,7 @@ La révision, elle, mélange les modules déjà ouverts (pratique entrelacée, p
 
 **Fiches mémo (2)** : `triphase`, `chute-tension`
 
-**Trous** : 0 question de reconnaissance sur 8 attendues (il en manque 8).
+**Trous** : 0 question de reconnaissance, sur 8 attendues (il en manque 8).
 
 ### M10 · Installations terminales : éclairage, prises, IRVE, photovoltaïque
 
@@ -285,7 +303,9 @@ La révision, elle, mélange les modules déjà ouverts (pratique entrelacée, p
 
 **Fiches mémo (2)** : `eclairage`, `irve-pv`
 
-**Trous** : 6 questions de reconnaissance sur 8 attendues (il en manque 2) ; aucun calcul.
+**Appareils du mode Schéma électrique (4)** : Télérupteur, Interrupteur simple allumage, Prise de courant 2P+T, Lampe (point lumineux) (10 questions générées).
+
+**Trous** : aucun calcul.
 
 ### M11 · Mesure d'isolement et vérifications d'installation
 
@@ -306,7 +326,7 @@ La révision, elle, mélange les modules déjà ouverts (pratique entrelacée, p
 
 **Fiches mémo (2)** : `isolement`, `verifications-installation`
 
-**Trous** : 1 question de reconnaissance sur 8 attendues (il en manque 7).
+**Trous** : 1 question de reconnaissance, sur 8 attendues (il en manque 7).
 
 ### M12 · Poste HTA/BT et transformateur
 
@@ -325,37 +345,105 @@ La révision, elle, mélange les modules déjà ouverts (pratique entrelacée, p
 
 **Fiches mémo (2)** : `transformateur`, `poste-hta`
 
-**Trous** : 5 questions de reconnaissance sur 8 attendues (il en manque 3).
+**Trous** : 5 questions de reconnaissance, sur 8 attendues (il en manque 3).
 
 
-## 4. Couverture module × mode
+## 4. Le mode « Schéma électrique »
+
+**L'idée** : relier, pour chaque appareil, ce que l'électricien voit sur le schéma (le **symbole**), ce qu'il voit dans
+l'armoire (l'**aspect réel**) et ce que l'appareil fait dans l'installation (sa **fonction**), avec son **repère** et ses
+bornes. C'est un mode à part, ouvert **d'un bouton sur l'accueil**, à côté de Reconnaissance, Calculs, Cas, Banc.
+
+**Ce qu'on y trouve** :
+
+- **Un quiz** dont les questions sont tirées du catalogue ci-dessous, pas écrites une à une :
+  1. symbole → nom (« Que représente ce symbole ? ») ;
+  2. symbole → aspect réel (« Quel appareil correspond à ce symbole ? », 4 dessins au choix), et l'inverse ;
+  3. aspect réel → fonction (« À quoi sert cet appareil dans l'installation ? ») ;
+  4. repère et bornes (« Quelles bornes pour sa bobine ? », « Quelle lettre sur le schéma ? »).
+- **Un catalogue consultable** : une fiche par appareil, symbole et dessin côte à côte, fonction, repère, bornes.
+- Un filtre par module, et la correction habituelle (le pourquoi, le risque).
+
+**Rattachement** : chaque appareil appartient à un module, et ses questions générées comptent pour ce module (le
+disjoncteur pour M04, le contacteur pour M08…). Le module M06, renommé « Schéma électrique : symbole, appareil,
+fonction », est la porte d'entrée du mode et garde la lecture de schéma (bornes, renvois de folio, bornier).
+
+**Deux pièges de quiz évités** : la bobine se dessine de la même façon pour un contacteur et pour un relais
+auxiliaire, et le cercle barré d'une croix est à la fois un voyant et une lampe. Ces paires ne seront jamais
+proposées l'une contre l'autre dans une même question.
+
+### Catalogue proposé (24 appareils)
+
+Les images marquées ★ sont nouvelles (dessinées pour cette proposition, dans `docs/schema-electrique/`, hors de l'app
+jusqu'à ta validation). Les autres existent déjà dans l'app. Les fonctions marquées **à relire** sont de nouveaux textes.
+
+| Appareil | Symbole | Aspect réel | Module | Fonction | Questions existantes |
+|---|:---:|:---:|---|---|---|
+| **Disjoncteur modulaire** | <img src="../img/reco/sym-disjoncteur.svg" width="96" alt="symbole"> | <img src="../img/reco/mat-disjoncteur-modulaire.svg" width="96" alt="aspect réel"> | M04 | Protège un circuit contre les surcharges (déclencheur thermique) et les courts-circuits (déclencheur magnétique). Se réarme après déclenchement. | `sym-disjoncteur`, `mat-disjoncteur-modulaire`, `reco-c16` |
+| **Fusible (cartouche)** | <img src="../img/reco/sym-fusible.svg" width="96" alt="symbole"> | <img src="schema-electrique/mat-fusible.svg" width="96" alt="aspect réel"> ★ | M04 | Protège contre les courts-circuits en fondant ; les fusibles gG protègent aussi contre les surcharges, les aM (accompagnement moteur) seulement contre les courts-circuits. Se remplace par un fusible de même calibre et de même classe. | `sym-fusible` |
+| **Sectionneur porte-fusibles** | <img src="../img/reco/sym-sectionneur.svg" width="96" alt="symbole"> | <img src="schema-electrique/mat-sectionneur.svg" width="96" alt="aspect réel"> ★ | M03 | Assure la séparation (isolement) d'un circuit, avec une distance d'ouverture garantie. Il se manœuvre à vide et se cadenasse en position ouverte pour la consignation. | `sym-sectionneur`, `reco-sectionneur-charge` |
+| **Interrupteur différentiel** | <img src="../img/reco/sym-differentiel.svg" width="96" alt="symbole"> | <img src="schema-electrique/mat-differentiel.svg" width="96" alt="aspect réel"> ★ | M05 | Protège les personnes contre les contacts indirects (30 mA pour les prises et circuits terminaux) et l'installation contre les incendies dus aux fuites. | `sym-differentiel`, `reco-ddr-type-f` |
+| **Disjoncteur moteur** | <img src="schema-electrique/sym-disjoncteur-moteur.svg" width="96" alt="symbole"> ★ | <img src="../img/reco/mat-disjoncteur-moteur.svg" width="96" alt="aspect réel"> | M08 | Protège le moteur contre les courts-circuits (magnétique) et les surcharges (thermique). La molette se règle sur l'intensité nominale de la plaque moteur. | `mat-disjoncteur-moteur` |
+| **Contacteur** | <img src="schema-electrique/sym-contacteur-poles.svg" width="96" alt="symbole"> ★<br><img src="../img/reco/sym-bobine.svg" width="96" alt="bobine"> | <img src="../img/reco/mat-contacteur.svg" width="96" alt="aspect réel"> | M08 | Établit et coupe à distance l'alimentation d'un récepteur (moteur…), commandé par sa bobine. Il ne protège pas : il faut l'associer à un disjoncteur moteur ou à un relais thermique. | `sym-bobine`, `mat-contacteur`, `reco-contacteur-bobine` |
+| **Relais thermique** | <img src="../img/reco/sym-thermique.svg" width="96" alt="symbole"> | <img src="../img/reco/mat-relais-thermique.svg" width="96" alt="aspect réel"> | M08 | Protège le moteur contre les surcharges : réglé sur l'In du moteur, il ouvre son contact 95-96 placé dans le circuit de commande, ce qui fait retomber le contacteur. Il ne protège pas contre les courts-circuits. | `sym-thermique`, `mat-relais-thermique`, `reco-thermique-bornes`, `reco-reglage-molette` |
+| **Moteur asynchrone triphasé** | <img src="../img/reco/sym-moteur.svg" width="96" alt="symbole"> | <img src="schema-electrique/mat-moteur.svg" width="96" alt="aspect réel"> ★ | M08 | Convertit l'énergie électrique triphasée en énergie mécanique de rotation. | `sym-moteur`, `reco-plaque-poles` |
+| **Bouton-poussoir marche** | <img src="../img/reco/sym-bp-no.svg" width="96" alt="symbole"> | <img src="schema-electrique/mat-bp-marche.svg" width="96" alt="aspect réel"> ★ | M06 | Donne l'ordre de marche : il ferme le circuit tant qu'on appuie, le contact d'auto-maintien prend ensuite le relais. | `sym-bp-no` |
+| **Bouton-poussoir arrêt** | <img src="../img/reco/sym-bp-nf.svg" width="96" alt="symbole"> | <img src="schema-electrique/mat-bp-arret.svg" width="96" alt="aspect réel"> ★ | M06 | Coupe le circuit de commande quand on appuie : la bobine du contacteur retombe et l'auto-maintien est perdu. | `sym-bp-nf` |
+| **Arrêt d'urgence** | <img src="schema-electrique/sym-arret-urgence.svg" width="96" alt="symbole"> ★ | <img src="../img/reco/mat-arret-urgence.svg" width="96" alt="aspect réel"> | M07 | Arrête la machine le plus vite possible en cas de danger. Une fois déverrouillé, la machine ne doit pas redémarrer seule : il faut une action volontaire séparée. | `mat-arret-urgence`, `reco-au-categorie` |
+| **Voyant lumineux** | <img src="../img/reco/sym-voyant.svg" width="96" alt="symbole"> | <img src="schema-electrique/mat-voyant.svg" width="96" alt="aspect réel"> ★ | M06 | Signale un état à l'opérateur : machine en marche, défaut thermique, présence tension… | `sym-voyant`, `reco-voyant-couleur` |
+| **Transformateur de commande** | <img src="../img/reco/sym-transfo.svg" width="96" alt="symbole"> | <img src="schema-electrique/mat-transfo-commande.svg" width="96" alt="aspect réel"> ★ | M07 | Change le niveau d'une tension alternative et isole galvaniquement les deux circuits (transformateur de commande, d'isolement, de distribution). | `sym-transfo` |
+| **Alimentation 24 V continu** | <img src="../img/reco/sym-alim-dc.svg" width="96" alt="symbole"> | <img src="schema-electrique/mat-alim-24v.svg" width="96" alt="aspect réel"> ★ | M07 | Fournit la tension continue de la commande. Sa sortie 0 V est souvent reliée au PE : un défaut à la masse fait alors fondre un fusible au lieu de provoquer une commande intempestive. | `sym-alim-dc` |
+| **Détecteur de proximité inductif** | <img src="schema-electrique/sym-detecteur-inductif.svg" width="96" alt="symbole"> ★ | <img src="../img/reco/mat-capteur.svg" width="96" alt="aspect réel"> | M07 | Détecte sans contact la présence d'une pièce métallique devant sa face sensible et envoie un signal à l'automate ou au relais (sortie PNP ou NPN, contact NO ou NF). **à relire** | `reco-capteur-3fils` |
+| **Relais auxiliaire** | <img src="../img/reco/sym-bobine.svg" width="96" alt="symbole"> | <img src="schema-electrique/mat-relais.svg" width="96" alt="aspect réel"> ★ | M07 | Relaie un ordre de commande : sa bobine, alimentée en basse tension de commande, fait basculer plusieurs contacts de faible calibre. Il ne commute pas la puissance d'un moteur. **à relire** | — |
+| **Temporisateur** | <img src="schema-electrique/sym-temporisateur.svg" width="96" alt="symbole"> ★ | <img src="schema-electrique/mat-temporisateur.svg" width="96" alt="aspect réel"> ★ | M08 | Retarde le basculement d'un contact après l'alimentation de sa bobine (temporisation travail) ou après sa coupure (temporisation repos) : par exemple le passage d'étoile à triangle. **à relire** | — |
+| **Variateur de vitesse** | <img src="schema-electrique/sym-variateur.svg" width="96" alt="symbole"> ★ | <img src="../img/reco/mat-variateur.svg" width="96" alt="aspect réel"> | M08 | Fait varier la vitesse d'un moteur asynchrone en réglant la fréquence et la tension qu'il lui fournit ; il assure aussi le démarrage et l'arrêt progressifs. **à relire** | `reco-variateur-ddr` |
+| **Module antiparasite (diode de roue libre)** | <img src="../img/reco/sym-diode.svg" width="96" alt="symbole"> | <img src="schema-electrique/mat-diode.svg" width="96" alt="aspect réel"> ★ | M07 | Protège le contact ou la sortie transistor de l'automate qui pilote la bobine : sans elle, l'étincelle de rupture use le contact et la surtension détruit une sortie statique. | `sym-diode-roue-libre` |
+| **Borne de terre (PE)** | <img src="../img/reco/sym-terre-protection.svg" width="96" alt="symbole"> | <img src="schema-electrique/mat-borne-terre.svg" width="96" alt="aspect réel"> ★ | M01 | Relie la carcasse métallique au circuit de protection : sans elle, un défaut d'isolement met la carcasse sous tension. | `sym-terre-protection` |
+| **Télérupteur** | _à fournir_ | <img src="schema-electrique/mat-telerupteur.svg" width="96" alt="aspect réel"> ★ | M10 | Commande un éclairage depuis plusieurs boutons-poussoirs : chaque impulsion sur sa bobine change l'état de son contact, qui garde sa position sans alimentation permanente. **à relire** | — |
+| **Interrupteur simple allumage** | <img src="schema-electrique/sym-interrupteur.svg" width="96" alt="symbole"> ★ | <img src="schema-electrique/mat-interrupteur.svg" width="96" alt="aspect réel"> ★ | M10 | Ouvre ou ferme le circuit d'un point lumineux ; il coupe la phase, jamais le neutre. **à relire** | — |
+| **Prise de courant 2P+T** | <img src="schema-electrique/sym-prise.svg" width="96" alt="symbole"> ★ | <img src="schema-electrique/mat-prise.svg" width="96" alt="aspect réel"> ★ | M10 | Alimente un appareil mobile ; sa broche de terre relie la masse métallique de l'appareil au conducteur de protection. **à relire** | `reco-prises-25` |
+| **Lampe (point lumineux)** | <img src="../img/reco/sym-voyant.svg" width="96" alt="symbole"> | <img src="schema-electrique/mat-lampe.svg" width="96" alt="aspect réel"> ★ | M10 | Récepteur d'éclairage. Une lampe à LED contient l'électronique qui alimente ses diodes en courant continu. **à relire** | — |
+
+### Ce qui est nouveau, et à relire
+
+- **17 dessins d'appareils** : fusible, sectionneur, differentiel, moteur, bp-marche, bp-arret, voyant, transfo-commande, alim-24v, relais, temporisateur, diode, borne-terre, telerupteur, interrupteur, prise, lampe.
+  Ils sont stylisés (même style que les dessins existants), sans texte qui donnerait la réponse.
+- **8 symboles** : disjoncteur-moteur, contacteur-poles, arret-urgence, detecteur-inductif, temporisateur, variateur, interrupteur, prise.
+  Dessinés d'après la IEC 60617, **à vérifier un par un avec ton formateur** et vos documents de cours : un symbole
+  faux dans un quiz de symboles serait pire que pas de symbole.
+- **Le symbole du télérupteur n'est pas dessiné** : je préfère que ton formateur indique celui que vous utilisez.
+- **8 fonctions rédigées** (marquées « à relire » dans le tableau).
+- **Les repères et bornes** des appareils sans question existante (Détecteur de proximité inductif, Relais auxiliaire, Temporisateur, Variateur de vitesse, Télérupteur, Interrupteur simple allumage, Prise de courant 2P+T, Lampe (point lumineux)) sont à compléter avec ton formateur.
+
+## 5. Couverture module × mode
 
 Seuils prévus pour la phase 4 (configurables) : au moins 8 questions de reconnaissance, et au moins un cas de
 panne ou une panne de banc par module.
 
-| Module | Reco. | Calculs | Cas | Banc | Isolement | Reco. ≥ 8 | Cas ou banc ≥ 1 |
-|---|---:|---:|---:|---:|---:|:---:|:---:|
-| M01 | 7 | 4 | 0 | 0 | 0 | **non** | **non** |
-| M02 | 7 | 1 | 0 | 0 | 0 | **non** | **non** |
-| M03 | 3 | 0 | 3 | 0 | 0 | **non** | oui |
-| M04 | 5 | 2 | 2 | 0 | 0 | **non** | oui |
-| M05 | 3 | 2 | 4 | 0 | 0 | **non** | oui |
-| M06 | 12 | 0 | 0 | 1 | 0 | oui | oui |
-| M07 | 9 | 4 | 5 | 3 | 0 | oui | oui |
-| M08 | 12 | 5 | 5 | 5 | 0 | oui | oui |
-| M09 | 0 | 11 | 1 | 0 | 0 | **non** | oui |
-| M10 | 6 | 0 | 2 | 5 | 0 | **non** | oui |
-| M11 | 1 | 4 | 4 | 0 | 8 | **non** | oui |
-| M12 | 5 | 4 | 4 | 0 | 0 | **non** | oui |
+| Module | Reco. | Schéma (générées) | Calculs | Cas | Banc | Isolement | Reco. + schéma ≥ 8 | Cas ou banc ≥ 1 |
+|---|---:|---:|---:|---:|---:|---:|:---:|:---:|
+| M01 | 7 | 4 | 4 | 0 | 0 | 0 | oui | **non** |
+| M02 | 7 | 0 | 1 | 0 | 0 | 0 | **non** | **non** |
+| M03 | 3 | 4 | 0 | 3 | 0 | 0 | **non** | oui |
+| M04 | 5 | 8 | 2 | 2 | 0 | 0 | oui | oui |
+| M05 | 3 | 4 | 2 | 4 | 0 | 0 | **non** | oui |
+| M06 | 12 | 12 | 0 | 0 | 1 | 0 | oui | oui |
+| M07 | 9 | 22 | 4 | 5 | 3 | 0 | oui | oui |
+| M08 | 12 | 22 | 5 | 5 | 5 | 0 | oui | oui |
+| M09 | 0 | 0 | 11 | 1 | 0 | 0 | **non** | oui |
+| M10 | 6 | 10 | 0 | 2 | 5 | 0 | oui | oui |
+| M11 | 1 | 0 | 4 | 4 | 0 | 8 | **non** | oui |
+| M12 | 5 | 0 | 4 | 4 | 0 | 0 | **non** | oui |
 
-**Constat** : avec les seuils demandés, **9 modules sur 12** ne passeraient pas l'audit de la phase 4.
-Il manque **35 questions de reconnaissance** au total
-(M01 : 1, M02 : 1, M03 : 5, M04 : 3, M05 : 5, M09 : 8, M10 : 2, M11 : 7, M12 : 3),
+**Constat** : sans le mode Schéma, 9 modules sur 12 ne passeraient pas l'audit de la phase 4
+(35 questions de reconnaissance manquantes). **Avec ses 86 questions générées, il en reste
+7**, et il manque **21 questions**
+(M02 : 1, M03 : 1, M05 : 1, M09 : 8, M11 : 7, M12 : 3),
 et M01 et M02 n'ont ni cas ni panne de banc.
 Ce n'est pas un défaut du découpage : 70 questions pour 12 modules font environ 6 par module, et la
 reconnaissance (symboles, matériel) se prête mal à certains modules (M09 est un module de calcul).
 
-## 5. Éléments non rattachés et rattachements discutables
+## 6. Éléments non rattachés et rattachements discutables
 
 **Non rattachés : aucun élément noté.** Restent hors modules, parce qu'ils ne sont pas du contenu à maîtriser mais des
 outils qui puisent dans les modules :
@@ -382,22 +470,25 @@ outils qui puisent dans les modules :
 | `cable-pupitre` | M06 | M07 | suivre un conducteur sur le schéma, ou commande |
 | `isolement-moteur-lavage` | M11 | M08 | mesure d'isolement sur un moteur |
 
-## 6. Décisions à prendre avant la phase 3 (ARRÊT)
+## 7. Décisions à prendre avant la phase 3 (ARRÊT)
 
 1. **Le découpage** : 12 modules, leurs titres, leurs objectifs et les rattachements discutables ci-dessus.
-2. **Le seuil « 8 questions de reconnaissance par module »** (phase 4). Trois possibilités :
-   - (a) compter **reconnaissance + calculs** ensemble (au moins 8 éléments notés en questions rapides) : il ne
-     resterait que M03 (3), M04 (7), M05 (5), M10 (6), M11 (5) sous le seuil ;
-   - (b) garder 8 questions de reconnaissance et écrire les 35 qui manquent ;
+2. **Le mode Schéma électrique** : la liste des 24 appareils (à compléter ou réduire selon ce que vous voyez en
+   cours), les 25 nouveaux dessins, les symboles à vérifier, les fonctions « à relire », le symbole du
+   télérupteur et les repères manquants.
+3. **Le seuil « 8 questions de reconnaissance par module »** (phase 4). Trois possibilités :
+   - (a) compter **reconnaissance, schéma et calculs** ensemble (au moins 8 questions rapides) : il ne
+     resterait que M03 (7), M11 (5) sous le seuil ;
+   - (b) compter reconnaissance et schéma seulement, et écrire les 21 questions qui manquent ;
    - (c) baisser provisoirement le seuil.
 
    **Ma recommandation** : (a), et je propose ensuite les éléments manquants module par module, marqués « à relire »
    (exacts au regard de la NF C 15-100 et de la NF C 18-510) et validés par toi avant d'entrer dans l'app. Tant qu'ils ne
    sont pas écrits, l'audit **signale** les modules sous le seuil sans bloquer la mise en ligne. Sinon il bloquerait
    toute mise en ligne, correctifs compris.
-3. **Les modules sans cas ni panne de banc** (M01, M02) : le critère de maîtrise « au moins un cas ou
+4. **Les modules sans cas ni panne de banc** (M01, M02) : le critère de maîtrise « au moins un cas ou
    une panne réussi » ne peut pas s'y appliquer. **Ma recommandation** : ne l'appliquer qu'aux modules qui en ont, et
    proposer plus tard un cas par module manquant (« à relire »).
-4. **Les niveaux I, II et III** : ils restent la difficulté à l'intérieur des modules, et le parcours par niveaux
+5. **Les niveaux I, II et III** : ils restent la difficulté à l'intérieur des modules, et le parcours par niveaux
    (R1, C1, P1…) est remplacé par l'ordre des modules. Le passage aux modules demandera une seconde migration des
    sauvegardes (rien de ce qui est acquis ne sera perdu) : c'est une stratégie que je détaillerai avant de l'appliquer, comme convenu.
