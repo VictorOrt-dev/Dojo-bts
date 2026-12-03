@@ -64,6 +64,12 @@ export function compterStatuts(cles) {
  * dimensions, et un « validé » porte toujours qui (par) et quand (le, « AAAA-MM-JJ »). Renvoie la liste des anomalies.
  * @param {Record<string, any>} elements @param {string[]} cles
  */
+// Un « validé » n'est jamais attribué par une machine : audit, script, outil, IA.
+export const VALIDEURS_INTERDITS = /\b(audit|automatique|auto|script|outil|robot|bot|ia|ai|claude|gpt|chatgpt|llm|ci)\b/i;
+
+/** Clés présentes au registre (insignes calculés sur tout un type de contenu). */
+export const clesStatuts = () => Object.keys(registre ?? {});
+
 export function controlerStatuts(elements, cles) {
   const anomalies = [];
   const connues = new Set(cles);
@@ -75,6 +81,8 @@ export function controlerStatuts(elements, cles) {
       if (!v || !STATUTS[v.statut]) anomalies.push(`${k} : statut ${d} absent ou inconnu`);
       else if (v.statut === 'valide' && !(typeof v.par === 'string' && v.par.trim() && /^\d{4}-\d{2}-\d{2}$/.test(v.le ?? ''))) {
         anomalies.push(`${k} : « validé » (${d}) sans « par » ni « le » : validation non traçable`);
+      } else if (v.statut === 'valide' && VALIDEURS_INTERDITS.test(v.par)) {
+        anomalies.push(`${k} : « validé » (${d}) par « ${v.par} » : seule une personne peut valider, jamais un audit, un script ou une IA`);
       }
     }
   }

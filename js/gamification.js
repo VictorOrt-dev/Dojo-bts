@@ -28,6 +28,17 @@ export function rangPour(n) {
   };
 }
 
+/**
+ * Rang et fiabilité : le rang atteint (modules maîtrisés) et le rang confirmé (modules maîtrisés sur du contenu validé).
+ * Le rang n'est jamais retiré ; il est « provisoire » tant que le rang confirmé est inférieur.
+ * @param {number} maitrises @param {number} confirmes
+ */
+export function rangFiable(maitrises, confirmes) {
+  const rang = rangPour(maitrises);
+  const confirme = rangPour(Math.min(confirmes, maitrises));
+  return { ...rang, provisoire: confirme.index < rang.index, rangConfirme: confirme };
+}
+
 export const FACTEURS = { decouverte: 1.5, revision: 1.5, normal: 1, acquis: 0.5 };
 
 /**

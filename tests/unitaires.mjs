@@ -353,7 +353,9 @@ async function auditIntegrite(t) {
   t.ok(r.anomalies.length === 0, `${r.controles} contrôles : normes datées, calculs, seuils d'isolement, blocs de sécurité, structure` + (r.anomalies.length ? ' — ' + r.anomalies.slice(0, 5).join(' | ') : ''));
   const sources = fs.readdirSync(path.join(RACINE, 'js')).map(f => fs.readFileSync(path.join(RACINE, 'js', f), 'utf8')).join('\n')
     + ['data/reconnaissance.json', 'data/pannes.json', 'data/isolement.json'].map(f => fs.readFileSync(path.join(RACINE, f), 'utf8')).join('\n');
-  t.ok(!/pas encore validé|validé par un formateur|"verifie"/.test(sources), 'plus aucune mention « contenu non validé » ni champ « verifie » dans l\'application');
+  // Modifiée le 03/12/2026 (accord explicite) : la mention « pas encore validé » est désormais exigée (statuts des contenus,
+  // tests/statuts.mjs) ; le contrôle du champ historique « verifie » est conservé.
+  t.ok(!/"verifie"/.test(sources), 'plus aucun champ historique « verifie » dans l\'application (le statut vit dans data/statuts.json)');
 }
 
 // ---------- Guidage dynamique de l'accueil (guidage.js) et fiches mémo (memos.js) ----------

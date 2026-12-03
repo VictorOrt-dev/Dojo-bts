@@ -2,7 +2,7 @@
 // La logique (conditions, séries) est dans badges.js ; ici, le stockage et l'affichage.
 
 import * as stockage from './storage.js';
-import { BADGES, badge, nouveauxBadges, serieEnCours, meilleureSerie } from './badges.js';
+import { BADGES, badge, nouveauxBadges, serieEnCours, meilleureSerie, badgeConfirme } from './badges.js';
 import { esc } from './util.js';
 
 // Retour haptique bref, seulement après un geste de l'utilisateur (les navigateurs refusent sinon).
@@ -15,7 +15,7 @@ function annoncer(b) {
   el.className = 'insigne-obtenu';
   el.setAttribute('role', 'status');
   el.innerHTML = `<span class="insigne-obtenu-icone">${b.icone}</span>
-    <span><span class="insigne-obtenu-surtitre">Insigne obtenu</span><span class="insigne-obtenu-nom">${esc(b.nom)}</span></span>`;
+    <span><span class="insigne-obtenu-surtitre">Insigne obtenu${badgeConfirme(stockage.lire(), b.id) ? '' : ' · provisoire'}</span><span class="insigne-obtenu-nom">${esc(b.nom)}</span></span>`;
   document.body.append(el);
   vibrer([20, 40, 30]);
   setTimeout(() => el.classList.add('sortie'), 3000);
@@ -67,11 +67,12 @@ export function vitrine(etat) {
       ${BADGES.map(b => {
         const date = etat.badges?.[b.id];
         const p = b.progression(etat);
-        return `<li class="insigne ${date ? 'obtenu' : 'verrouille'}" data-badge="${b.id}">
+        const fiable = badgeConfirme(etat, b.id);
+        return `<li class="insigne ${date ? 'obtenu' : 'verrouille'}${date ? (fiable ? ' confirme' : ' provisoire') : ''}" data-badge="${b.id}" data-fiabilite="${date ? (fiable ? 'confirme' : 'provisoire') : ''}">
           <span class="insigne-icone">${b.icone}</span>
           <span class="insigne-nom">${esc(b.nom)}</span>
           <span class="insigne-critere">${esc(b.critere)}</span>
-          <span class="insigne-etat">${date ? `Obtenu le ${esc(DATE.format(date))}` : `Verrouillé · ${Math.min(p.valeur, p.cible)}/${p.cible}`}</span>
+          <span class="insigne-etat">${date ? `Obtenu le ${esc(DATE.format(date))}${fiable ? ' · confirmé' : ' · provisoire'}` : `Verrouillé · ${Math.min(p.valeur, p.cible)}/${p.cible}`}</span>
         </li>`;
       }).join('')}
     </ul>`;

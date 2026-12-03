@@ -6,6 +6,7 @@
 // badges ({ id: date d'obtention }).
 
 import { carte } from './progression.js';
+import { statutDe, clesStatuts } from './statuts.js';
 import { MODULES } from './modules-donnees.js';
 
 // Cas de niveau III à embranchements et scénarios d'isolement (le test U8 vérifie qu'ils suivent les données).
@@ -146,6 +147,31 @@ BADGES.push(
 );
 
 export const badge = id => BADGES.find(b => b.id === id) ?? null;
+
+// ---------- Fiabilité des insignes (lot 1) ----------
+// Un insigne obtenu sur du contenu non validé reste acquis, mais « provisoire ». Il est « confirmé » quand sa condition
+// tient sur du contenu validé (deux dimensions). Les insignes de régularité ne dépendent d'aucun contenu : confirmés.
+const valide = cle => statutDe(cle).valide;
+const tousValides = prefixe => { const k = clesStatuts().filter(x => x.startsWith(prefixe)); return k.length > 0 && k.every(valide); };
+const confirmes = (e, parcours) => carte(e).filter(x => x.confirme && (!parcours || x.module.parcours === parcours)).length;
+const FIABILITE = {
+  'habilite-banc': e => elements(e, 'banc').some(([id, s]) => s.reussites > 0 && valide(`banc:${id}`)),
+  megohmmetre: () => SCENARIOS_ISOLEMENT.every(id => valide(`isolement:${id}`)),
+  'chasseur-pannes': e => elements(e, 'panne').filter(([id, s]) => s.essais > 0 && valide(`panne:${id}`)).length >= 5,
+  'rigueur-normative': () => tousValides('memo:'),
+  'zero-piege': e => CAS_EMBRANCHEMENTS.some(id => valide(`panne:${id}`) && e.stats?.panne?.elements?.[id]?.reussites > 0),
+  regularite: () => true,
+  consignateur: () => CAS_CONSIGNATION.every(id => valide(`panne:${id}`)),
+  'sans-faute': () => tousValides('reco:') && tousValides('calcul:'),
+  'premier-module': e => confirmes(e) >= 1,
+  'socle-complet': e => confirmes(e, 'socle') >= totalParcours('socle'),
+  'habitat-complet': e => confirmes(e, 'habitat') >= totalParcours('habitat'),
+  'industrie-complet': e => confirmes(e, 'industrie') >= totalParcours('industrie'),
+  'objectif-tenu': () => true,
+  'serie-7': () => true
+};
+/** L'insigne est-il confirmé (condition tenue sur du contenu validé) ? */
+export const badgeConfirme = (etat, id) => !!FIABILITE[id]?.(etat);
 
 // Insignes dont la condition est remplie dans l'état donné.
 export function badgesMerites(etat) {

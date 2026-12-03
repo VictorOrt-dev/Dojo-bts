@@ -134,7 +134,7 @@ node tests/lancer.mjs
 ```
 
 On peut lancer une seule suite : `node tests/lancer.mjs unitaires` (quelques secondes, sans navigateur),
-`node tests/lancer.mjs non-regression`, `banc`, `parcours`, `isolement`, `guidage`, `insignes`, `lancement`, `ergonomie` ou `service-worker`. Le code de sortie vaut 0 si tout passe, 1 sinon.
+`node tests/lancer.mjs non-regression`, `banc`, `parcours`, `isolement`, `guidage`, `insignes`, `lancement`, `ergonomie`, `statuts`, `fiabilite` ou `service-worker`. Le code de sortie vaut 0 si tout passe, 1 sinon.
 
 | Fichier | Contenu |
 |---|---|
@@ -151,6 +151,8 @@ On peut lancer une seule suite : `node tests/lancer.mjs unitaires` (quelques sec
 | `tests/reprise.mjs` | **W** : séance quittée puis reprise (carte de l'accueil, bandeau), rien de compté pour le non-joué, calculs repris avec les mêmes valeurs, examen repris avec le chrono en pause (écran quitté, appli en arrière-plan), 13 questions non traitées hors révision, « Tout effacer » |
 | `tests/sas.mjs` | **V** : sans profil, 7 entrées verrouillées (sas plein écran, aucun écran rendu, en-tête / écran / onglets inertes), seulement 3 choix ≥ 44 px, Échap et onglets sans effet ; au toucher, profil enregistré tout de suite, repli, page demandée ouverte aux couleurs du profil, pastille ; rechargement sans sas ; « Tout effacer » le fait revenir ; avec profil, jamais de sas |
 | `tests/socle.mjs` | **O** : premier lancement en deux grands choix, socle joué au doigt (4 manipulations, valeurs affichées), mini-quiz (erreur sans pénalité, révision, score), accueil puis examen calibré, carte « socle » si quitté en route, Confirmé / Pro direct, retour du choix après « Tout effacer », « Entre les deux » |
+| `tests/statuts.mjs` | **X1** : registre des statuts (242 contenus, deux dimensions, aucun « Validé » sans nom ni date), statut global, contrôle de l'audit. **X2** : statut visible dans les exercices, corrections, révision, examen, fiches, banc, catalogue |
+| `tests/fiabilite.mjs` | **F1** : maîtrise « provisoire » / « confirmée » (critères inchangés), rangs et insignes provisoires, l'audit n'attribue jamais « Validé », validation humaine traçable seulement, insignes Habitat, Industrie et Semaine de chantier. **F2** : affichage des deux états et évolution « À vérifier » → « Validé » sans perte de récompense. **F3** : passage de rang, 23 XP d'une notion découverte, « Niveau validé », les 7 modes de l'accueil, sigles en clair et lexique de l'accueil débutant, repères de série |
 | `tests/banc.mjs` | **I** : les pannes des 3 circuits du banc résolues au doigt dans l'interface : mesures, alertes de sécurité, pièce inutile, réarmement, rapport (avec risque et norme) ; chaque panne résolue en suivant seulement les indices, lectures en clair |
 
 **Intégration continue.** GitHub relance toute la suite à chaque push sur `main` (Ubuntu 24.04, Node 22, Playwright 1.63.0 figés dans

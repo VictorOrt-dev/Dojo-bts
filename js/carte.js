@@ -3,7 +3,7 @@
 
 import * as stockage from './storage.js';
 import { PARCOURS } from './modules-donnees.js';
-import { carte, etatModule, moduleParId, lienSeance, texteManque, parcoursSuivis, resumeParcours, ordreDecouverte } from './progression.js';
+import { carte, etatModule, moduleParId, lienSeance, texteManque, parcoursSuivis, resumeParcours, ordreDecouverte, libelleMaitrise } from './progression.js';
 import { assurerMigration } from './contenu.js';
 import { frontispice } from './mise-en-page.js';
 import { esc } from './util.js';
@@ -44,13 +44,15 @@ const nomParcours = id => PARCOURS.find(p => p.id === id)?.nom ?? id;
 // Une ligne de la carte : un module, son état, ses étoiles, sa progression.
 export function noeudModule(e, { compact = false } = {}) {
   const s = STATUTS[e.statut];
+  const fiabilite = e.maitrise ? (e.confirme ? ' confirme' : ' provisoire') : '';
+  const libelle = e.statut === 'maitrise' ? libelleMaitrise(e) : s.libelle;
   const part = e.total ? e.vus / e.total : e.pratiqueReussie ? 1 : 0;
   const prerequis = e.statut === 'verrouille' ? `<span class="noeud-prerequis">Après ${e.module.prerequis.map(esc).join(', ')}</span>` : '';
   return `
-    <a class="noeud noeud-${e.statut}${compact ? ' compact' : ''}" href="#/entrainement/module?m=${e.module.id}" data-module="${e.module.id}">
+    <a class="noeud noeud-${e.statut}${fiabilite}${compact ? ' compact' : ''}" href="#/entrainement/module?m=${e.module.id}" data-module="${e.module.id}">
       <span class="noeud-pastille" aria-hidden="true">${icone(s.icone)}</span>
       <span class="noeud-corps">
-        <span class="noeud-tete"><span class="noeud-id mono">${esc(e.module.id)}</span><span class="noeud-statut">${esc(s.libelle)}</span></span>
+        <span class="noeud-tete"><span class="noeud-id mono">${esc(e.module.id)}</span><span class="noeud-statut">${esc(libelle)}</span></span>
         <span class="noeud-titre">${esc(e.module.titre)}</span>
         ${compact ? '' : `<span class="noeud-jauge" aria-hidden="true"><span style="--part: ${part.toFixed(3)}"></span></span>`}
         ${prerequis}
@@ -121,7 +123,8 @@ export async function renderModule({ vue, definirTitre, params }) {
     <header class="module-tete module-${m.parcours}">
       <p class="surtitre">${esc(nomParcours(m.parcours))} · module ${esc(m.id)}</p>
       <h2 class="module-titre">${esc(m.titre)}</h2>
-      <p class="module-etat"><span class="chip chip-${e.statut}">${icone(s.icone)} ${esc(s.libelle)}</span> ${etoiles(e.etoiles)}</p>
+      <p class="module-etat${e.maitrise ? (e.confirme ? ' confirme' : ' provisoire') : ''}"><span class="chip chip-${e.statut}" data-maitrise="${e.maitrise ? (e.confirme ? 'confirme' : 'provisoire') : ''}">${icone(s.icone)} ${esc(e.statut === 'maitrise' ? libelleMaitrise(e) : s.libelle)}</span> ${etoiles(e.etoiles)}</p>
+      ${e.maitrise ? `<p class="note-maitrise">${e.confirme ? 'Maîtrise confirmée : tout le contenu du module est validé, sur le plan pédagogique comme sur le plan technique et normatif.' : `Maîtrise provisoire : ${e.aValider} contenu${e.aValider > 1 ? 's' : ''} du module ${e.aValider > 1 ? 'restent' : 'reste'} à valider (pédagogie, technique et normes). Elle deviendra confirmée après validation par un formateur.`}</p>` : ''}
       ${e.statut === 'verrouille' ? `<p class="conseil">Conseillé après ${m.prerequis.map(p => `<a href="#/entrainement/module?m=${p}">${p} · ${esc(moduleParId(p).titre)}</a>`).join(', ')}. Tu peux commencer quand même.</p>` : ''}
     </header>
 

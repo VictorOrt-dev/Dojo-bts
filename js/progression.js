@@ -11,13 +11,15 @@
 import { MODULES } from './modules-donnees.js';
 import { SEUILS } from './seuils.js';
 import { seancesEspacees, etatNiveau, etatCas, etatBanc } from './validation.js';
+import { statutDe } from './statuts.js';
 
 /** @typedef {typeof MODULES[number]} Module */
 /** @typedef {'verrouille' | 'ouvert' | 'en-cours' | 'maitrise' | 'a-revoir'} Statut */
 /**
  * @typedef {{ module: Module, vus: number, total: number, seancesReussies: number, seancesRequises: number,
  *   pratiqueRequise: boolean, pratiqueReussie: boolean, maitrise: boolean, maitriseLe: number | null, ancien: boolean,
- *   aRevoir: boolean, etoiles: number, ouvert: boolean, statut: Statut, prochaineLe: number | null }} EtatModule
+ *   aRevoir: boolean, etoiles: number, ouvert: boolean, statut: Statut, prochaineLe: number | null,
+ *   confirme: boolean, aValider: number }} EtatModule
  */
 
 const H = 3_600_000;
@@ -35,6 +37,18 @@ export const moduleDe = (mode, id) => INDEX.get(`${mode}:${id}`) ?? null;
 const element = (etat, mode, id) => etat.stats?.[mode]?.elements?.[id];
 const vu = (etat, mode, id) => element(etat, mode, id)?.essais > 0;
 const reussi = (etat, mode, id) => element(etat, mode, id)?.reussites > 0;
+
+/** Clés de statut de tout le contenu d'un module : ses objectifs (module:S01) et chacun de ses éléments. */
+export const contenusModule = m => [`module:${m.id}`, ...MODES_MODULE.flatMap(mode => m[mode].map(id => `${mode}:${id}`))];
+
+/** « Maîtrisé · confirmé » ou « Maîtrisé · provisoire » (null si le module n'est pas maîtrisé). @param {EtatModule} e */
+export const libelleMaitrise = e => (!e.maitrise ? null : e.confirme ? 'Maîtrisé · confirmé' : 'Maîtrisé · provisoire');
+
+/** Modules maîtrisés et confirmés, pour les rangs et les insignes. */
+export function comptesMaitrise(etat) {
+  const etats = carte(etat);
+  return { maitrises: etats.filter(e => e.maitrise).length, confirmes: etats.filter(e => e.confirme).length };
+}
 
 /** Questions rapides d'un module (ce qui est tiré dans ses séances). */
 export const questionsRapides = m => RAPIDES.flatMap(mode => m[mode].map(id => ({ mode, id })));
@@ -63,11 +77,15 @@ export function etatModule(etat, m) {
   const aRevoir = maitrise && erreursApres >= S.erreursARevoir;
   const commence = vus > 0 || PRATIQUE.some(mode => m[mode].some(id => vu(etat, mode, id))) || (suivi.seances?.length ?? 0) > 0;
   const etoiles = maitrise ? 3 : vus === rapides.length && rapides.length > 0 && comptees.length >= 1 ? 2 : commence ? 1 : 0;
+  // Fiabilité (lot 1) : les critères ci-dessus décident de la maîtrise ; elle n'est « confirmée » que si tout le contenu
+  // du module (objectifs compris) est validé sur les deux dimensions, pédagogique et technique (data/statuts.json).
+  const aValider = contenusModule(m).filter(k => !statutDe(k).valide).length;
   return {
     module: m, vus, total: rapides.length, seancesReussies: Math.min(comptees.length, S.seances), seancesRequises: S.seances,
     pratiqueRequise, pratiqueReussie, maitrise, maitriseLe, ancien: ancien && !nouveau, aRevoir, etoiles,
     ouvert: true, statut: /** @type {Statut} */ (aRevoir ? 'a-revoir' : maitrise ? 'maitrise' : commence ? 'en-cours' : 'ouvert'),
-    prochaineLe: comptees.length && comptees.length < S.seances ? comptees.at(-1) + S.ecartHeures * H : null
+    prochaineLe: comptees.length && comptees.length < S.seances ? comptees.at(-1) + S.ecartHeures * H : null,
+    confirme: maitrise && aValider === 0, aValider
   };
 }
 
@@ -159,7 +177,7 @@ export function resumeParcours(etat) {
   const etats = carte(etat);
   return ['socle', 'habitat', 'industrie'].map(p => {
     const l = etats.filter(e => e.module.parcours === p);
-    return { parcours: p, maitrises: l.filter(e => e.maitrise).length, total: l.length, etoiles: l.reduce((t, e) => t + e.etoiles, 0) };
+    return { parcours: p, maitrises: l.filter(e => e.maitrise).length, confirmes: l.filter(e => e.confirme).length, total: l.length, etoiles: l.reduce((t, e) => t + e.etoiles, 0) };
   });
 }
 

@@ -1713,3 +1713,19 @@ nav.modes[aria-label="Modes d'entraînement"] .mode-titre { font-size: 18px; }
 .statut-texte[data-statut="a-verifier"] { color: var(--texte-2); }
 .statuts-module { margin: 6px 0 0; font-size: 13px; color: var(--texte-2); }
 .memo-corps .badge-statut { margin-top: 4px; }
+
+/* Fiabilité (lot 1) : une maîtrise, un rang ou un insigne obtenu sur du contenu non validé est « provisoire ». */
+.noeud.provisoire .etoiles svg.pleine, .module-etat.provisoire .etoiles svg.pleine { fill: none; stroke: var(--or); stroke-width: 2; }
+.noeud.provisoire .noeud-pastille { background: color-mix(in srgb, var(--juste) 30%, var(--surface)); color: var(--juste); }
+.noeud.provisoire .noeud-statut { color: var(--attention); }
+.module-etat.provisoire .chip-maitrise { background: color-mix(in srgb, var(--attention) 18%, transparent); color: var(--attention); }
+.note-maitrise { margin: 8px 0 0; font-size: 13.5px; line-height: 1.45; color: var(--texte-2); }
+.qualif { display: inline-flex; align-items: center; height: 22px; margin-left: 6px; padding: 0 8px; border-radius: 999px; font: 700 12px/1 var(--mono); vertical-align: middle; letter-spacing: .02em; }
+.qualif-provisoire { background: color-mix(in srgb, var(--attention) 18%, transparent); color: var(--attention); }
+.qualif-confirme { background: color-mix(in srgb, var(--juste) 18%, transparent); color: var(--juste); }
+.qualif-maitrise { margin: 8px 0 0; font: 700 13px/1.35 var(--texte); }
+.qualif-maitrise.provisoire { color: var(--attention); }
+.qualif-maitrise.confirme { color: var(--juste); }
+.vitrine .insigne.provisoire .insigne-icone, .vitrine .insigne.provisoire svg { opacity: .8; }
+.vitrine .insigne.provisoire .insigne-etat { color: var(--attention); }
+.tuile-serie .serie-marques { display: flex; margin-top: 4px; }

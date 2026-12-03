@@ -2,9 +2,9 @@
 // + éléments partagés par les modes d'entraînement.
 
 import { BAREME, lireXP, statsMode, noterSeanceModule, gagnerXP } from './xp.js';
-import { lienSeance as lienSeanceModule, texteManque as texteManqueModule, prochaineSeance as prochaineModule, carte as carteModules, resumeParcours } from './progression.js';
+import { lienSeance as lienSeanceModule, texteManque as texteManqueModule, prochaineSeance as prochaineModule, carte as carteModules, resumeParcours, comptesMaitrise } from './progression.js';
 import { bornier, salutation } from './atelier.js';
-import { rangPour, objectifDuJour, jokerDisponible, joursDeSerie, BONUS_MODULE, FACTEURS, RANGS } from './gamification.js';
+import { rangPour, rangFiable, objectifDuJour, jokerDisponible, joursDeSerie, BONUS_MODULE, FACTEURS, RANGS } from './gamification.js';
 import { serieEnCours } from './badges.js';
 import { assurerMigration } from './contenu.js';
 import { anneau, etoiles, icone, STATUTS } from './carte.js';
@@ -22,6 +22,7 @@ import { verifierBadges, vibrer } from './insignes.js';
 import { chargerPannes } from './panne.js';
 import { bandeauSauvegarde, brancherBandeau } from './rappel-sauvegarde.js';
 import { cartesReprise } from './reprise.js';
+import { BLOCS } from './blocs.js';
 
 export const TAILLE_SESSION = 10;
 export const SEANCE_MIN_BONUS = 5; // bonus « sans faute » : seulement pour une séance d'au moins 5 questions
@@ -29,16 +30,16 @@ export { deuxChiffres };
 
 // Carte du rang : gagné en maîtrisant des modules (gamification.js), l'XP en complément.
 export function carteNiveau(etat = stockage.lire()) {
-  const n = carteModules(etat).filter(e => e.maitrise).length;
-  const r = rangPour(n);
+  const { maitrises: n, confirmes } = comptesMaitrise(etat);
+  const r = rangFiable(n, confirmes);
   const sessions = ['reco', 'calcul', 'panne', 'banc', 'isolement', 'examen', 'schema'].reduce((total, mode) => total + statsMode(mode).sessions, 0);
   return `
-    <section class="carte-rang" aria-label="Ton rang">
+    <section class="carte-rang${r.provisoire ? ' provisoire' : ''}" aria-label="Ton rang">
       ${anneau(r.progression, `<b>${r.index + 1}</b><small>/${r.total}</small>`, 64)}
       <div class="rang-corps">
         <p class="rang-surtitre">Rang ${r.index + 1} sur ${r.total}</p>
-        <p class="rang-nom">${esc(r.nom)}</p>
-        <p class="rang-detail">${r.suivant ? `${r.reste} module${r.reste > 1 ? 's' : ''} à maîtriser pour « ${esc(r.suivant.nom)} »` : 'Tous les modules sont maîtrisés.'}</p>
+        <p class="rang-nom">${esc(r.nom)}${r.provisoire ? ' <span class="qualif qualif-provisoire" data-fiabilite="provisoire">provisoire</span>' : n ? ' <span class="qualif qualif-confirme" data-fiabilite="confirme">confirmé</span>' : ''}</p>
+        <p class="rang-detail">${r.suivant ? `${r.reste} module${r.reste > 1 ? 's' : ''} à maîtriser pour « ${esc(r.suivant.nom)} »` : 'Tous les modules sont maîtrisés.'}${r.provisoire ? `${r.suivant ? '.' : ''} Rang confirmé : « ${esc(r.rangConfirme.nom)} » (contenu validé par un formateur).` : ''}</p>
       </div>
       <dl class="rang-chiffres"><div><dt>XP</dt><dd class="mono" data-compteur="${lireXP()}">${lireXP()}</dd></div><div><dt>Modules</dt><dd class="mono">${n}</dd></div><div><dt>Séances</dt><dd class="mono">${sessions}</dd></div></dl>
     </section>`;
@@ -123,7 +124,7 @@ function tableauDuJour(etat) {
       </div>
       <div class="tuile tuile-serie${serie ? ' active' : ''}">
         <span class="tuile-flamme" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3c1 4 5 5.5 5 10a5 5 0 0 1-10 0c0-2.4 1.3-3.6 2.3-4.6.3 1.4 1.1 2.3 2.2 2.6C10.6 8.6 11 5.5 12 3z"/></svg></span>
-        <span><span class="tuile-titre">Série : ${serie} jour${serie > 1 ? 's' : ''}</span><span class="tuile-detail">${joker ? 'Joker de la semaine disponible' : 'Joker utilisé cette semaine'}</span></span>
+        <span><span class="tuile-titre">Série : ${serie} jour${serie > 1 ? 's' : ''}</span>${serie ? `<span class="serie-marques" aria-hidden="true">${'<span></span>'.repeat(Math.min(serie, 7))}</span>` : ''}<span class="tuile-detail">${joker ? 'Joker de la semaine disponible' : 'Joker utilisé cette semaine'}</span></span>
       </div>
     </section>`;
 }
@@ -184,6 +185,15 @@ export async function renderEntrainement({ vue, definirTitre }) {
         ${carteNiveau(etat)}
       </div>
     </div>
+
+    ${etat.profil === 'debutant' ? `<section class="blocs-parcours" aria-label="Le parcours en 3 blocs">
+      <h3 class="blocs-titre">Le parcours en 3 blocs</h3>
+      ${BLOCS.map((b, i) => `
+        <nav class="bloc" aria-label="${esc(b.titre)}" data-bloc="${b.id}">
+          <p class="bloc-entete"><span class="bloc-num">${i + 1}</span><span><strong>${esc(b.titre)}</strong><span class="bloc-desc">${esc(b.desc)}</span></span></p>
+          <div class="bloc-liens">${b.liens.map(l => `<a href="${l.href}">${esc(l.libelle)}</a>`).join('')}</div>
+        </nav>`).join('')}
+    </section>` : ''}
 
     <h3 class="section-courte espace">Entraînement libre</h3>
     <nav class="modes pousse-bas" aria-label="Modes d'entraînement">
@@ -277,17 +287,21 @@ export function bilanModule({ vue, mod, mode, score, total, xp, rappels, rejouer
   afficherBilan(vue, { score, total, xpGagne: xp, onRejouer: rejouer, suite, valide: nouveau, rappels, tampon: 'Module maîtrisé',
     progression: r && !r.apres.maitrise ? texteManqueModule(r.apres) : null, progressionLibelle: `Pour maîtriser ${mod.id}`, rejouerLibelle: 'Refaire une séance de ce module' });
   vue.querySelector('.bilan')?.insertAdjacentHTML('afterbegin', `<p class="bilan-module"><span class="pastille-module">Module ${esc(mod.id)}</span> ${esc(mod.titre)}</p>`);
+  if (nouveau) vue.querySelector('.tampon-valide')?.insertAdjacentHTML('afterend', r.apres.confirme
+    ? '<p class="qualif-maitrise confirme" data-maitrise="confirme">Confirmé : tout le contenu du module est validé.</p>'
+    : `<p class="qualif-maitrise provisoire" data-maitrise="provisoire">Provisoire : ${r.apres.aValider} contenu${r.apres.aValider > 1 ? 's' : ''} du module à valider par un formateur.</p>`);
   if (nouveau) {
     // Module maîtrisé : bonus d'XP, et rang supérieur si ce module fait franchir un palier.
     gagnerXP(BONUS_MODULE);
     const n = carteModules(stockage.lire()).filter(e => e.maitrise).length;
     const rang = rangPour(n);
     const monte = rangPour(n - 1).index < rang.index;
+    const fiabilite = r.apres.confirme ? 'confirmé' : 'provisoire';
     setTimeout(() => celebrer({
       cle: `module-${mod.id}`,
-      surtitre: monte ? 'Nouveau rang' : 'Module maîtrisé',
+      surtitre: `${monte ? 'Nouveau rang' : 'Module maîtrisé'} · ${fiabilite}`,
       titre: monte ? rang.nom : `${mod.id} · ${mod.titre}`,
-      texte: monte ? `Module ${mod.id} maîtrisé : tu passes « ${rang.nom} ». +${BONUS_MODULE} XP.` : `Tout vu, deux séances réussies à 24 h d'écart${r.apres.pratiqueRequise ? ', une mise en pratique' : ''}. +${BONUS_MODULE} XP.`,
+      texte: monte ? `Module ${mod.id} maîtrisé : tu passes « ${rang.nom} ». +${BONUS_MODULE} XP.${r.apres.confirme ? '' : ' Provisoire : le contenu du module n\'est pas encore validé par un formateur.'}` : `Tout vu, deux séances réussies à 24 h d'écart${r.apres.pratiqueRequise ? ', une mise en pratique' : ''}. +${BONUS_MODULE} XP.${r.apres.confirme ? '' : ' Provisoire : le contenu du module n\'est pas encore validé par un formateur.'}`,
       visuel: `<span class="celebration-etoiles">${etoiles(3)}</span>`,
       action: { href: '#/entrainement/carte', libelle: 'Voir la carte' }
     }), 450);
