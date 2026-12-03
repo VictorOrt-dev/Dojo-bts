@@ -111,7 +111,6 @@ export function bilanExamen(reponses) {
 }
 
 export const minutes = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
-const nb = v => v.toLocaleString('fr-FR', { maximumFractionDigits: 1 });
 
 // ---------- Écran ----------
 

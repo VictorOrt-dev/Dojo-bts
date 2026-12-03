@@ -44,7 +44,14 @@ jobs:
         with:
           node-version: 22
 
-      # L'app n'a pas de package.json (pas de npm) : Playwright est installé pour les tests uniquement.
+      # Outils de développement (linter, vérification de types) : package.json. L'app elle-même n'a aucune dépendance.
+      - name: Installer les outils (ESLint, TypeScript)
+        run: npm ci --no-audit --no-fund
+
+      - name: Linter et vérification de types
+        run: npm run lint && npm run types
+
+      # Playwright est installé pour les tests uniquement (version figée, hors package.json).
       - name: Installer Playwright ${{ env.PLAYWRIGHT_VERSION }}
         run: npm install --no-save --no-package-lock --no-audit --no-fund playwright@${{ env.PLAYWRIGHT_VERSION }}
 

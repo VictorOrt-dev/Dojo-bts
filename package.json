@@ -1,0 +1,20 @@
+{
+  "name": "elec-learning",
+  "private": true,
+  "type": "module",
+  "description": "Simulateur de terrain de l'électricien (PWA sans étape de build).",
+  "scripts": {
+    "lint": "eslint .",
+    "types": "tsc -p jsconfig.json",
+    "test": "node tests/lancer.mjs",
+    "audit": "node outils/audit.mjs",
+    "verifier": "npm run lint && npm run types && npm run audit && npm test",
+    "serveur": "node outils/serveur.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.1",
+    "eslint": "^9.39.1",
+    "globals": "^16.5.0",
+    "typescript": "^5.9.3"
+  }
+}

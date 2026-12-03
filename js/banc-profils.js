@@ -172,7 +172,7 @@ export const PROFILS = {
         Object.assign(etat, { km1: false, km2: false, km3: false, tempo: false, moteur: 'arrêté', ...extra });
         return { courants, texte };
       };
-      let s = { ...etat, marche: true, km1: false, km2: false, km3: false, tempo: false };
+      const s = { ...etat, marche: true, km1: false, km2: false, km3: false, tempo: false };
       if (etat.relais || !sous('x3', s)) return arret('Rien ne se passe : KM1 ne colle pas.');
       s.km1 = true;
       s.km3 = sous('y2', s);

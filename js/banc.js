@@ -6,7 +6,7 @@
 import { tension, resistance } from './circuit.js';
 import { gagnerXP, noterReponse, noterSession } from './xp.js';
 import { annoncerMontee } from './entrainement.js';
-import { frontispice, typo as typoBase } from './mise-en-page.js';
+import { typo as typoBase } from './mise-en-page.js';
 import { parmi } from './hasard.js';
 import { pannesCandidates, progressionNiveau } from './parcours.js';
 import { CIRCUITS, PROFILS } from './banc-profils.js';
@@ -316,7 +316,6 @@ function demarrer(vue, banc, panne, { tuto = false, libre = false, retour = null
       const zones = [...new Set(noeuds.map(n => n.zone))];
       return zones.map(z => `<optgroup label="${esc(z)}">${noeuds.filter(n => n.zone === z).map(n => `<option value="${n.id}"${n.id === sel ? ' selected' : ''}>${esc(n.label)}</option>`).join('')}</optgroup>`).join('');
     };
-    const pastille = (libelle, valeur, etatPastille) => `<li class="pastille ${etatPastille}"><span>${libelle}</span><b>${valeur}</b></li>`;
     const dernier = etat.dernier && etat.dernier.texte
       ? `<div class="${etat.dernier.type === 'danger' ? 'alerte-securite' : etat.dernier.type === 'ok' ? 'lecon' : etat.dernier.type === 'indice' ? 'lecon indice' : etat.dernier.type === 'alerte' ? 'diagnostic' : 'bon-intervention resultat-action'}">${etat.dernier.titre ? `<p class="lecon-titre">${etat.dernier.type === 'danger' ? 'Danger : ' : ''}${esc(etat.dernier.titre)}</p>` : ''}<p>${esc(typo(etat.dernier.texte))}</p></div>`
       : '';

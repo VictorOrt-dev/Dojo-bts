@@ -152,7 +152,7 @@ export async function importer(fichier) {
   if (donnees.version > VERSION) {
     throw new Error("Cette sauvegarde vient d'une version plus récente de l'app.");
   }
-  const { app, exporteLe, ...contenu } = donnees;
+  const { app: _app, exporteLe: _exporteLe, ...contenu } = donnees;
   const { etat: propre, anomalies } = migrer(contenu);
   if (anomalies.length) {
     const autres = anomalies.length > 1 ? ` (et ${anomalies.length - 1} autre${anomalies.length > 2 ? 's' : ''} anomalie${anomalies.length > 2 ? 's' : ''})` : '';

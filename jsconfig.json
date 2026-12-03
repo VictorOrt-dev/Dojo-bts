@@ -1,0 +1,21 @@
+{
+  // Vérification de types sans réécriture (npm run types) : les modules de logique pure (règles, progression,
+  // solveur du banc, sauvegarde), annotés en JSDoc. L'interface reste en JS natif, contrôlée par le linter et les tests.
+  "compilerOptions": {
+    "checkJs": true,
+    "allowJs": true,
+    "noEmit": true,
+    "strict": false,
+    "noImplicitAny": false,
+    "strictNullChecks": false,
+    "target": "ES2022",
+    "module": "ES2022",
+    "moduleResolution": "bundler",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "skipLibCheck": true
+  },
+  "files": [
+    "js/seuils.js", "js/catalogue.js", "js/validation.js", "js/leitner.js", "js/circuit.js",
+    "js/sauvegarde.js", "js/badges.js", "js/hasard.js"
+  ]
+}

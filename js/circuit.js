@@ -48,6 +48,7 @@ function voisinage(noeuds, elements) {
 }
 
 // Composante connexe d'un nœud, sans traverser les nœuds « bloquants ».
+/** @param {(n: string) => boolean} [bloque] */
 function composante(depart, voisins, bloque = () => false) {
   const vus = new Set([depart]);
   const pile = [depart];

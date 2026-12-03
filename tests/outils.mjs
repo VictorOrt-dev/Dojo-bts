@@ -52,7 +52,7 @@ export function demarrerServeur(racine = RACINE, options = {}) {
       if (reglages.delai) setTimeout(repondre, reglages.delai); else repondre();
     });
   });
-  return new Promise(resolve => serveur.listen(0, '127.0.0.1', () => resolve({
+  return new Promise(resolve => serveur.listen(reglages.port ?? 0, '127.0.0.1', () => resolve({
     url: `http://127.0.0.1:${serveur.address().port}/`,
     regler: r => Object.assign(reglages, r),
     // closeAllConnections : une requête retardée ne doit pas bloquer l'arrêt du serveur.

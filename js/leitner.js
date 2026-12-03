@@ -50,7 +50,8 @@ export const derniereReponse = r => r.revoir - INTERVALLES_JOURS[r.boite - 1] * 
 
 // Ids à glisser dans une séance ordinaire du mode : arrivés à échéance, assez anciens, admis par la séance (niveau,
 // domaine). Les plus en retard d'abord.
-export function rappelsPourSeance(etat, mode, { maintenant = Date.now(), max = RAPPELS_MAX, admis = () => true } = {}) {
+/** @param {any} etat @param {string} mode @param {{ maintenant?: number, max?: number, admis?: (id: string) => boolean }} [options] */
+export function rappelsPourSeance(etat, mode, { maintenant = Date.now(), max = RAPPELS_MAX, admis = (_id) => true } = {}) {
   return aReviser(etat, mode, maintenant)
     .filter(r => maintenant - derniereReponse(r) >= DELAI_RAPPEL_JOURS * JOUR && admis(r.id))
     .slice(0, max)

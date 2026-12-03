@@ -7,7 +7,6 @@
 // `ipRequis` : la conclusion n'est validée qu'avec un essai de 10 minutes sur une paire clé.
 // La fonction lecture() est pure : tests/unitaires.mjs la vérifie sans navigateur.
 
-import * as stockage from './storage.js';
 import { gagnerXP, noterReponse, noterSession, statsMode } from './xp.js';
 import { annoncerMontee } from './entrainement.js';
 import { frontispice, typo } from './mise-en-page.js';

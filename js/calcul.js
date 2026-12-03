@@ -1471,7 +1471,7 @@ export function renderCalcul({ vue, definirTitre, auNettoyage, params }) {
   const libelle = revision ? 'Révision · calculs' : `Calculs · niveau ${difficulte(niveau).romain}${dom ? ` · ${domaine(dom).nom.toLowerCase()}` : ''}`;
   const sauverSerie = () => reprise.enregistrer('calcul', {
     cle: cleSerie, href: lien, libelle, total: session.exercices.length,
-    exercices: session.exercices.map(({ generateur, termine, ...reste }) => ({ gid: generateur.id, ...reste })),
+    exercices: session.exercices.map(({ generateur, termine: _termine, ...reste }) => ({ gid: generateur.id, ...reste })),
     resultats: session.resultats, score: session.score, xp: session.xp, rappelsReussis: session.rappelsReussis ?? 0, rappels
   });
   const reprendre = s => {

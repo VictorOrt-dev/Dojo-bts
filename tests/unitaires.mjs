@@ -387,7 +387,7 @@ function guidageEtMemos(t) {
     reco: lire('data/reconnaissance.json').map(q => q.id),
     panne: lire('data/pannes.json').map(c => c.id),
     isolement: lire('data/isolement.json').map(x => x.id),
-    calcul: [...fs.readFileSync(path.join(RACINE, 'js/calcul.js'), 'utf8').matchAll(/\n    id: '([^']+)'/g)].map(m => m[1])
+    calcul: [...fs.readFileSync(path.join(RACINE, 'js/calcul.js'), 'utf8').matchAll(/\n {4}id: '([^']+)'/g)].map(m => m[1])
   };
   const sansMemo = Object.entries(contenu).flatMap(([mode, ids]) => ids.filter(id => !memoPour(memos, mode, id)).map(id => `${mode}:${id}`));
   const doublons = Object.entries(contenu).flatMap(([mode, ids]) => ids.filter(id => memos.filter(m => m.cibles?.[mode]?.includes(id)).length > 1));

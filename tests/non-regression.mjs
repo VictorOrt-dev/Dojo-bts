@@ -164,7 +164,7 @@ export default async function ({ t, url: U, navigateur }) {
   t.ok(await p.locator('.modes .mode').count() === 3, 'écran de choix : 3 niveaux proposés');
   await p.click('a[href="#/entrainement/reco?n=1"]');
   t.ok((await p.textContent('.niveau-seance')).includes('Fondations'), 'le niveau de la séance est affiché');
-  await jouer(false, async q => {
+  await jouer(false, async _q => {
     t.ok(await p.isVisible('.diagnostic') && (await p.textContent('.diagnostic')).includes('Pourquoi pas'), 'erreur : « pourquoi pas » la réponse choisie');
     const mots = (await p.textContent('.essentiel')).trim().split(/\s+/).length;
     t.ok(await p.isVisible('.essentiel .risque') && !(await p.isVisible('.lecon')) && mots <= 70, `erreur : l'essentiel d'emblée (${mots} mots : réponse, pourquoi, risque), l'explication repliée`);
@@ -357,7 +357,7 @@ export default async function ({ t, url: U, navigateur }) {
   t.ok(await p2.evaluate(() => JSON.parse(localStorage.getItem('elec-learning:v1')).xp) === 1234, 'une sauvegarde exportée avec l\'ancien nom s\'importe');
 
   t.section('G. Hors connexion');
-  const listeSw = [...fs.readFileSync(path.join(RACINE, 'sw.js'), 'utf8').matchAll(/^  '([^']+)',?$/gm)].map(m => m[1]);
+  const listeSw = [...fs.readFileSync(path.join(RACINE, 'sw.js'), 'utf8').matchAll(/^ {2}'([^']+)',?$/gm)].map(m => m[1]);
   const fichiersRepo = fichiersDeLApp();
   const manquants = fichiersRepo.filter(f => !listeSw.includes(f)), enTrop = listeSw.filter(f => f !== './' && !fichiersRepo.includes(f));
   t.ok(!manquants.length && !enTrop.length, `sw.js liste exactement les ${fichiersRepo.length} fichiers de l'app` + (manquants.length ? ' — manquants : ' + manquants : '') + (enTrop.length ? ' — inexistants : ' + enTrop : ''));

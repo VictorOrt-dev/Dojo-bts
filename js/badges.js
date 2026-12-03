@@ -16,7 +16,7 @@ const JOURS_GARDES = 400;
 const deux = n => String(n).padStart(2, '0');
 export const jourLocal = (d = new Date()) => `${d.getFullYear()}-${deux(d.getMonth() + 1)}-${deux(d.getDate())}`;
 const versDate = j => { const [a, m, d] = j.split('-').map(Number); return new Date(a, m - 1, d); };
-const ecartJours = (a, b) => Math.round((versDate(b) - versDate(a)) / 86_400_000);   // b − a, en jours
+const ecartJours = (a, b) => Math.round((versDate(b).getTime() - versDate(a).getTime()) / 86_400_000);   // b − a, en jours
 
 // Une vraie date du calendrier (« 2026-13-45 » ou « 2026-02-30 » refusées).
 export function dateValide(j) {

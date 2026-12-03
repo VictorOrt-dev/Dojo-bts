@@ -47,7 +47,7 @@ export default async function ({ t, url: U, navigateur }) {
   // Progression : un niveau validé (tout vu + 2 séances réussies espacées de 24 h) fait avancer le parcours.
   // Une question jamais vue et une séance réussie il y a 30 h : il manque la question et une séance.
   const jamaisVue = r1.at(-1);
-  await p.evaluate(({ ids, J }) => {
+  await p.evaluate(({ ids }) => {
     const e = JSON.parse(localStorage.getItem('elec-learning:v1'));
     e.stats.reco = { sessions: 1, meilleurScore: 9, derniereSession: Date.now() - 30 * 3_600_000, niveaux: { 1: 9 },
       seances: [{ n: 1, t: Date.now() - 30 * 3_600_000, score: 9, total: 10 }], elements: Object.fromEntries(ids.map(id => [id, { essais: 1, reussites: 1 }])) };
