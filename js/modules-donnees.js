@@ -1,5 +1,6 @@
 // Les 14 modules du plan pédagogique (docs/modules-proposition.md, validé le 26/11/2026) : socle commun (S), parcours
 // Habitat (H) et Industrie (I). Données statiques (import synchrone) : la progression et la migration en dépendent.
+// Contenu marqué « relecture » dans les données : nouveau (décembre 2026), affiché « En relecture » jusqu'à validation.
 // competenceReferentiel : laissé vide, à remplir avec le formateur (aucun intitulé du référentiel n'est inventé).
 
 export const PARCOURS = [
@@ -93,7 +94,8 @@ export const MODULES = [
     reco: [
       "reco-cadenas-pancarte",
       "sym-sectionneur",
-      "reco-sectionneur-charge"
+      "reco-sectionneur-charge",
+      "reco-consignation-identification"
     ],
     calcul: [],
     panne: [
@@ -230,7 +232,10 @@ export const MODULES = [
     ],
     competenceReferentiel: "",
     reco: [
-      "reco-megohmmetre-prep"
+      "reco-megohmmetre-prep",
+      "reco-isolement-tension",
+      "reco-isolement-seuil",
+      "reco-ddr-essai"
     ],
     calcul: [
       "continuite-pe",
@@ -276,13 +281,23 @@ export const MODULES = [
     competenceReferentiel: "",
     reco: [
       "reco-c16",
-      "reco-prises-25"
+      "reco-prises-25",
+      "reco-tableau-differentiel",
+      "reco-eclairage-15",
+      "reco-cuisson-6",
+      "reco-prises-nombre",
+      "reco-sdb-prise",
+      "reco-lave-linge"
     ],
     calcul: [
       "chute-mono"
     ],
     panne: [],
-    banc: [],
+    banc: [
+      "interrupteur-hs",
+      "neutre-prise",
+      "radiateur-isolement"
+    ],
     isolement: [],
     memos: []
   },
@@ -302,7 +317,9 @@ export const MODULES = [
     reco: [
       "reco-commande-lampe",
       "reco-led-allumee",
-      "reco-driver-led"
+      "reco-driver-led",
+      "reco-telerupteur-materiel",
+      "reco-va-et-vient"
     ],
     calcul: [],
     panne: [
@@ -337,7 +354,11 @@ export const MODULES = [
     reco: [
       "reco-irve-qualification",
       "reco-irve-ddr",
-      "reco-pv-continu"
+      "reco-pv-continu",
+      "reco-irve-circuit",
+      "reco-irve-courant",
+      "reco-pv-sectionneur",
+      "reco-pv-onduleur"
     ],
     calcul: [],
     panne: [],

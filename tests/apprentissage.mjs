@@ -62,7 +62,7 @@ export default async function ({ t, url: U, navigateur }) {
   {
     const { contexte, page: p } = await nouvellePage(navigateur);
     await p.goto(U + '#/entrainement'); await p.waitForSelector('.mode-examen');
-    t.ok(net(await p.textContent('.mode-examen')).includes('Examen d\'entraînement') && (await p.$$eval('.modes .mode', l => l.length)) === 6, 'accueil : sixième mode « Bilan · Examen d\'entraînement »');
+    t.ok(net(await p.textContent('.mode-examen')).includes('Examen d\'entraînement') && (await p.$$eval('.modes .mode', l => l.length)) === 7, 'accueil : mode « Bilan · Examen d\'entraînement » parmi les 7 modes');
     await p.click('.mode-examen'); await p.waitForSelector('#commencer-examen');
     t.ok(net(await p.textContent('.regles-examen')).includes('15:00') && net(await p.textContent('.regles-examen')).includes('aucune'), 'consignes : 15 questions, 15:00, aucune aide, correction à la fin');
     await p.click('#commencer-examen'); await p.waitForSelector('.chrono');

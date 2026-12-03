@@ -84,7 +84,11 @@
     "cibles": {
       "reco": [
         "reco-c16",
-        "reco-prises-25"
+        "reco-prises-25",
+        "reco-eclairage-15",
+        "reco-cuisson-6",
+        "reco-prises-nombre",
+        "reco-lave-linge"
       ],
       "calcul": [
         "magnetique-courbe",
@@ -107,7 +111,8 @@
       "reco": [
         "reco-cadenas-pancarte",
         "reco-vat-appareil",
-        "reco-epi-vat"
+        "reco-epi-vat",
+        "reco-consignation-identification"
       ],
       "panne": [
         "consignation-contacteur",
@@ -148,7 +153,8 @@
     "domaine": "securite",
     "cibles": {
       "reco": [
-        "sym-differentiel"
+        "sym-differentiel",
+        "reco-sdb-prise"
       ],
       "calcul": [
         "courant-corps"
@@ -185,7 +191,8 @@
     "domaine": "mono-bt",
     "cibles": {
       "reco": [
-        "reco-ddr-type-f"
+        "reco-ddr-type-f",
+        "reco-tableau-differentiel"
       ],
       "panne": [
         "differentiel-variateurs",
@@ -378,7 +385,9 @@
         "reco-commande-lampe",
         "reco-led-allumee",
         "reco-couleur-neutre",
-        "reco-driver-led"
+        "reco-driver-led",
+        "reco-telerupteur-materiel",
+        "reco-va-et-vient"
       ],
       "panne": [
         "retour-lampe-neutre",
@@ -393,7 +402,9 @@
     "domaine": "securite",
     "cibles": {
       "reco": [
-        "reco-megohmmetre-prep"
+        "reco-megohmmetre-prep",
+        "reco-isolement-tension",
+        "reco-isolement-seuil"
       ],
       "calcul": [
         "isolement-attendu"
@@ -440,7 +451,11 @@
       "reco": [
         "reco-irve-qualification",
         "reco-irve-ddr",
-        "reco-pv-continu"
+        "reco-pv-continu",
+        "reco-irve-circuit",
+        "reco-irve-courant",
+        "reco-pv-sectionneur",
+        "reco-pv-onduleur"
       ]
     },
     "texte": "**Borne de recharge (IRVE)**\n\n- Plus de 3,7 kW : pose par un installateur **qualifié IRVE**\n- Circuit **dédié**, dimensionné pour des heures à pleine charge\n- Différentiel **30 mA type B**, ou type A + détection **6 mA DC** dans la borne\n\n**Photovoltaïque (PV)**\n\n- Au jour, les panneaux produisent **toujours** : des centaines de volts **continus**\n- Couper l'onduleur n'isole pas les câbles des panneaux\n- Jamais de connecteur débranché **en charge** : l'arc continu ne s'éteint pas\n\n> Deux sources de tension : on consigne les deux."
@@ -458,6 +473,9 @@
       "panne": [
         "verif-continuite-pe",
         "verif-differentiel"
+      ],
+      "reco": [
+        "reco-ddr-essai"
       ]
     },
     "texte": "**Continuité du PE** : circuit consigné, contrôleur 200 mA, de la barrette de terre à chaque prise. `R ≈ ρ × L / S` ; **OL** = PE coupé.\n\n**Différentiel** : le bouton T ne suffit pas. Au contrôleur :\n\n- ne coupe **pas** sous **50 %** de IΔn\n- coupe **au plus tard** à **100 %** de IΔn\n\n**Terre (schéma TT)** : au telluromètre. Condition : `Ra × IΔn ≤ 50 V` (25 V en local mouillé).\n\n> On note chaque valeur : c'est la comparaison d'une année sur l'autre qui révèle la dérive."

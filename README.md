@@ -22,7 +22,18 @@ En ligne : https://victorort-dev.github.io/Dojo-bts/ (le dépôt garde son nom d
 ## Lancer en local
 
 ```bash
-python3 -m http.server 8000
+npm install          # outils de développement seulement (ESLint, TypeScript) ; l'app n'a aucune dépendance
+npm run serveur      # http://127.0.0.1:8000 (ou : python3 -m http.server 8000)
+```
+
+Vérifications (aussi exécutées par la CI avant chaque mise en ligne) :
+
+```bash
+npm run lint         # ESLint 9 (eslint.config.js)
+npm run types        # vérification de types (checkJs) des modules de logique pure (jsconfig.json)
+npm run audit        # audit d'intégrité du contenu → docs/audit-conformite.md (couverture module × mode, contenu en relecture)
+npm test             # toutes les suites (Node + navigateur Playwright)
+npm run verifier     # les quatre à la suite
 ```
 
 Puis ouvrir http://localhost:8000. Ouvrir `index.html` directement (file://) ne marche pas : le navigateur bloque le chargement des JSON.
@@ -56,6 +67,15 @@ js/sauvegarde.js        contrôle strict des données (import refusé à la moin
 js/profil.js            progression, export/import, remise à zéro
 js/entrainement.js      accueil : « Ta prochaine séance », modes dans l'ordre du profil, carte de l'opérateur ; en-tête de séance, rapport, toast
 js/parcours.js          parcours guidé, logique pure : profils, prochaine séance, mentions « Conseillé après… », règle du positionnement
+js/modules-donnees.js   les 14 modules (socle, habitat, industrie) : objectifs, prérequis, contenu rattaché
+js/progression.js       progression par modules, logique pure : maîtrise, étoiles, déblocage, prochaine séance, migration v3
+js/carte.js             carte des modules et fiche de module
+js/contenu.js           chargement du contenu et application unique de la migration v3
+js/gamification.js      rangs par modules, XP pondérée, objectif du jour, joker de série (logique pure)
+js/celebration.js       célébrations (module maîtrisé, rang) et bandeaux (objectif, joker)
+js/sons.js              sons synthétisés (Web Audio), coupure en un geste
+js/schema.js            mode Schéma électrique (catalogue, séances générées) ; données : js/schema-donnees.js
+js/banc-logement.js     banc « tableau d'un logement » : logique de diagnostic sans interface
 js/seuils.js            TOUS les seuils de validation (80 %, 2 séances, 24 h, moitié des cas sur 2 jours, 3 pannes au banc)
 js/validation.js        règles de validation, logique pure : niveau, cas, banc, ce qui manque, tirage priorisé, acquis de l'ancienne règle
 js/catalogue.js         registre du contenu chargé (identifiant, niveau, domaines), pour la règle « tout le niveau vu »
@@ -377,6 +397,11 @@ Une séance = 10 calculs répartis entre les générateurs du niveau (et du doma
 
 ## Banc de mesure (`js/banc.js`, `js/circuit.js`, `data/banc-depart-moteur.json`)
 
+**Quatrième circuit : tableau d'un logement** (`data/banc-tableau-logement.json`, logique dans `js/banc-logement.js`, isolée
+de l'interface : l'essai et les voyants renvoient des données). AGCP, différentiel 30 mA, éclairage du séjour (1,5 mm², 16 A),
+prises de la chambre (2,5 mm², 20 A) et radiateur. Trois pannes en relecture : interrupteur hors service, neutre de prise
+desserré, radiateur en défaut d'isolement (le différentiel redéclenche au réarmement). Points de mesure posés sur le schéma.
+
 Trois circuits : un départ moteur direct (Q1 porte-fusibles aM, KM1, F2, M1 ; commande 230 V par T1, pupitre Marche / Arrêt
 distant), un démarrage étoile-triangle et un éclairage de couloir par télérupteur (voir « Trois circuits » plus bas).
 Une panne cachée est tirée au sort parmi celles du fichier (jamais deux fois de suite). L'élève mesure, consigne, contrôle
@@ -476,14 +501,46 @@ la cause, la démarche d'un pro et le piège du cas.
   vernis vieilli, réimprégnation à planifier). L'audit recalcule l'IP et vérifie qu'il figure dans la cause.
 - XP : 30 si juste, − 15 par alerte, − 10 par dégât, − 5 par erreur de méthode (minimum 10), + 20 sans faute.
 
-## Prise en main et parcours en 3 blocs (`js/bienvenue.js`, `js/blocs.js`)
+## Modules et carte de progression (phase 3 : `js/modules-donnees.js`, `js/progression.js`, `js/carte.js`)
 
-- **Premier lancement** : l'objectif en deux phrases (simulateur de terrain ; hors connexion, sans compte, progression
-  sur le téléphone), les 3 blocs du parcours, puis « Où en es-tu ? » (3 profils).
-- **Les 3 blocs** (`BLOCS`), rappelés sur l'accueil avec des raccourcis directs :
-  1. Bases & monophasé : Reconnaissance I, calculs monophasé, cas de sécurité ;
-  2. Armoire & banc : banc départ moteur, banc éclairage, cas TBT et commande ;
-  3. Triphasé, mégohmmètre & HTA : calculs triphasé, mesure d'isolement, cas HTA.
+- **14 modules** en trois parcours : socle commun (S01 à S07), Habitat (H01 à H03), Industrie (I01 à I04). Chaque module :
+  objectifs « Je sais… », prérequis, `competenceReferentiel` vide (à remplir avec le formateur), contenu rattaché par identifiant.
+- **Maîtrise** (`progression.js`, seuils dans `seuils.js › module`) : tout le contenu de questions rapides vu, au moins 80 %
+  sur 2 séances du module espacées d'au moins 24 h, et une mise en pratique réussie (cas, banc ou mesure) si le module en a.
+  Étoiles : 1 commencé, 2 tout vu + une séance réussie, 3 maîtrisé. Un module maîtrisé repasse « à revoir » après 2 erreurs de révision.
+- **Déblocage souple** : un module est ouvert si ses prérequis sont maîtrisés, s'il a été commencé, ou si le positionnement
+  l'a placé au-dessus ; sinon « conseillé plus tard », jamais verrouillé.
+- **Séances de module** (`#/entrainement/reco?m=S01`, `#/entrainement/calcul?m=S01`) : jamais vu d'abord, dans un ordre logique
+  (niveau I → III) ; la révision, elle, mélange les modules.
+- **« Ta prochaine séance »** : module à revoir, puis révision qui déborde, puis module en cours, puis premier module ouvert.
+- **Carte** (`#/entrainement/carte`) et **fiche de module** (`#/entrainement/module?m=S01`).
+- **Migration v2 → v3** (option A, validée) : un module dont tout le contenu était vu et dont les niveaux étaient validés devient
+  « maîtrisé (acquis antérieur) » ; appliquée une fois, dès que le contenu est chargé (`contenu.js`). Rien n'est perdu.
+- **Examen d'entraînement** : tiré des modules en cours ou maîtrisés (tout le contenu tant qu'ils sont moins de 15 éléments).
+
+## Gamification (`js/gamification.js`, `js/celebration.js`, `js/sons.js`)
+
+- **Rangs gagnés par modules maîtrisés** : Apprenti (0), Compagnon (2), Technicien (5), Technicien confirmé (9), Expert (14).
+- **XP pondérée par la maîtrise** : bonne réponse × 1,5 sur une notion découverte ou une erreur corrigée en révision, × 0,5 sur
+  une notion déjà acquise (3 bonnes réponses de suite) ; +100 XP par module maîtrisé.
+- **Objectif du jour** (2 séances par défaut) et **série protégée** : un joker par semaine couvre un jour manqué.
+- **Célébrations** plein écran (module maîtrisé, nouveau rang) et bandeaux discrets (objectif, joker), jamais deux fois.
+- **Sons** synthétisés (Web Audio, aucun fichier), activés par défaut, coupés d'un geste (bouton de l'en-tête), session
+  « ambient » : ils respectent le mode silencieux du téléphone.
+- **14 insignes**, dont 6 de progression (premier module, socle, Habitat, Industrie, objectif tenu, semaine de chantier).
+
+## Mode Schéma électrique (`js/schema.js`, `js/schema-donnees.js`)
+
+Symbole, aspect réel et fonction de 24 appareils : un catalogue consultable et des séances de 10 questions générées
+(symbole → nom, aspect → nom, symbole → aspect avec choix en images, aspect → fonction). Deux appareils au même symbole
+(voyant / lampe) ne sont jamais opposés. Symboles nouveaux et fonctions nouvelles marqués « En relecture ».
+
+## Contenu en relecture
+
+Le contenu ajouté en décembre 2026 porte `"relecture": true` : 16 questions (tableau du logement, éclairage, recharge et
+photovoltaïque, consignation, vérifications), les 3 pannes du banc « tableau d'un logement », les fonctions et symboles
+nouveaux du mode Schéma. L'app l'affiche « En relecture » ; l'audit en tient la liste (`docs/audit-conformite.md`).
+La NF C 15-100 n'a plus d'édition figée : chaque référence porte « édition à vérifier » et une note pour le formateur.
 
 ## Données 100 % locales
 
@@ -690,7 +747,7 @@ Un entraînement en conditions d'épreuve, pas un examen du diplôme : ni note s
 | Séance sans faute (au moins 5 questions) | +20 |
 | Rapidité | sans effet |
 
-Niveaux : N1 Apprenti (0) · N2 Compagnon (200) · N3 Technicien (600) · N4 Technicien Confirmé (1 500) · N5 Expert Senior (3 000).
+Ces montants sont pondérés par la maîtrise (voir « Gamification ») ; les rangs se gagnent par modules maîtrisés, plus par l'XP.
 Les résultats par question sont gardés dans `stats.reco.elements` / `stats.calcul.elements` (base de la révision espacée et des rappels) ;
 le meilleur score par niveau dans `stats.reco.niveaux` / `stats.calcul.niveaux`.
 
@@ -717,6 +774,7 @@ le meilleur score par niveau dans `stats.reco.niveaux` / `stats.calcul.niveaux`.
 - [x] Phase 1 : prochaine étape guidée par domaine (lacunes), 23 fiches mémo sous les corrections et dans le Carnet
 - [x] Validation par audit d'intégrité normatif et technique automatique (`outils/audit.mjs`), contenu revu en entier
 - [x] Audit pédagogique, P1 : 12 cas de panne (VAT, isolement, schéma IT, sélectivité, serrures HTA…), 14 questions (CAT III / IV, lecture de schéma, composants d'armoire), 8 calculs de terrain (Iz corrigé, Icc en aval, seuils magnétiques, réglage Ir, isolement attendu, énergie résiduelle, sortie d'automate, glissement)
+- [x] Refonte « high-end » (décembre 2026) : outillage (lint, types, serveur), modules et carte, migration v3, gamification par la maîtrise, célébrations et sons, interface tablette / ordinateur, mode Schéma électrique, banc « tableau d'un logement », 16 questions Habitat en relecture, contrôles de couverture dans l'audit
 - [x] Orientation « de zéro à crack, bâtiment et industrie » ; examen d'entraînement ; accessibilité : verdict annoncé et focalisé, touches A à D, zone d'annonce dédiée, contraste des onglets, zones tactiles du lexique ; banc lisible sur iPhone SE
 - [x] Plan pédagogique, phase 1 : validation durcie (tout voir + 2 séances espacées de 24 h, cas sur 2 jours, 3 pannes au banc), ce qui manque affiché, migration v1 → v2 sans perte
 - [x] Enrichissement terrain : banc étoile-triangle (4 pannes), mégohmmètre à 1 minute avec DAR et indice de polarisation, rappels d'erreurs dans les séances, Bilan · examen blanc

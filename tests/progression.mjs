@@ -126,4 +126,55 @@ export default async function ({ t }) {
   const insignes = badgesMerites(etat(maitriser('S01')));
   t.ok(insignes.includes('premier-module') && !insignes.includes('socle-complet') && badgesMerites(etat({ objectif: { quotidien: 2, atteints: ['2026-11-01', '2026-11-02', '2026-11-03', '2026-11-04', '2026-11-05'] } })).includes('objectif-tenu'),
     'nouveaux insignes : « Premier module », « Objectif tenu » (5 jours) ; « Socle solide » demande les 7 modules du socle');
+
+  // ---------------------------------------------------------------------------------------------------------------
+  t.section('U22. Banc « tableau d\'un logement » : la logique de diagnostic, sans interface (solveur + banc-logement.js)');
+  const { tension, resistance } = await import('../js/circuit.js');
+  const L = await import('../js/banc-logement.js');
+  const banc = lire('data/banc-tableau-logement.json');
+  const fermes = e => banc.elements.filter(el => !e.ouverts.has(el.id) && (!el.commande || (el.commande === 'q1' && !e.consigne)
+    || (el.commande === 'relais' && !e.relais) || (el.commande === 'tl' && e.tl) || L.commande(el.commande, e)))
+    .map(el => (e.modifies.has(el.id) ? { ...el, R: e.modifies.get(el.id) } : el));
+  const depart = p => ({ ouverts: new Set(p?.ouvre ?? []), modifies: new Map(Object.entries(p?.resistances ?? {})), relais: !!p?.relaisDeclenche, consigne: false, tl: false, marche: false, resolu: false });
+  const ctx = e => ({ etat: e, lire: (a, b, mode, x = e) => tension(banc, fermes(x), a, b, mode) });
+  const V = (e, a, b) => Math.round(tension(banc, fermes(e), a, b).valeur);
+  const panne = id => banc.pannes.find(p => p.id === id);
+
+  const sain = depart();
+  t.ok(L.essai(ctx(sain)).texte.includes('fonctionne') && sain.resolu && V(sain, 'r', 'hn') > 225 && V(sain, 'pp', 'pn') > 220,
+    'installation saine : le séjour s\'allume, le radiateur chauffe (227 V à la prise : 4,3 A dans 0,6 Ω de câble), essai réussi');
+  const p1 = depart(panne('interrupteur-hs')); L.essai(ctx(p1));
+  t.ok(!p1.resolu && V(p1, 's', 'hn') === 230 && V(p1, 'r', 'hn') === 0 && L.recepteurs(ctx(p1)).radiateur,
+    'interrupteur hors service : 230 V à son arrivée, 0 V au retour lampe, interrupteur basculé ; le radiateur chauffe');
+  const p2 = depart(panne('neutre-prise'));
+  t.ok(V(p2, 'pp', 'pn') === 0 && V(p2, 'pp', 'pt') === 230 && V(p2, 'pn', 'pt') === 230 && !L.recepteurs(ctx(p2)).radiateur,
+    'neutre desserré : 0 V entre phase et neutre, mais 230 V entre neutre et terre (le neutre coupé est au potentiel de la phase)');
+  const p3 = depart(panne('radiateur-isolement'));
+  t.ok(p3.relais && L.essai(ctx(p3)).texte.includes('déclenché'), 'défaut d\'isolement : différentiel déclenché, rien ne fonctionne');
+  p3.relais = false;
+  t.ok(L.apresRearmer(p3)?.includes('redéclenche') && p3.relais, 'réarmé : il redéclenche aussitôt, le défaut est toujours là');
+  p3.consigne = true;
+  const fuite = resistance(banc, fermes(p3), 'pp', 'pt');
+  t.ok(Math.abs(fuite - 2300) < 5 && resistance(banc, fermes(sain), 'pp', 'pt') === Infinity, `consigné : ${Math.round(fuite)} Ω entre phase et terre à la prise (OL sur une installation saine)`);
+  p3.modifies.delete('fuite'); p3.consigne = false; p3.relais = false;
+  t.ok(L.apresRearmer(p3) === null && !p3.relais && (L.essai(ctx(p3)), p3.resolu), 'radiateur remplacé : le différentiel tient, lumière et chauffage fonctionnent');
+  t.ok(banc.pannes.every(p => p.relecture) && L.voyants(ctx(sain)).every(v => v.libelle && v.valeur && ['ok', 'neutre', 'alerte'].includes(v.etat)),
+    'les 3 pannes sont balisées « en relecture » ; les voyants sont des données (aucun HTML dans la logique)');
+
+  // ---------------------------------------------------------------------------------------------------------------
+  t.section('U23. Mode Schéma électrique : catalogue des 24 appareils et séances générées');
+  const { APPAREILS } = await import('../js/schema-donnees.js');
+  const S = await import('../js/schema.js');
+  const roles = Object.fromEntries(reco.map(q => [q.id, q.role]));
+  const existe = f => !f || fs.existsSync(path.join(RACINE, f));
+  t.ok(APPAREILS.length === 24 && APPAREILS.every(a => existe(a.symbole) && existe(a.materiel) && MODULES.some(m => m.id === a.module) && S.fonctionDe(a, roles).length > 20),
+    'catalogue : 24 appareils, images présentes, module existant, une fonction chacun (reprise d\'une question ou nouvelle, en relecture)');
+  const tirages = Array.from({ length: 40 }, () => S.genererSeance(APPAREILS, roles));
+  const ok = tirages.every(se => se.length === 10 && new Set(se.map(q => q.id)).size === 10 && se.every(q => q.choix.length === 4
+    && q.choix.filter(c => c.valeur === q.bonne).length === 1 && new Set(q.choix.map(c => c.valeur)).size === 4));
+  t.ok(ok, '40 séances : 10 questions distinctes, 4 propositions distinctes dont une seule bonne');
+  const jumeaux = tirages.flat().filter(q => q.type.startsWith('symbole')).every(q => q.choix.every(c => c.valeur === q.bonne || APPAREILS.find(a => a.id === c.valeur).symbole !== q.appareil.symbole));
+  t.ok(jumeaux && new Set(tirages.flat().map(q => q.type)).size === 4, 'les 4 types de questions apparaissent ; jamais deux appareils au même symbole (voyant / lampe) l\'un contre l\'autre');
+  t.ok(tirages.flat().filter(q => q.type === 'symbole-aspect').every(q => q.choix.every(c => existe(c.image))) && !S.typesPossibles(APPAREILS.find(a => a.id === 'telerupteur')).some(t => t.startsWith('symbole')),
+    'symbole → aspect : 4 images au choix ; télérupteur sans symbole (à fournir par le formateur) : aucune question sur son symbole');
 }

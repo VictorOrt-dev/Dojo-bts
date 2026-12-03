@@ -12,6 +12,8 @@ export const SEUILS = {
   // moins 24 h, et au moins un cas ou une panne du module réussi (si le module en a). Une séance compte dès
   // `seanceMin` questions. Un module maîtrisé repasse « à revoir » dès `erreursARevoir` erreurs de révision après la maîtrise.
   module: { taux: 0.8, seances: 2, ecartHeures: 24, seanceMin: 3, erreursARevoir: 2 },
+  // Audit (phase 4) : au moins 8 questions rapides (reconnaissance + calculs) par module ; signalé, sans bloquer.
+  audit: { questionsRapides: 8 },
   // Taille des journaux gardés dans la sauvegarde.
   journal: { seancesMax: 60, joursReussisMax: 10 }
 };

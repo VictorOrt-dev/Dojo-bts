@@ -1844,5 +1844,444 @@
     ],
     "norme": "IEC 61800-5-1 · NF C 15-100",
     "risque": "Supprimer le différentiel pour « que ça tienne » : plus rien ne protège les personnes contre un vrai défaut d'isolement du moteur."
+  },
+  {
+    "id": "reco-tableau-differentiel",
+    "niveau": 2,
+    "type": "materiel",
+    "image": "img/reco/mat-differentiel.svg",
+    "question": "Dans le tableau d'un logement, quel est cet appareil placé en tête d'une rangée de disjoncteurs ?",
+    "nom": "Interrupteur différentiel 30 mA",
+    "faux": [
+      "Disjoncteur de branchement",
+      "Contacteur jour / nuit",
+      "Télérupteur d'éclairage"
+    ],
+    "pourquoiPas": {
+      "Disjoncteur de branchement": "Le disjoncteur de branchement est en amont du tableau, près du compteur : il protège toute l'installation et se règle selon l'abonnement.",
+      "Contacteur jour / nuit": "Le contacteur jour / nuit commande le chauffe-eau aux heures creuses ; il ne protège pas les personnes.",
+      "Télérupteur d'éclairage": "Le télérupteur commande un éclairage par boutons-poussoirs ; il se place sur un circuit, pas en tête de rangée."
+    },
+    "explication": "L'interrupteur différentiel 30 mA coupe dès qu'une partie du courant fuit vers la terre. Chaque rangée de disjoncteurs du logement est placée derrière un différentiel, reconnaissable à son bouton test.",
+    "reperage": "Bouton « T » (test) en façade ; sensibilité 30 mA et type (AC, A ou F) marqués sur l'appareil.",
+    "role": "Protège les personnes contre les contacts indirects sur les circuits de sa rangée ; les surintensités, ce sont les disjoncteurs.",
+    "domaines": [
+      "mono-bt",
+      "securite"
+    ],
+    "norme": "NF C 15-100 · IEC 61008-1",
+    "risque": "Un différentiel absent ou shunté : un appareil en défaut met sa carcasse sous 230 V, et la personne qui la touche devient le chemin vers la terre.",
+    "relecture": true
+  },
+  {
+    "id": "reco-eclairage-15",
+    "niveau": 2,
+    "type": "materiel",
+    "image": "img/reco/mat-disjoncteur-modulaire.svg",
+    "question": "Circuit d'éclairage d'un logement en conducteurs de 1,5 mm² : quel calibre maximal pour son disjoncteur ?",
+    "nom": "16 A",
+    "faux": [
+      "20 A",
+      "25 A",
+      "32 A"
+    ],
+    "pourquoiPas": {
+      "20 A": "20 A protège un circuit en 2,5 mm². Sur du 1,5 mm², le câble chaufferait avant que le disjoncteur ne coupe.",
+      "25 A": "25 A est bien trop fort pour du 1,5 mm² : le conducteur ne serait plus protégé contre les surcharges.",
+      "32 A": "32 A correspond à un circuit de cuisson en 6 mm² ; sur du 1,5 mm², c'est un risque d'incendie."
+    },
+    "explication": "La protection doit couper avant que le câble ne chauffe. En 1,5 mm², un circuit d'éclairage se protège par un disjoncteur de 16 A au plus.",
+    "reperage": "Calibre imprimé sur la manette du disjoncteur (C16) ; section repérée sur le conducteur ou sa gaine.",
+    "role": "Adapter la protection à la section : c'est le câble que le disjoncteur protège, pas l'appareil branché.",
+    "domaines": [
+      "mono-bt"
+    ],
+    "norme": "NF C 15-100",
+    "risque": "Un disjoncteur trop fort sur un câble fin : en surcharge, le conducteur chauffe dans la cloison sans que rien ne coupe, jusqu'à l'incendie.",
+    "relecture": true
+  },
+  {
+    "id": "reco-cuisson-6",
+    "niveau": 2,
+    "type": "materiel",
+    "image": "img/reco/mat-disjoncteur-modulaire.svg",
+    "question": "Circuit d'une plaque de cuisson en monophasé : quelle section et quelle protection ?",
+    "nom": "6 mm², disjoncteur 32 A",
+    "faux": [
+      "2,5 mm², disjoncteur 20 A",
+      "1,5 mm², disjoncteur 16 A",
+      "4 mm², disjoncteur 40 A"
+    ],
+    "pourquoiPas": {
+      "2,5 mm², disjoncteur 20 A": "C'est la règle d'un circuit de prises ou d'un lave-linge : une plaque de cuisson appelle bien plus.",
+      "1,5 mm², disjoncteur 16 A": "C'est le circuit d'éclairage : bien trop faible pour une plaque de plusieurs kilowatts.",
+      "4 mm², disjoncteur 40 A": "Un 40 A sur du 4 mm² ne protège plus le câble : le calibre doit rester adapté à la section."
+    },
+    "explication": "Une plaque de cuisson en monophasé a son circuit spécialisé en 6 mm², protégé par un disjoncteur de 32 A, avec une sortie de câble dédiée.",
+    "reperage": "Circuit étiqueté « cuisson » au tableau ; sortie de câble derrière le plan de travail.",
+    "role": "Un circuit spécialisé alimente un seul gros appareil : sa section et son calibre sont fixés pour cet usage.",
+    "domaines": [
+      "mono-bt"
+    ],
+    "norme": "NF C 15-100",
+    "risque": "Brancher une plaque sur un circuit de prises : le câble de 2,5 mm² chauffe pendant la cuisson, la prise noircit, et l'incendie couve dans la cloison.",
+    "relecture": true
+  },
+  {
+    "id": "reco-prises-nombre",
+    "niveau": 2,
+    "type": "materiel",
+    "image": "img/reco/mat-prise.svg",
+    "question": "Circuit de prises en 2,5 mm², protégé par un disjoncteur 20 A : combien de socles au maximum ?",
+    "nom": "12 socles",
+    "faux": [
+      "8 socles",
+      "5 socles",
+      "Sans limite"
+    ],
+    "pourquoiPas": {
+      "8 socles": "8 socles, c'est la limite d'un circuit en 1,5 mm² protégé par 16 A.",
+      "5 socles": "5 n'est pas la limite d'un circuit de prises 20 A : c'est trop peu.",
+      "Sans limite": "Le nombre de socles par circuit est limité, pour qu'un seul circuit n'alimente pas trop d'appareils à la fois."
+    },
+    "explication": "Le nombre de socles par circuit est limité : 12 au plus sur un circuit en 2,5 mm² protégé par 20 A, 8 sur un circuit en 1,5 mm² protégé par 16 A.",
+    "reperage": "Repérer le circuit au tableau, puis suivre pièce par pièce les prises qu'il alimente.",
+    "role": "Répartir les prises sur plusieurs circuits : une surcharge ou un défaut ne prive pas tout le logement de courant.",
+    "domaines": [
+      "mono-bt"
+    ],
+    "norme": "NF C 15-100",
+    "risque": "Un circuit qui alimente trop de prises : radiateur d'appoint, bouilloire et aspirateur sur la même ligne, et des connexions qui chauffent dans les boîtiers.",
+    "relecture": true
+  },
+  {
+    "id": "reco-sdb-prise",
+    "niveau": 2,
+    "type": "materiel",
+    "image": "img/reco/mat-prise.svg",
+    "question": "Salle de bains : peut-on poser une prise de courant 230 V ordinaire dans le volume 2 ?",
+    "nom": "Non : interdite dans les volumes 0, 1 et 2",
+    "faux": [
+      "Oui, si elle est à plus d'un mètre du sol",
+      "Oui, si le circuit a un différentiel 30 mA",
+      "Oui, si elle a un clapet de protection"
+    ],
+    "pourquoiPas": {
+      "Oui, si elle est à plus d'un mètre du sol": "La hauteur ne suffit pas : le volume 2 est défini autour de la baignoire ou de la douche, et la prise ordinaire y reste interdite.",
+      "Oui, si le circuit a un différentiel 30 mA": "Le différentiel 30 mA est obligatoire, mais il ne rend pas la prise admise dans le volume 2.",
+      "Oui, si elle a un clapet de protection": "Un clapet protège contre les projections, pas contre des mains mouillées : la prise reste interdite dans ce volume."
+    },
+    "explication": "Dans une salle d'eau, les prises 230 V ordinaires sont interdites dans les volumes 0, 1 et 2. Seule une prise rasoir alimentée par un transformateur de séparation est admise dans le volume 2.",
+    "reperage": "Volumes mesurés depuis le bord de la baignoire ou du receveur : le volume 2 s'étend jusqu'à 60 cm autour.",
+    "role": "Éloigner les prises de l'eau : la peau mouillée laisse passer un courant bien plus fort.",
+    "domaines": [
+      "mono-bt",
+      "securite"
+    ],
+    "norme": "NF C 15-100",
+    "risque": "Un sèche-cheveux branché au bord de la baignoire qui tombe dans l'eau : la personne baigne dans le circuit. Le différentiel limite le risque, il ne l'efface pas.",
+    "relecture": true
+  },
+  {
+    "id": "reco-lave-linge",
+    "niveau": 2,
+    "type": "materiel",
+    "image": "img/reco/mat-prise.svg",
+    "question": "Le lave-linge d'un logement : comment doit-il être alimenté ?",
+    "nom": "Circuit spécialisé 2,5 mm², 20 A",
+    "faux": [
+      "Une prise du circuit des chambres",
+      "Le circuit d'éclairage voisin",
+      "Une rallonge depuis la cuisine"
+    ],
+    "pourquoiPas": {
+      "Une prise du circuit des chambres": "Un lave-linge chauffe l'eau longtemps : partagé avec d'autres prises, le circuit serait surchargé.",
+      "Le circuit d'éclairage voisin": "Le circuit d'éclairage en 1,5 mm² n'est pas fait pour un appareil de 2 à 3 kW.",
+      "Une rallonge depuis la cuisine": "Une rallonge n'est pas une installation : elle chauffe, se pince et se mouille près d'un appareil qui peut fuir."
+    },
+    "explication": "Le lave-linge, comme le lave-vaisselle ou le four, a son propre circuit spécialisé : 2,5 mm², disjoncteur 20 A, une seule prise.",
+    "reperage": "Circuit étiqueté « lave-linge » au tableau ; une prise dédiée près de l'appareil.",
+    "role": "Isoler les gros appareils sur leur propre circuit : leur chauffage ne surcharge pas les autres prises.",
+    "domaines": [
+      "mono-bt"
+    ],
+    "norme": "NF C 15-100",
+    "risque": "Lave-linge sur un circuit partagé : la résistance chauffe, le circuit reste en surcharge et les connexions des prises voisines noircissent.",
+    "relecture": true
+  },
+  {
+    "id": "reco-telerupteur-materiel",
+    "niveau": 2,
+    "type": "materiel",
+    "image": "img/reco/mat-telerupteur.svg",
+    "question": "Quel est cet appareil modulaire du tableau, commandé par plusieurs boutons-poussoirs ?",
+    "nom": "Télérupteur",
+    "faux": [
+      "Contacteur",
+      "Délesteur",
+      "Minuterie"
+    ],
+    "pourquoiPas": {
+      "Contacteur": "Un contacteur reste fermé tant que sa bobine est alimentée : relâcher le poussoir l'ouvrirait. Le télérupteur, lui, garde son état.",
+      "Délesteur": "Le délesteur coupe des circuits non prioritaires quand la puissance appelée dépasse l'abonnement ; il n'est pas commandé par des poussoirs.",
+      "Minuterie": "La minuterie éteint seule au bout d'un temps réglé ; le télérupteur garde son état jusqu'à l'impulsion suivante."
+    },
+    "explication": "À chaque impulsion sur un bouton-poussoir, la bobine du télérupteur fait basculer son contact : il allume, puis éteint à l'impulsion suivante. Il commande un éclairage depuis autant d'endroits qu'on veut.",
+    "reperage": "Bornes de la bobine et du contact repérées sur la face ; manette de commande manuelle en façade.",
+    "role": "Commander un même éclairage depuis plus de deux endroits (couloir, escalier) avec des poussoirs simples.",
+    "domaines": [
+      "mono-bt"
+    ],
+    "norme": "NF C 15-100 · IEC 60669-2-2",
+    "risque": "Remplacer un télérupteur sans couper le circuit des poussoirs, parfois alimenté par un autre disjoncteur : le 230 V reste présent sur la bobine.",
+    "relecture": true
+  },
+  {
+    "id": "reco-va-et-vient",
+    "niveau": 2,
+    "type": "materiel",
+    "image": "img/reco/mat-interrupteur.svg",
+    "question": "Pour allumer et éteindre la même lampe depuis deux endroits, que pose-t-on ?",
+    "nom": "Deux interrupteurs va-et-vient",
+    "faux": [
+      "Deux simples allumages en parallèle",
+      "Un bipolaire et un poussoir",
+      "Un interrupteur différentiel"
+    ],
+    "pourquoiPas": {
+      "Deux simples allumages en parallèle": "En parallèle, il suffit qu'un des deux soit fermé pour allumer : on ne peut plus éteindre depuis l'autre.",
+      "Un bipolaire et un poussoir": "Un poussoir ne garde pas l'état : sans télérupteur, la lampe ne reste allumée que pendant l'appui.",
+      "Un interrupteur différentiel": "L'interrupteur différentiel protège les personnes ; il ne commande pas une lampe."
+    },
+    "explication": "Deux interrupteurs va-et-vient, reliés par deux conducteurs appelés navettes, permettent d'allumer ou d'éteindre depuis chacun des deux endroits. Au-delà de deux points de commande, on passe au télérupteur.",
+    "reperage": "Borne commune et deux bornes de navettes sur chaque interrupteur ; la phase arrive sur la borne commune du premier.",
+    "role": "Commander un point lumineux depuis deux endroits : entrée et fond d'une pièce, haut et bas d'un escalier.",
+    "domaines": [
+      "mono-bt"
+    ],
+    "norme": "NF C 15-100",
+    "risque": "Phase et neutre inversés au raccordement : la lampe s'allume et s'éteint, mais la douille reste sous tension interrupteurs ouverts.",
+    "relecture": true
+  },
+  {
+    "id": "reco-irve-circuit",
+    "niveau": 2,
+    "type": "materiel",
+    "image": "img/reco/mat-borne-irve.svg",
+    "question": "Installer une borne de recharge de 7,4 kW dans un garage : comment l'alimenter ?",
+    "nom": "Un circuit dédié, protection adaptée",
+    "faux": [
+      "La prise existante du garage",
+      "Le circuit existant du lave-linge",
+      "Une rallonge depuis la maison"
+    ],
+    "pourquoiPas": {
+      "La prise existante du garage": "Une prise ordinaire n'est pas faite pour 32 A pendant des heures : elle chauffe et peut fondre.",
+      "Le circuit existant du lave-linge": "Le circuit du lave-linge est prévu pour 20 A et un seul appareil ; une borne appelle 32 A pendant toute la charge.",
+      "Une rallonge depuis la maison": "Une rallonge enroulée chauffe comme une bobine : sur une charge de plusieurs heures, l'isolant fond."
+    },
+    "explication": "Une borne de recharge a son circuit dédié depuis le tableau, avec un disjoncteur dimensionné pour sa puissance et une protection différentielle 30 mA qui détecte aussi les fuites en courant continu.",
+    "reperage": "Circuit étiqueté « IRVE » au tableau ; puissance et protections demandées sur la notice de la borne.",
+    "role": "Recharger un véhicule à pleine puissance pendant des heures sans surcharger le reste de l'installation.",
+    "domaines": [
+      "mono-bt",
+      "securite"
+    ],
+    "norme": "NF C 15-100 · IEC 60364-7-722",
+    "risque": "Une recharge sur une installation inadaptée : 32 A pendant six heures dans un câble ou une prise qui n'est pas fait pour ça, et l'échauffement finit en incendie de garage.",
+    "relecture": true
+  },
+  {
+    "id": "reco-irve-courant",
+    "niveau": 2,
+    "type": "materiel",
+    "image": "img/reco/mat-borne-irve.svg",
+    "question": "Quel courant appelle une borne de recharge de 7,4 kW en 230 V monophasé ?",
+    "nom": "Environ 32 A",
+    "faux": [
+      "Environ 16 A",
+      "Environ 10 A",
+      "Environ 63 A"
+    ],
+    "pourquoiPas": {
+      "Environ 16 A": "16 A sous 230 V, c'est 3,7 kW : une borne deux fois moins puissante.",
+      "Environ 10 A": "10 A sous 230 V ne font que 2,3 kW.",
+      "Environ 63 A": "63 A sous 230 V feraient 14,5 kW : bien au-delà d'une borne monophasée."
+    },
+    "explication": "I = P / U = 7 400 / 230 ≈ 32 A. Ce courant d'emploi fixe la section du câble et le calibre de la protection du circuit.",
+    "reperage": "Puissance nominale sur la plaque de la borne ; courant maximal souvent réglable à l'installation.",
+    "role": "Calculer le courant d'emploi avant de choisir le câble et la protection.",
+    "domaines": [
+      "mono-bt"
+    ],
+    "norme": "NF C 15-100 · IEC 60364-7-722",
+    "risque": "Sous-estimer le courant : un câble choisi pour 16 A qui transporte 32 A toute la nuit chauffe jusqu'à la destruction de son isolant.",
+    "relecture": true
+  },
+  {
+    "id": "reco-pv-sectionneur",
+    "niveau": 2,
+    "type": "materiel",
+    "image": "img/reco/mat-panneau-pv.svg",
+    "question": "Installation photovoltaïque : quel appareil isole le côté continu, entre les panneaux et l'onduleur ?",
+    "nom": "L'interrupteur-sectionneur côté continu",
+    "faux": [
+      "Le disjoncteur de branchement",
+      "L'interrupteur différentiel du tableau",
+      "Le parafoudre côté alternatif"
+    ],
+    "pourquoiPas": {
+      "Le disjoncteur de branchement": "Le disjoncteur de branchement coupe le côté alternatif : les panneaux produisent toujours du continu en amont de l'onduleur.",
+      "L'interrupteur différentiel du tableau": "Le différentiel du tableau est côté alternatif : il n'isole pas le câblage continu des panneaux.",
+      "Le parafoudre côté alternatif": "Un parafoudre protège contre les surtensions ; il ne sert pas à isoler un circuit."
+    },
+    "explication": "Les panneaux produisent dès qu'ils reçoivent de la lumière. Pour intervenir sur l'onduleur ou son câblage, on ouvre l'interrupteur-sectionneur côté continu, en plus de la coupure côté alternatif.",
+    "reperage": "Coffret côté continu près de l'onduleur, avec l'étiquette d'avertissement des deux sources de tension.",
+    "role": "Séparer les panneaux de l'onduleur avant toute intervention côté continu.",
+    "domaines": [
+      "securite",
+      "mono-bt"
+    ],
+    "norme": "NF C 15-100 · UTE C 15-712-1",
+    "risque": "Couper seulement le disjoncteur du tableau : les câbles des panneaux restent sous plusieurs centaines de volts continus, et l'arc à l'ouverture d'un connecteur ne s'éteint pas seul.",
+    "relecture": true
+  },
+  {
+    "id": "reco-pv-onduleur",
+    "niveau": 2,
+    "type": "materiel",
+    "image": "img/reco/mat-panneau-pv.svg",
+    "question": "Dans une installation photovoltaïque raccordée au réseau, que fait l'onduleur ?",
+    "nom": "Il convertit le continu en alternatif",
+    "faux": [
+      "Il abaisse le 230 V en 24 V continu",
+      "Il stocke l'énergie pour la nuit",
+      "Il protège contre la foudre"
+    ],
+    "pourquoiPas": {
+      "Il abaisse le 230 V en 24 V continu": "Abaisser le 230 V en 24 V continu, c'est le rôle d'une alimentation de commande.",
+      "Il stocke l'énergie pour la nuit": "Le stockage, c'est une batterie : l'onduleur convertit, il ne stocke pas.",
+      "Il protège contre la foudre": "La protection contre les surtensions de foudre, c'est le parafoudre."
+    },
+    "explication": "Les panneaux produisent du continu. L'onduleur le transforme en 230 V alternatif à la fréquence du réseau, et se découple tout seul si le réseau disparaît, pour ne pas réalimenter une ligne en travaux.",
+    "reperage": "Plaque de l'onduleur : plage de tension continue d'entrée, puissance et tension alternative de sortie.",
+    "role": "Convertir et injecter l'énergie produite, en se découplant automatiquement si le réseau est coupé.",
+    "domaines": [
+      "mono-bt"
+    ],
+    "norme": "NF C 15-100 · UTE C 15-712-1",
+    "risque": "Un onduleur qui ne se découplerait pas réalimenterait la ligne sur laquelle travaille un technicien du réseau, qui la croit hors tension.",
+    "relecture": true
+  },
+  {
+    "id": "reco-consignation-identification",
+    "niveau": 2,
+    "type": "materiel",
+    "image": "img/reco/mat-vat.svg",
+    "question": "Consignation : après la séparation et la condamnation, quelle étape vient avant la vérification d'absence de tension ?",
+    "nom": "L'identification de l'ouvrage",
+    "faux": [
+      "Une remise sous tension d'essai",
+      "La mise à la terre et en court-circuit",
+      "Le retrait du cadenas et de la pancarte"
+    ],
+    "pourquoiPas": {
+      "Une remise sous tension d'essai": "Remettre sous tension annulerait la consignation : l'essai se fait après les travaux.",
+      "La mise à la terre et en court-circuit": "La mise à la terre et en court-circuit vient après la vérification d'absence de tension, quand elle est requise.",
+      "Le retrait du cadenas et de la pancarte": "La pancarte reste en place pendant toute l'intervention : on ne la retire qu'à la fin."
+    },
+    "explication": "L'identification consiste à s'assurer, sur place, que l'ouvrage devant soi est bien celui qui a été séparé. Ensuite seulement, on vérifie l'absence de tension sur chaque conducteur actif.",
+    "reperage": "Repères du schéma et étiquettes des câbles, comparés à l'ouvrage réellement sous les yeux.",
+    "role": "Éviter de travailler sur un circuit voisin, resté sous tension, parce qu'on s'est trompé d'ouvrage.",
+    "domaines": [
+      "securite"
+    ],
+    "norme": "NF C 18-510",
+    "risque": "Consigner le bon disjoncteur mais travailler sur le mauvais câble : la vérification faite au mauvais endroit rassure, et le circuit voisin est toujours sous 230 V.",
+    "relecture": true
+  },
+  {
+    "id": "reco-isolement-tension",
+    "niveau": 2,
+    "type": "materiel",
+    "image": "img/reco/mat-megohmmetre.svg",
+    "question": "Mesure d'isolement d'un circuit 230 / 400 V : quelle tension d'essai ?",
+    "nom": "500 V continu",
+    "faux": [
+      "250 V continu",
+      "1 000 V continu",
+      "230 V alternatif"
+    ],
+    "pourquoiPas": {
+      "250 V continu": "250 V continu, c'est la tension d'essai des circuits en très basse tension.",
+      "1 000 V continu": "1 000 V continu, c'est pour les circuits au-delà de 500 V : sur du 230 V, l'essai serait plus sévère que prévu et pourrait abîmer des composants.",
+      "230 V alternatif": "Un mégohmmètre injecte une tension continue : en alternatif, on mesurerait aussi la capacité des câbles."
+    },
+    "explication": "Pour un circuit de tension nominale jusqu'à 500 V, comme le 230 / 400 V, l'essai d'isolement se fait sous 500 V continu, circuit consigné et appareils sensibles débranchés.",
+    "reperage": "Sélecteur du mégohmmètre sur 500 V ; mesure entre les conducteurs actifs reliés et le conducteur de protection.",
+    "role": "Vérifier qu'aucun courant ne fuit entre les conducteurs et la terre avant une mise en service.",
+    "domaines": [
+      "securite",
+      "mono-bt"
+    ],
+    "norme": "IEC 60364-6",
+    "risque": "Mesurer sous tension ou oublier de débrancher l'électronique : le mégohmmètre injecte 500 V, détruit un variateur ou une box, et fausse la mesure.",
+    "relecture": true
+  },
+  {
+    "id": "reco-isolement-seuil",
+    "niveau": 2,
+    "type": "materiel",
+    "image": "img/reco/mat-megohmmetre.svg",
+    "question": "Circuit 230 V mesuré sous 500 V continu : quelle résistance d'isolement minimale ?",
+    "nom": "Au moins 1 MΩ",
+    "faux": [
+      "Au moins 0,5 MΩ",
+      "Au moins 10 kΩ",
+      "Au moins 100 MΩ"
+    ],
+    "pourquoiPas": {
+      "Au moins 0,5 MΩ": "0,5 MΩ est le seuil des circuits en très basse tension, mesurés sous 250 V.",
+      "Au moins 10 kΩ": "10 kΩ, c'est un défaut franc : un tel circuit fait déclencher le différentiel.",
+      "Au moins 100 MΩ": "100 MΩ est une très bonne valeur, pas un minimum."
+    },
+    "explication": "Pour un circuit jusqu'à 500 V mesuré sous 500 V continu, la résistance d'isolement doit atteindre au moins 1 MΩ. Une installation neuve donne souvent bien plus : une valeur proche du seuil se surveille.",
+    "reperage": "Valeur lue après une minute d'essai sur l'afficheur du mégohmmètre, entre actifs et conducteur de protection.",
+    "role": "Juger si un circuit peut être mis ou remis en service sans risque de fuite vers la terre.",
+    "domaines": [
+      "securite",
+      "mono-bt"
+    ],
+    "norme": "IEC 60364-6",
+    "risque": "Accepter un isolement trop faible : la fuite grandit avec l'humidité, le différentiel déclenche sans cause apparente, puis l'isolant claque.",
+    "relecture": true
+  },
+  {
+    "id": "reco-ddr-essai",
+    "niveau": 2,
+    "type": "materiel",
+    "image": "img/reco/mat-differentiel.svg",
+    "question": "Contrôle d'un différentiel 30 mA au testeur : dans quelle plage doit-il déclencher ?",
+    "nom": "Entre 15 et 30 mA",
+    "faux": [
+      "Au-delà de 30 mA",
+      "Dès 5 mA de fuite",
+      "Seulement vers 300 mA"
+    ],
+    "pourquoiPas": {
+      "Au-delà de 30 mA": "Un 30 mA doit avoir coupé au plus tard à 30 mA : au-delà, il ne protège plus les personnes comme prévu.",
+      "Dès 5 mA de fuite": "Un déclenchement dès 5 mA ferait couper à la moindre fuite normale des appareils.",
+      "Seulement vers 300 mA": "300 mA, c'est la sensibilité d'un différentiel contre l'incendie, pas d'un 30 mA."
+    },
+    "explication": "Un différentiel de sensibilité IΔn doit déclencher entre IΔn / 2 et IΔn : entre 15 et 30 mA pour un 30 mA. Le contrôleur augmente le courant de fuite et relève la valeur et le temps de déclenchement.",
+    "reperage": "Valeur et temps de déclenchement affichés par le contrôleur d'installation, reportés au rapport de vérification.",
+    "role": "Prouver que le différentiel protège réellement les personnes, au-delà du simple bouton test.",
+    "domaines": [
+      "securite",
+      "mono-bt"
+    ],
+    "norme": "IEC 61008-1 · IEC 61557-6",
+    "risque": "Se fier au seul bouton test : il prouve que le mécanisme bouge, pas que l'appareil coupe à 30 mA. Un différentiel paresseux laisse passer un courant dangereux.",
+    "relecture": true
   }
 ]

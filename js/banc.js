@@ -271,8 +271,12 @@ function demarrer(vue, banc, panne, { tuto = false, libre = false, retour = null
     rearmer() {
       const etait = etat.relais && !etat.ouverts.has('f2-95');
       if (etat.relais) etat.relais = false;
-      noter(etait ? 'Relais thermique réarmé' : 'Réarmement du relais : sans effet', banc.durees.rearmer);
-      signaler(etait ? 'Le relais thermique était déclenché : il est réarmé.' : 'Le relais n\'était pas déclenché : le bouton de réarmement ne change rien.', 'info');
+      const [jOk, jNon] = P.rearmerJournal ?? ['Relais thermique réarmé', 'Réarmement du relais : sans effet'];
+      const [tOk, tNon] = P.rearmerTexte ?? ['Le relais thermique était déclenché : il est réarmé.', 'Le relais n\'était pas déclenché : le bouton de réarmement ne change rien.'];
+      noter(etait ? jOk : jNon, banc.durees.rearmer);
+      const suite = etait ? P.apresRearmer?.(etat) : null;   // ex. différentiel qui redéclenche sur un défaut toujours présent
+      if (suite) noter(suite, 0, 'alerte');
+      signaler(suite ? `${tOk} ${suite}` : etait ? tOk : tNon, suite ? 'alerte' : 'info');
     },
     consigner() {
       if (etat.consigne) {
@@ -379,6 +383,7 @@ function demarrer(vue, banc, panne, { tuto = false, libre = false, retour = null
         <p class="discret petit">Bloqué ? Le bouton « Indice » place les pointes pour toi et explique pourquoi. Première fois ? « ? Guide du banc » rejoue une intervention complète, pas à pas.</p>
       </details>
       <div class="bloc-symptome">
+        ${panne.relecture ? '<p class="badge-relecture" title="Contenu nouveau, en cours de validation par le formateur">En relecture</p>' : ''}
         <p class="signale-court"><strong>Signalé :</strong> ${esc(typo(panne.symptome))}</p>
         <details class="approfondir bon-details volet-banc" name="volets-banc"${etat.bonOuvert ?? true ? ' open' : ''}>
           <summary>Bon d'intervention</summary>
@@ -452,7 +457,7 @@ function demarrer(vue, banc, panne, { tuto = false, libre = false, retour = null
             <button class="btn ${etat.consigne ? '' : 'principal'}" type="button" data-action="consigner"${etat.suggestion === 'consigner' ? ' data-suggere="true"' : ''}>${esc(etat.consigne ? P.deconsigner : P.consigner)}</button>
             <button class="btn" type="button" data-action="essai"${etat.suggestion === 'essai' ? ' data-suggere="true"' : ''}>${esc(P.essaiLibelle)}</button>
             <button class="btn" type="button" data-action="collegue"${etat.suggestion === 'collegue' ? ' data-suggere="true"' : ''}>${esc(P.collegue[etat.marche ? 1 : 0])}</button>
-            ${P.rearmer ? `<button class="btn" type="button" data-action="rearmer"${etat.suggestion === 'rearmer' ? ' data-suggere="true"' : ''}>Réarmer le relais thermique</button>` : ''}
+            ${P.rearmer ? `<button class="btn" type="button" data-action="rearmer"${etat.suggestion === 'rearmer' ? ' data-suggere="true"' : ''}>${esc(P.rearmerLibelle ?? 'Réarmer le relais thermique')}</button>` : ''}
             <div class="ligne-action">
               <select id="fusible" aria-label="${P.controleNom === 'Fusible' ? 'Fusible' : 'Pièce'} à contrôler">${P.controles.map(f => `<option value="${f.id}"${f.id === etat.selFusible ? ' selected' : ''}>${esc(f.libelle)}</option>`).join('')}</select>
               <button class="btn" type="button" data-action="controlerFusible"${etat.suggestion === 'controlerFusible' ? ' data-suggere="true"' : ''}>Contrôler</button>

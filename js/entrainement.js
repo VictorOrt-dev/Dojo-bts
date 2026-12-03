@@ -31,7 +31,7 @@ export { deuxChiffres };
 export function carteNiveau(etat = stockage.lire()) {
   const n = carteModules(etat).filter(e => e.maitrise).length;
   const r = rangPour(n);
-  const sessions = ['reco', 'calcul', 'panne', 'banc', 'isolement', 'examen'].reduce((total, mode) => total + statsMode(mode).sessions, 0);
+  const sessions = ['reco', 'calcul', 'panne', 'banc', 'isolement', 'examen', 'schema'].reduce((total, mode) => total + statsMode(mode).sessions, 0);
   return `
     <section class="carte-rang" aria-label="Ton rang">
       ${anneau(r.progression, `<b>${r.index + 1}</b><small>/${r.total}</small>`, 64)}
@@ -78,6 +78,7 @@ const MODES = {
   calcul: { titre: 'Calculs flash', desc: 'La valeur à lire avant de mesurer · par domaine et par niveau', record: () => record('calcul') },
   reco: { titre: 'Reconnaissance', desc: 'Symboles normalisés, matériel, repérages · par domaine et par niveau', record: () => record('reco') },
   isolement: { titre: 'Mesure d\'isolement', desc: 'Mégohmmètre 250 / 500 / 1 000 V DC · lecture à 1 min, indice de polarisation', record: () => mesuresReussies() },
+  schema: { titre: 'Schéma électrique', desc: 'Symbole, appareil réel, fonction : 24 appareils, un quiz et un catalogue', record: () => record('schema') },
   examen: { titre: 'Bilan · Examen d\'entraînement', desc: '15 questions et calculs tirés au sort, 15 minutes, sans aide ni correction avant la fin · bilan par compétence', record: () => recordExamen() }
 };
 

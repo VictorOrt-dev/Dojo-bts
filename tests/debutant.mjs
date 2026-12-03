@@ -62,7 +62,8 @@ export default async function ({ t, url: U, navigateur }) {
   t.ok(net(await p.textContent('.composition-examen')).includes('Calibré sur ton niveau : 10 de niveau I, 5 de niveau II'), 'débutant : examen calibré annoncé (10 de niveau I, 5 de niveau II)');
   await p.click('#commencer-examen'); await p.waitForSelector('.chrono');
   const niveaux = await p.evaluate(async () => (await import('/js/examen.js')).examenEnCours().liste.map(q => q.niveau));
-  t.ok(niveaux.length === 15 && !niveaux.includes(3) && niveaux.filter(n => n === 1).length === 10, `examen tiré : ${niveaux.join(' ')} — aucun niveau III`);
+  // La répartition annoncée est tenue (l'examen ne se restreint aux modules commencés que s'ils la couvrent).
+  t.ok(niveaux.length === 15 && !niveaux.includes(3) && niveaux.filter(n => n === 1).length === 10, `examen tiré : ${niveaux.join(' ')} — 10 de niveau I comme annoncé, aucun niveau III`);
   t.ok(await p.locator('.terme').count() === 0, 'pendant l\'examen : aucun mot du lexique touchable (épreuve sans aide)');
   await p.goto(U + '#/entrainement'); await p.goto(U + '#/entrainement/examen'); await p.waitForSelector('.lien-composition');
   await p.click('.lien-composition'); await p.waitForFunction(() => document.querySelector('.composition-examen')?.textContent.includes('Examen complet, tous niveaux'));

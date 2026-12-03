@@ -1025,7 +1025,8 @@ code { font-size: .85em; padding: 1px 6px; border-radius: 6px; background: var(-
 .iso-ip .indice-douteux dd, .iso-ip .indice-dangereux dd { color: var(--attention); }
 
 /* ---------- Banc : choix du circuit ---------- */
-.choix-circuit { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 12px 0 4px; }
+.choix-circuit { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 12px 0 4px; }
+@media (min-width: 720px) { .choix-circuit { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .choix-circuit a { font-size: 14px; }
 .choix-circuit a { min-height: 44px; }
 
@@ -1675,3 +1676,29 @@ nav.modes[aria-label="Modes d'entraînement"] .mode-titre { font-size: 18px; }
 @media (prefers-reduced-motion: reduce) {
   .eclat, .tuile-serie.active .tuile-flamme svg { animation: none !important; display: none; }
 }
+
+/* Contenu nouveau, en cours de validation par le formateur. */
+.badge-relecture { display: inline-flex; align-items: center; gap: 6px; width: max-content; margin: 0 0 8px; padding: 4px 10px; border-radius: 999px;
+  background: color-mix(in srgb, var(--attention) 16%, transparent); color: var(--attention); font: 700 12px/1.2 var(--mono); letter-spacing: .04em; text-transform: uppercase; }
+.badge-relecture::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+/* ---------- Mode Schéma électrique ---------- */
+.choix-schema { grid-template-columns: 1fr 1fr; margin: 4px 0 16px; }
+.catalogue { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.fiche-appareil { display: grid; gap: 8px; padding: 14px; border-radius: var(--rayon-carte); background: var(--surface); box-shadow: inset 0 0 0 1px var(--filet); }
+.fiche-visuels { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.fiche-visuels figure { display: grid; gap: 4px; margin: 0; }
+.fiche-visuels img, .fiche-reponse img { width: 100%; aspect-ratio: 6 / 5; object-fit: contain; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 1px var(--filet); }
+.fiche-visuels figcaption { font: 600 12px/1.2 var(--mono); color: var(--texte-2); text-align: center; }
+.symbole-absent { display: grid; place-items: center; aspect-ratio: 6 / 5; padding: 8px; border-radius: 12px; background: var(--surface-2); color: var(--texte-2); font-size: 12px; text-align: center; box-shadow: inset 0 0 0 1px var(--filet); }
+.fiche-nom { margin: 2px 0 0; font: 800 17px/1.2 var(--texte); }
+.fiche-fonction { margin: 0; font-size: 14px; line-height: 1.45; color: var(--texte-2); }
+.fiche-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; font-size: 13px; }
+.fiche-meta a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--texte-1); text-decoration: none; }
+.fiche-meta .badge-relecture { margin: 0; }
+.choix-images { grid-template-columns: 1fr 1fr; }
+.choix-images .choix-btn { flex-direction: column; align-items: stretch; gap: 6px; padding: 8px; }
+.choix-image img { display: block; width: 100%; aspect-ratio: 6 / 5; object-fit: contain; border-radius: 10px; background: #fff; }
+.fiche-reponse { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
+@media (min-width: 720px) { .catalogue { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1024px) { .catalogue { grid-template-columns: repeat(3, 1fr); } }

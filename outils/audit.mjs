@@ -22,6 +22,9 @@ import { EDITIONS, annoterNorme } from '../js/normes.js';
 import { LEXIQUE, termePour } from '../js/lexique.js';
 import { GESTES } from '../js/tutoriel-banc.js';
 import { IMAGES_COULEURS, TEINTES_SIGNIFIANTES, COULEURS } from '../js/couleurs.js';
+import { MODULES } from '../js/modules-donnees.js';
+import { moduleDe, MODES_MODULE } from '../js/progression.js';
+import { SEUILS } from '../js/seuils.js';
 
 const lire = f => JSON.parse(readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'));
 const RISQUE_MIN = 60;
@@ -60,7 +63,7 @@ async function auditerContenu() {
   const reco = lire('data/reconnaissance.json');
   const cas = lire('data/pannes.json');
   const iso = lire('data/isolement.json');
-  const bancs = ['data/banc-depart-moteur.json', 'data/banc-eclairage.json', 'data/banc-etoile-triangle.json'].map(lire);
+  const bancs = ['data/banc-depart-moteur.json', 'data/banc-eclairage.json', 'data/banc-etoile-triangle.json', 'data/banc-tableau-logement.json'].map(lire);
 
   const lignes = [];      // { famille, id, niveau, norme, controles, anomalies[] }
   const ligne = (famille, id, niveau, norme) => { const l = { famille, id, niveau, norme, controles: 0, anomalies: [] }; lignes.push(l); return l; };
@@ -130,7 +133,7 @@ async function auditerContenu() {
   }
 
   // ---------- Banc de mesure ----------
-  const CONTROLES = { 'depart-moteur': ['fu1', 'fu-l1', 'fu-l2', 'fu-l3'], eclairage: ['h1', 'h2'], 'etoile-triangle': ['fu1', 'fu-l1', 'fu-l2', 'fu-l3'] };
+  const CONTROLES = { 'depart-moteur': ['fu1', 'fu-l1', 'fu-l2', 'fu-l3'], eclairage: ['h1', 'h2'], 'etoile-triangle': ['fu1', 'fu-l1', 'fu-l2', 'fu-l3'], 'tableau-logement': ['lampe'] };
   for (const b of bancs) {
     const noeuds = new Set(b.noeuds.map(n => n.id));
     for (const p of b.pannes) {
@@ -208,11 +211,35 @@ async function auditerContenu() {
   }
   verifier(lc, manquants.size === 0, `termes de niveau I sans définition : ${[...manquants].join(', ')}`);
 
+  // ---------- Modules (phase 4) : rattachement, objectifs, prérequis (bloquants) ; couverture (signalée) ----------
+  const lm = ligne('Modules', 'rattachement-et-structure', 0, '');
+  const tousElements = [...reco.map(q => ['reco', q.id]), ...GENERATEURS.map(g => ['calcul', g.id]), ...cas.map(c => ['panne', c.id]),
+    ...bancs.flatMap(b => b.pannes.map(p => ['banc', p.id])), ...iso.map(s => ['isolement', s.id])];
+  for (const [mode, id] of tousElements) verifier(lm, !!moduleDe(mode, id), `${mode} « ${id} » sans module (js/modules-donnees.js)`);
+  const connus = new Set(tousElements.map(([mode, id]) => `${mode}:${id}`));
+  for (const m of MODULES) {
+    for (const mode of MODES_MODULE) for (const id of m[mode]) verifier(lm, connus.has(`${mode}:${id}`), `module ${m.id} : ${mode} « ${id} » inconnu`);
+    verifier(lm, m.objectifs.length >= 2 && m.objectifs.length <= 4 && m.objectifs.every(o => o.startsWith('Je sais')), `module ${m.id} : 2 à 4 objectifs « Je sais… » attendus`);
+    verifier(lm, m.prerequis.every(p => MODULES.some(x => x.id === p)), `module ${m.id} : prérequis inconnu`);
+  }
+  const etatCycle = new Map();
+  const enCycle = id => { if (etatCycle.get(id) === 1) return true; if (etatCycle.get(id) === 2) return false; etatCycle.set(id, 1); const r = MODULES.find(m => m.id === id).prerequis.some(enCycle); etatCycle.set(id, 2); return r; };
+  verifier(lm, !MODULES.some(m => enCycle(m.id)), 'les prérequis des modules forment un cycle');
+  const couverture = MODULES.map(m => ({ id: m.id, titre: m.titre, reco: m.reco.length, calcul: m.calcul.length, panne: m.panne.length, banc: m.banc.length, isolement: m.isolement.length,
+    rapides: m.reco.length + m.calcul.length, pratique: m.panne.length + m.banc.length + m.isolement.length,
+    relecture: m.reco.filter(id => reco.find(q => q.id === id)?.relecture).length + m.panne.filter(id => cas.find(c => c.id === id)?.relecture).length }));
+  const seuil = SEUILS.audit.questionsRapides;
+  const signalements = couverture.flatMap(c => [
+    ...(c.rapides < seuil ? [`${c.id} : ${c.rapides} questions rapides (seuil ${seuil})`] : []),
+    ...(c.pratique === 0 ? [`${c.id} : aucun cas, aucune panne de banc, aucune mesure`] : [])]);
+  const relecture = [...reco.filter(q => q.relecture).map(q => `Reconnaissance · ${q.id}`), ...cas.filter(c => c.relecture).map(c => `Cas · ${c.id}`),
+    ...bancs.flatMap(b => b.pannes.filter(p => p.relecture).map(p => `Banc · ${b.id} · ${p.id}`))];
+
   const anomalies = lignes.flatMap(l => l.anomalies.map(a => `${l.famille} · ${l.id} : ${a}`));
-  return { lignes, anomalies, controles: lignes.reduce((t, l) => t + l.controles, 0) };
+  return { lignes, anomalies, controles: lignes.reduce((t, l) => t + l.controles, 0), couverture, signalements, relecture };
 }
 
-function rapport({ lignes, anomalies, controles }) {
+function rapport({ lignes, anomalies, controles, couverture, signalements, relecture }) {
   const R = ['', 'I', 'II', 'III'];
   const familles = [...new Set(lignes.map(l => l.famille))];
   const cellule = s => String(s ?? '').replace(/\|/g, '\\|');
@@ -229,7 +256,7 @@ ${familles.map(f => { const L = lignes.filter(l => l.famille === f); return `| $
 ## Ce qui est contrôlé
 
 1. **Normes** : chaque élément cite une référence ; chaque norme citée a son édition (\`js/normes.js\`) ; la protection
-   contre les chocs électriques se cite dans l'IEC 60364-4-41 (§ 411), les autres paragraphes dans la NF C 15-100:2002.
+   contre les chocs électriques se cite dans l'IEC 60364-4-41 (§ 411), les autres paragraphes dans la NF C 15-100 (édition à vérifier avec le formateur).
 2. **Calculs** : 200 tirages par type de calcul : réponse finie et positive, valeur retrouvée dans le calcul posé, erreurs
    typiques distinctes de la bonne réponse, explication et piège rédigés. Les valeurs elles-mêmes sont recalculées par
    une formule indépendante dans \`tests/non-regression.mjs\` (300 tirages).
@@ -242,6 +269,21 @@ ${familles.map(f => { const L = lignes.filter(l => l.famille === f); return `| $
    cas, pannes du banc, guide du banc) a sa définition dans \`js/lexique.js\`.
 
 ${anomalies.length ? `## Anomalies\n\n${anomalies.map(a => `- ${a}`).join('\n')}\n` : ''}
+## Couverture module × mode
+
+Seuil (js/seuils.js) : ${SEUILS.audit.questionsRapides} questions rapides (reconnaissance + calculs) par module. Signalé, sans bloquer la mise en ligne.
+
+| Module | Titre | Reco. | Calculs | Rapides | Cas | Banc | Isolement | En relecture |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+${couverture.map(c => `| ${c.id} | ${cellule(c.titre)} | ${c.reco} | ${c.calcul} | ${c.rapides < SEUILS.audit.questionsRapides ? `**${c.rapides}**` : c.rapides} | ${c.panne} | ${c.banc} | ${c.isolement} | ${c.relecture} |`).join('\n')}
+
+${signalements.length ? `**Signalements (non bloquants)** :\n\n${signalements.map(s => `- ${s}`).join('\n')}\n` : 'Aucun signalement.\n'}
+## Contenu en relecture
+
+${relecture.length} élément${relecture.length > 1 ? 's' : ''} nouveau${relecture.length > 1 ? 'x' : ''}, affiché${relecture.length > 1 ? 's' : ''} « En relecture » dans l'app, à valider avec le formateur :
+
+${relecture.map(r => `- ${r}`).join('\n')}
+
 ## Détail
 
 | Famille | Identifiant | Niv. | Référence (édition) | Contrôles | État |
@@ -255,5 +297,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   writeFileSync(new URL('../docs/audit-conformite.md', import.meta.url), rapport(r));
   console.log(`docs/audit-conformite.md : ${r.lignes.length} éléments, ${r.controles} contrôles, ${r.anomalies.length} anomalie(s).`);
   r.anomalies.forEach(a => console.log(`  ✘ ${a}`));
+  if (r.signalements.length) console.log(`Signalements (non bloquants) : ${r.signalements.join(' ; ')}`);
+  console.log(`Contenu en relecture : ${r.relecture.length} élément(s).`);
   process.exit(r.anomalies.length ? 1 : 0);
 }

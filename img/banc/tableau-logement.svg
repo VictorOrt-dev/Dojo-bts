@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 420" font-family="JetBrains Mono, Menlo, monospace" font-size="10" fill="none" stroke="#1A120D" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <rect width="360" height="420" fill="#F4EEE4" stroke="none"/>
+  <g fill="#1A120D" stroke="none" font-weight="700">
+    <text x="26" y="16">L</text><text x="66" y="16">N</text><text x="320" y="16">PE</text>
+    <text x="86" y="58">Q0 AGCP</text>
+    <text x="86" y="112">différentiel 30 mA</text>
+    <text x="132" y="186">Q2 16 A</text><text x="262" y="186">Q3 20 A</text>
+    <text x="134" y="276">S</text><text x="144" y="336">H</text>
+    <text x="244" y="300">prise</text><text x="232" y="410">radiateur</text>
+  </g>
+  <g fill="#6B5D50" stroke="none" font-size="9">
+    <text x="22" y="236">séjour 1,5 mm²</text><text x="186" y="236">chambre 2,5 mm²</text>
+  </g>
+  <!-- arrivée et AGCP bipolaire Q0 -->
+  <path d="M30 24V40M70 24V40"/>
+  <path d="M30 40L40 58M70 40L80 58"/>
+  <path d="M30 62V80M70 62V80"/>
+  <path d="M34 50H76" stroke-dasharray="3 3"/>
+  <!-- différentiel 30 mA -->
+  <rect x="20" y="94" width="60" height="28" rx="3"/>
+  <path d="M30 80V94M70 80V94M30 122V136M70 122V136"/>
+  <!-- peigne : phase et neutre vers Q2 et Q3 -->
+  <path d="M30 136V150H250"/>
+  <path d="M70 136V164H284"/>
+  <!-- Q2 éclairage -->
+  <path d="M120 150V180L128 196M120 200V212"/>
+  <!-- Q3 prises -->
+  <path d="M250 150V180L258 196M250 200V212"/>
+  <!-- séjour : interrupteur S puis lampe H -->
+  <path d="M120 212V252"/>
+  <path d="M120 252L132 276M120 280V292"/>
+  <path d="M120 292V312"/>
+  <circle cx="120" cy="332" r="18"/>
+  <path d="M107 319L133 345M133 319L107 345"/>
+  <path d="M120 350V372H90V164"/>
+  <!-- chambre : prise, radiateur -->
+  <path d="M250 212V300H236V312"/>
+  <rect x="226" y="304" width="70" height="26" rx="4"/>
+  <path d="M284 164V312"/>
+  <path d="M330 24V336H318"/>
+  <path d="M236 330V380M284 330V380"/>
+  <rect x="224" y="380" width="72" height="16" rx="2"/>
+  <path d="M232 388H288" stroke="#6B5D50" stroke-dasharray="4 3"/>
+  <path d="M296 388H318V336" stroke="#2F8F4E" stroke-dasharray="6 4"/>
+  <path d="M330 24V60" stroke="#2F8F4E" stroke-dasharray="6 4"/>
+</svg>

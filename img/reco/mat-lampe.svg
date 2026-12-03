@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200">
+  <rect width="240" height="200" fill="#e7ebf0"/>
+  <defs><radialGradient id="lampe-g" cx=".42" cy=".38" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#f4f2ec"/><stop offset="1" stop-color="#d9d5cb"/></radialGradient></defs>
+  <ellipse cx="120" cy="186" rx="40" ry="5" fill="#cdd3da"/>
+  <path d="M120 18 C 166 18 184 52 178 82 C 173 106 150 116 146 134 H94 C 90 116 67 106 62 82 C 56 52 74 18 120 18 Z" fill="url(#lampe-g)" stroke="#c4bfb2" stroke-width="2"/>
+  <rect x="92" y="132" width="56" height="12" rx="3" fill="#e5e7eb" stroke="#b6bcc3" stroke-width="1.5"/>
+  <path d="M96 144 H144 V170 Q144 178 136 178 H104 Q96 178 96 170 Z" fill="#c4c9cf" stroke="#8d939a" stroke-width="1.5"/>
+  <path d="M96 150 Q120 155 144 150" fill="none" stroke="#8d939a" stroke-width="2"/>
+  <path d="M96 158 Q120 163 144 158" fill="none" stroke="#8d939a" stroke-width="2"/>
+  <path d="M96 166 Q120 171 144 166" fill="none" stroke="#8d939a" stroke-width="2"/>
+  <rect x="110" y="178" width="20" height="6" rx="3" fill="#6b7280"/>
+</svg>

@@ -16,6 +16,6 @@
   },
   "files": [
     "js/seuils.js", "js/catalogue.js", "js/validation.js", "js/leitner.js", "js/circuit.js",
-    "js/sauvegarde.js", "js/badges.js", "js/hasard.js", "js/modules-donnees.js", "js/progression.js"
+    "js/sauvegarde.js", "js/badges.js", "js/hasard.js", "js/modules-donnees.js", "js/progression.js", "js/gamification.js", "js/banc-logement.js"
   ]
 }

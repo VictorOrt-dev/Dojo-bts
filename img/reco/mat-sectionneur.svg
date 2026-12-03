@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200">
+  <rect width="240" height="200" fill="#e7ebf0"/>
+  <rect x="0" y="90" width="240" height="20" fill="#a3abb5"/><rect x="0" y="94" width="240" height="4" fill="#c3c9d0"/>
+  <rect x="42" y="16" width="156" height="168" rx="6" fill="#d9dde2" stroke="#9aa1a9" stroke-width="2"/>
+  <circle cx="68" cy="32" r="7" fill="#c9cdd2" stroke="#8d939a" stroke-width="1.5"/><line x1="63" y1="32" x2="73" y2="32" stroke="#5f656c" stroke-width="2"/>
+  <circle cx="68" cy="168" r="7" fill="#c9cdd2" stroke="#8d939a" stroke-width="1.5"/><line x1="63" y1="168" x2="73" y2="168" stroke="#5f656c" stroke-width="2"/>
+  <rect x="46" y="50" width="44" height="100" rx="5" fill="#eef0f2" stroke="#8d939a" stroke-width="1.5"/>
+  <rect x="56" y="62" width="24" height="34" rx="2" fill="#bfc5cc" stroke="#8d939a" stroke-width="1"/>
+  <rect x="60" y="68" width="16" height="22" rx="1.5" fill="#efece4"/>
+  <rect x="54" y="132" width="28" height="10" rx="3" fill="#6b7280"/>
+  <line x1="46" y1="112" x2="90" y2="112" stroke="#b5bbc2" stroke-width="1.5"/>
+  <circle cx="120" cy="32" r="7" fill="#c9cdd2" stroke="#8d939a" stroke-width="1.5"/><line x1="115" y1="32" x2="125" y2="32" stroke="#5f656c" stroke-width="2"/>
+  <circle cx="120" cy="168" r="7" fill="#c9cdd2" stroke="#8d939a" stroke-width="1.5"/><line x1="115" y1="168" x2="125" y2="168" stroke="#5f656c" stroke-width="2"/>
+  <rect x="98" y="50" width="44" height="100" rx="5" fill="#eef0f2" stroke="#8d939a" stroke-width="1.5"/>
+  <rect x="108" y="62" width="24" height="34" rx="2" fill="#bfc5cc" stroke="#8d939a" stroke-width="1"/>
+  <rect x="112" y="68" width="16" height="22" rx="1.5" fill="#efece4"/>
+  <rect x="106" y="132" width="28" height="10" rx="3" fill="#6b7280"/>
+  <line x1="98" y1="112" x2="142" y2="112" stroke="#b5bbc2" stroke-width="1.5"/>
+  <circle cx="172" cy="32" r="7" fill="#c9cdd2" stroke="#8d939a" stroke-width="1.5"/><line x1="167" y1="32" x2="177" y2="32" stroke="#5f656c" stroke-width="2"/>
+  <circle cx="172" cy="168" r="7" fill="#c9cdd2" stroke="#8d939a" stroke-width="1.5"/><line x1="167" y1="168" x2="177" y2="168" stroke="#5f656c" stroke-width="2"/>
+  <rect x="150" y="50" width="44" height="100" rx="5" fill="#eef0f2" stroke="#8d939a" stroke-width="1.5"/>
+  <rect x="160" y="62" width="24" height="34" rx="2" fill="#bfc5cc" stroke="#8d939a" stroke-width="1"/>
+  <rect x="164" y="68" width="16" height="22" rx="1.5" fill="#efece4"/>
+  <rect x="158" y="132" width="28" height="10" rx="3" fill="#6b7280"/>
+  <line x1="150" y1="112" x2="194" y2="112" stroke="#b5bbc2" stroke-width="1.5"/>
+</svg>

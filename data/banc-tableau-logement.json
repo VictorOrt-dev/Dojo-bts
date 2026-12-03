@@ -1,0 +1,514 @@
+{
+  "id": "tableau-logement",
+  "titre": "Tableau d'un logement",
+  "titreHtml": "Tableau <em>d'un logement</em>",
+  "schema": "img/banc/tableau-logement.svg",
+  "domaines": [
+    "mono-bt"
+  ],
+  "relecture": true,
+  "description": "Appartement : disjoncteur de branchement (AGCP) Q0, interrupteur différentiel 30 mA en tête de rangée, disjoncteur Q2 16 A pour l'éclairage du séjour (1,5 mm²) et Q3 20 A pour les prises de la chambre (2,5 mm²), où un radiateur d'appoint de 1 kW est branché.",
+  "noeuds": [
+    {
+      "id": "L",
+      "label": "Arrivée phase (amont de l'AGCP)",
+      "zone": "Tableau"
+    },
+    {
+      "id": "N",
+      "label": "Arrivée neutre (amont de l'AGCP)",
+      "zone": "Tableau"
+    },
+    {
+      "id": "PE",
+      "label": "Barrette de terre",
+      "zone": "Tableau"
+    },
+    {
+      "id": "a",
+      "label": "AGCP Q0 : sortie phase",
+      "zone": "Tableau"
+    },
+    {
+      "id": "an",
+      "label": "AGCP Q0 : sortie neutre",
+      "zone": "Tableau"
+    },
+    {
+      "id": "b",
+      "label": "Différentiel 30 mA : sortie phase",
+      "zone": "Tableau"
+    },
+    {
+      "id": "bn",
+      "label": "Différentiel 30 mA : sortie neutre",
+      "zone": "Tableau"
+    },
+    {
+      "id": "c",
+      "label": "Q2 éclairage 16 A : sortie",
+      "zone": "Tableau"
+    },
+    {
+      "id": "p",
+      "label": "Q3 prises 20 A : sortie",
+      "zone": "Tableau"
+    },
+    {
+      "id": "s",
+      "label": "Interrupteur du séjour : arrivée phase",
+      "zone": "Séjour"
+    },
+    {
+      "id": "r",
+      "label": "Interrupteur du séjour : retour lampe",
+      "zone": "Séjour"
+    },
+    {
+      "id": "hn",
+      "label": "Lampe du séjour : borne neutre",
+      "zone": "Séjour"
+    },
+    {
+      "id": "pp",
+      "label": "Prise de la chambre : borne phase",
+      "zone": "Chambre"
+    },
+    {
+      "id": "pn",
+      "label": "Prise de la chambre : borne neutre",
+      "zone": "Chambre"
+    },
+    {
+      "id": "pt",
+      "label": "Prise de la chambre : borne de terre",
+      "zone": "Chambre"
+    }
+  ],
+  "sources": {
+    "L": [
+      230,
+      0
+    ],
+    "N": [
+      0,
+      0
+    ],
+    "PE": [
+      0,
+      0
+    ]
+  },
+  "transformateurs": [],
+  "fantomes": {},
+  "elements": [
+    {
+      "id": "q0-l",
+      "a": "L",
+      "b": "a",
+      "R": 0.01,
+      "commande": "q1"
+    },
+    {
+      "id": "q0-n",
+      "a": "N",
+      "b": "an",
+      "R": 0.01,
+      "commande": "q1"
+    },
+    {
+      "id": "id-l",
+      "a": "a",
+      "b": "b",
+      "R": 0.01,
+      "commande": "relais"
+    },
+    {
+      "id": "id-n",
+      "a": "an",
+      "b": "bn",
+      "R": 0.01,
+      "commande": "relais"
+    },
+    {
+      "id": "q2",
+      "a": "b",
+      "b": "c",
+      "R": 0.01
+    },
+    {
+      "id": "cbl-ecl",
+      "a": "c",
+      "b": "s",
+      "R": 0.4
+    },
+    {
+      "id": "sw",
+      "a": "s",
+      "b": "r",
+      "R": 0.02,
+      "commande": "tl"
+    },
+    {
+      "id": "lampe",
+      "a": "r",
+      "b": "hn",
+      "R": 2645
+    },
+    {
+      "id": "n-ecl",
+      "a": "hn",
+      "b": "bn",
+      "R": 0.4
+    },
+    {
+      "id": "q3",
+      "a": "b",
+      "b": "p",
+      "R": 0.01
+    },
+    {
+      "id": "cbl-pr",
+      "a": "p",
+      "b": "pp",
+      "R": 0.3
+    },
+    {
+      "id": "n-pr",
+      "a": "pn",
+      "b": "bn",
+      "R": 0.3
+    },
+    {
+      "id": "pe-pr",
+      "a": "pt",
+      "b": "PE",
+      "R": 0.3
+    },
+    {
+      "id": "charge",
+      "a": "pp",
+      "b": "pn",
+      "R": 52.9
+    },
+    {
+      "id": "fuite",
+      "a": "pp",
+      "b": "pt",
+      "R": 1000000,
+      "commande": "defaut"
+    }
+  ],
+  "composants": [
+    {
+      "id": "interrupteur",
+      "libelle": "Interrupteur du séjour",
+      "duree": 10,
+      "repare": [
+        "sw"
+      ]
+    },
+    {
+      "id": "lampe",
+      "libelle": "Lampe du séjour",
+      "duree": 5,
+      "repare": [
+        "lampe"
+      ]
+    },
+    {
+      "id": "bornier-neutre",
+      "libelle": "Connexion du neutre de la prise (resserrée)",
+      "duree": 10,
+      "repare": [
+        "n-pr"
+      ]
+    },
+    {
+      "id": "radiateur",
+      "libelle": "Radiateur de la chambre (débranché, remplacé)",
+      "duree": 15,
+      "repare": [
+        "fuite"
+      ]
+    },
+    {
+      "id": "differentiel",
+      "libelle": "Interrupteur différentiel 30 mA",
+      "duree": 20,
+      "repare": [
+        "id-l",
+        "id-n"
+      ]
+    },
+    {
+      "id": "disjoncteur-q2",
+      "libelle": "Disjoncteur Q2 (éclairage)",
+      "duree": 10,
+      "repare": [
+        "q2"
+      ]
+    },
+    {
+      "id": "disjoncteur-q3",
+      "libelle": "Disjoncteur Q3 (prises)",
+      "duree": 10,
+      "repare": [
+        "q3"
+      ]
+    }
+  ],
+  "durees": {
+    "mesure": 2,
+    "pince": 3,
+    "essai": 1,
+    "collegue": 2,
+    "rearmer": 1,
+    "consigner": 8,
+    "deconsigner": 4
+  },
+  "schemaTaille": [
+    360,
+    420
+  ],
+  "schemaPoints": {
+    "L": [
+      30,
+      24
+    ],
+    "N": [
+      70,
+      24
+    ],
+    "PE": [
+      330,
+      24
+    ],
+    "a": [
+      30,
+      80
+    ],
+    "an": [
+      70,
+      80
+    ],
+    "b": [
+      30,
+      136
+    ],
+    "bn": [
+      70,
+      136
+    ],
+    "c": [
+      120,
+      212
+    ],
+    "p": [
+      250,
+      212
+    ],
+    "s": [
+      120,
+      252
+    ],
+    "r": [
+      120,
+      292
+    ],
+    "hn": [
+      120,
+      372
+    ],
+    "pp": [
+      236,
+      312
+    ],
+    "pn": [
+      284,
+      312
+    ],
+    "pt": [
+      318,
+      336
+    ]
+  },
+  "pannes": [
+    {
+      "id": "interrupteur-hs",
+      "niveau": 1,
+      "domaines": [
+        "mono-bt"
+      ],
+      "relecture": true,
+      "symptome": "La lampe du séjour ne s'allume plus. Le radiateur de la chambre chauffe normalement.",
+      "ouvre": [
+        "sw"
+      ],
+      "reference": 20,
+      "cause": "Le contact de l'interrupteur du séjour est usé : il ne se ferme plus, même basculé.",
+      "methode": "Interrupteur basculé, on mesure entre l'arrivée de l'interrupteur et le neutre de la lampe : 230 V. Entre le retour lampe et le neutre : 0 V. La tension arrive à l'interrupteur et n'en ressort pas : on consigne et on le remplace.",
+      "piege": "Mesurée hors tension en place, la résistance aux bornes de l'interrupteur n'affiche pas OL : on mesure aussi tout le reste de l'installation en parallèle. On conclut avec les mesures de tension.",
+      "risque": "Changer un interrupteur « juste en coupant la lumière » : la phase reste présente sur sa borne d'arrivée. Sans consignation au tableau, la main touche le 230 V.",
+      "norme": "NF C 15-100 · NF C 18-510",
+      "pistes": [
+        {
+          "appui": true,
+          "pourquoi": "Allume le séjour pour voir ce qui fonctionne : lance un essai."
+        },
+        {
+          "mesure": [
+            "hz",
+            "s",
+            "hn"
+          ],
+          "pourquoi": "La lampe reste éteinte : la tension arrive-t-elle à l'interrupteur ?"
+        },
+        {
+          "mesure": [
+            "hz",
+            "r",
+            "hn"
+          ],
+          "pourquoi": "230 V à l'arrivée de l'interrupteur, interrupteur basculé : en ressort-elle vers la lampe ?"
+        },
+        {
+          "consigner": true,
+          "pourquoi": "La tension entre dans l'interrupteur et n'en ressort pas : consigne l'installation avant de le démonter."
+        },
+        {
+          "remplacer": "interrupteur",
+          "pourquoi": "L'interrupteur ne ferme plus : remplace-le."
+        },
+        {
+          "deconsigner": true,
+          "pourquoi": "Interrupteur changé : déconsigne pour essayer."
+        },
+        {
+          "essai": true,
+          "pourquoi": "Allume le séjour : la lampe doit s'allumer, le radiateur chauffer."
+        }
+      ]
+    },
+    {
+      "id": "neutre-prise",
+      "niveau": 2,
+      "domaines": [
+        "mono-bt",
+        "securite"
+      ],
+      "relecture": true,
+      "symptome": "Le radiateur de la chambre ne chauffe plus, alors que le testeur à voyant de l'occupant « montre du courant » dans la prise.",
+      "ouvre": [
+        "n-pr"
+      ],
+      "reference": 30,
+      "cause": "Le neutre du circuit des prises est desserré dans la boîte de dérivation : la prise reçoit la phase, mais plus le neutre.",
+      "methode": "À la prise : 0 V entre phase et neutre, 230 V entre phase et terre, et 230 V entre neutre et terre. Le neutre est au potentiel de la phase à travers le radiateur : il est coupé en amont. On consigne et on resserre la connexion.",
+      "piege": "Un testeur à voyant s'allume sur la phase et sur le neutre coupé, qui est à 230 V à travers le radiateur : il fait croire que la prise est bonne. Seul le voltmètre entre phase et neutre dit la vérité.",
+      "risque": "Un neutre coupé n'est pas un neutre sans danger : il est au potentiel de la phase. Le toucher en croyant ne trouver que 0 V, c'est l'électrisation.",
+      "norme": "NF C 15-100 · NF C 18-510",
+      "pistes": [
+        {
+          "appui": true,
+          "pourquoi": "Fais un essai : la lampe s'allume, le radiateur reste froid."
+        },
+        {
+          "mesure": [
+            "hz",
+            "pp",
+            "pn"
+          ],
+          "pourquoi": "À la prise, la tension arrive-t-elle entre phase et neutre ?"
+        },
+        {
+          "mesure": [
+            "hz",
+            "pp",
+            "pt"
+          ],
+          "pourquoi": "0 V entre phase et neutre : la phase est-elle présente par rapport à la terre ?"
+        },
+        {
+          "mesure": [
+            "hz",
+            "pn",
+            "pt"
+          ],
+          "pourquoi": "230 V entre phase et terre : que vaut le neutre par rapport à la terre ?"
+        },
+        {
+          "consigner": true,
+          "pourquoi": "Le neutre est à 230 V par rapport à la terre : il est coupé en amont. Consigne avant d'ouvrir la boîte de dérivation."
+        },
+        {
+          "remplacer": "bornier-neutre",
+          "pourquoi": "Resserre la connexion du neutre de la prise."
+        },
+        {
+          "deconsigner": true,
+          "pourquoi": "Connexion refaite : déconsigne pour essayer."
+        },
+        {
+          "essai": true,
+          "pourquoi": "La lampe doit s'allumer et le radiateur chauffer."
+        }
+      ]
+    },
+    {
+      "id": "radiateur-isolement",
+      "niveau": 2,
+      "domaines": [
+        "mono-bt",
+        "securite"
+      ],
+      "relecture": true,
+      "symptome": "Tout l'appartement est dans le noir : le différentiel 30 mA du tableau est déclenché. Il redéclenche dès qu'on le réarme.",
+      "ouvre": [],
+      "resistances": {
+        "fuite": 2300
+      },
+      "relaisDeclenche": true,
+      "reference": 40,
+      "cause": "Le radiateur d'appoint de la chambre a un défaut d'isolement : environ 2,3 kΩ entre sa phase et sa carcasse reliée à la terre, soit une fuite d'une centaine de milliampères.",
+      "methode": "Le différentiel redéclenche aussitôt réarmé : un défaut est présent en aval. On consigne, puis on mesure l'isolement entre phase et terre aux prises : quelques kΩ au lieu de OL sur la prise du radiateur. On le débranche, on le remplace, puis le différentiel tient.",
+      "piege": "Réarmer encore et encore « pour voir » : le différentiel fait son travail. Le défaut est dans un appareil branché, pas dans le différentiel ; le remplacer ne changerait rien.",
+      "risque": "Shunter le différentiel pour remettre le courant : la carcasse du radiateur reste sous tension, et la prochaine personne qui la touche sert de chemin vers la terre.",
+      "norme": "NF C 15-100 · IEC 61008-1 · NF C 18-510",
+      "pistes": [
+        {
+          "appui": true,
+          "pourquoi": "Réarme le différentiel puis fais un essai : il redéclenche aussitôt, un défaut est présent en aval."
+        },
+        {
+          "consigner": true,
+          "pourquoi": "Un défaut d'isolement se cherche hors tension : consigne l'installation (AGCP ouvert et cadenassé)."
+        },
+        {
+          "mesure": [
+            "ohm",
+            "pp",
+            "pt"
+          ],
+          "pourquoi": "Entre la phase de la prise et la terre, un bon isolement donne OL. Que lis-tu ?"
+        },
+        {
+          "remplacer": "radiateur",
+          "pourquoi": "Quelques kΩ entre phase et terre : le courant fuit par le radiateur branché. Débranche-le et remplace-le."
+        },
+        {
+          "deconsigner": true,
+          "pourquoi": "Appareil en défaut retiré : déconsigne."
+        },
+        {
+          "rearmer": true,
+          "pourquoi": "Réarme le différentiel : il doit tenir."
+        },
+        {
+          "essai": true,
+          "pourquoi": "Lumière et chauffage doivent fonctionner, sans déclenchement."
+        }
+      ]
+    }
+  ]
+}

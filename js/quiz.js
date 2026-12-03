@@ -122,6 +122,7 @@ export async function renderReco({ vue, definirTitre, params }) {
         <figcaption class="reco-legende">Planche ${deuxChiffres(session.index + 1)} · ${LEGENDES[q.type] ?? ''}</figcaption>
         <p class="reco-domaines">${pucesDomaines(q.domaines)}</p>
       </figure>
+      ${q.relecture ? '<p class="badge-relecture" title="Contenu nouveau, en cours de validation par le formateur">En relecture</p>' : ''}
       <h2 class="question">${esc(typo(q.question))}</h2>
       <div class="choix">
         ${choix.map((c, i) => `<button class="choix-btn" type="button"><span class="choix-touche">${TOUCHES[i]}</span><span>${esc(typo(c))}</span></button>`).join('')}

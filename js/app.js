@@ -22,6 +22,7 @@ import { appliquerTheme } from './theme.js';
 import * as stockage from './storage.js';
 import { esc, brancherRaccourcisChoix, suivreVerdicts } from './util.js';
 import { renderCarte, renderModule } from './carte.js';
+import { renderSchema } from './schema.js';
 import { brancherBoutonSon, jouer } from './sons.js';
 import { activerHorsConnexion } from './mise-a-jour.js';
 
@@ -112,6 +113,7 @@ async function router() {
         else if (id === 'panne') await renderPanne(ctx);
         else if (id === 'banc') await renderBanc(ctx);
         else if (id === 'carte') await renderCarte(ctx);
+        else if (id === 'schema') await renderSchema(ctx);
         else if (id === 'module') await renderModule(ctx);
         else location.replace('#/entrainement');
         break;

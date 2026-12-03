@@ -13,7 +13,7 @@ import { SEUILS } from './seuils.js';
 // v2 : validation durcie (journal des séances, jours de réussite, acquis de l'ancienne règle : voir storage.migrer).
 // v3 : modules (journal des séances de module, acquis antérieurs), parcours choisi, objectif quotidien, jokers de série.
 export const VERSION = 3;
-export const MODES = ['reco', 'calcul', 'panne', 'banc', 'isolement', 'examen'];
+export const MODES = ['reco', 'calcul', 'panne', 'banc', 'isolement', 'examen', 'schema'];
 export const MATIERES = ['auto', 'bakelite', 'porcelaine'];   // auto = suit le réglage clair / sombre du téléphone
 export const PROFILS = ['debutant', 'formation', 'confirme'];
 export const XP_MAX = 10_000_000;      // très au-delà du dernier rang (3 000 XP) : au-delà, c'est une donnée trafiquée

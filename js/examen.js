@@ -114,13 +114,15 @@ export function bilanExamen(reponses) {
 export const minutes = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 
 // Réserve de l'examen : les questions et calculs des modules en cours, maîtrisés ou à revoir (phase 3). Tant
-// qu'ils sont moins de 15, l'examen pioche dans tout le contenu.
-export function reserveExamen(etat, questions, generateurs) {
+// qu'ils sont moins de 15, ou qu'ils ne couvrent pas la répartition annoncée (quotas par niveau), l'examen pioche dans
+// tout le contenu : la composition affichée reste exacte.
+export function reserveExamen(etat, questions, generateurs, quotas = null) {
   const actifs = carte(etat).filter(e => ['en-cours', 'maitrise', 'a-revoir'].includes(e.statut));
   const ids = new Set(actifs.flatMap(e => [...e.module.reco, ...e.module.calcul]));
   const q = questions.filter(x => ids.has(x.id));
   const g = generateurs.filter(x => ids.has(x.id));
-  return q.length + g.length >= 15 ? { questions: q, generateurs: g, modules: actifs.length } : { questions, generateurs, modules: 0 };
+  const couvre = !quotas || Object.entries(quotas).every(([n, k]) => [...q, ...g].filter(x => x.niveau === Number(n)).length >= k * 2);
+  return q.length + g.length >= 15 && couvre ? { questions: q, generateurs: g, modules: actifs.length } : { questions, generateurs, modules: 0 };
 }
 
 // ---------- Écran ----------
@@ -135,7 +137,7 @@ export async function renderExamen({ vue, definirTitre, params, auNettoyage }) {
   const compo = compositionExamen(stockage.lire(), { complet: params?.get('complet') === '1' });
   const enCours = reprise.lire('examen');
   if (enCours && params?.get('reprendre') === '1') return commencer({ vue, questions, duree: enCours.duree, auNettoyage, etat: enCours });
-  const reserve = reserveExamen(stockage.lire(), questions, GENERATEURS);
+  const reserve = reserveExamen(stockage.lire(), questions, GENERATEURS, compo.quotas);
   const repartition = Object.entries(compo.quotas).filter(([, n]) => n).map(([niv, n]) => `${n} de niveau ${DIFFICULTES.find(d => d.n === Number(niv)).romain}`).join(', ');
 
   vue.innerHTML = `

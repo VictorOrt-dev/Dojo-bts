@@ -2,12 +2,14 @@
 // « NF C 18-510 » devient « NF C 18-510:2012+A1:2020 ». L'audit d'intégrité (node outils/audit.mjs) refuse toute
 // norme citée sans édition dans ce tableau.
 //
-// Règle de citation : les paragraphes de la NF C 15-100 suivent son édition 2002 (433, 434, 523, 525, 531, 535, 542,
-// 771). La protection contre les chocs électriques (schémas TT, TN, IT, différentiel 30 mA) se cite dans
+// NF C 15-100 : aucune édition n'est figée. Les paragraphes cités (433, 434, 523, 525, 531, 535, 542, 771) suivent la
+// numérotation historique ; une édition restructurée de la norme est parue depuis. Chaque référence porte donc le
+// marqueur « édition à vérifier » et une note : à aligner sur l'édition en vigueur avec le formateur. La protection contre les chocs électriques (schémas TT, TN, IT, différentiel 30 mA) se cite dans
 // l'IEC 60364-4-41:2005 (§ 411.x), dont la numérotation est celle reprise par la NF C 15-100 actuelle.
 
 export const EDITIONS = [
-  { code: 'NF C 15-100', edition: '2002' },
+  { code: 'NF C 15-100', edition: 'édition à vérifier', libre: true, aVerifier: true,
+    note: 'NF C 15-100 : référence à vérifier avec le formateur sur l\'édition en vigueur (les paragraphes cités suivent la numérotation historique).' },
   { code: 'NF C 18-510', edition: '2012+A1:2020' },
   { code: 'NF C 13-100', edition: '2015' },
   { code: 'NF EN 60204-1', edition: '2018' },

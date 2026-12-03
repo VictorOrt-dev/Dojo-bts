@@ -8,12 +8,43 @@
 export const CIRCUITS = [
   { id: 'depart-moteur', fichier: 'data/banc-depart-moteur.json', court: 'Départ moteur' },
   { id: 'eclairage', fichier: 'data/banc-eclairage.json', court: 'Éclairage' },
-  { id: 'etoile-triangle', fichier: 'data/banc-etoile-triangle.json', court: 'Étoile-triangle' }
+  { id: 'etoile-triangle', fichier: 'data/banc-etoile-triangle.json', court: 'Étoile-triangle' },
+  { id: 'tableau-logement', fichier: 'data/banc-tableau-logement.json', court: 'Tableau logement' }
 ];
+
+import * as Logement from './banc-logement.js';
 
 const pastille = (libelle, valeur, etat) => `<li class="pastille ${etat}"><span>${libelle}</span><b>${valeur}</b></li>`;
 
 export const PROFILS = {
+  // Logique de diagnostic dans banc-logement.js (données, sans HTML) ; ce profil ne fait que la brancher.
+  'tableau-logement': {
+    mission: 'trouver la cause, réparer, puis rallumer le séjour et faire chauffer le radiateur sans déclenchement.',
+    reussite: 'si la lampe s\'allume et que le radiateur chauffe, c\'est gagné',
+    mesureDepart: { rouge: 'b', noir: 'bn' },
+    amont: ['L', 'N'],
+    organe: 'Q0',
+    consigner: 'Consigner l\'installation (AGCP + VAT)',
+    deconsigner: 'Déconsigner (refermer l\'AGCP)',
+    consigneTexte: 'Installation consignée : AGCP Q0 ouvert et cadenassé, absence de tension vérifiée. L\'arrivée du distributeur (amont de Q0) reste sous tension.',
+    essaiLibelle: 'Essai : allumer le séjour',
+    collegue: ['L\'occupant laisse le séjour allumé', 'L\'occupant éteint le séjour'],
+    collegueJournal: ['L\'occupant laisse l\'interrupteur du séjour basculé', 'L\'occupant éteint le séjour'],
+    rearmer: true,
+    rearmerLibelle: 'Réarmer le différentiel',
+    rearmerJournal: ['Différentiel réarmé', 'Réarmement du différentiel : sans effet'],
+    rearmerTexte: ['Le différentiel était déclenché : il est réarmé.', 'Le différentiel n\'était pas déclenché : le réarmer ne change rien.'],
+    apresRearmer: Logement.apresRearmer,
+    controles: [{ id: 'lampe', libelle: 'Lampe du séjour (hors douille)' }],
+    controleNom: 'Pièce',
+    pince: [{ id: 0, libelle: 'Phase du circuit prises' }, { id: 1, libelle: 'Neutre du circuit prises' }],
+    pinceNote: () => '(radiateur de 1 kW : environ 4,3 A)',
+    commande: Logement.commande,
+    relacher(etat) { etat.tl = false; },
+    pastilles(ctx) { return Logement.voyants(ctx).map(v => pastille(v.libelle, v.valeur, v.etat)).join(''); },
+    essai: Logement.essai
+  },
+
   'depart-moteur': {
     mission: 'trouver la pièce en panne, la remplacer, puis faire redémarrer le moteur.',
     reussite: 'si le moteur tourne, c\'est gagné',
