@@ -98,7 +98,7 @@ function physiqueDuBanc(t) {
 function controleDesSauvegardes(t) {
   t.section('U2. Contrôle des sauvegardes (sauvegarde.js)');
   const valide = {
-    version: 2, xp: 1234,
+    version: 3, xp: 1234,
     stats: {
       reco: { sessions: 3, meilleurScore: 10, derniereSession: 1761900000000, niveaux: { '1': 10, '2': 7 }, seances: [{ n: 1, t: 1761900000000, score: 10, total: 10 }], elements: { 'sym-contact-no': { essais: 3, reussites: 2 } } },
       banc: { sessions: 1, meilleurScore: 1, derniereSession: null, elements: { 'fu1-fondu': { essais: 1, reussites: 1, joursReussis: ['2026-10-31'] } } }
@@ -111,7 +111,10 @@ function controleDesSauvegardes(t) {
     activite: { jours: ['2026-10-30', '2026-10-31', '2026-11-01'] },
     jalons: { memosApresErreur: 4, isolementPropre: ['iso-prises-neuves'] },
     badges: { 'habilite-banc': 1761900000000 },
-    acquisAncienneRegle: { reco: [1], calcul: [], casNiveaux: [], cas: ['vat-avant-intervention'], banc: true }
+    acquisAncienneRegle: { reco: [1], calcul: [], casNiveaux: [], cas: ['vat-avant-intervention'], banc: true },
+    modules: { S01: { seances: [{ t: 1761900000000, score: 9, total: 10, mode: 'reco' }] }, S02: { seances: [], acquis: 'anterieur', depuis: 1761900000000 } },
+    migrationModules: false, parcoursChoisi: 'habitat', objectif: { quotidien: 3, atteints: ['2026-10-31'] },
+    quotidien: { jour: '2026-11-01', seances: 1 }, jokers: ['2026-10-29'], celebres: { 'module-S02': 1761900000000 }
   };
   const r = controler(valide);
   t.ok(r.anomalies.length === 0 && isDeepStrictEqual(r.etat, valide), 'sauvegarde conforme : acceptée telle quelle');
@@ -419,7 +422,7 @@ function insignesEtSeries(t) {
   t.ok(B.CAS_EMBRANCHEMENTS.join() === cas.filter(c => c.etapes.some(e => e.branche)).map(c => c.id).join()
     && B.SCENARIOS_ISOLEMENT.join() === lire('data/isolement.json').map(x => x.id).join()
     && B.CAS_CONSIGNATION.every(id => cas.some(c => c.id === id)), 'listes des insignes à jour avec les données (cas à embranchements, mesures d\'isolement, cas de consignation)');
-  t.ok(B.BADGES.length >= 6 && B.BADGES.length <= 8 && new Set(B.BADGES.map(b => b.id)).size === B.BADGES.length
+  t.ok(B.BADGES.length >= 14 && new Set(B.BADGES.map(b => b.id)).size === B.BADGES.length
     && B.BADGES.every(b => b.icone.startsWith('<svg') && !/<text/.test(b.icone) && b.nom && b.critere), `${B.BADGES.length} insignes : icône SVG sans texte, nom et critère`);
 
   const vide = { stats: {}, activite: { jours: [] }, jalons: {}, badges: {} };
@@ -435,7 +438,8 @@ function insignesEtSeries(t) {
     jalons: { memosApresErreur: 10, isolementPropre: [...B.SCENARIOS_ISOLEMENT] },
     badges: {}
   };
-  t.ok(B.badgesMerites(plein).length === B.BADGES.length, 'toutes les conditions remplies : les 8 insignes mérités');
+  const TERRAIN = ['habilite-banc', 'megohmmetre', 'chasseur-pannes', 'rigueur-normative', 'zero-piege', 'regularite', 'consignateur', 'sans-faute'];
+  t.ok(TERRAIN.every(id => B.badgesMerites(plein).includes(id)), 'toutes les conditions remplies : les 8 insignes de terrain mérités');
   const presque = structuredClone(plein);
   presque.stats.banc.elements['fu1-fondu'].reussites = 0;
   presque.jalons.memosApresErreur = 9; presque.jalons.isolementPropre.pop();
@@ -443,7 +447,7 @@ function insignesEtSeries(t) {
   presque.activite.jours = ['2026-03-01', '2026-03-02', '2026-03-04'];
   presque.stats.calcul.meilleurScore = 9;
   t.ok(B.badgesMerites(presque).sort().join() === 'chasseur-pannes,consignateur', 'une condition manquée de peu : insigne refusé (banc avec alerte, 9 fiches, une mesure manquante, embranchement au 2e essai, série coupée, 9/10)');
-  t.ok(B.nouveauxBadges({ ...plein, badges: { 'habilite-banc': 1 } }).length === B.BADGES.length - 1, 'insigne déjà enregistré : pas décerné une seconde fois');
+  t.ok(B.nouveauxBadges({ ...plein, badges: { 'habilite-banc': 1 } }).length === B.badgesMerites(plein).length - 1 && !B.nouveauxBadges({ ...plein, badges: { 'habilite-banc': 1 } }).includes('habilite-banc'), 'insigne déjà enregistré : pas décerné une seconde fois');
   const prog = B.badge('chasseur-pannes').progression(presque);
   t.ok(prog.valeur === 5 && prog.cible === 5 && B.badge('megohmmetre').progression(presque).valeur === B.SCENARIOS_ISOLEMENT.length - 1, `progression affichable : 5/5 cas, ${B.SCENARIOS_ISOLEMENT.length - 1}/${B.SCENARIOS_ISOLEMENT.length} mesures`);
 
@@ -881,7 +885,7 @@ async function validationDurcie(t) {
   };
   const m = migrer(structuredClone(v1));
   const a = m.etat.acquisAncienneRegle;
-  t.ok(m.anomalies.length === 0 && m.etat.version === 2 && a.reco.join() === '1' && a.calcul.join() === '1,2' && a.cas.join() === p1[0].id && a.banc === true,
+  t.ok(m.anomalies.length === 0 && m.etat.version === 3 && a.reco.join() === '1' && a.calcul.join() === '1,2' && a.cas.join() === p1[0].id && a.banc === true,
     'migration v1 → v2 : acquis gardés (reconnaissance I à 9/10, calculs I et II au positionnement, le cas réussi, la panne du banc)');
   t.ok(m.etat.xp === 420 && isDeepStrictEqual(m.etat.stats.reco.elements, v1.stats.reco.elements) && m.etat.stats.reco.niveaux[2] === 6 && m.etat.profil === 'formation',
     'migration : XP, réponses, révision, records et profil intacts');

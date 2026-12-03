@@ -19,6 +19,7 @@ import { legendeCouleurs } from './couleurs.js';
 import * as reprise from './reprise.js';
 import * as stockage from './storage.js';
 import { niveauAcquis } from './parcours.js';
+import { carte } from './progression.js';
 
 export const TAILLE_EXAMEN = 15;
 export const DUREE_EXAMEN = 15 * 60;          // secondes : une minute par question en moyenne
@@ -112,6 +113,16 @@ export function bilanExamen(reponses) {
 
 export const minutes = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 
+// Réserve de l'examen : les questions et calculs des modules en cours, maîtrisés ou à revoir (phase 3). Tant
+// qu'ils sont moins de 15, l'examen pioche dans tout le contenu.
+export function reserveExamen(etat, questions, generateurs) {
+  const actifs = carte(etat).filter(e => ['en-cours', 'maitrise', 'a-revoir'].includes(e.statut));
+  const ids = new Set(actifs.flatMap(e => [...e.module.reco, ...e.module.calcul]));
+  const q = questions.filter(x => ids.has(x.id));
+  const g = generateurs.filter(x => ids.has(x.id));
+  return q.length + g.length >= 15 ? { questions: q, generateurs: g, modules: actifs.length } : { questions, generateurs, modules: 0 };
+}
+
 // ---------- Écran ----------
 
 let examenCourant = null;
@@ -124,6 +135,7 @@ export async function renderExamen({ vue, definirTitre, params, auNettoyage }) {
   const compo = compositionExamen(stockage.lire(), { complet: params?.get('complet') === '1' });
   const enCours = reprise.lire('examen');
   if (enCours && params?.get('reprendre') === '1') return commencer({ vue, questions, duree: enCours.duree, auNettoyage, etat: enCours });
+  const reserve = reserveExamen(stockage.lire(), questions, GENERATEURS);
   const repartition = Object.entries(compo.quotas).filter(([, n]) => n).map(([niv, n]) => `${n} de niveau ${DIFFICULTES.find(d => d.n === Number(niv)).romain}`).join(', ');
 
   vue.innerHTML = `
@@ -139,6 +151,7 @@ export async function renderExamen({ vue, definirTitre, params, auNettoyage }) {
       <li><span>Aides</span><span class="mono">aucune</span></li>
       <li><span>Correction</span><span class="mono">à la fin</span></li>
     </ul>
+    <p class="discret espace reserve-examen">${reserve.modules ? `Tiré de tes ${reserve.modules} modules en cours ou maîtrisés.` : 'Pas encore assez de modules commencés : l\'examen pioche dans tout le contenu.'}</p>
     <p class="discret espace">Une question passée compte comme une erreur et rejoint ta révision. Si le temps s'écoule, les questions restantes valent 0, sans être comptées comme des erreurs. Le chrono s'arrête quand tu quittes l'écran ou l'appli : tu reprendras là où tu en étais.</p>
     ${enCours ? `<div class="bandeau-reprise" role="status">
       <p><strong>Examen en cours</strong> · question ${enCours.resultats.length + 1} sur ${enCours.total}, ${minutes(Math.max(0, enCours.duree - enCours.ecoule))} restantes.</p>
@@ -148,7 +161,7 @@ export async function renderExamen({ vue, definirTitre, params, auNettoyage }) {
       <button id="commencer-examen" class="btn${enCours ? '' : ' principal'}" type="button">${enCours ? 'Commencer un nouvel examen' : 'Commencer l\'examen'}</button>
       <a class="btn" href="#/entrainement">Pas maintenant</a>
     </div>`;
-  vue.querySelector('#commencer-examen').addEventListener('click', () => { reprise.effacer('examen'); commencer({ vue, questions, duree, auNettoyage, quotas: compo.quotas }); });
+  vue.querySelector('#commencer-examen').addEventListener('click', () => { reprise.effacer('examen'); commencer({ vue, questions, duree, auNettoyage, quotas: compo.quotas, reserve }); });
   vue.querySelector('#reprendre-examen')?.addEventListener('click', () => commencer({ vue, questions, duree: enCours.duree, auNettoyage, etat: enCours }));
 }
 
@@ -162,8 +175,8 @@ function materialiser(e, questions) {
   return { ...e, titre: g.titre, question: qcm.enonce, choix: melanger(qcm.choix), bonne: qcm.bonne, domaines: g.domaines };
 }
 
-function commencer({ vue, questions, duree, auNettoyage, quotas, etat = null }) {
-  const liste = etat ? etat.liste : composerExamen(questions, GENERATEURS, { quotas }).map(e => materialiser(e, questions));
+function commencer({ vue, questions, duree, auNettoyage, quotas, reserve = null, etat = null }) {
+  const liste = etat ? etat.liste : composerExamen(reserve?.questions ?? questions, reserve?.generateurs ?? GENERATEURS, { quotas }).map(e => materialiser(e, questions));
   const reponses = etat ? [...etat.resultats] : [];
   const examen = examenCourant = { liste, index: reponses.length, reponses, ecoule: etat?.ecoule ?? 0, repere: Date.now(), duree, fini: false };
   // Le chrono ne compte que pendant que l'examen est à l'écran : quitter l'écran ou l'appli le met en pause.

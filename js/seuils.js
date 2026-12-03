@@ -8,6 +8,10 @@ export const SEUILS = {
   panne: { part: 0.5, jours: 2 },
   // Banc : au moins 3 pannes différentes réparées sans alerte de sécurité.
   banc: { pannes: 3 },
+  // Module (phase 3) : tout son contenu de questions rapides vu, au moins 80 % sur 2 séances du module espacées d'au
+  // moins 24 h, et au moins un cas ou une panne du module réussi (si le module en a). Une séance compte dès
+  // `seanceMin` questions. Un module maîtrisé repasse « à revoir » dès `erreursARevoir` erreurs de révision après la maîtrise.
+  module: { taux: 0.8, seances: 2, ecartHeures: 24, seanceMin: 3, erreursARevoir: 2 },
   // Taille des journaux gardés dans la sauvegarde.
   journal: { seancesMax: 60, joursReussisMax: 10 }
 };

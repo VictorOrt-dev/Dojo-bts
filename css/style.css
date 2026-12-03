@@ -1393,3 +1393,285 @@ html.sas-actif, html.sas-actif body { overflow: hidden; }
   .tuto-carte { gap: 6px; padding: 8px 10px; }
   .tuto-texte, .tuto-remarque { font-size: 14px; line-height: 1.35; }
 }
+
+/* =====================================================================
+   Refonte « Graphite + » (décembre 2026) — direction hybride : interface sobre et précise (instrument de mesure),
+   couche ludique réservée aux moments forts (progression, série, célébration). Mouvement : 120–320 ms, ressorts
+   courts sur transform / opacity ; tout est coupé si le téléphone demande moins de mouvement.
+   ===================================================================== */
+:root {
+  --accent: #6E95FF;
+  --or: #FFC24B;
+  --c-socle: #6E95FF;
+  --c-habitat: #3DD68C;
+  --c-industrie: #FF9F43;
+  --ressort: cubic-bezier(.2, 1.3, .4, 1);
+  --doux: cubic-bezier(.25, .8, .25, 1);
+}
+:root[data-theme="porcelaine"] {
+  --accent: #2F5BDB;
+  --or: #C98A00;
+  --c-socle: #2F5BDB;
+  --c-habitat: #12804F;
+  --c-industrie: #B85C00;
+}
+
+/* Défilement automatique (clavier, focus) : un élément interactif ne finit jamais sous l'en-tête ou la barre d'onglets. */
+:where(a, button, select, input, summary) { scroll-margin-top: 72px; scroll-margin-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 20px); }
+
+/* ---------- Micro-interactions communes ---------- */
+.btn, .mode, .prochaine, .noeud, .choix-btn, .tuile, .parcours-tuile, .tabbar a, .bouton-son {
+  transition: transform 180ms var(--ressort), box-shadow 180ms var(--doux), background-color 160ms, border-color 160ms, color 160ms;
+}
+.btn:active, .mode:active, .prochaine:active, .noeud:active, .choix-btn:active:not([disabled]), .parcours-tuile:active { transform: scale(.975); }
+@media (hover: hover) {
+  .mode:hover, .noeud:hover, .parcours-tuile:hover { transform: translateY(-2px); box-shadow: var(--ombre); }
+  .prochaine:hover { transform: translateY(-2px); }
+}
+.choix-btn.juste { animation: pulse-juste 420ms var(--ressort); }
+.choix-btn.faux { animation: secousse 380ms ease-in-out; }
+@keyframes pulse-juste { 40% { transform: scale(1.025); } }
+@keyframes secousse { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
+.verdict .gain { animation: gain-pop 520ms var(--ressort) both; }
+@keyframes gain-pop { from { opacity: 0; transform: translateY(6px) scale(.8); } }
+.vue > * { animation: entree-bloc 260ms var(--doux) both; }
+.vue > *:nth-child(2) { animation-delay: 30ms; } .vue > *:nth-child(3) { animation-delay: 60ms; } .vue > *:nth-child(4) { animation-delay: 90ms; }
+@keyframes entree-bloc { from { opacity: 0; transform: translateY(8px); } }
+
+/* ---------- En-tête : bouton son ---------- */
+.bouton-son {
+  flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-right: -6px; padding: 0;
+  border: 0; border-radius: 50%; background: none; color: var(--texte-2); cursor: pointer;
+}
+.bouton-son svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.bouton-son .son-barre { display: none; }
+.bouton-son.coupe .son-ondes { display: none; }
+.bouton-son.coupe .son-barre { display: inline; }
+.bouton-son:active { transform: scale(.9); }
+
+/* ---------- Barre d'onglets : 4 onglets avec icônes ---------- */
+.tabbar { grid-template-columns: repeat(4, 1fr); }
+.tabbar a { display: flex; flex-direction: column; gap: 4px; height: 56px; font-size: 12px; }
+.tabbar a svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tabbar a::before { top: 4px; }
+
+/* ---------- Pastilles, étoiles, anneaux, jauges ---------- */
+.pastille-module {
+  display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 999px;
+  background: var(--surface-3); color: var(--texte-1); font: 700 12px/1 var(--mono); letter-spacing: .02em;
+}
+.etoiles { display: inline-flex; gap: 2px; flex: none; }
+.etoiles svg { width: 16px; height: 16px; fill: none; stroke: var(--texte-3); stroke-width: 1.6; stroke-linejoin: round; }
+.etoiles svg.pleine { fill: var(--or); stroke: var(--or); }
+.anneau { position: relative; display: inline-grid; place-items: center; flex: none; width: var(--taille, 56px); height: var(--taille, 56px); }
+.anneau svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.anneau circle { fill: none; stroke-width: 5; }
+.anneau-fond { stroke: var(--surface-3); }
+.anneau-valeur { stroke: var(--accent); stroke-linecap: round; stroke-dashoffset: calc(var(--c) * 1px * (1 - var(--part))); animation: anneau-plein 900ms var(--doux) both; }
+@keyframes anneau-plein { from { stroke-dashoffset: calc(var(--c) * 1px); } }
+.anneau-contenu { position: relative; font: 800 15px/1 var(--texte); }
+.anneau-contenu small { font-size: 12px; font-weight: 600; color: var(--texte-2); }
+.jauge, .noeud-jauge { display: block; height: 6px; border-radius: 3px; background: var(--surface-3); overflow: hidden; }
+.jauge > span, .noeud-jauge > span { display: block; height: 100%; width: calc(var(--part) * 100%); border-radius: inherit; background: var(--accent); transform-origin: left; animation: jauge-pleine 700ms var(--doux) both; }
+@keyframes jauge-pleine { from { transform: scaleX(0); } }
+.icone { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px; border-radius: 999px; font: 700 13px/1 var(--texte); background: var(--surface-3); }
+.chip .icone { width: 15px; height: 15px; }
+.chip-maitrise { background: color-mix(in srgb, var(--juste) 18%, transparent); color: var(--juste); }
+.chip-en-cours { background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); }
+.chip-a-revoir { background: color-mix(in srgb, var(--attention) 20%, transparent); color: var(--attention); }
+.chip-verrouille { color: var(--texte-2); }
+
+/* ---------- Accueil ---------- */
+.section-courte { margin: 0; font: 800 17px/1.2 var(--texte); letter-spacing: -.02em; }
+.accueil-grille { display: grid; gap: 14px; }
+.accueil-principal, .accueil-cote { display: grid; gap: 14px; align-content: start; }
+.prochaine-module { display: flex; align-items: center; gap: 10px; }
+.prochaine .pastille-module { background: rgb(255 255 255 / .14); color: inherit; }
+.prochaine .etoiles svg { stroke: rgb(255 255 255 / .45); }
+:root[data-theme="porcelaine"] .prochaine .etoiles svg { stroke: rgb(255 255 255 / .55); }
+.prochaine .etoiles svg.pleine { stroke: var(--or); }
+.lacune { display: grid; gap: 2px; padding: 12px 16px; border-radius: var(--rayon); background: var(--surface); box-shadow: inset 0 0 0 1px var(--filet); text-decoration: none; font-size: 14px; }
+.lacune-titre { font: 700 12px/1.2 var(--mono); color: var(--attention); text-transform: uppercase; letter-spacing: .06em; }
+.tableau-jour { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 420px) {
+  .tuile { gap: 10px; padding: 10px; min-height: 68px; }
+  .tuile .anneau { --taille: 44px !important; }
+  .tuile-flamme { width: 44px; height: 44px; }
+  .tuile-titre { font-size: 13px; }
+  .tuile-detail { font-size: 12px; }
+}
+nav.modes[aria-label="Modes d'entraînement"] .mode-titre { font-size: 18px; }
+.section-courte.espace { margin-top: 28px; margin-bottom: 10px; }
+.tuile { display: flex; align-items: center; gap: 12px; min-height: 76px; padding: 12px; border-radius: var(--rayon-carte); background: var(--surface); box-shadow: inset 0 0 0 1px var(--filet); }
+.tuile > span:last-child { display: grid; gap: 2px; min-width: 0; }
+.tuile-titre { font: 700 14px/1.2 var(--texte); }
+.tuile-detail { font-size: 12.5px; line-height: 1.3; color: var(--texte-2); }
+.tuile-objectif.atteint .anneau-valeur { stroke: var(--juste); }
+.tuile-flamme { display: grid; place-items: center; flex: none; width: 52px; height: 52px; border-radius: 50%; background: var(--surface-3); }
+.tuile-flamme svg { width: 26px; height: 26px; fill: none; stroke: var(--texte-3); stroke-width: 1.8; stroke-linejoin: round; }
+.tuile-serie.active .tuile-flamme { background: color-mix(in srgb, var(--c-industrie) 18%, transparent); }
+.tuile-serie.active .tuile-flamme svg { fill: var(--c-industrie); stroke: var(--c-industrie); animation: flamme 2.4s ease-in-out infinite; transform-origin: bottom; }
+@keyframes flamme { 50% { transform: scale(1.06, .96); } }
+.progression-accueil { display: grid; gap: 12px; padding: 16px; border-radius: var(--rayon-carte); background: var(--surface); box-shadow: inset 0 0 0 1px var(--filet); }
+.progression-tete { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.lien-fort { font: 700 14px/1.2 var(--texte); color: var(--lien); text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
+.progression-parcours { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.parcours-tuile { display: grid; justify-items: center; gap: 6px; padding: 10px 4px; border-radius: var(--rayon); background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--filet); text-decoration: none; font: 700 13px/1 var(--texte); }
+.parcours-socle .anneau-valeur, .carte-socle-titre .anneau-valeur { stroke: var(--c-socle); }
+.parcours-habitat .anneau-valeur { stroke: var(--c-habitat); }
+.parcours-industrie .anneau-valeur { stroke: var(--c-industrie); }
+.modules-en-cours { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.modules-en-cours a { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 10px; border-radius: 12px; background: var(--surface-2); text-decoration: none; font-size: 14px; }
+.mec-titre { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mec-statut { color: var(--accent); display: inline-flex; }
+.mec-statut.statut-a-revoir { color: var(--attention); }
+.carte-rang { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 14px; padding: 16px; border-radius: var(--rayon-carte); background: var(--surface); box-shadow: inset 0 0 0 1px var(--filet); }
+.rang-surtitre { margin: 0; font: 700 12px/1.2 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--texte-2); }
+.rang-nom { margin: 2px 0; font: 800 22px/1.1 var(--texte); letter-spacing: -.03em; }
+.rang-detail { margin: 0; font-size: 13px; line-height: 1.35; color: var(--texte-2); }
+.rang-chiffres { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0; padding-top: 12px; border-top: 1px solid var(--filet); }
+.rang-chiffres div { display: grid; gap: 2px; }
+.rang-chiffres dt { font-size: 12px; color: var(--texte-2); }
+.rang-chiffres dd { margin: 0; font-size: 18px; font-weight: 700; }
+.modes { display: grid; gap: 10px; }
+.mode-icone { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 13px; background: var(--surface-3); }
+.mode-icone svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- Carte des modules ---------- */
+.choix-parcours { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 4px 0 14px; padding: 4px; border-radius: 16px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--filet); }
+.choix-parcours button { min-height: 44px; border: 0; border-radius: 12px; background: none; color: var(--texte-2); font: 700 14px/1 var(--texte); cursor: pointer; transition: background-color 160ms, color 160ms; }
+.choix-parcours button[aria-pressed="true"] { background: var(--principal); color: var(--sur-principal); }
+.resume-parcours { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 18px; }
+.resume-carte { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: var(--rayon-carte); background: var(--surface); box-shadow: inset 0 0 0 1px var(--filet); }
+.resume-carte > span:last-child { display: grid; gap: 2px; }
+.resume-nom { font: 800 15px/1.2 var(--texte); }
+.resume-detail { font-size: 12.5px; color: var(--texte-2); }
+.carte-parcours { margin-top: 10px; }
+.carte-titre { display: grid; gap: 2px; margin: 18px 0 10px; font: 800 20px/1.15 var(--texte); letter-spacing: -.03em; }
+.carte-titre small { font: 500 13px/1.35 var(--texte); letter-spacing: 0; color: var(--texte-2); }
+.carte-p-socle .carte-titre span { color: var(--c-socle); }
+.carte-p-habitat .carte-titre span { color: var(--c-habitat); }
+.carte-p-industrie .carte-titre span { color: var(--c-industrie); }
+.chemin { position: relative; display: grid; gap: 10px; margin: 0; padding: 0 0 0 0; list-style: none; }
+.chemin::before { content: ""; position: absolute; left: 25px; top: 20px; bottom: 20px; width: 2px; border-radius: 1px; background: var(--filet-fort); }
+.noeud { position: relative; display: flex; align-items: center; gap: 12px; min-height: 72px; padding: 12px 14px 12px 8px; border-radius: var(--rayon-carte); background: var(--surface); box-shadow: inset 0 0 0 1px var(--filet); text-decoration: none; }
+.noeud-pastille { position: relative; z-index: 1; display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--surface-3); color: var(--texte-2); box-shadow: 0 0 0 4px var(--surface); }
+.noeud-corps { display: grid; gap: 4px; flex: 1; min-width: 0; }
+.noeud-tete { display: flex; align-items: center; gap: 8px; }
+.noeud-id { font-size: 12px; font-weight: 700; color: var(--texte-2); }
+.noeud-statut { font: 700 12px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--texte-2); }
+.noeud-titre { font: 700 15px/1.25 var(--texte); }
+.noeud-prerequis { font-size: 12px; color: var(--texte-3); }
+.noeud-maitrise .noeud-pastille { background: var(--juste); color: var(--sur-principal); }
+.noeud-maitrise .noeud-statut { color: var(--juste); }
+.noeud-en-cours .noeud-pastille { background: color-mix(in srgb, var(--accent) 22%, var(--surface)); color: var(--accent); }
+.noeud-en-cours .noeud-statut { color: var(--accent); }
+.noeud-a-revoir .noeud-pastille { background: color-mix(in srgb, var(--attention) 24%, var(--surface)); color: var(--attention); }
+.noeud-a-revoir .noeud-statut { color: var(--attention); }
+.noeud-ouvert .noeud-pastille { box-shadow: 0 0 0 4px var(--surface), 0 0 0 6px color-mix(in srgb, var(--accent) 40%, transparent); color: var(--accent); }
+.noeud-verrouille { opacity: .62; }
+.noeud-maitrise .noeud-jauge > span { background: var(--juste); }
+
+/* ---------- Fiche d'un module ---------- */
+.module-tete { padding: 18px 0 6px; }
+.module-titre { margin: 4px 0 10px; font: 800 30px/1.08 var(--texte); letter-spacing: -.04em; }
+.module-etat { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.module-etat .etoiles svg { width: 20px; height: 20px; }
+.module-socle .surtitre { color: var(--c-socle); }
+.module-habitat .surtitre { color: var(--c-habitat); }
+.module-industrie .surtitre { color: var(--c-industrie); }
+.module-carte { display: grid; gap: 12px; margin: 10px 0 6px; padding: 16px; border-radius: var(--rayon-carte); background: var(--surface); box-shadow: inset 0 0 0 1px var(--filet); }
+.module-jauges { display: grid; gap: 12px; }
+.jauge-ligne { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; font-size: 14px; }
+.jauge-ligne .jauge { grid-column: 1 / -1; }
+.module-manque { margin: 0; font-size: 14px; color: var(--texte-2); }
+.actions-module { display: flex; flex-wrap: wrap; gap: 8px; }
+.actions-module .btn.principal { flex: 1 1 100%; }
+.actions-module .btn:not(.principal) { flex: 1; }
+.objectifs { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.objectifs li { position: relative; padding: 10px 12px 10px 38px; border-radius: 12px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--filet); font-size: 15px; line-height: 1.4; }
+.objectifs li::before { content: ""; position: absolute; left: 13px; top: 15px; width: 12px; height: 12px; border-radius: 4px; box-shadow: inset 0 0 0 2px var(--accent); }
+.liste-pratique { display: grid; gap: 8px; }
+.puces-liens { display: flex; flex-wrap: wrap; gap: 8px; }
+.petit-btn { min-height: 44px; padding: 0 14px; font-size: 14px; text-transform: none; }
+.bilan-module { display: flex; align-items: center; gap: 8px; justify-content: center; margin: 0 0 6px; font-size: 14px; color: var(--texte-2); }
+
+/* ---------- Célébrations ---------- */
+.celebration {
+  position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 20px;
+  background: rgb(0 0 0 / .62); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  animation: fondu 220ms ease-out;
+}
+.celebration.sortie { opacity: 0; transition: opacity 200ms; }
+@keyframes fondu { from { opacity: 0; } }
+.celebration-carte {
+  position: relative; display: grid; justify-items: center; gap: 8px; width: min(420px, 100%); padding: 28px 22px 20px;
+  border-radius: 28px; background: var(--surface); text-align: center; box-shadow: 0 30px 80px rgb(0 0 0 / .45);
+  animation: carte-pop 520ms var(--ressort) both;
+}
+@keyframes carte-pop { from { opacity: 0; transform: scale(.82) translateY(20px); } }
+.celebration-visuel { position: relative; display: grid; place-items: center; width: 140px; height: 110px; }
+.celebration-etoiles .etoiles svg { width: 40px; height: 40px; animation: etoile-pop 600ms var(--ressort) both; }
+.celebration-etoiles .etoiles svg:nth-child(2) { width: 52px; height: 52px; animation-delay: 120ms; transform-origin: center; }
+.celebration-etoiles .etoiles svg:nth-child(3) { animation-delay: 240ms; }
+@keyframes etoile-pop { from { opacity: 0; transform: scale(0) rotate(-40deg); } }
+.celebration-eclats { position: absolute; inset: 50% auto auto 50%; }
+.eclat { position: absolute; width: 8px; height: 8px; border-radius: 2px; background: var(--or); opacity: 0;
+  animation: eclat 900ms var(--doux) var(--delai) forwards; }
+.eclat-1 { background: var(--c-habitat); } .eclat-2 { background: var(--c-socle); border-radius: 50%; } .eclat-3 { background: var(--c-industrie); width: 5px; height: 12px; }
+@keyframes eclat { 0% { opacity: 1; transform: rotate(var(--angle)) translateY(0) scale(1); } 100% { opacity: 0; transform: rotate(var(--angle)) translateY(calc(var(--distance) * -1)) scale(.4); } }
+.celebration-titre { margin: 0; font: 800 28px/1.1 var(--texte); letter-spacing: -.04em; }
+.celebration-texte { margin: 0 0 6px; color: var(--texte-2); font-size: 15px; line-height: 1.45; }
+.celebration-actions { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; margin-top: 6px; }
+.celebration-actions .btn { flex: 1; }
+.felicitation {
+  position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 64px); z-index: 55; display: flex; align-items: center; gap: 10px;
+  max-width: min(92vw, 460px); padding: 10px 16px 10px 10px; border-radius: 999px; background: var(--surface); color: var(--texte-1);
+  box-shadow: 0 12px 30px rgb(0 0 0 / .3), inset 0 0 0 1px var(--filet); font: 600 14px/1.3 var(--texte);
+  transform: translateX(-50%); pointer-events: none; animation: felicitation-entree 420ms var(--ressort) both;
+}
+.felicitation.sortie { opacity: 0; transform: translate(-50%, -8px); transition: opacity 300ms, transform 300ms; }
+@keyframes felicitation-entree { from { opacity: 0; transform: translate(-50%, -14px) scale(.9); } }
+.felicitation-icone { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--juste); }
+.felicitation-icone svg { width: 18px; height: 18px; fill: none; stroke: var(--sur-principal); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- Tablette (≥ 720 px) ---------- */
+@media (min-width: 720px) {
+  .vue { max-width: 760px; padding-left: 28px; padding-right: 28px; }
+  .modes { grid-template-columns: repeat(2, 1fr); }
+  .tabbar { left: 50%; right: auto; width: min(560px, calc(100% - 32px)); bottom: 12px; border: 1px solid var(--filet); border-radius: 24px; transform: translateX(-50%); padding-bottom: 8px; }
+  .chemin { grid-template-columns: 1fr; }
+}
+
+/* ---------- Ordinateur (≥ 1024 px) : navigation latérale, accueil sur deux colonnes, banc sur deux colonnes ---------- */
+@media (min-width: 1024px) {
+  :root { --nav-h: 0px; --cote: 232px; }
+  body { padding-left: var(--cote); }
+  .topbar { padding-left: 28px; }
+  .tabbar {
+    left: 0; top: 0; bottom: 0; right: auto; width: var(--cote); transform: none; display: flex; flex-direction: column; gap: 6px;
+    padding: 76px 14px 20px; border: 0; border-right: 1px solid var(--filet); border-radius: 0; background: var(--fond);
+  }
+  .tabbar::before { content: "Elec learning"; position: absolute; top: 22px; left: 22px; font: 800 19px/1 var(--texte); letter-spacing: -.03em; color: var(--texte-1); }
+  .tabbar a { flex-direction: row; justify-content: flex-start; gap: 12px; height: 48px; padding: 0 14px; font-size: 15px; }
+  .tabbar a::before { display: none; }
+  .topbar .marque { visibility: hidden; }
+  .vue { max-width: 1120px; padding: 0 36px 48px; }
+  .accueil-grille { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: start; }
+  .modes { grid-template-columns: repeat(3, 1fr); }
+  .chemin { grid-template-columns: repeat(2, 1fr); }
+  .chemin::before { display: none; }
+  .salut { padding-top: 28px; }
+  /* Banc : appareil de mesure dans une colonne fixe à droite, schéma et bon à gauche. */
+  .vue:has(.console-banc) { display: grid; grid-template-columns: minmax(0, 1fr) 420px; column-gap: 28px; align-items: start; max-width: 1240px; }
+  .vue:has(.console-banc) > * { grid-column: 1; }
+  .vue:has(.console-banc) > .console-banc {
+    grid-column: 2; grid-row: 1 / span 30; position: sticky; top: 72px; bottom: auto; left: auto; right: auto; margin: 16px 0 0;
+    max-height: calc(100dvh - 92px); overflow: auto; border-radius: 22px; box-shadow: var(--ombre), inset 0 0 0 1px var(--filet-fort);
+  }
+  .celebration-carte { width: 460px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .eclat, .tuile-serie.active .tuile-flamme svg { animation: none !important; display: none; }
+}

@@ -22,8 +22,8 @@ export default async function ({ t, url: U, navigateur }) {
   {
     const { contexte, page: p } = await nouvellePage(navigateur);
     await p.goto(U + '#/profil'); await p.waitForSelector('.vitrine');
-    t.ok(await p.locator('.vitrine .insigne').count() === 8 && await p.locator('.vitrine .insigne.verrouille').count() === 8 && net(await p.textContent('.vitrine-resume')).startsWith('0/8 insignes'),
-      'Carnet › Qualifications & insignes : 8 insignes, tous verrouillés, avec leur critère et leur progression');
+    t.ok(await p.locator('.vitrine .insigne').count() === 14 && await p.locator('.vitrine .insigne.verrouille').count() === 14 && net(await p.textContent('.vitrine-resume')).startsWith('0/14 insignes'),
+      'Carnet › Qualifications & insignes : 14 insignes (dont 6 de progression), tous verrouillés, avec leur critère et leur progression');
     await p.goto(U + '#/entrainement/reco?n=1'); await repondre(p, false);
     const e = await etat(p);
     const aujourdhui = await p.evaluate(() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; });
@@ -33,8 +33,8 @@ export default async function ({ t, url: U, navigateur }) {
     await p.waitForSelector('.memo'); await p.click('.memo summary'); await p.click('.memo summary'); await p.click('.memo summary');
     await p.waitForTimeout(150);
     t.ok((await etat(p)).jalons.memosApresErreur === 1, 'fiche mémo ouverte sous une correction ratée : comptée une fois (« Rigueur normative » 1/10)');
-    await p.goto(U + '#/entrainement'); await p.waitForSelector('.serie-jours');
-    t.ok(net(await p.textContent('.serie-jours')) === 'Série : 1 jour', 'accueil : indicateur discret « Série : 1 jour »');
+    await p.goto(U + '#/entrainement'); await p.waitForSelector('.tuile-serie');
+    t.ok(net(await p.textContent('.tuile-serie .tuile-titre')) === 'Série : 1 jour' && await p.locator('.tuile-serie.active').count() === 1, 'accueil : tuile « Série : 1 jour », flamme allumée');
     t.ok(p.erreurs.length === 0, 'insignes (nouvel utilisateur) : aucune erreur dans la console' + (p.erreurs.length ? ' — ' + p.erreurs.join(' | ') : ''));
     await contexte.close();
   }
@@ -58,12 +58,12 @@ export default async function ({ t, url: U, navigateur }) {
       `déblocage : annonce « ${annonce} », icône posée comme un tampon, sans bloquer l'écran`);
     const b = (await etat(p)).badges;
     t.ok(b['regularite'] > 0 && b['chasseur-pannes'] > 0 && Object.keys(b).length === 2, 'insignes enregistrés dans localStorage avec leur date : « Régularité de chantier » et « Chasseur de pannes »');
-    t.ok(net(await p.textContent('.serie-jours')) === 'Série : 3 jours' && await p.locator('.serie-marques span').count() === 3, 'série de 3 jours : « Série : 3 jours », trois repères');
+    t.ok(net(await p.textContent('.tuile-serie .tuile-titre')) === 'Série : 3 jours', 'série de 3 jours : « Série : 3 jours » sur l\'accueil');
     await p.waitForTimeout(3600);
     t.ok(net(await p.textContent('.insigne-obtenu')).includes(annonce.includes('Chasseur') ? 'Régularité' : 'Chasseur'), 'deux insignes d\'un coup : annoncés l\'un après l\'autre');
     await p.goto(U + '#/profil'); await p.waitForSelector('.vitrine');
     t.ok(await p.locator('.insigne.obtenu').count() === 2 && net(await p.textContent('.insigne[data-badge="chasseur-pannes"] .insigne-etat')).startsWith('Obtenu le')
-      && net(await p.textContent('.vitrine-resume')).startsWith('2/8 insignes'), 'vitrine : 2 insignes débloqués, « Obtenu le … », les autres verrouillés');
+      && net(await p.textContent('.vitrine-resume')).startsWith('2/14 insignes'), 'vitrine : 2 insignes débloqués, « Obtenu le … », les autres verrouillés');
     await p.reload(); await p.waitForSelector('.vitrine'); await p.waitForTimeout(300);
     t.ok(await p.locator('.insigne.obtenu').count() === 2 && !(await p.$('.insigne-obtenu')), 'après rechargement : insignes conservés, pas de seconde annonce');
     await contexte.close();
@@ -106,7 +106,7 @@ export default async function ({ t, url: U, navigateur }) {
       e.stats.reco.seances[0].t -= 25 * 3_600_000;
       localStorage.setItem('elec-learning:v1', JSON.stringify(e));
     }, qs.filter(q => q.niveau === 1).map(q => q.id));
-    await p.goto(U + '#/x'); await p.reload();
+    await p.reload();
     await p.goto(U + '#/entrainement/reco?n=1');
     for (let i = 0; i < 10; i++) { await repondre(p, true); await p.click('#suivant'); }
     await p.waitForSelector('.bilan');

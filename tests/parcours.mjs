@@ -19,7 +19,7 @@ export default async function ({ t, url: U, navigateur }) {
 
   // Accueil débutant : carte prioritaire en tête, ordre des modes
   const prochaine = await p.evaluate(() => { const a = document.querySelector('.prochaine'); const m = document.querySelector('.modes'); return { href: a.getAttribute('href'), avant: !!(a.compareDocumentPosition(m) & Node.DOCUMENT_POSITION_FOLLOWING), texte: a.textContent }; });
-  t.ok(prochaine.href === '#/entrainement/reco?n=1' && prochaine.avant && prochaine.texte.includes('Étape 1 sur 10'), '« Ta prochaine séance » en tête : Reconnaissance niveau I, étape 1 sur 10');
+  t.ok(prochaine.href === '#/entrainement/reco?m=S01' && prochaine.avant && prochaine.texte.includes('Bases de l\'électricité') && prochaine.texte.includes('S01'), '« Ta prochaine séance » en tête : module S01 « Bases de l\'électricité », séance de questions');
   const ordre = await p.$$eval('.modes .mode', l => l.map(a => a.getAttribute('href').split('/').pop()));
   t.ok(ordre.join() === 'reco,calcul,panne,banc,isolement,examen', `accueil débutant : ${ordre.join(' → ')}`);
   t.ok((await p.textContent('.mode-banc')).includes('Conseillé après'), 'carte Banc : « Conseillé après un premier cas de panne réussi »');
@@ -28,7 +28,7 @@ export default async function ({ t, url: U, navigateur }) {
 
   // Déblocage souple : mentions, liens toujours actifs
   await p.click('.prochaine'); await p.waitForSelector('.choix-btn');
-  t.ok(p.url().endsWith('#/entrainement/reco?n=1'), 'la carte ouvre directement la séance, en un toucher');
+  t.ok(p.url().endsWith('#/entrainement/reco?m=S01') && (await p.textContent('.niveau-seance')).includes('Module S01'), 'la carte ouvre directement la séance du module, en un toucher');
   await p.goto(U + '#/entrainement/reco'); await p.waitForSelector('.mode');
   const niveaux = await p.$$eval('.modes .mode', l => l.map(m => ({ lien: m.tagName === 'A', conseil: m.querySelector('.conseil')?.textContent ?? '' })));
   const r1 = qs.filter(q => q.niveau === 1);
@@ -44,21 +44,27 @@ export default async function ({ t, url: U, navigateur }) {
   t.ok(lignes.filter(l => !l.niv.includes('niv-1')).every(l => l.conseil) && lignes.filter(l => l.hta).every(l => l.conseil.includes('HTA')),
     'cas de panne : niveaux II, III et HTA portent leur mention');
 
-  // Progression : un niveau validé (tout vu + 2 séances réussies espacées de 24 h) fait avancer le parcours.
-  // Une question jamais vue et une séance réussie il y a 30 h : il manque la question et une séance.
-  const jamaisVue = r1.at(-1);
-  await p.evaluate(({ ids }) => {
+  // Maîtrise d'un module de bout en bout : tout vu + 2 séances réussies à plus de 24 h d'écart (S01 n'a pas de mise en
+  // pratique). Une question jamais vue, et une séance du module réussie il y a 30 h : la séance tire d'abord la question
+  // jamais vue, la réussite fait basculer S01, une célébration s'affiche, et la prochaine séance passe à un nouveau module.
+  const { MODULES } = await import('../js/modules-donnees.js');
+  const S01 = MODULES.find(m => m.id === 'S01');
+  const jamaisVue = S01.reco.at(-1);
+  await p.evaluate(({ reco, calcul }) => {
     const e = JSON.parse(localStorage.getItem('elec-learning:v1'));
-    e.stats.reco = { sessions: 1, meilleurScore: 9, derniereSession: Date.now() - 30 * 3_600_000, niveaux: { 1: 9 },
-      seances: [{ n: 1, t: Date.now() - 30 * 3_600_000, score: 9, total: 10 }], elements: Object.fromEntries(ids.map(id => [id, { essais: 1, reussites: 1 }])) };
+    const vus = ids => Object.fromEntries(ids.map(id => [id, { essais: 1, reussites: 1 }]));
+    e.stats.reco = { sessions: 1, meilleurScore: 9, derniereSession: 1, elements: vus(reco) };
+    e.stats.calcul = { sessions: 1, meilleurScore: 9, derniereSession: 1, elements: vus(calcul) };
+    e.modules = { S01: { seances: [{ t: Date.now() - 30 * 3_600_000, score: 9, total: 10, mode: 'calcul' }] } };
     localStorage.setItem('elec-learning:v1', JSON.stringify(e));
-  }, { ids: r1.slice(0, -1).map(q => q.id) });
-  await p.goto(U + '#/x'); await p.reload(); await p.goto(U + '#/entrainement'); await p.waitForSelector('.prochaine');
-  t.ok((await p.getAttribute('.prochaine', 'href')) === '#/entrainement/reco?n=1' && (await p.textContent('.prochaine-manque')).trim() === `Pour valider : ${r1.length - 1}/${r1.length} questions vues · 1 séance réussie sur 2`,
-    `un 9/10 ne suffit plus : la prochaine séance reste la reconnaissance niveau I (« ${(await p.textContent('.prochaine-manque')).trim()} »)`);
-  await p.goto(U + '#/entrainement/reco?n=1');
+  }, { reco: S01.reco.slice(0, -1), calcul: S01.calcul });
+  await p.reload(); await p.goto(U + '#/entrainement'); await p.waitForSelector('.prochaine');
+  const manque = (await p.textContent('.prochaine-manque')).trim();
+  t.ok((await p.getAttribute('.prochaine', 'href')) === '#/entrainement/reco?m=S01' && manque === `Pour maîtriser : ${S01.reco.length + S01.calcul.length - 1}/${S01.reco.length + S01.calcul.length} questions vues · 1/2 séances réussies`,
+    `module en cours : la prochaine séance reste S01 (« ${manque} »)`);
+  await p.goto(U + '#/entrainement/reco?m=S01');
   const vuesSeance = [];
-  for (let i = 0; i < 10; i++) {
+  for (let i = 0; i < S01.reco.length; i++) {
     await p.waitForSelector('.choix-btn:not([disabled])');
     const src = await p.getAttribute('.reco-visuel img', 'src');
     const question = (await p.textContent('.question')).replace(/\s/g, '');
@@ -69,13 +75,18 @@ export default async function ({ t, url: U, navigateur }) {
     await p.click('#suivant');
   }
   await p.waitForSelector('.bilan');
-  t.ok(vuesSeance.includes(jamaisVue.id), 'la séance tire d\'abord la question jamais vue');
-  t.ok((await p.textContent('.tampon-valide'))?.trim() === 'Niveau validé' && !(await p.locator('.bilan-progression').count()), 'deuxième séance réussie 30 h après la première, tout vu : tampon « Niveau validé »');
+  t.ok(vuesSeance[0] === jamaisVue && vuesSeance.every(id => S01.reco.includes(id)), 'séance du module : seulement ses questions, la jamais vue en premier');
+  t.ok((await p.textContent('.tampon-valide'))?.trim() === 'Module maîtrisé' && (await p.textContent('.bilan-module')).includes('S01'), 'deuxième séance réussie 30 h après la première, tout vu : tampon « Module maîtrisé »');
+  await p.waitForSelector('.celebration');
+  t.ok((await p.textContent('.celebration-titre')).includes('S01') && (await p.locator('.celebration .etoiles svg.pleine').count()) === 3 && (await etat()).celebres?.['module-S01'] > 0,
+    'célébration plein écran : module S01, trois étoiles, enregistrée pour ne jamais revenir');
+  await p.keyboard.press('Escape'); await p.waitForSelector('.celebration', { state: 'detached' });
   await p.goto(U + '#/entrainement'); await p.waitForSelector('.prochaine');
-  t.ok((await p.getAttribute('.prochaine', 'href')) === '#/entrainement/calcul?n=1' && (await p.textContent('.prochaine')).includes('Étape 2'), 'reconnaissance niveau I validée : la prochaine séance passe aux calculs, étape 2');
-  await p.goto(U + '#/entrainement/reco'); await p.waitForSelector('.mode');
-  t.ok(!(await p.$$eval('.modes .mode', l => l[1].querySelector('.conseil'))) && (await p.textContent('.modes .mode .progression-niveau.valide')).trim() === 'Niveau validé',
-    'niveau I validé : carte « Niveau validé », plus de mention sur le niveau II');
+  const suite = await p.getAttribute('.prochaine', 'href');
+  t.ok(['#/entrainement/reco?m=S02', '#/entrainement/reco?m=S04', '#/entrainement/reco?m=S06'].includes(suite) && (await etat()).xp >= 100, `S01 maîtrisé : +100 XP, la prochaine séance ouvre un module débloqué (${suite})`);
+  await p.goto(U + '#/entrainement/carte'); await p.waitForSelector('.noeud');
+  t.ok(await p.locator('.noeud-maitrise[data-module="S01"] .etoiles svg.pleine').count() === 3 && await p.locator('.noeud-verrouille[data-module="S02"]').count() === 0,
+    'carte : S01 maîtrisé (trois étoiles), S02 débloqué');
 
   // Profil confirmé : test de positionnement
   await p.goto(U + '#/profil'); await p.waitForSelector('.selecteur-profil');
@@ -105,8 +116,8 @@ export default async function ({ t, url: U, navigateur }) {
   t.ok(((await etat()).xp ?? 0) === xpAvant, 'le test ne rapporte pas d\'XP (pas de farm d\'XP)');
   await p.goto(U + '#/entrainement/panne'); await p.waitForSelector('.ligne-panne');
   t.ok(await p.locator('.ligne-panne .conseil').count() === 0, 'après positionnement : plus aucune mention « Conseillé après… » sur les cas');
-  await p.goto(U + '#/entrainement'); await p.waitForSelector('.prochaine');
-  t.ok((await p.getAttribute('.prochaine', 'href')) === '#/entrainement/banc', 'parcours confirmé repris au banc de mesure');
+  await p.goto(U + '#/entrainement/carte'); await p.waitForSelector('.noeud');
+  t.ok(await p.locator('.noeud-verrouille').count() === 0, 'positionnement au niveau III : tous les modules sont ouverts (aucun « conseillé plus tard »)');
   await p.goto(U + '#/profil'); await p.waitForSelector('.selecteur-profil');
   t.ok((await p.textContent('main')).includes('Positionnement : 12/12'), 'Carnet : résultat du positionnement affiché, mode par mode');
   t.ok(p.erreurs.length === 0, 'parcours guidé : aucune erreur dans la console' + (p.erreurs.length ? ' — ' + p.erreurs.join(' | ') : ''));
@@ -116,7 +127,7 @@ export default async function ({ t, url: U, navigateur }) {
   const { contexte: c2, page: p2 } = await nouvellePage(navigateur, { profil: null });
   await c2.addInitScript(() => { if (!localStorage.getItem('elec-learning:v1')) localStorage.setItem('elec-learning:v1', JSON.stringify({ version: 1, xp: 350, stats: {} })); });
   await p2.goto(U); await p2.waitForSelector('#sas');
-  await p2.click('#sas [data-profil="formation"]'); await p2.waitForSelector('.plaque');
+  await p2.click('#sas [data-profil="formation"]'); await p2.waitForSelector('.carte-rang');
   t.ok(await p2.evaluate(() => JSON.parse(localStorage.getItem('elec-learning:v1')).xp) === 350, 'utilisateur existant (350 XP, pas de profil) : le sas une seule fois, progression gardée');
   await c2.close();
 

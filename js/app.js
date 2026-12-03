@@ -21,6 +21,8 @@ import { premierLancement } from './parcours.js';
 import { appliquerTheme } from './theme.js';
 import * as stockage from './storage.js';
 import { esc, brancherRaccourcisChoix, suivreVerdicts } from './util.js';
+import { renderCarte, renderModule } from './carte.js';
+import { brancherBoutonSon, jouer } from './sons.js';
 import { activerHorsConnexion } from './mise-a-jour.js';
 
 let vue = document.getElementById('vue');
@@ -82,7 +84,7 @@ async function router() {
 
   const route = lireHash();
   const { page, id, params } = route;
-  const onglet = page === 'entrainement' && id === 'banc' ? 'banc' : page;
+  const onglet = page === 'entrainement' && id === 'banc' ? 'banc' : page === 'entrainement' && ['carte', 'module'].includes(id) ? 'parcours' : page;
   document.querySelectorAll('.tabbar a').forEach(a =>
     a.toggleAttribute('aria-current', a.dataset.onglet === onglet));
   boutonRetour.hidden = !pageParente(route);
@@ -109,6 +111,8 @@ async function router() {
         else if (id === 'calcul') renderCalcul(ctx);
         else if (id === 'panne') await renderPanne(ctx);
         else if (id === 'banc') await renderBanc(ctx);
+        else if (id === 'carte') await renderCarte(ctx);
+        else if (id === 'module') await renderModule(ctx);
         else location.replace('#/entrainement');
         break;
       case 'dojo': // ancien nom de l'app : on redirige les anciens liens
@@ -142,7 +146,8 @@ appliquerProfil();
 stockage.demanderPersistance();
 brancherLexique();
 brancherRaccourcisChoix();
-suivreVerdicts();
+suivreVerdicts(section => jouer(section.matches('.est-juste, .est-bon') ? 'juste' : section.matches('.est-faux, .est-danger, .est-mauvais') ? 'faux' : 'clic'));
+brancherBoutonSon(document.getElementById('bouton-son'));
 router();
 
 // Mode hors ligne et mises à jour (voir sw.js et mise-a-jour.js).

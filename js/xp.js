@@ -7,6 +7,10 @@ import { ajouterJour } from './badges.js';
 import { verifierBadges } from './insignes.js';
 import { SEUILS } from './seuils.js';
 import { jourDe } from './validation.js';
+import { moduleParId, etatModule } from './progression.js';
+import { jokerAAppliquer, compterSeance, xpPondere, facteurXP } from './gamification.js';
+import { jourLocal } from './badges.js';
+import { feliciter } from './celebration.js';
 
 export const NIVEAUX = [
   { nom: 'Apprenti', seuil: 0, icone: '🔰' },
@@ -66,9 +70,18 @@ export function noterReponse(mode, id, reussi) {
     if (reussi && (mode === 'panne' || mode === 'banc')) {
       m.elements[id].joursReussis = [...new Set([...jours, jourDe()])].slice(-SEUILS.journal.joursReussisMax);
     } else if (jours.length) m.elements[id].joursReussis = jours;
+    // Série protégée : hier manqué, mais un joker disponible (un par semaine) couvre le trou.
+    const joker = jokerAAppliquer(e.activite?.jours ?? [], e.jokers ?? [], jourLocal());
+    if (joker) { e.jokers = [...(e.jokers ?? []), joker].sort(); setTimeout(() => feliciter('Série protégée : ton joker de la semaine couvre hier.', { cle: `joker-${joker}`, son: 'clic' }), 400); }
     e.activite = { jours: ajouterJour(e.activite?.jours) };       // un jour d'entraînement de plus pour la série
   });
   verifierBadges();
+}
+
+// XP d'une bonne réponse, pondérée par la maîtrise (gamification.js) : à calculer AVANT noterReponse.
+export function gainPondere(mode, id, base) {
+  const element = stockage.lire().stats?.[mode]?.elements?.[id];
+  return { gain: xpPondere(base, element), raison: facteurXP(element).raison };
 }
 
 // niveau (1, 2 ou 3) : garde aussi le meilleur score par niveau de difficulté.
@@ -81,6 +94,13 @@ export function noterSession(mode, score, niveau, total) {
     m.sessions++;
     m.meilleurScore = Math.max(m.meilleurScore, score);
     m.derniereSession = Date.now();
+    // Objectif du jour : une séance de plus aujourd'hui.
+    const { quotidien, vientDAtteindre } = compterSeance(e, jourLocal());
+    e.quotidien = quotidien;
+    if (vientDAtteindre) {
+      e.objectif = { ...(e.objectif ?? { quotidien: 2 }), atteints: [...new Set([...(e.objectif?.atteints ?? []), quotidien.jour])].slice(-400) };
+      setTimeout(() => feliciter(`Objectif du jour atteint : ${quotidien.seances} séance${quotidien.seances > 1 ? 's' : ''}. Bien joué.`, { cle: `objectif-${quotidien.jour}` }), 600);
+    }
     if (niveau) {
       m.niveaux ??= {};
       m.niveaux[niveau] = Math.max(m.niveaux[niveau] ?? 0, score);
@@ -88,6 +108,21 @@ export function noterSession(mode, score, niveau, total) {
     }
   });
   verifierBadges();
+}
+
+// Séance d'un module (reconnaissance ou calculs restreints au module) : journal de validation du module.
+// Renvoie { avant, apres } : l'état du module avant et après, pour célébrer une maîtrise toute neuve.
+export function noterSeanceModule(id, mode, score, total) {
+  const m = moduleParId(id);
+  if (!m) return null;
+  const avant = etatModule(stockage.lire(), m);
+  stockage.modifier(e => {
+    e.modules ??= {};
+    const suivi = (e.modules[id] ??= { seances: [] });
+    suivi.seances = [...(suivi.seances ?? []), { t: Date.now(), score, total, mode }].slice(-SEUILS.journal.seancesMax);
+  });
+  verifierBadges();
+  return { avant, apres: etatModule(stockage.lire(), m) };
 }
 
 export function statsMode(mode) {

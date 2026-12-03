@@ -1,0 +1,189 @@
+// Progression par modules (phase 3) : maîtrise, étoiles, états, déblocage, prochaine séance, migration des acquis.
+// Logique pure : elle reçoit l'état sauvegardé et renvoie des objets ; aucune interface, aucun stockage. Vérifiée par
+// tests/unitaires.mjs (U20) et par la vérification de types (npm run types).
+//
+// Maîtrise d'un module (seuils.js › module) :
+//   1. tout son contenu de questions rapides (reconnaissance + calculs) vu au moins une fois ;
+//   2. au moins 80 % sur 2 séances du module, espacées d'au moins 24 h ;
+//   3. au moins un cas de panne, une panne de banc ou une mesure d'isolement du module réussi, s'il en a.
+// Un module maîtrisé repasse « à revoir » quand ses révisions espacées échouent (2 erreurs après la maîtrise).
+
+import { MODULES } from './modules-donnees.js';
+import { SEUILS } from './seuils.js';
+import { seancesEspacees, etatNiveau, etatCas, etatBanc } from './validation.js';
+
+/** @typedef {typeof MODULES[number]} Module */
+/** @typedef {'verrouille' | 'ouvert' | 'en-cours' | 'maitrise' | 'a-revoir'} Statut */
+/**
+ * @typedef {{ module: Module, vus: number, total: number, seancesReussies: number, seancesRequises: number,
+ *   pratiqueRequise: boolean, pratiqueReussie: boolean, maitrise: boolean, maitriseLe: number | null, ancien: boolean,
+ *   aRevoir: boolean, etoiles: number, ouvert: boolean, statut: Statut, prochaineLe: number | null }} EtatModule
+ */
+
+const H = 3_600_000;
+const RAPIDES = /** @type {const} */ (['reco', 'calcul']);
+const PRATIQUE = /** @type {const} */ (['panne', 'banc', 'isolement']);
+export const MODES_MODULE = /** @type {const} */ (['reco', 'calcul', 'panne', 'banc', 'isolement']);
+
+export const moduleParId = id => MODULES.find(m => m.id === id) ?? null;
+
+// Module auquel appartient un élément (identifiant de question, de calcul, de cas, de panne de banc ou de mesure).
+/** @type {Map<string, string>} */
+const INDEX = new Map(MODULES.flatMap(m => MODES_MODULE.flatMap(mode => m[mode].map(id => /** @type {[string, string]} */ ([`${mode}:${id}`, m.id])))));
+export const moduleDe = (mode, id) => INDEX.get(`${mode}:${id}`) ?? null;
+
+const element = (etat, mode, id) => etat.stats?.[mode]?.elements?.[id];
+const vu = (etat, mode, id) => element(etat, mode, id)?.essais > 0;
+const reussi = (etat, mode, id) => element(etat, mode, id)?.reussites > 0;
+
+/** Questions rapides d'un module (ce qui est tiré dans ses séances). */
+export const questionsRapides = m => RAPIDES.flatMap(mode => m[mode].map(id => ({ mode, id })));
+
+/**
+ * État détaillé d'un module, sans le déblocage (voir carte()).
+ * @param {any} etat @param {Module} m
+ */
+export function etatModule(etat, m) {
+  const S = SEUILS.module;
+  const rapides = questionsRapides(m);
+  const vus = rapides.filter(q => vu(etat, q.mode, q.id)).length;
+  const suivi = etat.modules?.[m.id] ?? {};
+  const reussies = (suivi.seances ?? []).filter(s => s.total >= S.seanceMin && s.score / s.total >= S.taux).map(s => s.t);
+  const comptees = seancesEspacees(reussies, S.ecartHeures);
+  const pratiqueRequise = PRATIQUE.some(mode => m[mode].length > 0);
+  const pratiqueReussie = PRATIQUE.some(mode => m[mode].some(id => reussi(etat, mode, id)));
+  const ancien = suivi.acquis === 'anterieur';
+  const nouveau = vus === rapides.length && (rapides.length === 0 || comptees.length >= S.seances) && (!pratiqueRequise || pratiqueReussie)
+    && (rapides.length > 0 || pratiqueReussie);
+  const maitrise = ancien || nouveau;
+  const maitriseLe = !maitrise ? null : nouveau && comptees.length >= S.seances ? comptees[S.seances - 1] : suivi.depuis ?? null;
+  // À revoir : des erreurs de révision sur ce module après la date de maîtrise.
+  const erreursApres = maitriseLe === null ? 0 : MODES_MODULE.flatMap(mode => m[mode].map(id => element(etat, mode, id)))
+    .filter(e => e?.boite === 1 && e.revoir >= maitriseLe).length;
+  const aRevoir = maitrise && erreursApres >= S.erreursARevoir;
+  const commence = vus > 0 || PRATIQUE.some(mode => m[mode].some(id => vu(etat, mode, id))) || (suivi.seances?.length ?? 0) > 0;
+  const etoiles = maitrise ? 3 : vus === rapides.length && rapides.length > 0 && comptees.length >= 1 ? 2 : commence ? 1 : 0;
+  return {
+    module: m, vus, total: rapides.length, seancesReussies: Math.min(comptees.length, S.seances), seancesRequises: S.seances,
+    pratiqueRequise, pratiqueReussie, maitrise, maitriseLe, ancien: ancien && !nouveau, aRevoir, etoiles,
+    ouvert: true, statut: /** @type {Statut} */ (aRevoir ? 'a-revoir' : maitrise ? 'maitrise' : commence ? 'en-cours' : 'ouvert'),
+    prochaineLe: comptees.length && comptees.length < S.seances ? comptees.at(-1) + S.ecartHeures * H : null
+  };
+}
+
+// Parcours suivis : « les deux » par défaut (sauvegarde existante ou nouvelle).
+export const parcoursSuivis = etat => etat.parcoursChoisi === 'habitat' ? ['socle', 'habitat']
+  : etat.parcoursChoisi === 'industrie' ? ['socle', 'industrie'] : ['socle', 'habitat', 'industrie'];
+
+/**
+ * Carte des modules : l'état de chacun, avec le déblocage. Un module est ouvert si ses prérequis sont maîtrisés,
+ * s'il a déjà été commencé, ou si le test de positionnement l'a placé au-dessus. Le verrou est souple : l'écran le
+ * montre, mais on peut toujours entrer (« Conseillé après… »).
+ * @param {any} etat @returns {EtatModule[]}
+ */
+export function carte(etat) {
+  const etats = new Map(MODULES.map(m => [m.id, etatModule(etat, m)]));
+  const niveauTest = etat.positionnement?.niveau ?? 0;
+  for (const e of etats.values()) {
+    const prerequisOk = e.module.prerequis.every(p => etats.get(p)?.maitrise);
+    const place = niveauTest >= 2 || (niveauTest >= 1 && e.module.parcours === 'socle');
+    e.ouvert = prerequisOk || e.statut !== 'ouvert' || place;
+    if (!e.ouvert) e.statut = 'verrouille';
+  }
+  return MODULES.map(m => etats.get(m.id));
+}
+
+// Ordre de première découverte : socle, puis habitat, puis industrie, en respectant les prérequis (tri topologique).
+export function ordreDecouverte(suivis = ['socle', 'habitat', 'industrie']) {
+  const liste = MODULES.filter(m => suivis.includes(m.parcours));
+  const ordre = [];
+  const restants = [...liste];
+  while (restants.length) {
+    const i = restants.findIndex(m => m.prerequis.every(p => ordre.includes(p) || !liste.some(x => x.id === p)));
+    const [m] = restants.splice(i === -1 ? 0 : i, 1);
+    ordre.push(m.id);
+  }
+  return ordre;
+}
+
+// Adresse de la prochaine séance d'un module : questions de reconnaissance tant qu'il en reste à voir, sinon calculs,
+// en alternant une fois tout vu (la séance de calculs compte autant que celle de questions).
+export function lienSeance(etat, m) {
+  const aVoir = mode => m[mode].some(id => !vu(etat, mode, id));
+  if (m.reco.length && (aVoir('reco') || !m.calcul.length)) return `#/entrainement/reco?m=${m.id}`;
+  if (m.calcul.length && (aVoir('calcul') || !m.reco.length)) return `#/entrainement/calcul?m=${m.id}`;
+  if (!m.reco.length && !m.calcul.length) return `#/entrainement/module?m=${m.id}`;
+  const derniere = etat.modules?.[m.id]?.seances?.at(-1);
+  return `#/entrainement/${derniere?.mode === 'reco' ? 'calcul' : 'reco'}?m=${m.id}`;
+}
+
+/** Ce qui manque pour maîtriser le module, en clair. @param {EtatModule} e */
+export function texteManque(e) {
+  if (e.aRevoir) return 'À revoir : des erreurs de révision depuis la maîtrise. Une séance du module le remet d\'aplomb.';
+  if (e.maitrise) return e.ancien ? 'Maîtrisé (acquis antérieur).' : 'Maîtrisé.';
+  const parts = [];
+  if (e.total) parts.push(`${e.vus}/${e.total} questions vues`);
+  if (e.total) parts.push(`${e.seancesReussies}/${e.seancesRequises} séances réussies`);
+  if (e.pratiqueRequise) parts.push(e.pratiqueReussie ? 'mise en pratique réussie' : 'une mise en pratique à réussir (cas, banc ou mesure)');
+  let t = parts.join(' · ');
+  if (e.prochaineLe && e.prochaineLe > Date.now()) t += ' · la prochaine séance compte dans 24 h';
+  return t;
+}
+
+/**
+ * La prochaine séance recommandée : un module à revoir d'abord, puis la révision espacée si elle déborde, puis le
+ * module en cours le plus avancé dans l'ordre de découverte, puis le premier module ouvert pas encore commencé.
+ * @param {any} etat @param {{ revisionDue?: number, maintenant?: number }} [options]
+ */
+export function prochaineSeance(etat, { revisionDue = 0, maintenant = Date.now() } = {}) {
+  const etats = carte(etat);
+  const ordre = ordreDecouverte(parcoursSuivis(etat));
+  const dans = ordre.map(id => etats.find(e => e.module.id === id));
+  const base = e => ({ module: e.module, etat: e, href: lienSeance(etat, e.module), manque: texteManque(e) });
+  const aRevoir = dans.find(e => e.statut === 'a-revoir');
+  if (aRevoir) return { type: 'a-revoir', titre: aRevoir.module.titre, desc: 'Module maîtrisé, mais des erreurs reviennent : une séance pour le consolider.', ...base(aRevoir) };
+  if (revisionDue >= 8) return { type: 'revision', titre: 'À réviser', desc: `${revisionDue} erreurs passées à revoir aujourd'hui, tous modules mélangés.`, href: '#/entrainement/revision', module: null, etat: null, manque: null };
+  const enCours = dans.filter(e => e.statut === 'en-cours');
+  const pret = enCours.find(e => !e.prochaineLe || e.prochaineLe <= maintenant) ?? enCours[0];
+  if (pret) {
+    const pratique = pret.vus === pret.total && pret.seancesReussies >= pret.seancesRequises && pret.pratiqueRequise && !pret.pratiqueReussie;
+    return { type: 'en-cours', titre: pret.module.titre, desc: pratique ? 'Il reste une mise en pratique : un cas, une panne ou une mesure du module.' : pret.module.objectifs[0], ...base(pret), href: pratique ? `#/entrainement/module?m=${pret.module.id}` : lienSeance(etat, pret.module) };
+  }
+  const nouveau = dans.find(e => e.statut === 'ouvert');
+  if (nouveau) return { type: 'decouverte', titre: nouveau.module.titre, desc: nouveau.module.objectifs[0], ...base(nouveau) };
+  return { type: 'libre', titre: 'Entraînement libre', desc: 'Tous tes modules sont maîtrisés ou attendent leurs prérequis : banc, examen d\'entraînement, révision.', href: '#/entrainement/banc', module: null, etat: null, manque: null };
+}
+
+/** Résumé par parcours : modules maîtrisés / total. */
+export function resumeParcours(etat) {
+  const etats = carte(etat);
+  return ['socle', 'habitat', 'industrie'].map(p => {
+    const l = etats.filter(e => e.module.parcours === p);
+    return { parcours: p, maitrises: l.filter(e => e.maitrise).length, total: l.length, etoiles: l.reduce((t, e) => t + e.etoiles, 0) };
+  });
+}
+
+/**
+ * Migration v2 → v3, option A (validée le 03/12/2026) : un module dont tout le contenu a déjà été vu, et dont tous
+ * les niveaux concernés étaient validés (règle de la phase 1 ou ancienne règle), devient « maîtrisé (acquis
+ * antérieur) ». Les autres restent « en cours » avec ce qui a été vu. Rien d'autre n'est touché.
+ * Demande le contenu (niveaux des questions, calculs et cas) : appliquée dès qu'il est chargé.
+ * @param {any} etat @param {{ reco: any[], calcul: any[], panne: any[] }} contenu @param {number} [maintenant]
+ */
+export function migrerModules(etat, contenu, maintenant = Date.now()) {
+  const niveau = (mode, id) => contenu[mode]?.find(e => e.id === id)?.niveau;
+  const modules = { ...(etat.modules ?? {}) };
+  for (const m of MODULES) {
+    if (modules[m.id]?.acquis) continue;
+    const rapides = questionsRapides(m);
+    if (!rapides.length || !rapides.every(q => vu(etat, q.mode, q.id))) continue;
+    const niveauxOk = RAPIDES.every(mode => [...new Set(m[mode].map(id => niveau(mode, id)))].filter(Boolean)
+      .every(n => etatNiveau(etat, mode, n, contenu).valide));
+    const casOk = !m.panne.length || [...new Set(m.panne.map(id => niveau('panne', id)))].filter(Boolean).some(n => etatCas(etat, n, contenu).valide)
+      || m.panne.some(id => reussi(etat, 'panne', id));
+    const bancOk = !m.banc.length || etatBanc(etat).valide || m.banc.some(id => reussi(etat, 'banc', id));
+    const pratiqueOk = !PRATIQUE.some(mode => m[mode].length) || casOk || bancOk || m.isolement.some(id => reussi(etat, 'isolement', id));
+    if (niveauxOk && pratiqueOk) modules[m.id] = { ...(modules[m.id] ?? { seances: [] }), acquis: 'anterieur', depuis: maintenant };
+  }
+  return modules;
+}

@@ -209,7 +209,7 @@ export default async function ({ t, url: U, navigateur }) {
   // ---------- Thème : « Auto » suit le téléphone ; le choix manuel reste prioritaire ----------
   for (const [schema, attendu] of [['light', 'porcelaine'], ['dark', undefined]]) {
     const { contexte: c, page: q } = await nouvellePage(navigateur, { colorScheme: schema });
-    await q.goto(U); await q.waitForSelector('.plaque');
+    await q.goto(U); await q.waitForSelector('.carte-rang');
     const theme = await q.evaluate(() => document.documentElement.dataset.theme);
     t.ok(theme === attendu, `nouveau téléphone en mode ${schema === 'light' ? 'clair' : 'sombre'} : thème ${attendu ? 'clair' : 'sombre'} appliqué automatiquement`);
     if (schema === 'light') {

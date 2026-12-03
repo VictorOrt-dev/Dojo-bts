@@ -27,7 +27,7 @@ export default async function ({ t, url: U, navigateur }) {
   const etat = () => p.evaluate(() => JSON.parse(localStorage.getItem('elec-learning:v1') || '{}'));
 
   t.section('A. Contenus et générateurs');
-  await p.goto(U); await p.waitForSelector('.plaque');
+  await p.goto(U); await p.waitForSelector('.carte-rang');
   const r = await p.evaluate(async () => {
     const c = await import('/js/calcul.js'); const r3 = Math.sqrt(3), rho = 0.0225, tan = x => Math.tan(Math.acos(x)), res = {};
     const att = (id, ex) => { const d = ex.donnees;
@@ -176,13 +176,13 @@ export default async function ({ t, url: U, navigateur }) {
   await jouer(true, async () => {
     t.ok(!(await p.isVisible('.lecon')) && await p.isVisible('.approfondir'), 'bonne réponse : explication repliée (« Pourquoi c\'est ça »)');
   });
-  t.ok(await xpDe() === 120, `niveau I parfait : XP = ${await xpDe()} (attendu 10 × 10 + 20)`);
+  t.ok(await xpDe() === 170, `niveau I parfait après une séance ratée : XP = ${await xpDe()} (attendu 10 × 15 + 20 : chaque erreur corrigée vaut × 1,5)`);
   await p.click('.bilan ~ .actions a[href="#/entrainement/reco?n=2"], a[href="#/entrainement/reco?n=2"]');
   await p.waitForSelector('.choix-btn');
   t.ok((await p.textContent('.niveau-seance')).includes('Pratique courante'), 'après 10/10, « Passer au niveau II » ouvre le niveau II');
   await jouer(true);
-  t.ok(await xpDe() === 120 + 170, `niveau II parfait : XP = ${await xpDe()} (attendu +15 × 10 + 20)`);
-  t.ok((await p.evaluate(() => window.__toasts)).some(t => t.includes('Compagnon')), 'passage au rang Compagnon annoncé');
+  t.ok(await xpDe() === 170 + 250, `niveau II parfait, notions découvertes : XP = ${await xpDe()} (attendu +23 × 10 + 20 : 15 × 1,5 arrondi)`);
+  t.ok(!(await p.evaluate(() => window.__toasts ?? [])).some(t => t.includes('Compagnon')), 'plus de rang « acheté » avec de l\'XP : les rangs se gagnent en maîtrisant des modules');
   const st = await etat();
   t.ok(st.stats.reco.niveaux[1] === 10 && st.stats.reco.niveaux[2] === 10, 'meilleur score enregistré par niveau');
 
@@ -197,6 +197,7 @@ export default async function ({ t, url: U, navigateur }) {
   const fmt = v => (Math.round(v * 1000) / 1000).toString().replace('.', ',').slice(0, 9);
   const xp0 = await xpDe();
   let justes = 0, diagVu = false, niveauxOk = true;
+  const gains = [];
   for (let i = 0; i < 10; i++) {
     await p.waitForSelector('.exercice');
     const e = await exo();
@@ -214,13 +215,14 @@ export default async function ({ t, url: U, navigateur }) {
     } else {
       if (e.choix) await p.locator('.choix-btn', { hasText: e.reponse }).click();
       else { await composer(fmt(e.reponse * 1.01)); await p.click('.clavier .valider'); }
-      await p.waitForSelector('#suivant'); if (await p.$('.explication.est-juste')) justes++;
+      await p.waitForSelector('#suivant'); if (await p.$('.explication.est-juste')) { justes++; gains.push(parseInt((await p.textContent('.verdict .gain')).replace(/\D+/, ''), 10)); }
     }
     await p.click('#suivant');
   }
   await p.waitForSelector('.bilan');
   t.ok(diagVu && niveauxOk, 'les 10 calculs sont du niveau II');
-  t.ok(await xpDe() - xp0 === justes * 15, `XP = ${await xpDe() - xp0} pour ${justes} justes (15 XP chacun, sans bonus de vitesse)`);
+  t.ok(await xpDe() - xp0 === gains.reduce((a, b) => a + b, 0) && gains.length === justes && gains.every(g => [15, 23].includes(g)),
+    `XP = ${await xpDe() - xp0} pour ${justes} justes (${gains.join(' + ')} : 23 pour une notion découverte, 15 sinon, sans bonus de vitesse)`);
   t.ok((await etat()).stats.calcul.niveaux[2] === justes, 'meilleur score du niveau II enregistré');
 
   t.section('D. Domaines techniques et fin du module Cours');
@@ -347,9 +349,9 @@ export default async function ({ t, url: U, navigateur }) {
   t.ok(p.url().endsWith('#/entrainement/reco?n=2') && await p.isVisible('.choix-btn'), 'ancien lien #/dojo/reco?n=2 redirigé');
   const { contexte: ctx2, page: p2 } = await nouvellePage(navigateur, { profil: null });
   await ctx2.addInitScript(() => { if (!sessionStorage.getItem('fait')) { sessionStorage.setItem('fait', 1); localStorage.setItem('dojo:v1', JSON.stringify({ version: 1, xp: 777, fichesVues: {}, stats: {} })); } });
-  await p2.goto(U); await p2.waitForSelector('#sas'); await p2.click('#sas [data-profil="formation"]'); await p2.waitForSelector('.plaque');
+  await p2.goto(U); await p2.waitForSelector('#sas'); await p2.click('#sas [data-profil="formation"]'); await p2.waitForSelector('.carte-rang');
   const cles = await p2.evaluate(() => ({ nouv: JSON.parse(localStorage.getItem('elec-learning:v1') || '{}').xp, anc: localStorage.getItem('dojo:v1') }));
-  t.ok(cles.nouv === 777 && cles.anc === null && (await p2.textContent('.niveau-xp .valeur')) === '777', 'progression de l\'ancienne version reprise automatiquement (777 XP)');
+  t.ok(cles.nouv === 777 && cles.anc === null && (await p2.textContent('.carte-rang [data-compteur]')).trim() === '777', 'progression de l\'ancienne version reprise automatiquement (777 XP)');
   await p2.goto(U + '#/profil'); await p2.waitForSelector('#btn-export');
   fs.writeFileSync(path.join(dossierTemp, 'ancienne.json'), JSON.stringify({ app: 'dojo-bts', version: 1, xp: 1234, fichesVues: {}, stats: {} }));
   p2.on('dialog', d => d.accept());
@@ -362,8 +364,8 @@ export default async function ({ t, url: U, navigateur }) {
   const manquants = fichiersRepo.filter(f => !listeSw.includes(f)), enTrop = listeSw.filter(f => f !== './' && !fichiersRepo.includes(f));
   t.ok(!manquants.length && !enTrop.length, `sw.js liste exactement les ${fichiersRepo.length} fichiers de l'app` + (manquants.length ? ' — manquants : ' + manquants : '') + (enTrop.length ? ' — inexistants : ' + enTrop : ''));
   // La sauvegarde importée n'avait pas de profil : le sas le demande une fois, puis l'app s'ouvre.
-  await p2.goto(U + '#/entrainement'); await p2.waitForSelector('#sas'); await p2.click('#sas [data-profil="formation"]'); await p2.waitForSelector('.plaque');
-  await p2.evaluate(() => navigator.serviceWorker.ready); await p2.reload(); await p2.waitForSelector('.plaque');
+  await p2.goto(U + '#/entrainement'); await p2.waitForSelector('#sas'); await p2.click('#sas [data-profil="formation"]'); await p2.waitForSelector('.carte-rang');
+  await p2.evaluate(() => navigator.serviceWorker.ready); await p2.reload(); await p2.waitForSelector('.carte-rang');
   t.ok(await p2.evaluate(() => !!navigator.serviceWorker.controller), 'service worker actif');
   await p2.goto(U + '#/profil'); await p2.waitForSelector('.ligne-etat');
   t.ok((await p2.textContent('main')).includes('Disponible hors connexion'), 'le Carnet indique « Disponible hors connexion »');
@@ -425,7 +427,7 @@ async function importSecurise(t, U, navigateur, dossierTemp) {
 
   // Démarrage avec un stockage local abîmé : l'app nettoie et démarre.
   await p.evaluate(() => localStorage.setItem('elec-learning:v1', JSON.stringify({ version: 1, xp: '100', fichesVues: { ok: 1761900000000 }, stats: { reco: 'abîmé' }, preferences: { matiere: 'porcelaine' }, profil: 'formation' })));
-  await p.goto(U + '#/entrainement'); await p.reload(); await p.waitForSelector('.plaque');
+  await p.goto(U + '#/entrainement'); await p.reload(); await p.waitForSelector('.carte-rang');
   const apres = await p.evaluate(async () => { const xp = await import('/js/xp.js'); xp.gagnerXP(10); return { xp: xp.lireXP(), theme: document.documentElement.dataset.theme }; });
   t.ok(apres.xp === 10 && apres.theme === 'porcelaine', 'stockage local abîmé : l\'app démarre, xp remis à 0 puis +10 = 10, le reste (thème) est gardé');
   t.ok(p.erreurs.length === 0, 'import et nettoyage : aucune erreur dans la console' + (p.erreurs.length ? ' — ' + p.erreurs.join(' | ') : ''));

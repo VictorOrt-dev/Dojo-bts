@@ -29,24 +29,25 @@ export default async function ({ t, url: U, navigateur }) {
     await contexte.close();
   }
 
-  // ---------- Les 3 blocs : 10 raccourcis (dont le socle), chacun ouvre le bon écran ----------
+  // ---------- Carte des modules : 14 modules, chaque fiche ouvre une séance qui fonctionne ----------
   {
     const { contexte, page: p } = await nouvellePage(navigateur);
-    await p.goto(U + '#/entrainement'); await p.waitForSelector('.blocs-parcours');
-    const liens = await p.$$eval('.bloc-liens a', l => l.map(a => ({ href: a.getAttribute('href'), texte: a.textContent.trim() })));
-    const attendu = { reco: '.choix-btn', calcul: '.exercice', panne: '.ligne-panne', banc: '.tableau-bord', isolement: '.ligne-isolement', socle: '.socle-jeu' };
+    await p.goto(U + '#/entrainement/carte'); await p.waitForSelector('.noeud');
+    const modules = await p.$$eval('.noeud', l => l.map(a => a.dataset.module));
     const ko = [];
-    for (const l of liens) {
-      await p.goto(U + '#/x'); await p.goto(U + l.href);
-      const mode = l.href.split('/')[2].split('?')[0];
-      try { await p.waitForSelector(attendu[mode], { timeout: 5000 }); } catch { ko.push(l.texte); }
+    for (const m of modules) {
+      await p.goto(U + '#/x'); await p.goto(U + `#/entrainement/module?m=${m}`); await p.waitForSelector('.module-titre');
+      const seance = await p.getAttribute('.actions-module .btn.principal', 'href');
+      if (!seance) continue;
+      await p.goto(U + seance);
+      try { await p.waitForSelector(seance.includes('/reco') ? '.choix-btn' : '.exercice', { timeout: 5000 }); } catch { ko.push(m); }
     }
-    t.ok(liens.length === 10 && ko.length === 0, `accueil › Le parcours en 3 blocs : ${liens.length} raccourcis, chacun ouvre son écran` + (ko.length ? ' — en échec : ' + ko.join(', ') : ''));
+    t.ok(modules.length === 14 && ko.length === 0, `carte des modules : ${modules.length} modules, chaque « Séance du module » s'ouvre` + (ko.length ? ' — en échec : ' + ko.join(', ') : ''));
     await p.goto(U + '#/entrainement'); await p.goto(U + '#/entrainement/banc?circuit=eclairage'); await p.waitForSelector('.tuto-carte');
     await p.click('#tuto-quitter'); await p.waitForFunction(() => document.querySelector('.titre-chapitre')?.textContent.includes('télérupteur'));
     t.ok(!(await p.$('.tuto-carte')) && p.url().includes('circuit=eclairage'),
       'raccourci « Banc · éclairage », première fois : le guide d\'abord ; « Quitter le guide » ouvre bien le circuit d\'éclairage');
-    t.ok(p.erreurs.length === 0, 'navigation entre les blocs : aucune erreur dans la console' + (p.erreurs.length ? ' — ' + p.erreurs.join(' | ') : ''));
+    t.ok(p.erreurs.length === 0, 'navigation entre les modules : aucune erreur dans la console' + (p.erreurs.length ? ' — ' + p.erreurs.join(' | ') : ''));
     await contexte.close();
   }
 

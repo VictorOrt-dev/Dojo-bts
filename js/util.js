@@ -22,7 +22,7 @@ export function brancherRaccourcisChoix() {
 
 // Après une réponse, le verdict reçoit le focus (clavier, lecteur d'écran) et il est annoncé : on ne repart plus du haut.
 // Observe tout le document : l'écran (#vue) est remplacé à chaque navigation.
-export function suivreVerdicts() {
+export function suivreVerdicts(surVerdict = null) {
   const vus = new WeakSet();
   new MutationObserver(() => {
     const verdict = document.querySelector('#vue .explication .verdict');
@@ -31,6 +31,7 @@ export function suivreVerdicts() {
     verdict.tabIndex = -1;
     verdict.focus({ preventScroll: true });
     const section = verdict.closest('.explication');
+    surVerdict?.(section);
     annoncer([verdict, section.querySelector('.attendu')].filter(Boolean).map(e => e.textContent.replace(/\s+/g, ' ').trim()).join(' '));
   }).observe(document.body, { childList: true, subtree: true });
 }

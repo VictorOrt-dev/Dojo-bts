@@ -1,0 +1,129 @@
+// Sans navigateur. U20 : progression par modules (maîtrise, étoiles, déblocage, prochaine séance, à revoir) et
+// migration v2 → v3 (option A). U21 : gamification (rangs par modules, XP pondérée, série protégée, objectif du jour),
+// réserve de l'examen d'entraînement, nouveaux insignes.
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
+import { RACINE } from './outils.mjs';
+
+const H = 3_600_000;
+const T0 = Date.UTC(2026, 10, 2, 8);
+
+export default async function ({ t }) {
+  globalThis.localStorage ??= { getItem: () => null, setItem: () => {}, removeItem: () => {} };
+  const P = await import('../js/progression.js');
+  const G = await import('../js/gamification.js');
+  const { MODULES } = await import('../js/modules-donnees.js');
+  const { etatParDefaut, controler } = await import('../js/sauvegarde.js');
+  const { migrer } = await import('../js/storage.js');
+  const { serieEnCours, badgesMerites } = await import('../js/badges.js');
+  const { GENERATEURS } = await import('../js/calcul.js');
+  const E = await import('../js/examen.js');
+  const lire = f => JSON.parse(fs.readFileSync(path.join(RACINE, f), 'utf8'));
+  const reco = lire('data/reconnaissance.json');
+  const reduire = l => l.map(e => ({ id: e.id, niveau: e.niveau, domaines: e.domaines }));
+  const contenu = { reco: reduire(reco), calcul: reduire(GENERATEURS), panne: reduire(lire('data/pannes.json')) };
+
+  const M = id => MODULES.find(m => m.id === id);
+  const etat = (autres = {}) => ({ ...etatParDefaut(), ...structuredClone(autres) });
+  const toutVu = (m, e = {}) => {
+    const s = structuredClone(e.stats ?? {});
+    for (const mode of ['reco', 'calcul']) for (const id of m[mode]) { s[mode] ??= { sessions: 0, meilleurScore: 0, derniereSession: null, elements: {} }; s[mode].elements[id] = { essais: 1, reussites: 1 }; }
+    return { ...e, stats: s };
+  };
+  const seances = (id, heures, score = 9, total = 10) => ({ [id]: { seances: heures.map((h, i) => ({ t: T0 + h * H, score, total, mode: i % 2 ? 'calcul' : 'reco' })) } });
+  const maitriser = (id, e = {}) => ({ ...toutVu(M(id), e), modules: { ...(e.modules ?? {}), ...seances(id, [0, 30]) } });
+  const statut = (e, id) => P.carte(etat(e)).find(x => x.module.id === id);
+
+  // ---------------------------------------------------------------------------------------------------------------
+  t.section('U20. Progression par modules : maîtrise, étoiles, déblocage, prochaine séance, migration v2 → v3');
+
+  t.ok(MODULES.length === 14 && MODULES.every(m => m.objectifs.length >= 2 && m.objectifs.every(o => o.startsWith('Je sais')) && m.competenceReferentiel === ''),
+    '14 modules, chacun avec 2 à 4 objectifs « Je sais… » et un champ competenceReferentiel vide');
+  const tous = ['reco', 'calcul', 'panne', 'banc', 'isolement'].flatMap(mode => MODULES.flatMap(m => m[mode].map(id => `${mode}:${id}`)));
+  t.ok(new Set(tous).size === tous.length && reco.every(q => P.moduleDe('reco', q.id)) && GENERATEURS.every(g => P.moduleDe('calcul', g.id)),
+    `chaque question et chaque calcul appartient à un module, et à un seul (${tous.length} éléments rattachés)`);
+  t.ok(P.moduleDe('reco', 'sym-contact-no') === 'S06' && P.moduleDe('panne', 'telerupteur-couloir') === 'H02' && P.moduleDe('calcul', 'boucherot') === 'I03',
+    'rattachement conforme au plan validé (S06, H02, I03)');
+
+  const neuf = P.carte(etat());
+  t.ok(neuf.find(x => x.module.id === 'S01').statut === 'ouvert' && neuf.find(x => x.module.id === 'S02').statut === 'verrouille' && neuf.every(x => x.etoiles === 0),
+    'nouvel apprenti : S01 à découvrir, S02 conseillé plus tard (prérequis S01), aucune étoile');
+  const s01 = M('S01');
+  const partiel = { stats: { reco: { sessions: 0, meilleurScore: 0, derniereSession: null, elements: { [s01.reco[0]]: { essais: 1, reussites: 0 } } } } };
+  t.ok(statut(partiel, 'S01').statut === 'en-cours' && statut(partiel, 'S01').etoiles === 1 && statut(partiel, 'S01').vus === 1, 'une question vue : en cours, une étoile');
+  const unSeance = { ...toutVu(s01), modules: seances('S01', [0]) };
+  t.ok(statut(unSeance, 'S01').etoiles === 2 && !statut(unSeance, 'S01').maitrise, 'tout vu et une séance réussie : deux étoiles, pas encore maîtrisé');
+  t.ok(!statut({ ...toutVu(s01), modules: seances('S01', [0, 20]) }, 'S01').maitrise, 'deux séances réussies à 20 h d\'écart : pas encore maîtrisé (24 h)');
+  const ok01 = maitriser('S01');
+  t.ok(statut(ok01, 'S01').maitrise && statut(ok01, 'S01').etoiles === 3 && statut(ok01, 'S01').statut === 'maitrise', 'tout vu + deux séances réussies à 30 h d\'écart : maîtrisé, trois étoiles');
+  t.ok(!statut({ ...toutVu(s01), modules: seances('S01', [0, 30], 7) }, 'S01').maitrise && !statut({ ...toutVu(s01), modules: seances('S01', [0, 30], 2, 2) }, 'S01').maitrise,
+    'séances à 70 %, ou de moins de 3 questions : elles ne comptent pas');
+  t.ok(['S02', 'S04', 'S06'].every(id => statut(ok01, id).statut === 'ouvert') && statut(ok01, 'S03').statut === 'verrouille', 'S01 maîtrisé : S02, S04 et S06 se débloquent ; S03 attend S02');
+  const s03 = maitriser('S03', ok01);
+  t.ok(!statut(s03, 'S03').maitrise && statut(s03, 'S03').pratiqueRequise, 'S03 (consignation) : tout vu et deux séances ne suffisent pas, une mise en pratique est requise');
+  s03.stats.panne = { sessions: 1, meilleurScore: 3, derniereSession: T0, elements: { 'vat-procedure': { essais: 1, reussites: 1 } } };
+  t.ok(statut(s03, 'S03').maitrise, 'un cas de panne du module réussi : S03 maîtrisé');
+  t.ok(statut({ stats: { reco: { elements: { [M('I02').reco[0]]: { essais: 1, reussites: 1 } } } } }, 'I02').statut === 'en-cours'
+    && statut(etat({ positionnement: { niveau: 1, score: 6, date: T0, niveaux: { reco: 1, calcul: 1, panne: 0 } } }), 'S05').statut === 'ouvert',
+    'déblocage souple : un module déjà commencé reste ouvert ; le positionnement ouvre le socle');
+
+  // À revoir
+  const revoir = structuredClone(ok01);
+  const maitriseLe = statut(ok01, 'S01').maitriseLe;
+  for (const id of s01.reco.slice(0, 2)) revoir.stats.reco.elements[id] = { essais: 2, reussites: 1, boite: 1, revoir: maitriseLe + 5 * H };
+  t.ok(statut(revoir, 'S01').statut === 'a-revoir' && P.prochaineSeance(etat(revoir)).type === 'a-revoir', 'deux erreurs de révision après la maîtrise : S01 « à revoir », et c\'est la prochaine séance');
+
+  // Prochaine séance
+  const p0 = P.prochaineSeance(etat());
+  t.ok(p0.type === 'decouverte' && p0.module.id === 'S01' && p0.href === '#/entrainement/reco?m=S01', `nouvel apprenti : prochaine séance ${p0.href}`);
+  t.ok(P.prochaineSeance(etat(), { revisionDue: 9 }).type === 'revision' && P.prochaineSeance(etat(partiel)).type === 'en-cours', 'révision qui déborde (9 erreurs) avant une découverte ; un module en cours avant un nouveau');
+  t.ok(P.lienSeance(etat(toutVu(s01, { modules: seances('S01', [0]) })), s01) === '#/entrainement/calcul?m=S01', 'tout vu : les séances alternent questions et calculs');
+  const ordre = P.ordreDecouverte();
+  t.ok(ordre[0] === 'S01' && MODULES.every(m => m.prerequis.every(p => ordre.indexOf(p) < ordre.indexOf(m.id))) && !P.ordreDecouverte(['socle', 'habitat']).some(id => id.startsWith('I')),
+    `ordre de découverte cohérent avec les prérequis (${ordre.join(' → ')}) ; parcours Habitat seul : aucun module Industrie`);
+  t.ok(isDeepStrictEqual(P.parcoursSuivis(etat()), ['socle', 'habitat', 'industrie']) && isDeepStrictEqual(P.parcoursSuivis(etat({ parcoursChoisi: 'industrie' })), ['socle', 'industrie']),
+    'parcours suivis : les deux par défaut, ou un seul au choix');
+
+  // Migration v2 → v3 (option A)
+  const ancien = etat({ ...toutVu(s01), acquisAncienneRegle: { reco: [1], calcul: [1], casNiveaux: [], cas: [], banc: false } });
+  const mods = P.migrerModules(ancien, contenu, T0);
+  t.ok(mods.S01?.acquis === 'anterieur' && Object.keys(mods).length === 1, 'migration A : S01 tout vu et ses niveaux validés → « maîtrisé (acquis antérieur) », rien d\'autre');
+  const apres = etat({ ...ancien, modules: mods });
+  t.ok(statut(apres, 'S01').maitrise && statut(apres, 'S01').ancien && P.texteManque(statut(apres, 'S01')) === 'Maîtrisé (acquis antérieur).', 'après migration : S01 maîtrisé, marqué acquis antérieur');
+  t.ok(isDeepStrictEqual(P.migrerModules(apres, contenu, T0 + H), mods) && isDeepStrictEqual(apres.stats, ancien.stats), 'migration idempotente, réponses intactes');
+  t.ok(!P.migrerModules(etat(toutVu(s01)), contenu).S01, 'tout vu mais niveaux non validés : S01 reste en cours (aucune maîtrise offerte)');
+  t.ok(migrer({ version: 2, profil: 'formation' }).etat.migrationModules === true && migrer({ version: 3, profil: 'formation' }).etat.migrationModules === false && migrer({ version: 2 }).etat.version === 3,
+    'storage.migrer : une sauvegarde v2 est marquée « à convertir », une v3 non ; la version passe à 3');
+  const refus = d => controler({ version: 3, ...d }).anomalies.length > 0;
+  t.ok(refus({ modules: { X99: { seances: [] } } }) && refus({ modules: { S01: { seances: [{ t: T0, score: 11, total: 10 }] } } }) && refus({ parcoursChoisi: 'tertiaire' })
+    && refus({ objectif: { quotidien: 9 } }) && refus({ jokers: ['2026-02-30'] }) && !refus({ modules: { S01: { seances: [{ t: T0, score: 8, total: 10, mode: 'reco' }], acquis: 'anterieur', depuis: T0 } }, parcoursChoisi: 'habitat', objectif: { quotidien: 3, atteints: ['2026-11-30'] }, jokers: ['2026-11-29'], quotidien: { jour: '2026-12-01', seances: 2 } }),
+    'sauvegarde v3 contrôlée : module inconnu, score > total, parcours inconnu, objectif hors bornes, date impossible refusés ; une v3 conforme passe');
+
+  // ---------------------------------------------------------------------------------------------------------------
+  t.section('U21. Gamification : rangs par modules, XP pondérée, série protégée, objectif du jour, examen, insignes');
+
+  t.ok(G.rangPour(0).nom === 'Apprenti' && G.rangPour(2).nom === 'Compagnon' && G.rangPour(4).reste === 1 && G.rangPour(14).nom === 'Expert' && G.rangPour(14).suivant === null,
+    'rangs gagnés par modules maîtrisés : Apprenti (0), Compagnon (2), … Expert (14) ; plus achetables avec de l\'XP');
+  t.ok(G.xpPondere(10, undefined) === 15 && G.xpPondere(10, { essais: 3, reussites: 2, boite: 1, revoir: 0 }) === 15
+    && G.xpPondere(10, { essais: 5, reussites: 5, recents: '01111' }) === 5 && G.xpPondere(10, { essais: 2, reussites: 1, recents: '10' }) === 10,
+    'XP pondérée : découverte × 1,5 ; erreur corrigée en révision × 1,5 ; notion déjà acquise × 0,5 ; sinon × 1');
+  t.ok(G.jokerAAppliquer(['2026-12-01'], [], '2026-12-03') === '2026-12-02' && G.jokerAAppliquer(['2026-12-01'], ['2026-11-29'], '2026-12-03') === null
+    && G.jokerAAppliquer(['2026-12-02'], [], '2026-12-03') === null && G.jokerAAppliquer(['2026-11-30'], [], '2026-12-03') === null,
+    'joker : couvre hier si la série ne casse que d\'un jour, un seul par 7 jours, jamais pour deux jours manqués');
+  t.ok(serieEnCours(G.joursDeSerie({ activite: { jours: ['2026-11-30', '2026-12-01', '2026-12-03'] }, jokers: ['2026-12-02'] }), '2026-12-03') === 4, 'série protégée : 4 jours avec le joker du 2 décembre');
+  const o = G.compterSeance({ objectif: { quotidien: 2 }, quotidien: { jour: '2026-12-03', seances: 1 } }, '2026-12-03');
+  t.ok(o.vientDAtteindre && o.quotidien.seances === 2 && !G.compterSeance({ objectif: { quotidien: 2 }, quotidien: { jour: '2026-12-02', seances: 5 } }, '2026-12-03').vientDAtteindre
+    && G.objectifDuJour({ objectif: { quotidien: 3 }, quotidien: { jour: '2026-12-02', seances: 3 } }, '2026-12-03').fait === 0,
+    'objectif du jour : atteint à la 2e séance, remis à zéro chaque jour');
+  const reserveNeuve = E.reserveExamen(etat(), reco, GENERATEURS);
+  const engage = etat(maitriser('I02', maitriser('I01', maitriser('S06'))));
+  const reserve = E.reserveExamen(engage, reco, GENERATEURS);
+  t.ok(reserveNeuve.modules === 0 && reserveNeuve.questions.length === reco.length && reserve.modules >= 3
+    && reserve.questions.every(q => ['S06', 'I01', 'I02'].includes(P.moduleDe('reco', q.id))) && reserve.questions.length + reserve.generateurs.length >= 15,
+    `examen d'entraînement : pioche dans les modules en cours ou maîtrisés (${reserve.modules} modules, ${reserve.questions.length + reserve.generateurs.length} éléments), tout le contenu sinon`);
+  const insignes = badgesMerites(etat(maitriser('S01')));
+  t.ok(insignes.includes('premier-module') && !insignes.includes('socle-complet') && badgesMerites(etat({ objectif: { quotidien: 2, atteints: ['2026-11-01', '2026-11-02', '2026-11-03', '2026-11-04', '2026-11-05'] } })).includes('objectif-tenu'),
+    'nouveaux insignes : « Premier module », « Objectif tenu » (5 jours) ; « Socle solide » demande les 7 modules du socle');
+}

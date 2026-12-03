@@ -17,13 +17,13 @@ export default async function ({ t, url: U, navigateur }) {
         triphase: { essais: 4, reussites: 1 }, intensite: { essais: 4, reussites: 2 }, couplage: { essais: 3, reussites: 1 }, ohm: { essais: 5, reussites: 5 } } } };
       localStorage.setItem('elec-learning:v1', JSON.stringify(e));
     });
-    await p.goto(U + '#/entrainement'); await p.waitForSelector('.prochaine');
-    const texte = (await p.textContent('.prochaine')).replace(/\s+/g, ' ');
-    const href = await p.getAttribute('.prochaine', 'href');
-    t.ok((await p.getAttribute('.prochaine', 'data-type')) === 'lacune' && /Taux d'échec élevé en Triphasé \(64\s%\)/.test(texte) && texte.includes('Lancer la séance ciblée'),
-      `accueil : « ${texte.match(/Taux d'échec[^)]*\)/)?.[0]} », avec « Lancer la séance ciblée »`);
-    t.ok(href === '#/entrainement/calcul?n=2&d=tri' && (await p.textContent('.prochaine-diagnostic')).includes('TRI 36'), 'encart : réussite par domaine affichée, routage vers les calculs de niveau II en triphasé');
-    await p.click('.prochaine'); await p.waitForSelector('.exercice');   // pas de clavier si le 1er calcul est un QCM (couplage)
+    await p.goto(U + '#/entrainement'); await p.waitForSelector('.lacune');
+    const texte = (await p.textContent('.lacune')).replace(/\s+/g, ' ');
+    const href = await p.getAttribute('.lacune', 'href');
+    t.ok(await p.locator('.prochaine').count() === 1 && /Taux d'échec élevé en Triphasé \(64\s%\)/.test(texte) && texte.includes('Lancer la séance ciblée'),
+      `accueil : sous « Ta prochaine séance », le point faible « ${texte.match(/Taux d'échec[^)]*\)/)?.[0]} », avec « Lancer la séance ciblée »`);
+    t.ok(href === '#/entrainement/calcul?n=2&d=tri' && (await p.textContent('.lacune .prochaine-diagnostic')).includes('TRI 36'), 'encart : réussite par domaine affichée, routage vers les calculs de niveau II en triphasé');
+    await p.click('.lacune'); await p.waitForSelector('.exercice');   // pas de clavier si le 1er calcul est un QCM (couplage)
     const domaines = await p.evaluate(async () => { const c = await import('/js/calcul.js'); return c.sessionEnCours().exercices.map(e => e.generateur.domaines.includes('tri') && e.generateur.niveau === 2); });
     t.ok(domaines.length === 10 && domaines.every(Boolean), 'un toucher lance directement la séance ciblée : 10 calculs de niveau II, tous en triphasé');
 
@@ -53,8 +53,8 @@ export default async function ({ t, url: U, navigateur }) {
       localStorage.setItem('elec-learning:v1', JSON.stringify(e));
     });
     await p.goto(U + '#/entrainement'); await p.waitForSelector('.prochaine');
-    t.ok((await p.getAttribute('.prochaine', 'data-type')) === 'niveau' && (await p.textContent('.prochaine-titre')).includes('Fondations acquises — Passe au niveau II')
-      && /\?n=2$/.test(await p.getAttribute('.prochaine', 'href')), 'niveau I acquis sans lacune : « Fondations acquises — Passe au niveau II », vers un niveau II');
+    t.ok(!(await p.$('.lacune')) && (await p.getAttribute('.prochaine', 'href')).includes('?m=S01'),
+      'sans lacune : pas d\'encart « point faible », la prochaine séance suit la carte des modules (S01)');
     await contexte.close();
   }
 

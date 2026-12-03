@@ -11,11 +11,11 @@ export default async function ({ t, url: U, navigateur }) {
   const { contexte, page: p } = await nouvellePage(navigateur, { profil: 'debutant' });
 
   // ---------- R1 · Lexique tactile ----------
-  await p.goto(U + '#/entrainement'); await p.waitForSelector('.blocs-parcours');
+  await p.goto(U + '#/entrainement/module?m=S01'); await p.waitForSelector('.objectifs');
   await p.waitForSelector('.terme');
   const termes = await p.$$eval('.terme', l => l.map(e => ({ id: e.dataset.terme, dansCommande: !!e.parentElement.closest('button, a, select, summary') })));
   t.ok(termes.length >= 3 && termes.every(x => !x.dansCommande) && new Set(termes.map(x => x.id)).size === termes.length,
-    `accueil : ${termes.length} mots du métier touchables (${termes.map(x => x.id).join(', ')}), une seule fois chacun, jamais dans un bouton ou un lien`);
+    `fiche du module S01 : ${termes.length} mots du métier touchables (${termes.map(x => x.id).join(', ')}), une seule fois chacun, jamais dans un bouton ou un lien`);
   const mot = p.locator('.terme:visible').first();
   const id = await mot.getAttribute('data-terme');
   await mot.click(); await p.waitForSelector('.bulle-lexique[open]');
@@ -69,10 +69,10 @@ export default async function ({ t, url: U, navigateur }) {
   t.ok(net(await p.textContent('.composition-examen')).includes('5 de niveau I, 5 de niveau II, 5 de niveau III'), 'examen complet au choix : 5 par niveau');
 
   // ---------- R4 · Accueil en clair ----------
-  await p.goto(U + '#/entrainement'); await p.waitForSelector('.blocs-parcours');
-  const blocs = net(await p.textContent('.blocs-parcours'));
-  t.ok(['très basse tension (TBT, 24 V)', 'Cas haute tension (HTA)', 'haute tension HTA (20 000 V)', 'Calculs en monophasé (230 V)'].every(x => blocs.includes(x)),
-    'accueil : les sigles des 3 blocs écrits en clair (TBT, HTA, monophasé)');
+  await p.goto(U + '#/entrainement'); await p.waitForSelector('.progression-accueil');
+  const accueil = net(await p.textContent('main'));
+  t.ok(['Socle', 'Habitat', 'Industrie', 'Ta prochaine séance', 'Objectif du jour'].every(x => accueil.includes(x)) && await p.locator('.prochaine').count() === 1,
+    'accueil en clair : un seul chemin (« Ta prochaine séance »), la progression par parcours nommés en toutes lettres, l\'objectif du jour');
 
   t.ok(p.erreurs.length === 0, 'débutants : aucune erreur dans la console' + (p.erreurs.length ? ' — ' + p.erreurs.join(' | ') : ''));
   await contexte.close();

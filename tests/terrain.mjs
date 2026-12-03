@@ -48,7 +48,7 @@ export default async function ({ t, url: U, navigateur }) {
     await p.waitForFunction(() => document.querySelector('.rappel-sauvegarde')?.textContent.includes('exportée'));
     t.ok(/elec-learning-\d{4}-\d{2}-\d{2}\.json/.test(telechargement.suggestedFilename()) && (await lire(p)).derniereSauvegarde > Date.now() - 60_000,
       `« Exporter maintenant » : fichier ${telechargement.suggestedFilename()} et date de sauvegarde enregistrée`);
-    await p.goto(U + '#/profil'); await p.goto(U + '#/entrainement'); await p.waitForSelector('.blocs-parcours');
+    await p.goto(U + '#/profil'); await p.goto(U + '#/entrainement'); await p.waitForSelector('.progression-accueil');
     t.ok(!(await p.$('.rappel-sauvegarde')), 'après l\'export : plus de bandeau');
     await contexte.close();
   }
@@ -59,13 +59,13 @@ export default async function ({ t, url: U, navigateur }) {
     t.ok(net(await p.textContent('.rappel-sauvegarde')).includes('il y a 45 jours'), 'dernière sauvegarde il y a 45 jours : « Dernière sauvegarde il y a 45 jours »');
     await p.click('#rappel-plus-tard');
     t.ok(!(await p.$('.rappel-sauvegarde')), '« Plus tard » : le bandeau disparaît');
-    await p.reload(); await p.waitForSelector('.blocs-parcours');
+    await p.reload(); await p.waitForSelector('.progression-accueil');
     t.ok(!(await p.$('.rappel-sauvegarde')), 'rechargement : pas de second rappel le même mois');
     await contexte.close();
   }
   {
     const { contexte, page: p } = await nouvellePage(navigateur);
-    await p.goto(U + '#/entrainement'); await p.waitForSelector('.blocs-parcours');
+    await p.goto(U + '#/entrainement'); await p.waitForSelector('.progression-accueil');
     t.ok(!(await p.$('.rappel-sauvegarde')), 'nouvel utilisateur sans progression : aucun rappel');
     await contexte.close();
   }

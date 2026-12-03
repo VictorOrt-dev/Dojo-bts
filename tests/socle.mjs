@@ -59,7 +59,7 @@ export default async function ({ t, url: U, navigateur }) {
       'fin : 2/3, socle mémorisé (fait, score), aucune pénalité ni XP');
     t.ok(e.stats.reco.elements['reco-decouverte-courant']?.boite === 1, 'la notion ratée rejoint la révision espacée (boîte 1)');
     await p.click('a:has-text("Commencer mon parcours")'); await p.waitForSelector('.prochaine');
-    t.ok(!(await p.$('.carte-socle')) && (await p.getAttribute('.prochaine', 'href')) === '#/entrainement/reco?n=1', 'accueil standard : plus de carte « socle », prochaine séance Reconnaissance niveau I');
+    t.ok(!(await p.$('.carte-socle')) && (await p.getAttribute('.prochaine', 'href')) === '#/entrainement/reco?m=S01', 'accueil standard : plus de carte « socle », prochaine séance : module S01');
     await p.goto(U + '#/entrainement/examen'); await p.waitForSelector('.composition-examen');
     t.ok(net(await p.textContent('.composition-examen')).includes('10 de niveau I, 5 de niveau II'), 'niveau réglé « débutant » : examen blanc calibré (10 de niveau I, 5 de niveau II)');
     await p.goto(U + '#/profil'); await p.waitForSelector('.section-lexique');

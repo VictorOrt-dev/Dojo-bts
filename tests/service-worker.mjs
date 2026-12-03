@@ -14,16 +14,16 @@ export default async function ({ t, navigateur }) {
   const { contexte, page: p } = await nouvellePage(navigateur);
   try {
     const caches = () => p.evaluate(() => caches.keys());
-    await p.goto(U); await p.waitForSelector('.plaque');
+    await p.goto(U); await p.waitForSelector('.carte-rang');
     await p.evaluate(() => navigator.serviceWorker.ready);
-    await p.reload(); await p.waitForSelector('.plaque');
+    await p.reload(); await p.waitForSelector('.carte-rang');
     t.ok(await p.evaluate(() => !!navigator.serviceWorker.controller) && (await caches()).includes('elec-learning-test-1'),
       'version déployée « test-1 » installée : cache elec-learning-test-1');
 
     // Réseau faible : chaque réponse met 8 s. L'app doit s'ouvrir depuis le cache, sans attendre.
     serveur.regler({ delai: LENT });
     let t0 = Date.now();
-    await p.reload({ waitUntil: 'commit' }); await p.waitForSelector('.plaque');
+    await p.reload({ waitUntil: 'commit' }); await p.waitForSelector('.carte-rang');
     const ouverture = Date.now() - t0;
     t.ok(ouverture < INSTANTANE, `réseau à ${LENT / 1000} s par requête : app ouverte en ${ouverture} ms depuis le cache (ancienne stratégie « réseau d'abord » : 15,4 s mesurées)`);
     t0 = Date.now();
@@ -34,14 +34,14 @@ export default async function ({ t, navigateur }) {
 
     // Hors ligne franc
     await contexte.setOffline(true);
-    await p.goto(U + '#/entrainement'); await p.reload(); await p.waitForSelector('.plaque');
+    await p.goto(U + '#/entrainement'); await p.reload(); await p.waitForSelector('.carte-rang');
     await p.goto(U + '#/entrainement/calcul?n=3&d=hta'); await p.waitForSelector('.clavier');
     t.ok(true, 'hors ligne franc : accueil et calculs HTA disponibles');
     await contexte.setOffline(false);
 
     // Nouvelle mise en ligne : installée en arrière-plan, proposée par un bandeau, jamais imposée en pleine séance.
     serveur.regler({ version: 'test-2' });
-    await p.goto(U + '#/entrainement'); await p.waitForSelector('.plaque');
+    await p.goto(U + '#/entrainement'); await p.waitForSelector('.carte-rang');
     await p.evaluate(() => navigator.serviceWorker.getRegistration().then(r => r.update()));
     await p.waitForSelector('.bandeau-maj', { timeout: 20000 });
     const avant = await caches();
@@ -50,7 +50,7 @@ export default async function ({ t, navigateur }) {
       'mise à jour téléchargée d\'un bloc dans un cache neuf, en attente : l\'ancienne version reste en service');
     t.ok((await p.textContent('.bandeau-maj')).includes('Nouvelle version prête'), 'bandeau « Nouvelle version prête » affiché, avec « Recharger »');
     await Promise.all([p.waitForEvent('load'), p.click('.bandeau-maj button')]);
-    await p.waitForSelector('.plaque');
+    await p.waitForSelector('.carte-rang');
     const apres = await caches();
     t.ok(apres.includes('elec-learning-test-2') && !apres.includes('elec-learning-test-1') && !(await p.$('.bandeau-maj')),
       '« Recharger » : nouvelle version active, ancien cache supprimé, bandeau disparu');

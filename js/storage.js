@@ -16,9 +16,13 @@ const ANCIENNES_APPS = ['dojo-bts']; // sauvegardes exportées avant le changeme
 // le test de positionnement) est gardé dans `acquisAncienneRegle` : aucun niveau acquis ne recule, et l'écran montre
 // ce qui manque pour la nouvelle règle. Toutes les réponses déjà enregistrées comptent (questions vues, cas réussis).
 export function migrer(donnees) {
-  const avantV2 = donnees !== null && typeof donnees === 'object' && !Array.isArray(donnees) && (donnees.version ?? 1) < 2;
+  const objet = donnees !== null && typeof donnees === 'object' && !Array.isArray(donnees);
+  const version = objet ? donnees.version ?? 1 : VERSION;
   const resultat = controler(donnees);
-  if (avantV2) resultat.etat.acquisAncienneRegle = acquisAncienneRegle(resultat.etat);
+  if (version < 2) resultat.etat.acquisAncienneRegle = acquisAncienneRegle(resultat.etat);
+  // v2 → v3 (modules, option A) : la conversion des acquis demande les niveaux du contenu, chargé plus tard ;
+  // elle est appliquée une seule fois, dès que le contenu est là (contenu.js › assurerMigration).
+  if (version < 3) resultat.etat.migrationModules = true;
   return resultat;
 }
 

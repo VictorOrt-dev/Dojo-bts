@@ -26,15 +26,19 @@
     <button id="retour" class="retour" type="button" hidden>Retour</button>
     <p class="marque">Elec learning</p>
     <h1 id="titre">Entraînement</h1>
+    <button id="bouton-son" class="bouton-son" type="button" aria-pressed="true" aria-label="Sons activés : toucher pour couper">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="son-hp" d="M4 9h4l5-4v14l-5-4H4z"/><path class="son-ondes" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="son-barre" d="M16 9l6 6M22 9l-6 6"/></svg>
+    </button>
   </header>
 
   <main id="vue" class="vue"></main>
   <p id="annonce" class="visuellement-cache" role="status" aria-live="polite"></p>
 
   <nav class="tabbar" aria-label="Navigation principale">
-    <a href="#/entrainement" data-onglet="entrainement">Entraînement</a>
-    <a href="#/entrainement/banc" data-onglet="banc">Banc</a>
-    <a href="#/profil" data-onglet="profil">Carnet</a>
+    <a href="#/entrainement" data-onglet="entrainement"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Accueil</span></a>
+    <a href="#/entrainement/carte" data-onglet="parcours"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H14a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h5.5"/></svg><span>Parcours</span></a>
+    <a href="#/entrainement/banc" data-onglet="banc"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><rect x="8.5" y="5.5" width="7" height="4" rx="1"/><circle cx="12" cy="14.5" r="2.8"/></svg><span>Banc</span></a>
+    <a href="#/profil" data-onglet="profil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h10l3 3v15H6z"/><path d="M9 9h7M9 13h7M9 17h4"/></svg><span>Carnet</span></a>
   </nav>
 </body>
 </html>

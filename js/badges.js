@@ -5,6 +5,9 @@
 // jalons (memosApresErreur : fiches ouvertes après une erreur ; isolementPropre : mesures réussies sans dégât),
 // badges ({ id: date d'obtention }).
 
+import { carte } from './progression.js';
+import { MODULES } from './modules-donnees.js';
+
 // Cas de niveau III à embranchements et scénarios d'isolement (le test U8 vérifie qu'ils suivent les données).
 export const CAS_EMBRANCHEMENTS = ['pompe-thermique-rearme', 'tgbt-reenclenchement'];
 export const SCENARIOS_ISOLEMENT = ['iso-prises-neuves', 'iso-eclairage-clou', 'iso-moteur-variateur', 'iso-commande-24v', 'iso-neutre-terre', 'iso-cable-vieillissant', 'iso-alternateur-humide', 'iso-moteur-vernis'];
@@ -104,6 +107,43 @@ export const BADGES = [
     progression: e => ({ valeur: Math.max(e.stats?.reco?.meilleurScore ?? 0, e.stats?.calcul?.meilleurScore ?? 0) >= 10 ? 1 : 0, cible: 1 })
   }
 ];
+
+// Insignes de la progression par modules (phase 3) et de la régularité (objectif du jour, série protégée).
+const maitrises = (e, parcours) => carte(e).filter(x => x.maitrise && (!parcours || x.module.parcours === parcours)).length;
+const totalParcours = parcours => MODULES.filter(m => m.parcours === parcours).length;
+const joursSerie = e => [...new Set([...(e.activite?.jours ?? []), ...(e.jokers ?? [])])];
+BADGES.push(
+  {
+    id: 'premier-module', nom: 'Premier module', critere: 'Maîtriser un premier module : tout vu, deux séances réussies, une mise en pratique.',
+    icone: svg('<circle cx="24" cy="24" r="16"/><path d="M24 14l3 6.2 6.8 1-4.9 4.8 1.2 6.8-6.1-3.2-6.1 3.2 1.2-6.8-4.9-4.8 6.8-1z"/>'),
+    progression: e => ({ valeur: Math.min(1, maitrises(e)), cible: 1 })
+  },
+  {
+    id: 'socle-complet', nom: 'Socle solide', critere: `Maîtriser les ${totalParcours('socle')} modules du socle commun.`,
+    icone: svg('<rect x="8" y="30" width="32" height="10" rx="2"/><rect x="12" y="20" width="24" height="10" rx="2"/><rect x="16" y="10" width="16" height="10" rx="2"/>'),
+    progression: e => ({ valeur: maitrises(e, 'socle'), cible: totalParcours('socle') })
+  },
+  {
+    id: 'habitat-complet', nom: 'Électricien de l\'habitat', critere: `Maîtriser les ${totalParcours('habitat')} modules du parcours Habitat.`,
+    icone: svg('<path d="M8 24L24 10l16 14"/><path d="M13 21v19h22V21"/><path d="M25 25l-4 7h5l-3 6"/>'),
+    progression: e => ({ valeur: maitrises(e, 'habitat'), cible: totalParcours('habitat') })
+  },
+  {
+    id: 'industrie-complet', nom: 'Électricien industriel', critere: `Maîtriser les ${totalParcours('industrie')} modules du parcours Industrie.`,
+    icone: svg('<path d="M6 40V22l10 6v-6l10 6v-6l10 6V10h6v30z"/><path d="M12 34h4M22 34h4M32 34h4"/>'),
+    progression: e => ({ valeur: maitrises(e, 'industrie'), cible: totalParcours('industrie') })
+  },
+  {
+    id: 'objectif-tenu', nom: 'Objectif tenu', critere: 'Atteindre ton objectif du jour 5 jours différents.',
+    icone: svg('<circle cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="10"/><circle cx="24" cy="24" r="3"/><path d="M36 12l-9 9"/>'),
+    progression: e => ({ valeur: Math.min(5, e.objectif?.atteints?.length ?? 0), cible: 5 })
+  },
+  {
+    id: 'serie-7', nom: 'Semaine de chantier', critere: 'Tenir une série de 7 jours (le joker de la semaine compte).',
+    icone: svg('<rect x="7" y="10" width="34" height="30" rx="3"/><path d="M7 18h34M16 6v8M32 6v8"/><path d="M15 29l6 6 12-12"/>'),
+    progression: e => ({ valeur: Math.min(7, meilleureSerie(joursSerie(e))), cible: 7 })
+  }
+);
 
 export const badge = id => BADGES.find(b => b.id === id) ?? null;
 

@@ -24,14 +24,22 @@ export function seancesEspacees(dates, ecartHeures = SEUILS.niveau.ecartHeures) 
 
 // Tirage d'une séance de niveau : d'abord ce qui n'a jamais été vu, puis les erreurs à réviser (les plus urgentes
 // d'abord), puis le reste ; la sélection est ensuite mélangée. melanger : fonction de mélange (hasard.js).
-export function tirerPriorites(liste, elements, nombre, melanger) {
+// logique : première découverte d'un module, dans un ordre logique (du niveau I au niveau III, sans mélange).
+/** @param {any[]} liste @param {any} elements @param {number} nombre @param {(l: any[]) => any[]} melanger @param {{ logique?: boolean }} [options] */
+export function tirerPriorites(liste, elements, nombre, melanger, { logique = false } = {}) {
   const jamais = [], erreurs = [], reste = [];
   for (const x of melanger(liste)) {
     const e = elements?.[x.id];
     (!e?.essais ? jamais : e.boite ? erreurs : reste).push(x);
   }
   erreurs.sort((a, b) => elements[a.id].revoir - elements[b.id].revoir);
-  return melanger([...jamais, ...erreurs, ...reste].slice(0, Math.max(0, nombre)));
+  const parNiveau = (a, b) => (a.niveau ?? 0) - (b.niveau ?? 0);
+  if (logique) jamais.sort(parNiveau);
+  const choisis = [...jamais, ...erreurs, ...reste].slice(0, Math.max(0, nombre));
+  if (!logique || !jamais.length) return melanger(choisis);
+  // Première découverte : le jamais vu d'abord, du niveau I au niveau III, puis le reste dans le même ordre.
+  const nouveaux = choisis.filter(x => jamais.includes(x));
+  return [...nouveaux, ...choisis.filter(x => !jamais.includes(x)).sort(parNiveau)];
 }
 
 // Reconnaissance ou calculs, niveau n.

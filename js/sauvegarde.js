@@ -11,7 +11,8 @@ import { dateValide, joursValides } from './badges.js';
 import { SEUILS } from './seuils.js';
 
 // v2 : validation durcie (journal des séances, jours de réussite, acquis de l'ancienne règle : voir storage.migrer).
-export const VERSION = 2;
+// v3 : modules (journal des séances de module, acquis antérieurs), parcours choisi, objectif quotidien, jokers de série.
+export const VERSION = 3;
 export const MODES = ['reco', 'calcul', 'panne', 'banc', 'isolement', 'examen'];
 export const MATIERES = ['auto', 'bakelite', 'porcelaine'];   // auto = suit le réglage clair / sombre du téléphone
 export const PROFILS = ['debutant', 'formation', 'confirme'];
@@ -33,7 +34,14 @@ export function etatParDefaut() {
     activite: { jours: [] }, // jours d'entraînement (« AAAA-MM-JJ », heure locale) : séries
     jalons: { memosApresErreur: 0, isolementPropre: [] },   // accomplissements suivis pour les insignes
     badges: {},              // insignes obtenus : { id: date d'obtention }
-    acquisAncienneRegle: null // migration v1 → v2 : { reco, calcul, casNiveaux: [niveaux], cas: [ids], banc } validés avant
+    acquisAncienneRegle: null, // migration v1 → v2 : { reco, calcul, casNiveaux: [niveaux], cas: [ids], banc } validés avant
+    modules: {},              // v3 : { S01: { seances: [{ t, score, total, mode }], acquis?: 'anterieur', depuis?: date } }
+    migrationModules: false,  // v3 : acquis antérieurs à convertir en modules dès que le contenu est chargé (progression.js)
+    parcoursChoisi: null,     // v3 : 'habitat' | 'industrie' | 'les-deux' ; null = pas encore choisi (les deux)
+    objectif: { quotidien: 2, atteints: [] }, // v3 : séances par jour visées (1 à 5), jours où l'objectif a été atteint
+    quotidien: null,          // v3 : { jour: « AAAA-MM-JJ », seances } : les séances du jour
+    jokers: [],               // v3 : jours de série couverts par un joker (« AAAA-MM-JJ »), un par semaine au plus
+    celebres: {}              // v3 : moments déjà célébrés (module maîtrisé, rang…) : { clé: date }
   };
 }
 
@@ -238,6 +246,55 @@ export function controler(donnees) {
       && (a.banc === undefined || typeof a.banc === 'boolean')) {
       etat.acquisAncienneRegle = { reco: [...new Set(a.reco ?? [])], calcul: [...new Set(a.calcul ?? [])], casNiveaux: [...new Set(a.casNiveaux ?? [])], cas: [...new Set(a.cas ?? [])], banc: a.banc ?? false };
     } else anomalies.push('acquisAncienneRegle : attendu { reco, calcul, casNiveaux: [niveaux 1 à 3], cas: [identifiants], banc (vrai / faux) }');
+  }
+
+  // v3 : modules, parcours, objectif quotidien, jokers, célébrations.
+  if (donnees.modules !== undefined) {
+    etat.modules = filtrerEntrees(donnees.modules, 'modules', anomalies, (v, c) => {
+      if (!/^[SHI]\d{2}$/.test(c.split('.').pop()) || !estObjet(v)) { anomalies.push(`${c} : module inconnu ou mal formé`); return undefined; }
+      const propre = { seances: [] };
+      if (v.seances !== undefined) {
+        const ok = s => estObjet(s) && estHorodatage(s.t) && Number.isSafeInteger(s.total) && s.total >= 1 && s.total <= 100 && estEntierPositif(s.score) && s.score <= s.total
+          && (s.mode === undefined || ['reco', 'calcul'].includes(s.mode));
+        if (Array.isArray(v.seances) && v.seances.length <= 1000 && v.seances.every(ok)) {
+          propre.seances = v.seances.slice(-SEUILS.journal.seancesMax).map(s => ({ t: s.t, score: s.score, total: s.total, ...(s.mode ? { mode: s.mode } : {}) }));
+        } else anomalies.push(`${c}.seances : journal attendu [{ t (date), score ≤ total, mode }]`);
+      }
+      if (v.acquis !== undefined) { if (v.acquis === 'anterieur') propre.acquis = 'anterieur'; else anomalies.push(`${c}.acquis : « anterieur » attendu`); }
+      if (v.depuis !== undefined) { if (estHorodatage(v.depuis)) propre.depuis = v.depuis; else anomalies.push(`${c}.depuis : date attendue`); }
+      return propre;
+    });
+  }
+  if (donnees.migrationModules !== undefined) {
+    if (typeof donnees.migrationModules === 'boolean') etat.migrationModules = donnees.migrationModules;
+    else anomalies.push('migrationModules doit être vrai ou faux');
+  }
+  if (donnees.parcoursChoisi !== undefined && donnees.parcoursChoisi !== null) {
+    if (['habitat', 'industrie', 'les-deux'].includes(donnees.parcoursChoisi)) etat.parcoursChoisi = donnees.parcoursChoisi;
+    else anomalies.push('parcoursChoisi doit valoir habitat, industrie ou les-deux');
+  }
+  if (donnees.objectif !== undefined) {
+    const q = donnees.objectif?.quotidien;
+    const a = donnees.objectif?.atteints;
+    if (estObjet(donnees.objectif) && Number.isSafeInteger(q) && q >= 1 && q <= 5 && (a === undefined || (Array.isArray(a) && a.length <= 400 && a.every(dateValide)))) {
+      etat.objectif = { quotidien: q, atteints: [...new Set(a ?? [])].sort() };
+    } else anomalies.push('objectif : attendu { quotidien : 1 à 5 séances, atteints : [dates] }');
+  }
+  if (donnees.quotidien !== undefined && donnees.quotidien !== null) {
+    const d = donnees.quotidien;
+    if (estObjet(d) && dateValide(d.jour) && Number.isSafeInteger(d.seances) && d.seances >= 0 && d.seances <= 1000) etat.quotidien = { jour: d.jour, seances: d.seances };
+    else anomalies.push('quotidien : attendu { jour (date), seances }');
+  }
+  if (donnees.jokers !== undefined) {
+    if (Array.isArray(donnees.jokers) && donnees.jokers.length <= 200 && donnees.jokers.every(dateValide)) etat.jokers = [...new Set(donnees.jokers)].sort();
+    else anomalies.push('jokers : attendu [dates « AAAA-MM-JJ »]');
+  }
+  if (donnees.celebres !== undefined) {
+    if (!estObjet(donnees.celebres) || Object.keys(donnees.celebres).length > 300) anomalies.push('celebres : attendu { clé: date }');
+    else etat.celebres = filtrerEntrees(donnees.celebres, 'celebres', anomalies, (v, c) => {
+      if (!estHorodatage(v)) { anomalies.push(`${c} : date attendue`); return undefined; }
+      return v;
+    });
   }
 
   return { etat, anomalies };

@@ -1,14 +1,15 @@
 // Mode Reconnaissance visuelle : QCM à 4 propositions sur une image (symbole ou matériel),
 // par niveau de difficulté et par domaine technique. Le contenu vient de data/reconnaissance.json.
 
-import { gagnerXP, noterReponse, noterSession, BAREME } from './xp.js';
-import { TAILLE_SESSION, SEANCE_MIN_BONUS, enteteSession, afficherBilan, annoncerMontee } from './entrainement.js';
+import { gagnerXP, noterReponse, noterSession, BAREME, gainPondere } from './xp.js';
+import { TAILLE_SESSION, SEANCE_MIN_BONUS, enteteSession, afficherBilan, annoncerMontee, bilanModule } from './entrainement.js';
 import { DIFFICULTES, difficulte, etiquetteNiveau, renderChoixNiveau, lienSeance } from './difficulte.js';
 import { domaine, filtrerParDomaine, pucesDomaines } from './domaines.js';
 import { blocRisque, risqueComplet, ligneNorme, enSavoirPlus, resume, MOTS_POURQUOI } from './tuteur.js';
 import { conseilNiveau, niveauValide, progressionNiveau } from './parcours.js';
 import { definirCatalogue } from './catalogue.js';
 import { tirerPriorites } from './validation.js';
+import { moduleParId } from './progression.js';
 import * as stockage from './storage.js';
 import { deuxChiffres, typo } from './mise-en-page.js';
 import { melanger } from './hasard.js';
@@ -47,9 +48,12 @@ export async function renderReco({ vue, definirTitre, params }) {
   const dom = domaine(params?.get('d'))?.id ?? '';
   // Révision : les questions ratées dont la date de révision est arrivée (tous niveaux confondus).
   const revision = params?.get('revision') === '1';
+  // Séance d'un module (?m=S01) : ses questions seulement, la première découverte dans un ordre logique (I → III).
+  const mod = revision ? null : moduleParId(params?.get('m'));
+  if (mod) definirTitre(`Module ${mod.id}`);
   const dues = revision ? new Set(aReviser(stockage.lire(), 'reco').map(r => r.id)) : null;
   const diff = difficulte(niveau);
-  const disponibles = revision ? toutes.filter(q => dues.has(q.id)) : diff ? filtrerParDomaine(toutes, dom).filter(q => q.niveau === niveau) : [];
+  const disponibles = revision ? toutes.filter(q => dues.has(q.id)) : mod ? toutes.filter(q => mod.reco.includes(q.id)) : diff ? filtrerParDomaine(toutes, dom).filter(q => q.niveau === niveau) : [];
   if (revision && !disponibles.length) { location.hash = '#/entrainement/revision'; return; }
   if (!disponibles.length) {
     renderChoixNiveau(vue, {
@@ -69,11 +73,11 @@ export async function renderReco({ vue, definirTitre, params }) {
   // Séance ordinaire : d'abord les questions jamais vues, puis les erreurs du niveau à réviser (validation.js) ; les
   // erreurs d'il y a quelques jours (même niveau ou plus bas, même domaine) y sont glissées en rappel.
   let rappels = revision ? [] : rappelsPourSeance(stockage.lire(), 'reco', {
-    admis: id => toutes.some(q => q.id === id && q.niveau <= niveau && filtrerParDomaine([q], dom).length)
+    admis: id => mod ? mod.reco.includes(id) : toutes.some(q => q.id === id && q.niveau <= niveau && filtrerParDomaine([q], dom).length)
   });
   const session = {
     questions: intercaler(
-      revision ? melanger(disponibles) : tirerPriorites(disponibles.filter(q => !rappels.includes(q.id)), stockage.lire().stats?.reco?.elements, TAILLE_SESSION - Math.min(rappels.length, TAILLE_SESSION), melanger),
+      revision ? melanger(disponibles) : tirerPriorites(disponibles.filter(q => !rappels.includes(q.id)), stockage.lire().stats?.reco?.elements, TAILLE_SESSION - Math.min(rappels.length, TAILLE_SESSION), melanger, { logique: !!mod }),
       rappels.map(id => ({ ...toutes.find(q => q.id === id), rappel: true })),
       TAILLE_SESSION),
     index: 0,
@@ -86,7 +90,7 @@ export async function renderReco({ vue, definirTitre, params }) {
   const cleSerie = reprise.cle('reco', params?.toString());
   const enCours = reprise.lire('reco', cleSerie);
   const lien = (() => { const p = new URLSearchParams(params ?? ''); p.delete('r'); p.set('reprendre', '1'); return `#/entrainement/reco?${p}`; })();
-  const libelle = revision ? 'Révision · reconnaissance' : `Reconnaissance · niveau ${difficulte(niveau).romain}${dom ? ` · ${domaine(dom).nom.toLowerCase()}` : ''}`;
+  const libelle = revision ? 'Révision · reconnaissance' : mod ? `Module ${mod.id} · questions` : `Reconnaissance · niveau ${difficulte(niveau).romain}${dom ? ` · ${domaine(dom).nom.toLowerCase()}` : ''}`;
   const sauverSerie = () => reprise.enregistrer('reco', {
     cle: cleSerie, href: lien, libelle, total: session.questions.length,
     ids: session.questions.map(q => ({ id: q.id, ...(q.rappel ? { rappel: true } : {}) })),
@@ -110,7 +114,7 @@ export async function renderReco({ vue, definirTitre, params }) {
 
     vue.innerHTML = `
       ${enCours && !session.resultats.length ? reprise.bandeauReprise(enCours) : ''}
-      <p class="niveau-seance">${revision ? `<span class="pastille-revision">Révision</span> ${etiquetteNiveau(q.niveau)}` : q.rappel ? `<span class="pastille-revision" title="Une erreur d'il y a quelques jours, glissée dans ta séance">Rappel d'erreur</span> ${etiquetteNiveau(q.niveau)}` : etiquetteNiveau(niveau, { long: true })}${dom ? ` ${pucesDomaines([dom])}` : ''}</p>
+      <p class="niveau-seance">${revision ? `<span class="pastille-revision">Révision</span> ${etiquetteNiveau(q.niveau)}` : q.rappel ? `<span class="pastille-revision" title="Une erreur d'il y a quelques jours, glissée dans ta séance">Rappel d'erreur</span> ${etiquetteNiveau(q.niveau)}` : mod ? `<span class="pastille-module">Module ${mod.id}</span> ${etiquetteNiveau(q.niveau)}` : etiquetteNiveau(niveau, { long: true })}${dom ? ` ${pucesDomaines([dom])}` : ''}</p>
       ${enteteSession(session.index + 1, session.score, session.resultats, session.questions.length)}
       <figure class="reco-visuel ${q.type === 'symbole' ? 'symbole' : 'materiel'}">
         <div class="planche"><img src="${esc(q.image)}" alt="Image à identifier"></div>
@@ -148,11 +152,12 @@ export async function renderReco({ vue, definirTitre, params }) {
     session.resultats.push(juste);
     if (q.rappel) session.rappelsReussis = (session.rappelsReussis ?? 0) + (juste ? 1 : 0);
     vue.querySelectorAll('.borne')[session.index].className = `borne ${juste ? 'juste' : decouverte ? 'faux decouverte' : 'faux'}`;
+    const pondere = gainPondere('reco', q.id, difficulte(q.niveau).xp);   // avant d'enregistrer la réponse
     noterReponse('reco', q.id, juste);
     let gain = 0;
     if (juste) {
       session.score++;
-      gain = difficulte(q.niveau).xp;
+      gain = pondere.gain;
       session.xp += gain;
       annoncerMontee(gagnerXP(gain));
     }
@@ -185,7 +190,7 @@ export async function renderReco({ vue, definirTitre, params }) {
              <p class="note-decouverte">Pas de point perdu : cette question reviendra dans ta révision, puis dans une séance, pour l'ancrer.</p>
              ${enSavoirPlus(`${risqueComplet(q.risque)}${ficheTechnique}`, 'Le risque, en vrai, et la fiche technique')}`
           : juste
-          ? `<p class="verdict"><span class="tampon">Juste.</span><span class="gain">+${gain} XP</span></p>
+          ? `<p class="verdict"><span class="tampon">Juste.</span><span class="gain">+${gain} XP${pondere.raison ? ` · ${pondere.raison}` : ''}</span></p>
              ${enSavoirPlus(`${lecon}${blocRisque(q.risque)}${ficheTechnique}`, 'Pourquoi c\'est ça, et le risque')}`
           : `<p class="verdict"><span class="tampon">Pas encore.</span></p>
              <div class="essentiel">
@@ -213,10 +218,12 @@ export async function renderReco({ vue, definirTitre, params }) {
       annoncerMontee(gagnerXP(BAREME.sessionParfaite));
     }
     // Records par niveau : séances « tous domaines » seulement. Une séance complète entre dans le journal de validation.
-    const complete = !dom && !revision && total >= TAILLE_SESSION;
-    const dejaValide = !dom && !revision && niveauValide(stockage.lire(), 'reco', niveau);
-    noterSession('reco', session.score, dom || revision ? undefined : niveau, complete ? total : undefined);
-    const progression = !dom && !revision ? progressionNiveau(stockage.lire(), 'reco', niveau) : null;
+    const parNiveau = !dom && !revision && !mod;
+    const complete = parNiveau && total >= TAILLE_SESSION;
+    const dejaValide = parNiveau && niveauValide(stockage.lire(), 'reco', niveau);
+    noterSession('reco', session.score, parNiveau ? niveau : undefined, complete ? total : undefined);
+    const progression = parNiveau ? progressionNiveau(stockage.lire(), 'reco', niveau) : null;
+    if (mod) return bilanModule({ vue, mod, mode: 'reco', score: session.score, total, xp: session.xp, rappels: rappels.length ? { total: rappels.length, reussis: session.rappelsReussis ?? 0 } : null, rejouer: () => renderReco({ vue, definirTitre, params }) });
     const suivantNiveau = revision ? null : DIFFICULTES.find(d => d.n === niveau + 1 && filtrerParDomaine(toutes, dom).some(q => q.niveau === d.n));
     afficherBilan(vue, {
       score: session.score,
