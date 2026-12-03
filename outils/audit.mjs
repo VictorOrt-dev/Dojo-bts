@@ -25,6 +25,8 @@ import { IMAGES_COULEURS, TEINTES_SIGNIFIANTES, COULEURS } from '../js/couleurs.
 import { MODULES } from '../js/modules-donnees.js';
 import { moduleDe, MODES_MODULE } from '../js/progression.js';
 import { SEUILS } from '../js/seuils.js';
+import { controlerStatuts, statutDe, definirStatuts, compterStatuts } from '../js/statuts.js';
+import { APPAREILS } from '../js/schema-donnees.js';
 
 const lire = f => JSON.parse(readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'));
 const RISQUE_MIN = 60;
@@ -232,14 +234,30 @@ async function auditerContenu() {
   const signalements = couverture.flatMap(c => [
     ...(c.rapides < seuil ? [`${c.id} : ${c.rapides} questions rapides (seuil ${seuil})`] : []),
     ...(c.pratique === 0 ? [`${c.id} : aucun cas, aucune panne de banc, aucune mesure`] : [])]);
+  // ---------- Statuts des contenus (bloquant) : validé, en relecture, à vérifier ; validation traçable ----------
+  const registreStatuts = lire('data/statuts.json').elements;
+  const memos = lire('data/memos.json');
+  const cles = [...tousElements.map(([mode, id]) => `${mode}:${id}`), ...(Array.isArray(memos) ? memos : memos.memos).map(m => `memo:${m.id}`),
+    ...APPAREILS.map(a => `appareil:${a.id}`), ...MODULES.map(m => `module:${m.id}`)];
+  const ls = ligne('Statuts', 'registre-des-statuts', 0, '');
+  const anomaliesStatuts = controlerStatuts(registreStatuts, cles);
+  ls.controles += cles.length * 2;
+  ls.anomalies.push(...anomaliesStatuts);
+  definirStatuts(registreStatuts);
+  const statuts = compterStatuts(cles);
+  for (const [mode, id] of tousElements) {
+    const element = mode === 'reco' ? reco.find(q => q.id === id) : mode === 'panne' ? cas.find(c => c.id === id) : mode === 'banc' ? bancs.flatMap(b => b.pannes).find(p => p.id === id) : null;
+    if (element?.relecture) verifier(ls, statutDe(`${mode}:${id}`).global !== 'a-verifier', `${mode} « ${id} » : marqué « relecture » mais « à vérifier » au registre`);
+  }
+
   const relecture = [...reco.filter(q => q.relecture).map(q => `Reconnaissance · ${q.id}`), ...cas.filter(c => c.relecture).map(c => `Cas · ${c.id}`),
     ...bancs.flatMap(b => b.pannes.filter(p => p.relecture).map(p => `Banc · ${b.id} · ${p.id}`))];
 
   const anomalies = lignes.flatMap(l => l.anomalies.map(a => `${l.famille} · ${l.id} : ${a}`));
-  return { lignes, anomalies, controles: lignes.reduce((t, l) => t + l.controles, 0), couverture, signalements, relecture };
+  return { lignes, anomalies, controles: lignes.reduce((t, l) => t + l.controles, 0), couverture, signalements, relecture, statuts };
 }
 
-function rapport({ lignes, anomalies, controles, couverture, signalements, relecture }) {
+function rapport({ lignes, anomalies, controles, couverture, signalements, relecture, statuts }) {
   const R = ['', 'I', 'II', 'III'];
   const familles = [...new Set(lignes.map(l => l.famille))];
   const cellule = s => String(s ?? '').replace(/\|/g, '\\|');
@@ -278,6 +296,10 @@ Seuil (js/seuils.js) : ${SEUILS.audit.questionsRapides} questions rapides (recon
 ${couverture.map(c => `| ${c.id} | ${cellule(c.titre)} | ${c.reco} | ${c.calcul} | ${c.rapides < SEUILS.audit.questionsRapides ? `**${c.rapides}**` : c.rapides} | ${c.panne} | ${c.banc} | ${c.isolement} | ${c.relecture} |`).join('\n')}
 
 ${signalements.length ? `**Signalements (non bloquants)** :\n\n${signalements.map(s => `- ${s}`).join('\n')}\n` : 'Aucun signalement.\n'}
+## Statuts de validation (data/statuts.json)
+
+${statuts.valide} validé${statuts.valide > 1 ? 's' : ''} · ${statuts['en-relecture']} en relecture · ${statuts['a-verifier']} à vérifier. Aucun contenu n'est présenté comme validé sans une validation humaine nommée et datée.
+
 ## Contenu en relecture
 
 ${relecture.length} élément${relecture.length > 1 ? 's' : ''} nouveau${relecture.length > 1 ? 'x' : ''}, affiché${relecture.length > 1 ? 's' : ''} « En relecture » dans l'app, à valider avec le formateur :
@@ -298,6 +320,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   console.log(`docs/audit-conformite.md : ${r.lignes.length} éléments, ${r.controles} contrôles, ${r.anomalies.length} anomalie(s).`);
   r.anomalies.forEach(a => console.log(`  ✘ ${a}`));
   if (r.signalements.length) console.log(`Signalements (non bloquants) : ${r.signalements.join(' ; ')}`);
-  console.log(`Contenu en relecture : ${r.relecture.length} élément(s).`);
+  console.log(`Contenu en relecture : ${r.relecture.length} élément(s). Statuts : ${r.statuts.valide} validé(s), ${r.statuts['en-relecture']} en relecture, ${r.statuts['a-verifier']} à vérifier.`);
   process.exit(r.anomalies.length ? 1 : 0);
 }

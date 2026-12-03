@@ -2,7 +2,7 @@
 
 *Généré par `node outils/audit.mjs` (aussi exécuté par la CI à chaque envoi) : ne pas modifier à la main.*
 
-**225 éléments, 3683 contrôles automatiques, 0 anomalie.**
+**226 éléments, 4186 contrôles automatiques, 0 anomalie.**
 
 | Famille | Éléments | Contrôles | Anomalies |
 |---|---|---|---|
@@ -17,6 +17,7 @@
 | Couleurs | 7 | 14 | 0 |
 | Lexique | 39 | 1142 | 0 |
 | Modules | 1 | 385 | 0 |
+| Statuts | 1 | 503 | 0 |
 
 ## Ce qui est contrôlé
 
@@ -65,6 +66,10 @@ Seuil (js/seuils.js) : 8 questions rapides (reconnaissance + calculs) par module
 - H02 : 5 questions rapides (seuil 8)
 - H03 : 7 questions rapides (seuil 8)
 - H03 : aucun cas, aucune panne de banc, aucune mesure
+
+## Statuts de validation (data/statuts.json)
+
+0 validé · 30 en relecture · 212 à vérifier. Aucun contenu n'est présenté comme validé sans une validation humaine nommée et datée.
 
 ## Contenu en relecture
 
@@ -319,3 +324,4 @@ Seuil (js/seuils.js) : 8 questions rapides (reconnaissance + calculs) par module
 | Lexique | `surcharge` | — |  | 3 | ✔ |
 | Lexique | `couverture-niveau-I` | I |  | 1028 | ✔ |
 | Modules | `rattachement-et-structure` |  |  | 385 | ✔ |
+| Statuts | `registre-des-statuts` |  |  | 503 | ✔ |

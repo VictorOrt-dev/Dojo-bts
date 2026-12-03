@@ -20,6 +20,7 @@ import * as reprise from './reprise.js';
 import * as stockage from './storage.js';
 import { niveauAcquis } from './parcours.js';
 import { carte } from './progression.js';
+import { badgeStatut } from './statuts.js';
 
 export const TAILLE_EXAMEN = 15;
 export const DUREE_EXAMEN = 15 * 60;          // secondes : une minute par question en moyenne
@@ -305,6 +306,7 @@ function commencer({ vue, questions, duree, auNettoyage, quotas, reserve = null,
             const r = examen.reponses[i];
             return `<li class="${r.juste ? 'juste' : 'faux'}">
               <p class="corrige-question">${esc(typo(q.mode === 'calcul' ? `${q.titre} — ${q.question}` : q.question))}</p>
+              ${badgeStatut(`${q.mode}:${q.id}`)}
               <p class="corrige-reponses">${r.juste ? `<strong>${esc(typo(q.bonne))}</strong> ✓` : `${r.repondu ? `Ta réponse : ${esc(typo(r.choisi))}` : r.passe ? 'Passée' : 'Non traitée (temps écoulé)'} · attendu : <strong>${esc(typo(q.bonne))}</strong>`}</p>
             </li>`;
           }).join('')}

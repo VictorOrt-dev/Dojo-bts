@@ -17,6 +17,7 @@ import { etiquetteNiveau } from './difficulte.js';
 import { typo } from './mise-en-page.js';
 import { esc } from './util.js';
 
+import { statutDe, STATUTS } from './statuts.js';
 import { BOITES, MODES_REVISION, enRevision } from './leitner.js';
 
 const JOUR = 24 * 60 * 60 * 1000;
@@ -58,7 +59,7 @@ export async function renderRevision({ vue, definirTitre }) {
   const ligne = r => {
     const href = lien(r);
     const contenu = `<span class="revision-titre">${esc(typo(titre(r)))}</span>
-      <span class="revision-meta">${etiquetteNiveau(niveau(r))} · boîte ${r.boite}/${BOITES} · ${quand(r.revoir, maintenant)}</span>`;
+      <span class="revision-meta">${etiquetteNiveau(niveau(r))} · boîte ${r.boite}/${BOITES} · ${quand(r.revoir, maintenant)}${(s => s.valide ? '' : ` · <span class="statut-texte" data-statut="${s.global}">${STATUTS[s.global].libelle.toLowerCase()}</span>`)(statutDe(`${r.mode}:${r.id}`))}</span>`;
     return href && r.du ? `<li><a class="ligne-revision du" href="${href}">${contenu}</a></li>` : `<li class="ligne-revision${r.du ? ' du' : ''}">${contenu}</li>`;
   };
 

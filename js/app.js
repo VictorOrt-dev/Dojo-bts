@@ -23,6 +23,7 @@ import * as stockage from './storage.js';
 import { esc, brancherRaccourcisChoix, suivreVerdicts } from './util.js';
 import { renderCarte, renderModule } from './carte.js';
 import { renderSchema } from './schema.js';
+import { chargerStatuts } from './statuts.js';
 import { brancherBoutonSon, jouer } from './sons.js';
 import { activerHorsConnexion } from './mise-a-jour.js';
 
@@ -80,6 +81,7 @@ async function router() {
     });
     return;
   }
+  await chargerStatuts();   // statuts des contenus (validé, en relecture, à vérifier), avant tout affichage
   nettoyages.forEach(f => f());
   nettoyages = [];
 

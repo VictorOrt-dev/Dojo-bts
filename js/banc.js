@@ -16,6 +16,7 @@ import { pucesDomaines } from './domaines.js';
 import { blocRisque, risqueComplet, ligneNorme, enSavoirPlus, resume, MOTS_POURQUOI } from './tuteur.js';
 import * as stockage from './storage.js';
 import * as T from './tutoriel-banc.js';
+import { badgeStatut, noteCorrection } from './statuts.js';
 
 // Repères de borne (« X1 : 1 », « KM1 : 13 ») : jamais coupés en fin de ligne.
 const typo = t => typoBase(t).replace(/\b([A-Z][A-Z0-9]*)\u202F: (?=[0-9A-Z])/g, '$1\u202F:\u00A0');
@@ -383,7 +384,7 @@ function demarrer(vue, banc, panne, { tuto = false, libre = false, retour = null
         <p class="discret petit">Bloqué ? Le bouton « Indice » place les pointes pour toi et explique pourquoi. Première fois ? « ? Guide du banc » rejoue une intervention complète, pas à pas.</p>
       </details>
       <div class="bloc-symptome">
-        ${panne.relecture ? '<p class="badge-relecture" title="Contenu nouveau, en cours de validation par le formateur">En relecture</p>' : ''}
+        ${badgeStatut(`banc:${panne.id}`)}
         <p class="signale-court"><strong>Signalé :</strong> ${esc(typo(panne.symptome))}</p>
         <details class="approfondir bon-details volet-banc" name="volets-banc"${etat.bonOuvert ?? true ? ' open' : ''}>
           <summary>Bon d'intervention</summary>
@@ -674,10 +675,12 @@ function demarrer(vue, banc, panne, { tuto = false, libre = false, retour = null
     vue.innerHTML = `
       <section class="bilan">
         <p class="surtitre">Rapport d'intervention</p>
+        ${badgeStatut(`banc:${panne.id}`)}
         <p class="bilan-score horloge-bilan">${horloge(etat.minutes)}</p>
         <p class="bilan-message">${message}</p>
         <p class="bilan-xp">${etat.resolu ? `+${xp} XP · ` : ''}référence d'un technicien confirmé : ${horloge(panne.reference)}</p>
       </section>
+      ${noteCorrection(`banc:${panne.id}`)}
       <ul class="stats">
         <li><span>Alertes sécurité</span><span class="mono">${etat.dangers.length}</span></li>
         <li><span>Pièces changées pour rien</span><span class="mono">${inutiles.length}</span></li>

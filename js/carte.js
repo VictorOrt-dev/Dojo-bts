@@ -8,6 +8,8 @@ import { assurerMigration } from './contenu.js';
 import { frontispice } from './mise-en-page.js';
 import { esc } from './util.js';
 import { chargerPannes } from './panne.js';
+import { badgeStatut, compterStatuts } from './statuts.js';
+import { MODES_MODULE } from './progression.js';
 
 export const STATUTS = {
   verrouille: { libelle: 'Conseillé plus tard', icone: 'cadenas' },
@@ -138,8 +140,10 @@ export async function renderModule({ vue, definirTitre, params }) {
 
     <section>
       <h3 class="surtitre espace">Objectifs</h3>
+      ${badgeStatut(`module:${m.id}`)}
       <ul class="objectifs">${m.objectifs.map(o => `<li>${esc(o)}</li>`).join('')}</ul>
       <p class="discret petit">Objectifs à relire avec le formateur. Rattachement au référentiel : à compléter.</p>
+      ${(c => `<p class="statuts-module">Contenu du module : ${c.valide} validé${c.valide > 1 ? 's' : ''}, ${c['en-relecture']} en relecture, ${c['a-verifier']} à vérifier.</p>`)(compterStatuts(MODES_MODULE.flatMap(mode => m[mode].map(id => `${mode}:${id}`))))}
     </section>
 
     ${pratique.length ? `<section>

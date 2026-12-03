@@ -15,6 +15,7 @@ import { blocRisque, risqueComplet, ligneNorme, enSavoirPlus, resume, MOTS_POURQ
 import { zoneMemo, remplirMemo } from './memos.js';
 import { conseilCas, progressionNiveau } from './parcours.js';
 import { definirCatalogue } from './catalogue.js';
+import { badgeStatut, noteCorrection } from './statuts.js';
 import * as stockage from './storage.js';
 
 // suite : le choix permet-il de passer à l'étape suivante ?
@@ -121,6 +122,7 @@ function jouer(vue, c, tousLesCas) {
         <p class="surtitre">Cas de panne</p>
         <p class="reco-domaines">${pucesDomaines(c.domaines)}</p>
         <h2 class="titre-chapitre">${esc(typo(c.titre))}</h2>
+        ${badgeStatut(`panne:${c.id}`)}
       </header>
       ${partie.etape === 0 ? bon : `<details class="approfondir"><summary>Relire le bon d'intervention</summary>${bon}</details>`}
       <div class="session-entete">
@@ -172,6 +174,7 @@ function jouer(vue, c, tousLesCas) {
         <div class="${v.bloc}"><p class="lecon-titre">${v.titre}</p><p>${esc(typo(ch.explication))}</p></div>
         ${['mauvais', 'danger'].includes(ch.verdict) ? zoneMemo('panne', c.id) : ''}
         ${ch.consequence ? `<div class="consequence"><p class="lecon-titre">Conséquence${ch.consequence.minutes ? ` · +${horaire(ch.consequence.minutes)} d'arrêt` : ''}</p><p>${esc(typo(ch.consequence.texte))}</p></div>` : ''}
+        ${noteCorrection(`panne:${c.id}`)}
         <div class="action-collee"><button id="suite" class="btn principal" type="button">${libelle}</button></div>
       </section>`;
     remplirMemo(zone.querySelector('.zone-memo'));
@@ -211,6 +214,7 @@ function jouer(vue, c, tousLesCas) {
     vue.innerHTML = `
       <section class="bilan">
         <p class="surtitre">Diagnostic final</p>
+        ${badgeStatut(`panne:${c.id}`)}
         <p class="bilan-score">${deuxChiffres(partie.reussies)}<small>/${deuxChiffres(partie.numero)}</small></p>
         <p class="bilan-message">${message}</p>
         <p class="bilan-xp">+${xp} XP · étapes réussies du premier coup${partie.alertes ? ` · ${partie.alertes} alerte${partie.alertes > 1 ? 's' : ''} sécurité` : ''}</p>

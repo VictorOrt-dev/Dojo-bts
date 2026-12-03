@@ -12,6 +12,7 @@ import { conseilNiveau, niveauValide, progressionNiveau } from './parcours.js';
 import { definirCatalogue } from './catalogue.js';
 import { tirerPriorites } from './validation.js';
 import { moduleParId } from './progression.js';
+import { badgeStatut, noteCorrection } from './statuts.js';
 import { aReviser, rappelsPourSeance, intercaler } from './leitner.js';
 import { zoneMemo, remplirMemo } from './memos.js';
 import * as stockage from './storage.js';
@@ -1533,6 +1534,7 @@ export function renderCalcul({ vue, definirTitre, auNettoyage, params }) {
       <section class="exercice">
         <p class="surtitre">${esc(ex.generateur.titre)}</p>
         <p class="reco-domaines">${pucesDomaines(ex.generateur.domaines)}</p>
+        ${badgeStatut(`calcul:${ex.generateur.id}`)}
         <p class="enonce">${esc(typo(ex.enonce))}</p>
         ${ex.aide ? `<p class="aide">${esc(typo(ex.aide))}</p>` : ''}
       </section>
@@ -1631,6 +1633,7 @@ export function renderCalcul({ vue, definirTitre, auNettoyage, params }) {
              </div>
              ${zoneMemo('calcul', ex.generateur.id)}
              ${enSavoirPlus(`${pourquoi.complet ? '' : blocPourquoi(diagnostic ?? ex.explication)}${calculPose}${diagnostic ? rappel : ''}${piege}${risqueComplet(ex.generateur.risque)}${norme}`, 'En savoir plus : calcul posé, méthode, norme')}`}
+        ${noteCorrection(`calcul:${ex.generateur.id}`)}
         <div class="action-collee"><button id="suivant" class="btn principal" type="button">${derniere ? 'Voir le rapport' : 'Calcul suivant'}</button></div>
       </section>`;
     remplirMemo(zone.querySelector('.zone-memo'));

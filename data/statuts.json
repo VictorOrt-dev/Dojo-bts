@@ -1,0 +1,1950 @@
+{
+  "version": 1,
+  "legende": {
+    "valide": "Validé par une personne nommée, à une date donnée (champs par et le obligatoires).",
+    "en-relecture": "Contenu nouveau (lot de décembre 2026), en cours de relecture.",
+    "a-verifier": "Contenu existant jamais validé par un humain : à vérifier avant tout usage comme référence."
+  },
+  "dimensions": {
+    "pedagogique": "Clarté, justesse pédagogique, niveau, formulation (formateur).",
+    "technique": "Exactitude technique et normative (NF C 15-100, NF C 18-510, IEC…) et sécurité (formateur ou professionnel qualifié)."
+  },
+  "elements": {
+    "reco:sym-contact-no": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "reco:sym-contact-nf": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "reco:sym-bobine": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "reco:sym-moteur": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "reco:sym-fusible": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "reco:sym-voyant": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "reco:sym-transfo": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "reco:mat-disjoncteur-modulaire": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "reco:mat-contacteur": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "reco:mat-arret-urgence": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "reco:mat-relais-thermique": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "reco:mat-disjoncteur-moteur": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "reco:sym-sectionneur": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "reco:sym-disjoncteur": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "reco:sym-bp-no": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "reco:sym-bp-nf": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "reco:sym-thermique": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "reco:reco-thermique-bornes": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "reco:reco-contacteur-bobine": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "reco:reco-c16": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "reco:reco-no-bornes": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "reco:reco-nf-bornes": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "reco:reco-reglage-molette": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "reco:reco-au-categorie": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "reco:reco-moteur-81346": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "reco:reco-contacteur-protection": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "reco:reco-sectionneur-charge": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "reco:reco-icc-transfo": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "reco:reco-reglage-thermique": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "reco:reco-voyant-couleur": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "reco:sym-alim-dc": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "reco:sym-diode-roue-libre": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "reco:sym-sectionneur-terre": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "reco:reco-couplage-dyn11": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "reco:sym-differentiel": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "reco:reco-commande-lampe": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "reco:reco-tn-c-ddr": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "reco:reco-led-allumee": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "reco:reco-domaine-hta": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "reco:reco-habilitation-b1v": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "reco:reco-dgpt2": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "reco:reco-fusible-percuteur": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "reco:sym-terre-protection": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "reco:reco-epi-vat": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "reco:reco-prises-25": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "reco:reco-sens-rotation": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "reco:reco-cat-marquage": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "reco:reco-vat-appareil": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "reco:reco-cadenas-pancarte": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "reco:reco-couleur-neutre": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "reco:reco-decouverte-tension": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "reco:reco-decouverte-courant": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "reco:reco-decouverte-phase": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "reco:reco-decouverte-terre": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "reco:reco-decouverte-multimetre": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "reco:reco-cat-tgbt": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "reco:reco-capteur-3fils": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "reco:reco-renvoi-folio": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "reco:reco-repere-bornier": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "reco:reco-megohmmetre-prep": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "reco:reco-plaque-poles": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "reco:reco-cat-fusibles": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "reco:reco-auto-maintien": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "reco:reco-au-deux-canaux": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "reco:reco-ddr-type-f": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "reco:reco-irve-qualification": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "reco:reco-irve-ddr": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "reco:reco-pv-continu": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "reco:reco-driver-led": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "reco:reco-variateur-ddr": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "reco:reco-tableau-differentiel": {
+      "pedagogique": {
+        "statut": "en-relecture"
+      },
+      "technique": {
+        "statut": "en-relecture"
+      }
+    },
+    "reco:reco-eclairage-15": {
+      "pedagogique": {
+        "statut": "en-relecture"
+      },
+      "technique": {
+        "statut": "en-relecture"
+      }
+    },
+    "reco:reco-cuisson-6": {
+      "pedagogique": {
+        "statut": "en-relecture"
+      },
+      "technique": {
+        "statut": "en-relecture"
+      }
+    },
+    "reco:reco-prises-nombre": {
+      "pedagogique": {
+        "statut": "en-relecture"
+      },
+      "technique": {
+        "statut": "en-relecture"
+      }
+    },
+    "reco:reco-sdb-prise": {
+      "pedagogique": {
+        "statut": "en-relecture"
+      },
+      "technique": {
+        "statut": "en-relecture"
+      }
+    },
+    "reco:reco-lave-linge": {
+      "pedagogique": {
+        "statut": "en-relecture"
+      },
+      "technique": {
+        "statut": "en-relecture"
+      }
+    },
+    "reco:reco-telerupteur-materiel": {
+      "pedagogique": {
+        "statut": "en-relecture"
+      },
+      "technique": {
+        "statut": "en-relecture"
+      }
+    },
+    "reco:reco-va-et-vient": {
+      "pedagogique": {
+        "statut": "en-relecture"
+      },
+      "technique": {
+        "statut": "en-relecture"
+      }
+    },
+    "reco:reco-irve-circuit": {
+      "pedagogique": {
+        "statut": "en-relecture"
+      },
+      "technique": {
+        "statut": "en-relecture"
+      }
+    },
+    "reco:reco-irve-courant": {
+      "pedagogique": {
+        "statut": "en-relecture"
+      },
+      "technique": {
+        "statut": "en-relecture"
+      }
+    },
+    "reco:reco-pv-sectionneur": {
+      "pedagogique": {
+        "statut": "en-relecture"
+      },
+      "technique": {
+        "statut": "en-relecture"
+      }
+    },
+    "reco:reco-pv-onduleur": {
+      "pedagogique": {
+        "statut": "en-relecture"
+      },
+      "technique": {
+        "statut": "en-relecture"
+      }
+    },
+    "reco:reco-consignation-identification": {
+      "pedagogique": {
+        "statut": "en-relecture"
+      },
+      "technique": {
+        "statut": "en-relecture"
+      }
+    },
+    "reco:reco-isolement-tension": {
+      "pedagogique": {
+        "statut": "en-relecture"
+      },
+      "technique": {
+        "statut": "en-relecture"
+      }
+    },
+    "reco:reco-isolement-seuil": {
+      "pedagogique": {
+        "statut": "en-relecture"
+      },
+      "technique": {
+        "statut": "en-relecture"
+      }
+    },
+    "reco:reco-ddr-essai": {
+      "pedagogique": {
+        "statut": "en-relecture"
+      },
+      "technique": {
+        "statut": "en-relecture"
+      }
+    },
+    "calcul:ohm": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "calcul:puissance": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "calcul:tension-attendue": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "calcul:alim-24v": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "calcul:tensions-reseau": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "calcul:kilovolts": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "calcul:courant-corps": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "calcul:rapport-transfo": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "calcul:tensions-industrie": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "calcul:triphase": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "calcul:intensite": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "calcul:couplage": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "calcul:chute-mono": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "calcul:charge-moteur": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "calcul:chute-24v": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "calcul:contact-tt": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "calcul:prise-transfo": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "calcul:continuite-pe": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "calcul:test-ddr": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "calcul:terre-mesuree": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "calcul:chute-tri": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "calcul:compensation": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "calcul:boucherot": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "calcul:transfo": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "calcul:desequilibre": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "calcul:hta-courant": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "calcul:lmax-tn": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "calcul:boucle-4-20": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "calcul:neutre-coupe": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "calcul:magnetique-courbe": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "calcul:energie-condensateur": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "calcul:sortie-api": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "calcul:iz-correction": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "calcul:isolement-attendu": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "calcul:glissement": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "calcul:icc-aval": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "calcul:reglage-ir": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "panne:commande-hs": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "panne:differentiel-perceuse": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "panne:consignation-contacteur": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "panne:poste-general-bt": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "panne:moteur-grogne": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "panne:capteur-convoyeur": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "panne:retour-lampe-neutre": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "panne:barrette-terre": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "panne:hta-enclenchement": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "panne:variateur-surtension": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "panne:differentiel-variateurs": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "panne:hta-dgpt2": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "panne:sorties-grillees": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "panne:neutre-tgbt": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "panne:vat-procedure": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "panne:isolement-moteur-lavage": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "panne:it-premier-defaut": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "panne:selectivite-tgbt": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "panne:hta-manoeuvre-serrures": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "panne:telerupteur-couloir": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "panne:moteur-sens-inverse": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "panne:capteur-pnp-npn": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "panne:neutre-partage-ddr": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "panne:double-source": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "panne:energie-residuelle-variateur": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "panne:demarrage-intempestif-24v": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "panne:pompe-thermique-rearme": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "panne:tgbt-reenclenchement": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "panne:verif-continuite-pe": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "panne:verif-differentiel": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "banc:fu1-fondu": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "banc:contact-95-96": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "banc:bobine-coupee": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "banc:cable-pupitre": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "banc:fusible-l2": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "banc:lampe-h2": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "banc:bobine-kl": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "banc:cable-s3": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "banc:neutre-boite": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "banc:contact-kl": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "banc:maintien-coupe": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "banc:tempo-hs": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "banc:enroulement-desequilibre": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "banc:basculement-colle": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "banc:interrupteur-hs": {
+      "pedagogique": {
+        "statut": "en-relecture"
+      },
+      "technique": {
+        "statut": "en-relecture"
+      }
+    },
+    "banc:neutre-prise": {
+      "pedagogique": {
+        "statut": "en-relecture"
+      },
+      "technique": {
+        "statut": "en-relecture"
+      }
+    },
+    "banc:radiateur-isolement": {
+      "pedagogique": {
+        "statut": "en-relecture"
+      },
+      "technique": {
+        "statut": "en-relecture"
+      }
+    },
+    "isolement:iso-prises-neuves": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "isolement:iso-eclairage-clou": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "isolement:iso-moteur-variateur": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "isolement:iso-commande-24v": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "isolement:iso-neutre-terre": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "isolement:iso-cable-vieillissant": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "isolement:iso-alternateur-humide": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "isolement:iso-moteur-vernis": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "memo:bases-electricite": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "memo:contacts-no-nf": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "memo:depart-moteur": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "memo:appareils-coupure": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "memo:courbes-calibres": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "memo:consignation": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "memo:vat-cat": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "memo:domaines-tension": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "memo:effets-courant": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "memo:slt": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "memo:differentiels": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "memo:loi-ohm-puissance": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "memo:triphase": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "memo:chute-tension": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "memo:transformateur": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "memo:poste-hta": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "memo:moteur-asynchrone": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "memo:commande-24v": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "memo:capteurs-api": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "memo:arret-urgence": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "memo:lecture-schema": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "memo:eclairage": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "memo:isolement": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "memo:variateurs": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "memo:irve-pv": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "memo:verifications-installation": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "appareil:disjoncteur-modulaire": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "appareil:fusible": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "appareil:sectionneur": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "appareil:differentiel": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "appareil:disjoncteur-moteur": {
+      "pedagogique": {
+        "statut": "en-relecture"
+      },
+      "technique": {
+        "statut": "en-relecture"
+      }
+    },
+    "appareil:contacteur": {
+      "pedagogique": {
+        "statut": "en-relecture"
+      },
+      "technique": {
+        "statut": "en-relecture"
+      }
+    },
+    "appareil:relais-thermique": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "appareil:moteur": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "appareil:bp-marche": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "appareil:bp-arret": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "appareil:arret-urgence": {
+      "pedagogique": {
+        "statut": "en-relecture"
+      },
+      "technique": {
+        "statut": "en-relecture"
+      }
+    },
+    "appareil:voyant": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "appareil:transfo-commande": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "appareil:alim-24v": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "appareil:detecteur-inductif": {
+      "pedagogique": {
+        "statut": "en-relecture"
+      },
+      "technique": {
+        "statut": "en-relecture"
+      }
+    },
+    "appareil:relais-auxiliaire": {
+      "pedagogique": {
+        "statut": "en-relecture"
+      },
+      "technique": {
+        "statut": "en-relecture"
+      }
+    },
+    "appareil:temporisateur": {
+      "pedagogique": {
+        "statut": "en-relecture"
+      },
+      "technique": {
+        "statut": "en-relecture"
+      }
+    },
+    "appareil:variateur": {
+      "pedagogique": {
+        "statut": "en-relecture"
+      },
+      "technique": {
+        "statut": "en-relecture"
+      }
+    },
+    "appareil:diode-roue-libre": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "appareil:borne-terre": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "appareil:telerupteur": {
+      "pedagogique": {
+        "statut": "en-relecture"
+      },
+      "technique": {
+        "statut": "en-relecture"
+      }
+    },
+    "appareil:interrupteur": {
+      "pedagogique": {
+        "statut": "en-relecture"
+      },
+      "technique": {
+        "statut": "en-relecture"
+      }
+    },
+    "appareil:prise": {
+      "pedagogique": {
+        "statut": "en-relecture"
+      },
+      "technique": {
+        "statut": "en-relecture"
+      }
+    },
+    "appareil:lampe": {
+      "pedagogique": {
+        "statut": "en-relecture"
+      },
+      "technique": {
+        "statut": "en-relecture"
+      }
+    },
+    "module:S01": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "module:S02": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "module:S03": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "module:S04": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "module:S05": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "module:S06": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "module:S07": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "module:H01": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "module:H02": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "module:H03": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "module:I01": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "module:I02": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "module:I03": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    },
+    "module:I04": {
+      "pedagogique": {
+        "statut": "a-verifier"
+      },
+      "technique": {
+        "statut": "a-verifier"
+      }
+    }
+  }
+}

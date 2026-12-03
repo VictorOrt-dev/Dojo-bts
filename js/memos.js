@@ -5,6 +5,7 @@
 
 import { esc } from './util.js';
 import { typo, frontispice } from './mise-en-page.js';
+import { badgeStatut } from './statuts.js';
 import { DOMAINES, puceDomaine } from './domaines.js';
 
 let promesse = null;
@@ -52,7 +53,7 @@ export function blocMemo(m, { ouvert = false, etiquette = 'Comprendre la notion'
   if (!m) return '';
   return `<details class="memo" data-memo="${esc(m.id)}"${ouvert ? ' open' : ''}>
     <summary><span class="memo-etiquette">${esc(etiquette)}</span><span class="memo-titre">${esc(typo(m.titre))}</span></summary>
-    <div class="memo-corps">${markdown(m.texte)}<p class="memo-lien"><a href="#/entrainement/memos?m=${encodeURIComponent(m.id)}">Toutes les fiches mémo</a></p></div>
+    <div class="memo-corps">${badgeStatut(`memo:${m.id}`)}${markdown(m.texte)}<p class="memo-lien"><a href="#/entrainement/memos?m=${encodeURIComponent(m.id)}">Toutes les fiches mémo</a></p></div>
   </details>`;
 }
 

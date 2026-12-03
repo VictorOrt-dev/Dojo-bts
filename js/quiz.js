@@ -10,6 +10,7 @@ import { conseilNiveau, niveauValide, progressionNiveau } from './parcours.js';
 import { definirCatalogue } from './catalogue.js';
 import { tirerPriorites } from './validation.js';
 import { moduleParId } from './progression.js';
+import { badgeStatut, noteCorrection } from './statuts.js';
 import * as stockage from './storage.js';
 import { deuxChiffres, typo } from './mise-en-page.js';
 import { melanger } from './hasard.js';
@@ -122,7 +123,7 @@ export async function renderReco({ vue, definirTitre, params }) {
         <figcaption class="reco-legende">Planche ${deuxChiffres(session.index + 1)} · ${LEGENDES[q.type] ?? ''}</figcaption>
         <p class="reco-domaines">${pucesDomaines(q.domaines)}</p>
       </figure>
-      ${q.relecture ? '<p class="badge-relecture" title="Contenu nouveau, en cours de validation par le formateur">En relecture</p>' : ''}
+      ${badgeStatut(`reco:${q.id}`)}
       <h2 class="question">${esc(typo(q.question))}</h2>
       <div class="choix">
         ${choix.map((c, i) => `<button class="choix-btn" type="button"><span class="choix-touche">${TOUCHES[i]}</span><span>${esc(typo(c))}</span></button>`).join('')}
@@ -201,6 +202,7 @@ export async function renderReco({ vue, definirTitre, params }) {
              </div>
              ${zoneMemo('reco', q.id)}
              ${enSavoirPlus(`${pourquoi.complet || !pourquoiPas ? '' : blocPourquoi(pourquoiPas)}${lecon}${risqueComplet(q.risque)}${ficheTechnique}`)}`}
+        ${noteCorrection(`reco:${q.id}`)}
         <div class="action-collee"><button id="suivant" class="btn principal" type="button">${derniere ? 'Voir le rapport' : 'Question suivante'}</button></div>
       </section>`;
     remplirMemo(zone.querySelector('.zone-memo'));

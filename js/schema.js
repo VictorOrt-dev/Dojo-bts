@@ -11,6 +11,7 @@ import { frontispice, typo } from './mise-en-page.js';
 import { melanger } from './hasard.js';
 import { esc } from './util.js';
 import { moduleParId } from './progression.js';
+import { badgeStatut, noteCorrection } from './statuts.js';
 
 export const TAILLE = 10;
 const XP_BONNE = 10;
@@ -86,7 +87,8 @@ export async function renderSchema({ vue, definirTitre, params }) {
           </div>
           <h3 class="fiche-nom">${esc(a.nom)}</h3>
           <p class="fiche-fonction">${esc(typo(fonctionDe(a, R)))}</p>
-          <p class="fiche-meta"><a href="#/entrainement/module?m=${a.module}"><span class="pastille-module">${esc(a.module)}</span> ${esc(m?.titre ?? '')}</a>${a.fonction || a.symboleARelire ? '<span class="badge-relecture">En relecture</span>' : ''}</p>
+          <p class="fiche-meta"><a href="#/entrainement/module?m=${a.module}"><span class="pastille-module">${esc(a.module)}</span> ${esc(m?.titre ?? '')}</a></p>
+          ${badgeStatut(`appareil:${a.id}`)}
         </li>`;
       }).join('')}</ul>` : `
       <section class="schema-intro">
@@ -108,7 +110,7 @@ function jouer(vue, definirTitre, R) {
       <p class="niveau-seance"><span class="pastille-module">Schéma électrique</span></p>
       ${enteteSession(s.index + 1, s.score, s.resultats, questions.length)}
       <figure class="reco-visuel ${q.type.startsWith('symbole') ? 'symbole' : 'materiel'}"><div class="planche">${vignette(q.image, 'Image à identifier')}</div></figure>
-      ${q.type.startsWith('symbole') && q.appareil.symboleARelire ? '<p class="badge-relecture">Symbole en relecture</p>' : ''}
+      ${badgeStatut(`appareil:${q.appareil.id}`)}
       <h2 class="question">${esc(q.enonce)}</h2>
       <div class="choix${enImages ? ' choix-images' : ''}">
         ${q.choix.map((c, i) => `<button class="choix-btn" type="button" data-i="${i}"><span class="choix-touche">${TOUCHES[i]}</span>${enImages ? `<span class="choix-image">${vignette(c.image, c.libelle)}</span>` : `<span>${esc(typo(c.libelle))}</span>`}</button>`).join('')}
@@ -136,6 +138,7 @@ function jouer(vue, definirTitre, R) {
           </div>
           <div class="lecon"><p class="lecon-titre">Dans l'installation</p><p>${esc(typo(fonctionDe(q.appareil, R)))}</p></div>
         </div>
+        ${noteCorrection(`appareil:${q.appareil.id}`)}
         <div class="action-collee"><button id="suivant" class="btn principal" type="button">${derniere ? 'Voir le rapport' : 'Question suivante'}</button></div>
       </section>`;
     vue.querySelector('#suivant').addEventListener('click', () => {
