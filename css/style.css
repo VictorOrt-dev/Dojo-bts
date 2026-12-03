@@ -1702,3 +1702,6 @@ nav.modes[aria-label="Modes d'entraînement"] .mode-titre { font-size: 18px; }
 .fiche-reponse { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
 @media (min-width: 720px) { .catalogue { grid-template-columns: repeat(2, 1fr); } }
 @media (min-width: 1024px) { .catalogue { grid-template-columns: repeat(3, 1fr); } }
+.module-tete .conseil { display: block; line-height: 1.45; }
+.module-tete .conseil::before { display: inline-block; margin-right: 7px; vertical-align: middle; }
+.module-tete .conseil a { color: inherit; }
