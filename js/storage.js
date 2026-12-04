@@ -3,7 +3,7 @@
 
 import { controler, etatParDefaut, VERSION, TAILLE_MAX } from './sauvegarde.js';
 import { acquisAncienneRegle } from './validation.js';
-import { creerInstantane, verifierInstantane, resumer, pertes } from './instantane.js';
+import { creerInstantane, verifierInstantane, resumer, pertes, empreinte } from './instantane.js';
 
 const CLE = 'elec-learning:v1';
 const ANCIENNE_CLE = 'dojo:v1'; // nom de l'app avant « Elec learning » : migrée au premier lancement
@@ -31,14 +31,19 @@ export function migrer(donnees) {
 // ---------- Démarrage protégé (lot 1 · étape 1.3) ----------
 // Une sauvegarde à transformer (version ancienne, ancien nom de l'app, données abîmées à nettoyer, texte illisible)
 // suit toujours le même ordre, et rien n'est écrit dans la sauvegarde d'origine avant l'étape 3 :
-//   1. instantané : la sauvegarde d'origine, texte brut, est copiée sous CLE_INSTANTANE, relue et vérifiée (empreinte).
-//      Impossible ? On s'arrête là : la sauvegarde d'origine reste intacte, l'app tourne sans rien enregistrer.
+//   1. instantané : la sauvegarde d'origine, texte brut, est copiée sous CLE_INSTANTANE (statut « en-cours », avec
+//      l'empreinte de la sauvegarde convertie attendue), relue et vérifiée. Impossible ? On s'arrête là : la sauvegarde
+//      d'origine reste intacte, l'app tourne sans rien enregistrer.
 //   2. contrôle : la sauvegarde convertie (migrer, inchangé) doit passer le contrôle strict sans aucune anomalie.
-//      Échec ou erreur ? Même arrêt, sauvegarde d'origine intacte.
+//      Échec ou erreur ? Même arrêt, sauvegarde d'origine intacte. (Calculée avant l'étape 1, en mémoire seulement.)
 //   3. écriture de la sauvegarde convertie (une seule écriture : localStorage la fait en entier ou pas du tout), puis
 //      relecture. Relue différente ? La sauvegarde d'origine est remise en place, et cette remise est elle-même relue.
-// Une coupure à n'importe quel moment laisse donc soit l'origine intacte (tout est refait au lancement suivant), soit la
-// sauvegarde convertie et vérifiée. L'ancienne clé « dojo:v1 » n'est retirée qu'après l'étape 3.
+//   4. confirmation : l'instantané passe au statut « termine » (relu). Impossible ? Arrêt par précaution.
+// Au lancement suivant, un instantané resté « en-cours » est examiné AVANT toute nouvelle transformation :
+//   - la sauvegarde présente est la sauvegarde convertie attendue → la transformation avait abouti : on la confirme ;
+//   - c'est encore la sauvegarde d'origine → rien n'avait été modifié : on recommence normalement ;
+//   - ni l'une ni l'autre → état incertain (écriture puis remise en place ratées) : arrêt « incident ». Rien n'est
+//     migré ni écrit, l'instantané n'est jamais remplacé, et le Carnet propose de restaurer la sauvegarde d'origine.
 // En cas d'arrêt, `protection` décrit la cause : l'app reste utilisable, mais n'écrit plus rien jusqu'au prochain lancement.
 
 const MESSAGES = {
@@ -47,12 +52,19 @@ const MESSAGES = {
   'migration-invalide': 'La mise à jour de ta sauvegarde a produit des données incorrectes : elle a été abandonnée.',
   ecriture: 'Impossible d\'écrire ta sauvegarde mise à jour (stockage plein ?).',
   'ecriture-annulee': 'Ta sauvegarde mise à jour s\'est mal écrite : ta sauvegarde d\'origine a été remise en place et vérifiée.',
-  'restauration-impossible': 'Ta sauvegarde mise à jour s\'est mal écrite, et la remise en place n\'a pas pu être vérifiée. Une copie de sécurité de ta sauvegarde d\'origine est gardée : ne vide pas les données du navigateur.'
+  'restauration-impossible': 'Ta sauvegarde mise à jour s\'est mal écrite, et la remise en place n\'a pas pu être vérifiée : ta sauvegarde demande une intervention.',
+  incident: 'Ta sauvegarde est dans un état incertain après une mise à jour interrompue : elle demande une intervention. Rien n\'a été mis à jour ni écrit.',
+  confirmation: 'Ta sauvegarde a été mise à jour et vérifiée, mais sa copie de sécurité n\'a pas pu être marquée comme terminée (stockage plein ?).'
 };
+const INTERVENTION = ' La copie de sécurité de ta sauvegarde d\'origine est gardée intacte : ne vide pas les données du navigateur. Dans le Carnet, restaure cette copie (ce qui serait perdu est indiqué), ou exporte d\'abord ta progression actuelle. Rien ne sera enregistré d\'ici là.';
 const SUITE = {
-  'restauration-impossible': ' Exporte ta progression depuis le Carnet.',
+  'restauration-impossible': INTERVENTION,
+  incident: INTERVENTION,
+  confirmation: ' Par précaution, rien ne sera enregistré pendant cette session : relance l\'app.',
   autre: ' Ta sauvegarde d\'origine n\'a pas été modifiée. Rien ne sera enregistré pendant cette session : exporte ta progression depuis le Carnet, puis relance l\'app.'
 };
+// Arrêts où la sauvegarde présente n'est pas sûre : la restauration manuelle de l'instantané reste permise (Carnet).
+const RESTAURATION_PERMISE = new Set(['restauration-impossible', 'incident']);
 
 function raisonDe({ source, objet, version, anomalies, erreur }) {
   const r = [];
@@ -75,6 +87,23 @@ function remettreOrigine(ls, source, brut) {
   }
 }
 
+// Écrit l'instantané et vérifie, en le relisant, qu'il est arrivé intact. Lève une erreur sinon.
+function ecrireInstantane(ls, inst) {
+  const texte = JSON.stringify(inst);
+  ls.setItem(CLE_INSTANTANE, texte);
+  const relu = ls.getItem(CLE_INSTANTANE);
+  if (relu !== texte || !verifierInstantane(JSON.parse(relu)).intact) throw new Error('instantané relu différent de l\'instantané écrit');
+}
+
+// État montré pendant un arrêt : la sauvegarde présente si elle se lit (nettoyée, en mémoire seulement), sinon vierge.
+function lectureSeule(brut, migration = migrer) {
+  try {
+    const d = JSON.parse(brut);
+    if (d && typeof d === 'object' && !Array.isArray(d)) return migration(d).etat;
+  } catch { /* illisible */ }
+  return etatParDefaut();
+}
+
 /**
  * Lit la sauvegarde au lancement et, si elle doit être transformée, la protège d'abord (voir plus haut).
  * ls : le stockage (localStorage, ou un faux stockage dans les tests) ; migration : storage.migrer (tests : une
@@ -86,12 +115,29 @@ function remettreOrigine(ls, source, brut) {
 export function demarrer(ls, { migration = migrer, maintenant = Date.now() } = {}) {
   let brut = null;
   let source = CLE;
+  let precedent = null;
   try {
     brut = ls.getItem(CLE);
     if (!brut) { brut = ls.getItem(ANCIENNE_CLE); source = ANCIENNE_CLE; }
+    const t = ls.getItem(CLE_INSTANTANE);
+    if (t) { try { precedent = JSON.parse(t); } catch { /* instantané illisible : rien à protéger */ } }
   } catch (err) {
     console.warn('Lecture du stockage impossible, état vierge utilisé.', err);
     return { etat: etatParDefaut(), protection: null, instantane: false };
+  }
+  const message = cause => MESSAGES[cause] + (SUITE[cause] ?? SUITE.autre);
+
+  // 0. Transformation précédente non confirmée : on vérifie où elle s'est arrêtée avant de faire quoi que ce soit.
+  const verif = precedent ? verifierInstantane(precedent) : null;
+  if (verif?.restaurable && precedent.statut === 'en-cours' && brut !== precedent.brut) {
+    if (brut === null || precedent.attendu === null || empreinte(brut) !== precedent.attendu) {
+      console.error('Démarrage protégé : incident. La sauvegarde présente n\'est ni l\'origine ni la sauvegarde convertie attendue.');
+      return { etat: brut === null ? etatParDefaut() : lectureSeule(brut, migration), protection: { cause: 'incident', message: message('incident') }, instantane: true };
+    }
+    try { ecrireInstantane(ls, { ...precedent, statut: 'termine' }); } catch (err) {   // elle avait abouti : confirmée
+      console.error('Démarrage protégé : confirmation.', err);
+      return { etat: lectureSeule(brut, migration), protection: { cause: 'confirmation', message: message('confirmation') }, instantane: true };
+    }
   }
   if (!brut) return { etat: etatParDefaut(), protection: null, instantane: false };
 
@@ -112,36 +158,34 @@ export function demarrer(ls, { migration = migrer, maintenant = Date.now() } = {
   const lecture = !objet ? etatParDefaut() : erreur ? controler(donnees).etat : resultat.etat;
   const arret = (cause, err) => {
     if (err) console.error(`Démarrage protégé : ${cause}.`, err);
-    return { etat: lecture, protection: { cause, message: MESSAGES[cause] + (SUITE[cause] ?? SUITE.autre) }, instantane: cause !== 'instantane' };
+    return { etat: lecture, protection: { cause, message: message(cause) }, instantane: cause !== 'instantane' };
   };
 
-  // 1. Instantané, relu et vérifié, avant toute modification.
-  const inst = creerInstantane({ brut, cle: source, version, raison: raisonDe({ source, objet, version, anomalies, erreur }), maintenant });
-  const texteInst = JSON.stringify(inst);
-  try {
-    ls.setItem(CLE_INSTANTANE, texteInst);
-    const relu = ls.getItem(CLE_INSTANTANE);
-    if (relu !== texteInst || !verifierInstantane(JSON.parse(relu)).intact) throw new Error('instantané relu différent de l\'instantané écrit');
-  } catch (err) {
-    return arret('instantane', err);
-  }
+  // 2. (en mémoire) Contrôle de la sauvegarde convertie : aucune anomalie, version courante.
+  const final = erreur ? null : objet ? resultat.etat : etatParDefaut();
+  const controle = final ? controler(JSON.parse(JSON.stringify(final))) : null;
+  const valide = final && final.version === VERSION && !controle.anomalies.length;
+  const texte = valide ? JSON.stringify(final) : null;
 
-  // 2. Contrôle de la sauvegarde convertie : aucune anomalie, version courante.
+  // 1. Instantané, relu et vérifié, avant toute modification.
+  const inst = creerInstantane({ brut, cle: source, version, raison: raisonDe({ source, objet, version, anomalies, erreur }), attendu: texte && empreinte(texte), maintenant });
+  try { ecrireInstantane(ls, inst); } catch (err) { return arret('instantane', err); }
+
   if (erreur) return arret('migration-echouee', erreur);
-  const final = objet ? resultat.etat : etatParDefaut();
-  const controle = controler(JSON.parse(JSON.stringify(final)));
-  if (final.version !== VERSION || controle.anomalies.length) {
+  if (!valide) {
     console.error('Sauvegarde convertie refusée :', controle.anomalies);
     return { ...arret('migration-invalide'), etat: controle.etat };
   }
 
   // 3. Une seule écriture, relue ; sinon, remise en place vérifiée de l'origine.
-  const texte = JSON.stringify(final);
   try { ls.setItem(CLE, texte); } catch (err) { return { ...arret('ecriture', err), etat: final }; }
   let relu = null;
   try { relu = ls.getItem(CLE); } catch { /* traité comme une relecture différente */ }
   if (relu !== texte) return { ...arret(remettreOrigine(ls, source, brut) ? 'ecriture-annulee' : 'restauration-impossible'), etat: final };
   if (source === ANCIENNE_CLE) { try { ls.removeItem(ANCIENNE_CLE); } catch { /* sans conséquence : la nouvelle clé est lue en premier */ } }
+
+  // 4. Confirmation : l'instantané passe à « termine ».
+  try { ecrireInstantane(ls, { ...inst, statut: 'termine' }); } catch (err) { return { ...arret('confirmation', err), etat: final }; }
   return { etat: final, protection: null, instantane: true };
 }
 
@@ -157,6 +201,25 @@ let restaurationEnCours = false;      // entre une restauration et le rechargeme
 
 /** Arrêt du démarrage protégé (cause et message), ou null. */
 export const etatProtection = () => protection;
+
+// ---------- Verrou des écritures ----------
+// Après le démarrage, TOUTE écriture dans localStorage passe par ecrire() ou retirer() (tests/sauvegarde-migration.mjs
+// le vérifie dans le code source et dans le navigateur). Pendant un arrêt protégé, ou entre une restauration et le
+// rechargement, elles sont refusées ; seule la restauration manuelle de l'instantané passe, et seulement quand la
+// sauvegarde présente n'est pas sûre (RESTAURATION_PERMISE).
+const verrouille = ({ restauration = false } = {}) => restaurationEnCours || (!!protection && !(restauration && RESTAURATION_PERMISE.has(protection.cause)));
+/** true si les écritures sont refusées pendant cette session. */
+export const ecrituresVerrouillees = () => verrouille();
+function ecrire(cle, valeur, options) {
+  if (verrouille(options)) return false;
+  localStorage.setItem(cle, valeur);   // peut lever une erreur (quota plein) : à l'appelant de la traiter
+  return true;
+}
+function retirer(cle, options) {
+  if (verrouille(options)) return false;
+  localStorage.removeItem(cle);
+  return true;
+}
 
 // Bandeau d'arrêt du démarrage protégé : visible dès l'ouverture, jamais bloquant.
 if (protection && typeof document !== 'undefined') {
@@ -190,10 +253,8 @@ function signalerEchecEcriture(err) {
 }
 
 function enregistrer() {
-  if (protection || restaurationEnCours) return false;   // sauvegarde d'origine protégée : rien n'est écrit
   try {
-    localStorage.setItem(CLE, JSON.stringify(etat));
-    return true;
+    return ecrire(CLE, JSON.stringify(etat));   // false pendant un arrêt protégé : rien n'est écrit
   } catch (err) {
     console.error('Écriture du stockage impossible (navigation privée ou quota plein ?).', err);
     signalerEchecEcriture(err);
@@ -212,10 +273,12 @@ export function modifier(fonction) {
   return enregistrer();
 }
 
+// Écriture d'essai ; null pendant un arrêt protégé (aucun essai : le bandeau de protection explique déjà la situation).
 export function disponible() {
+  if (verrouille()) return null;
   try {
-    localStorage.setItem('elec-learning:test', '1');
-    localStorage.removeItem('elec-learning:test');
+    ecrire('elec-learning:test', '1');
+    retirer('elec-learning:test');
     return true;
   } catch {
     return false;
@@ -268,6 +331,9 @@ export async function exporter() {
 // Contrôle strict : à la moindre anomalie (xp en texte, compteur négatif, clé suspecte…), la sauvegarde est
 // refusée en entier et les données actuelles restent intactes.
 export async function importer(fichier) {
+  if (verrouille()) {
+    throw new Error('Import impossible pendant cette session : ta sauvegarde est protégée et rien ne peut être écrit. Tes données actuelles n\'ont pas été modifiées.');
+  }
   if (fichier.size > TAILLE_MAX) {
     throw new Error("Fichier trop volumineux pour être une sauvegarde Elec learning.");
   }
@@ -298,10 +364,10 @@ export async function importer(fichier) {
 }
 
 export function toutEffacer() {
-  if (protection) return false;
+  if (verrouille()) return false;   // arrêt protégé : rien n'est effacé, ni en mémoire ni dans le stockage
   etat = etatParDefaut();
   effacerSeriesEnCours();
-  try { localStorage.removeItem(CLE_INSTANTANE); } catch { /* rien à effacer */ }   // « Tout effacer » : la copie aussi
+  try { retirer(CLE_INSTANTANE); } catch { /* rien à effacer */ }   // « Tout effacer » : la copie aussi
   return enregistrer();
 }
 
@@ -309,40 +375,69 @@ export function toutEffacer() {
 
 function lireCopie() {
   let texte = null;
-  try { texte = localStorage.getItem(CLE_INSTANTANE); } catch { return { absente: false, illisible: true, inst: null }; }
+  try { texte = localStorage.getItem(CLE_INSTANTANE); } catch { return { absente: false, inst: null }; }
   if (!texte) return { absente: true, inst: null };
   try { return { absente: false, inst: JSON.parse(texte) }; } catch { return { absente: false, inst: null }; }
 }
 
+// La sauvegarde réellement présente dans le stockage (texte brut), pour comparer et pour vérifier qu'elle n'a pas
+// changé entre la confirmation et la restauration. Absente : celle de l'ancien nom, sinon texte vide.
+function lireActuelle() {
+  try { return localStorage.getItem(CLE) ?? localStorage.getItem(ANCIENNE_CLE) ?? ''; } catch { return null; }
+}
+// Son contenu, nettoyé comme au démarrage. Illisible ou absente : l'état en mémoire (ce que montre l'app).
+function contenuActuel(brut) {
+  try {
+    const d = JSON.parse(brut);
+    if (d && typeof d === 'object' && !Array.isArray(d)) return { etat: migrer(d).etat, source: 'stockage' };
+  } catch { /* illisible */ }
+  return { etat, source: 'memoire' };
+}
+
 /**
  * La copie de sécurité, pour le Carnet : quand, pourquoi, ce qu'elle contient, et ce qui serait perdu en la
- * restaurant. null s'il n'y en a pas. Une copie abîmée est signalée (verification.restaurable = false), jamais résumée.
+ * restaurant, en comparant son contenu réel (texte gardé, nettoyé) à la sauvegarde PRÉSENTE dans le stockage.
+ * null s'il n'y en a pas. Une copie abîmée est signalée (verification.restaurable = false), jamais résumée.
+ * jeton : empreintes de la copie et de la sauvegarde présente au moment du calcul, à rendre à restaurerInstantane().
  */
 export function lireInstantane() {
   const { absente, inst } = lireCopie();
   if (absente) return null;
   const verification = verifierInstantane(inst);
-  const base = { verification, cree: inst?.cree ?? null, raison: typeof inst?.raison === 'string' ? inst.raison : '', version: inst?.version ?? null };
+  const base = { verification, cree: Number.isFinite(inst?.cree) ? inst.cree : null, raison: typeof inst?.raison === 'string' ? inst.raison : '', version: inst?.version ?? null };
   if (!verification.restaurable) return base;
+  const brutActuel = lireActuelle();
+  const actuelle = contenuActuel(brutActuel ?? '');
   const contenu = resumer(migrer(JSON.parse(inst.brut)).etat);
-  const actuel = resumer(etat);
-  return { ...base, resume: contenu, actuel, pertes: pertes(contenu, actuel) };
+  const actuel = resumer(actuelle.etat);
+  return {
+    ...base, resume: contenu, actuel, comparaison: actuelle.source, pertes: pertes(contenu, actuel),
+    restaurable: !verrouille({ restauration: true }),
+    jeton: { copie: inst.empreinte, actuelle: brutActuel === null ? null : empreinte(brutActuel) }
+  };
 }
 
 /**
- * Restaure la copie de sécurité (après confirmation dans le Carnet), puis vérifie la restauration. L'appelant recharge
- * l'app : la copie repasse alors par le démarrage protégé. Lève une Error lisible sans rien changer si la copie est
- * abîmée, si l'écriture échoue, ou si la restauration relue ne correspond pas (la progression actuelle est remise).
+ * Restaure la copie de sécurité, après la confirmation du Carnet, puis vérifie la restauration. L'appelant recharge
+ * l'app : la copie repasse alors par le démarrage protégé. jeton : celui de lireInstantane() qui a servi à afficher
+ * la confirmation. Lève une Error lisible sans rien changer si la copie est abîmée, si la copie ou la progression
+ * présente ont changé depuis la confirmation (les pertes affichées ne seraient plus justes), si l'écriture échoue,
+ * ou si la restauration relue ne correspond pas (la progression présente est alors remise).
  */
-export function restaurerInstantane() {
-  if (protection) throw new Error('Restauration impossible pendant cette session : ta sauvegarde est déjà protégée. Relance l\'app.');
+export function restaurerInstantane(jeton) {
+  if (verrouille({ restauration: true })) throw new Error('Restauration impossible pendant cette session : ta sauvegarde d\'origine est déjà intacte. Relance l\'app.');
   const { inst } = lireCopie();
   const verification = verifierInstantane(inst);
   if (!verification.restaurable) throw new Error(`Copie de sécurité refusée : ${verification.probleme}. Ta progression actuelle n'a pas été modifiée.`);
-  let avant = null;
-  try { avant = localStorage.getItem(CLE); } catch { /* stockage illisible : l'écriture ci-dessous échouera aussi */ }
+  const avant = lireActuelle();
+  if (!jeton || jeton.copie !== inst.empreinte || avant === null || jeton.actuelle !== empreinte(avant)) {
+    throw new Error('Ta progression ou la copie a changé depuis l\'affichage de la confirmation : rien n\'a été restauré. Rouvre le Carnet pour voir ce qui serait perdu.');
+  }
+  const opt = { restauration: true };
+  let avantCle = null;   // ce qui est sous la clé courante, pour la remise en place
+  try { avantCle = localStorage.getItem(CLE); } catch { /* l'écriture ci-dessous échouera aussi */ }
   try {
-    localStorage.setItem(CLE, inst.brut);
+    ecrire(CLE, inst.brut, opt);
   } catch {
     throw new Error('Restauration impossible : le navigateur refuse l\'écriture. Ta progression actuelle n\'a pas été modifiée.');
   }
@@ -350,7 +445,7 @@ export function restaurerInstantane() {
   try { relu = localStorage.getItem(CLE); } catch { /* traité comme une relecture différente */ }
   if (relu !== inst.brut) {
     let remise = false;
-    try { if (avant === null) localStorage.removeItem(CLE); else localStorage.setItem(CLE, avant); remise = localStorage.getItem(CLE) === avant; } catch { /* signalé ci-dessous */ }
+    try { if (avantCle === null) retirer(CLE, opt); else ecrire(CLE, avantCle, opt); remise = localStorage.getItem(CLE) === avantCle; } catch { /* signalé ci-dessous */ }
     throw new Error(remise ? 'Restauration non vérifiée : ta progression actuelle a été remise en place.' : 'Restauration non vérifiée, et la remise en place a échoué : exporte ta progression et ne ferme pas l\'app.');
   }
   restaurationEnCours = true;   // plus aucune écriture avant le rechargement
@@ -367,11 +462,11 @@ const lireTout = () => {
 };
 export const lireSeriesEnCours = () => lireTout();
 export function ecrireSerieEnCours(mode, donnees) {
-  try { const t = lireTout(); t[mode] = donnees; localStorage.setItem(CLE_EN_COURS, JSON.stringify(t)); } catch { /* stockage plein ou bloqué : pas de reprise */ }
+  try { const t = lireTout(); t[mode] = donnees; ecrire(CLE_EN_COURS, JSON.stringify(t)); } catch { /* stockage plein ou bloqué : pas de reprise */ }
 }
 export function effacerSerieEnCours(mode) {
-  try { const t = lireTout(); delete t[mode]; localStorage.setItem(CLE_EN_COURS, JSON.stringify(t)); } catch { /* rien à faire */ }
+  try { const t = lireTout(); delete t[mode]; ecrire(CLE_EN_COURS, JSON.stringify(t)); } catch { /* rien à faire */ }
 }
 export function effacerSeriesEnCours() {
-  try { localStorage.removeItem(CLE_EN_COURS); } catch { /* rien à faire */ }
+  try { retirer(CLE_EN_COURS); } catch { /* rien à faire */ }
 }

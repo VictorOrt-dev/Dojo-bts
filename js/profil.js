@@ -62,18 +62,20 @@ function blocCopie(c) {
     <p class="copie-titre">Copie de sécurité</p>
     <p class="copie-quand">Gardée le ${esc(date)}, avant : ${esc(c.raison)}. Empreinte vérifiée : intacte.</p>
     <p class="copie-contenu">Elle contient : ${esc(contenuCopie(c.resume))}.</p>
-    <button id="btn-restaurer" class="btn" type="button" aria-expanded="false" aria-controls="confirmation-restauration">Restaurer cette copie…</button>
+    ${c.restaurable ? '' : '<p class="discret petit" data-restauration="indisponible">Restauration indisponible pendant cette session : ta sauvegarde d\'origine n\'a pas été modifiée. Relance l\'app.</p>'}
+    ${c.restaurable ? `<button id="btn-restaurer" class="btn" type="button" aria-expanded="false" aria-controls="confirmation-restauration">Restaurer cette copie…</button>
     <div id="confirmation-restauration" class="confirmation-restauration" hidden>
       <p><strong>Tu vas remplacer ta progression actuelle par la copie du ${esc(date)}.</strong></p>
       ${c.pertes.length
         ? `<p>Ce que tu as fait depuis sera perdu :</p><ul class="pertes">${c.pertes.map(x => `<li data-perte="${x.quoi}">${esc(x.quoi === 'insignes' ? `${x.ids.length > 1 ? 'les insignes' : 'l\'insigne'} ${x.ids.map(nomInsigne).join(', ')}` : x.detail)}</li>`).join('')}</ul>`
         : '<p>Ta progression actuelle ne contient rien de plus que cette copie : rien ne sera perdu.</p>'}
+      ${c.comparaison === 'memoire' ? '<p class="discret petit">Ta sauvegarde présente est illisible : la comparaison porte sur ce que l\'app affiche.</p>' : ''}
       <p class="discret petit">Exporte d'abord ta progression actuelle si tu veux pouvoir y revenir. L'app redémarre après la restauration.</p>
       <div class="actions">
         <button id="btn-confirmer-restauration" class="btn danger" type="button">Oui, restaurer la copie du ${esc(date)}</button>
         <button id="btn-annuler-restauration" class="btn" type="button">Annuler</button>
       </div>
-    </div>
+    </div>` : ''}
   </div>`;
 }
 
@@ -107,10 +109,11 @@ export async function renderProfil({ vue, definirTitre }) {
   const persistant = await stockage.estPersistant();
   const sauvegarde = etatSauvegarde(etat.derniereSauvegarde);
   const theme = themeActuel();
+  const copie = stockage.lireInstantane();   // calculée une fois : la confirmation affichée et la restauration portent sur les mêmes données
 
   vue.innerHTML = `
     ${frontispice({ surtitre: 'Registre personnel', titre: 'Le carnet', italique: "de l'opérateur" })}
-    ${stockage.disponible() ? '' : `<p class="note-marge">Le stockage du navigateur est bloqué (navigation privée ?). Rien ne sera enregistré.</p>`}
+    ${stockage.disponible() !== false ? '' : `<p class="note-marge">Le stockage du navigateur est bloqué (navigation privée ?). Rien ne sera enregistré.</p>`}
 
     ${carteNiveau()}
 
@@ -189,7 +192,7 @@ export async function renderProfil({ vue, definirTitre }) {
         </div>
         <div id="message" class="message espace" role="status"></div>
         ${stockage.etatProtection() ? ligneEtat('attention', esc(`Progression protégée : ${stockage.etatProtection().message}`)) : ''}
-        ${blocCopie(stockage.lireInstantane())}
+        ${blocCopie(copie)}
       </div>
     </section>
 
@@ -274,7 +277,7 @@ export async function renderProfil({ vue, definirTitre }) {
   });
   vue.querySelector('#btn-confirmer-restauration')?.addEventListener('click', () => {
     try {
-      stockage.restaurerInstantane();
+      stockage.restaurerInstantane(copie.jeton);   // refusée si la copie ou la progression ont changé depuis l'affichage
       afficher('Copie restaurée et vérifiée. L\'app redémarre…', 'ok');
       setTimeout(() => location.reload(), 600);
     } catch (err) {
@@ -284,6 +287,10 @@ export async function renderProfil({ vue, definirTitre }) {
 
   vue.querySelector('#btn-effacer').addEventListener('click', () => {
     if (!confirm('Effacer définitivement ta progression ? Pense à exporter avant.')) return;
+    if (stockage.ecrituresVerrouillees()) {   // arrêt protégé : rien n'est effacé
+      afficher('Rien n\'a été effacé : ta sauvegarde est protégée pendant cette session (voir le bandeau).', 'attention');
+      return;
+    }
     stockage.toutEffacer();
     appliquerTheme();
     // Plus de profil : le sas d'entrée revient aussitôt (et à chaque rechargement tant qu'il n'y a pas de choix).

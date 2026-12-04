@@ -24,6 +24,7 @@ const REELLES = [
 const T = Date.UTC(2026, 11, 4, 9);
 const quota = () => Object.assign(new Error('The quota has been exceeded.'), { name: 'QuotaExceededError' });
 
+const DEJA_ECRIT = Symbol('écriture abîmée déjà faite par la panne');
 // Faux stockage : Map, journal des écritures, pannes injectables (lecture, écriture, relecture).
 function faux(init = {}, pannes = {}) {
   const m = new Map(Object.entries(init));
@@ -31,7 +32,7 @@ function faux(init = {}, pannes = {}) {
   return {
     m, journal,
     getItem(k) { if (pannes.lire?.(k)) throw new Error('stockage illisible'); const v = m.has(k) ? m.get(k) : null; return pannes.relire ? pannes.relire(k, v) : v; },
-    setItem(k, v) { journal.push(`set ${k}`); const e = pannes.ecrire?.(k, v, m); if (e) throw e; m.set(k, String(v)); },
+    setItem(k, v) { journal.push(`set ${k}`); const e = pannes.ecrire?.(k, v, m); if (e === DEJA_ECRIT) return; if (e) throw e; m.set(k, String(v)); },
     removeItem(k) { journal.push(`remove ${k}`); if (pannes.retirer?.(k)) throw new Error('retrait impossible'); m.delete(k); }
   };
 }
@@ -257,6 +258,143 @@ export default async function ({ t, url: U, navigateur }) {
   }
 
   // ---------------------------------------------------------------------------------------------------------------
+  t.section('M3. Remise en place impossible, lancements suivants, restauration et pertes (Node)');
+  const instDe = ls => JSON.parse(ls.m.get(INST));
+
+  // Lancement normal : l'instantané est confirmé (« termine ») et porte l'empreinte de la sauvegarde convertie.
+  {
+    const { ls } = propres['v1-e457ae8.json'];
+    const inst = instDe(ls);
+    t.ok(inst.statut === 'termine' && inst.attendu === I.empreinte(ls.m.get(CLE)) && ls.journal.length === 0,
+      'migration réussie : instantané confirmé (« termine »), avec l\'empreinte de la sauvegarde convertie écrite');
+  }
+
+  // Écriture abîmée ET remise en place impossible : la sauvegarde présente est incertaine (texte tronqué).
+  const panneDouble = () => {
+    let n = 0;
+    return faux({ [CLE]: brutV1 }, { ecrire: (k, v, m) => { if (k !== CLE) return null; if (++n === 1) { m.set(k, v.slice(0, 120)); return DEJA_ECRIT; } return quota(); } });
+  };
+  {
+    const ls = panneDouble();
+    const d = S.demarrer(ls, { maintenant: T });
+    const inst = instDe(ls);
+    t.ok(d.protection?.cause === 'restauration-impossible' && /demande une intervention/.test(d.protection.message) && /restaure cette copie/.test(d.protection.message)
+      && inst.statut === 'en-cours' && inst.brut === brutV1 && I.verifierInstantane(inst).restaurable && ls.m.get(CLE) === JSON.stringify(d.etat).slice(0, 120),
+      'écriture abîmée puis remise en place impossible : arrêt « restauration-impossible », message « demande une intervention », instantané d\'origine intact et resté « en-cours »');
+    // Lancement suivant (stockage réparé) : ni l'origine ni la sauvegarde attendue → incident, rien migré, rien écrit.
+    const ls2 = faux(Object.fromEntries(ls.m));
+    const avant = new Map(ls2.m);
+    const d2 = S.demarrer(ls2, { maintenant: T + 60_000 });
+    t.ok(d2.protection?.cause === 'incident' && /état incertain/.test(d2.protection.message) && /demande une intervention/.test(d2.protection.message) && ls2.journal.length === 0 && memes([...ls2.m], [...avant]),
+      'lancement suivant sur un état incertain : arrêt « incident », AUCUNE écriture (ni migration, ni nouvel instantané), stockage identique');
+    const d3 = S.demarrer(ls2, { maintenant: T + 120_000 });
+    t.ok(d3.protection?.cause === 'incident' && ls2.journal.length === 0 && instDe(ls2).brut === brutV1, 'et au lancement d\'après encore : même arrêt, l\'instantané d\'origine n\'est jamais remplacé');
+  }
+  {
+    // Variantes : relecture seulement capricieuse (la sauvegarde convertie était bien écrite) → confirmée au lancement suivant.
+    let n = 0;
+    const ls = faux({ [CLE]: brutV1 }, {
+      relire: (k, v) => (k === CLE && v && v.startsWith('{"version":3') && n < 2 ? v.slice(0, 100) : v),
+      ecrire: k => (k === CLE && ++n > 1 ? quota() : null)
+    });
+    const d = S.demarrer(ls, { maintenant: T });
+    const ls2 = faux(Object.fromEntries(ls.m));
+    const d2 = S.demarrer(ls2, { maintenant: T });
+    t.ok(d.protection?.cause === 'restauration-impossible' && d2.protection === null && instDe(ls2).statut === 'termine' && ls2.journal.join() === `set ${INST}` && d2.etat.xp === 205,
+      'si la sauvegarde présente est exactement la sauvegarde convertie attendue : la transformation est confirmée au lancement suivant (205 XP), sans autre écriture');
+    // Origine finalement intacte (seule la vérification avait échoué) → la migration est simplement refaite.
+    const ls3 = faux({ [CLE]: brutV1, [INST]: JSON.stringify({ ...I.creerInstantane({ brut: brutV1, cle: CLE, version: 1, raison: 'x', attendu: 'c53-0-0', maintenant: T }) }) });
+    const d3 = S.demarrer(ls3, { maintenant: T });
+    t.ok(d3.protection === null && JSON.parse(ls3.m.get(CLE)).version === VERSION && instDe(ls3).statut === 'termine',
+      'si la sauvegarde présente est encore l\'origine : rien n\'avait été modifié, la migration est refaite normalement');
+    // Sauvegarde disparue, ou ancien nom : toujours un incident, l'instantané reste.
+    const sansRien = faux({ [INST]: ls3.m.get(INST).replace('"termine"', '"en-cours"') });
+    const lsD = faux({ [ANCIENNE]: lire('dojo-v1-267c52d.json') });
+    let k = 0;
+    const lsD2 = faux({ [ANCIENNE]: lire('dojo-v1-267c52d.json') }, { ecrire: (c, v, m) => { if (c !== CLE) return null; if (++k === 1) { m.set(c, v.slice(0, 80)); return DEJA_ECRIT; } return null; }, retirer: c => c === CLE });
+    S.demarrer(lsD2, { maintenant: T });
+    const dD = S.demarrer(faux(Object.fromEntries(lsD2.m)), { maintenant: T });
+    t.ok(S.demarrer(sansRien).protection?.cause === 'incident' && sansRien.journal.length === 0 && dD.protection?.cause === 'incident' && lsD2.m.get(ANCIENNE) === lire('dojo-v1-267c52d.json') && lsD.journal.length === 0,
+      'sauvegarde disparue après une transformation non confirmée, ou clé neuve abîmée sous l\'ancien nom : incident, rien écrit, « dojo:v1 » intacte');
+    // Origine illisible (rien de restaurable) : pas d'incident, la transformation continue.
+    const illisible = faux({ [CLE]: '{"abîmé', [INST]: JSON.stringify(I.creerInstantane({ brut: '{"vieux', cle: CLE, version: null, raison: 'x', maintenant: T })) });
+    t.ok(S.demarrer(illisible, { maintenant: T }).protection === null, 'instantané « en-cours » d\'une sauvegarde déjà illisible (rien de restaurable) : pas d\'incident, la transformation continue');
+  }
+  {
+    // Confirmation impossible (4e écriture refusée) : arrêt par précaution, puis confirmation au lancement suivant.
+    let n = 0;
+    const ls = faux({ [CLE]: brutV1 }, { ecrire: k => (k === INST && ++n === 2 ? quota() : null) });
+    const d = S.demarrer(ls, { maintenant: T });
+    const ls2 = faux(Object.fromEntries(ls.m));
+    const d2 = S.demarrer(ls2, { maintenant: T });
+    t.ok(d.protection?.cause === 'confirmation' && JSON.parse(ls.m.get(CLE)).version === VERSION && d2.protection === null && instDe(ls2).statut === 'termine',
+      'confirmation de l\'instantané impossible : arrêt par précaution (rien écrit pendant la session) ; au lancement suivant, la transformation est reconnue et confirmée');
+    // Progression enregistrée après une migration confirmée, puis nettoyage : pas d'incident (instantané « termine »).
+    const ok = propres['v2-f16b8c2.json'].ls;
+    const plus = JSON.stringify({ ...JSON.parse(ok.m.get(CLE)), xp: 999, objectif: 'abîmé' });
+    const ls3 = faux({ [CLE]: plus, [INST]: ok.m.get(INST) });
+    const d3 = S.demarrer(ls3, { maintenant: T });
+    t.ok(d3.protection === null && d3.etat.xp === 999 && instDe(ls3).brut === plus, 'progression enregistrée après une migration confirmée, puis nettoyage : transformation normale, nouvel instantané');
+  }
+
+  // Résumé et pertes : champs absents ou invalides, comparaison élément par élément.
+  {
+    const vides = [null, undefined, 42, 'texte', [], {}, { xp: 'beaucoup', stats: [], badges: null, modules: 5, activite: { jours: 'lundi' } },
+      { stats: { reco: { elements: { a: null, b: { essais: '3', boite: 2 } } } }, modules: { S01: { seances: 'x', acquis: 'anterieur' } } }];
+    const r = vides.map(v => { try { return I.resumer(v); } catch (e) { return e; } });
+    t.ok(r.every(x => !(x instanceof Error) && Number.isFinite(x.xp) && Number.isFinite(x.reponses) && Array.isArray(x.insignes)) && r[6].xp === 0 && r[7].aReviser === 1 && r[7].reponses === 0 && memes(r[7].modulesAcquis, ['S01']),
+      `résumé sans erreur sur ${vides.length} états aux champs absents ou invalides (null, texte, tableau, XP en texte, essais en texte…) : comptés pour rien`);
+    const base = I.resumer({ stats: { reco: { elements: { a: { essais: 1, boite: 1 }, b: { essais: 1, boite: 1 } } } } });
+    const autre = I.resumer({ stats: { reco: { elements: { a: { essais: 1, boite: 1 }, c: { essais: 1, boite: 1 } } } }, modules: { S01: { seances: [], acquis: 'anterieur' } } });
+    const p = I.pertes(base, autre);
+    t.ok(base.aReviser === autre.aReviser && p.some(x => x.quoi === 'aReviser' && /1 ajoutée depuis disparaîtrait, 1 déjà revue reviendrait/.test(x.detail)) && p.some(x => x.quoi === 'modules' && memes(x.ids, ['S01'])),
+      `même nombre d'erreurs à réviser mais pas les mêmes : signalé (« ${p.find(x => x.quoi === 'aReviser')?.detail} ») ; module maîtrisé depuis : signalé`);
+  }
+
+  // lireInstantane / restaurerInstantane sur le stockage réel du module (localStorage remplacé par un faux) : sans écriture.
+  {
+    const vrai = globalThis.localStorage;
+    try {
+      const copieInvalide = JSON.stringify({ version: 3, xp: 'beaucoup', stats: { reco: 'abîmé' }, profil: 'formation' });
+      const presente = JSON.stringify({ ...JSON.parse(propres['v2-f16b8c2.json'].ls.m.get(CLE)), xp: 999 });
+      const ls = faux({ [CLE]: presente, [INST]: JSON.stringify({ ...I.creerInstantane({ brut: copieInvalide, cle: CLE, version: 3, raison: 'nettoyage', maintenant: T }), statut: 'termine' }) });
+      globalThis.localStorage = ls;
+      const c = S.lireInstantane();
+      t.ok(c.verification.restaurable && c.resume.xp === 0 && c.resume.reponses === 0 && c.comparaison === 'stockage' && c.actuel.xp === 999 && S.lire().xp !== 999
+        && c.pertes.some(x => x.quoi === 'xp' && x.detail === '999 XP gagnés') && c.pertes.some(x => x.quoi === 'aReviser'),
+        'copie aux champs invalides (XP en texte, statistiques abîmées) : résumée telle qu\'elle serait restaurée (0 XP, nettoyée), comparée à la sauvegarde PRÉSENTE (999 XP, pas à l\'état en mémoire) : « 999 XP gagnés » et erreurs à réviser listés');
+      const refus = j => { try { S.restaurerInstantane(j); return 'restaurée'; } catch (e) { return e.message; } };
+      const sansJeton = refus(undefined);
+      ls.m.set(CLE, JSON.stringify({ ...JSON.parse(presente), xp: 1500 }));   // progression plus récente après la confirmation
+      const changee = refus(c.jeton);
+      const c2 = S.lireInstantane();
+      ls.m.set(INST, JSON.stringify({ ...I.creerInstantane({ brut: presente, cle: CLE, version: 3, raison: 'autre', maintenant: T }), statut: 'termine' }));
+      const autreCopie = refus(c2.jeton);
+      t.ok([sansJeton, changee, autreCopie].every(m => m.includes('a changé depuis l\'affichage')) && JSON.parse(ls.m.get(CLE)).xp === 1500 && !ls.journal.some(j => j === `set ${CLE}`),
+        'restauration sans confirmation, après une progression plus récente, ou d\'une autre copie que celle affichée : refusée, aucune écriture, les 1500 XP présents restent');
+      ls.m.set(CLE, '{"illisible');
+      t.ok(S.lireInstantane().comparaison === 'memoire', 'sauvegarde présente illisible : la comparaison porte sur l\'état affiché par l\'app (signalé dans la confirmation)');
+    } finally {
+      globalThis.localStorage = vrai;
+    }
+  }
+
+  // Verrou des écritures (code source) : un seul point d'écriture dans localStorage, aucun autre module n'y accède.
+  {
+    const dossier = path.join(RACINE, 'js');
+    const sansCommentaires = c => c.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`\\])\/\/.*$/gm, '$1');
+    const fichiers = fs.readdirSync(dossier).filter(f => f.endsWith('.js'));
+    const acces = fichiers.filter(f => f !== 'storage.js' && /\b(localStorage|sessionStorage|indexedDB)\b|Storage\.prototype/.test(sansCommentaires(fs.readFileSync(path.join(dossier, f), 'utf8'))));
+    const src = sansCommentaires(fs.readFileSync(path.join(dossier, 'storage.js'), 'utf8'));
+    const compte = (re, texte = src) => (texte.match(re) ?? []).length;
+    const avantDepart = src.slice(0, src.indexOf('const depart'));
+    t.ok(acces.length === 0 && fichiers.length > 50, `aucun des ${fichiers.length - 1} autres modules ne touche au stockage du navigateur (localStorage, sessionStorage, indexedDB)${acces.length ? ` — ${acces.join(', ')}` : ''}`);
+    t.ok(compte(/localStorage\.setItem\(/g) === 1 && compte(/localStorage\.removeItem\(/g) === 1 && compte(/localStorage\.clear\(/g) === 0 && compte(/\bls\.(setItem|removeItem)\(/g) === compte(/\bls\.(setItem|removeItem)\(/g, avantDepart)
+      && /function ecrire\(cle, valeur, options\) \{\s*if \(verrouille\(options\)\) return false;\s*localStorage\.setItem/.test(src) && /function retirer\(cle, options\) \{\s*if \(verrouille\(options\)\) return false;\s*localStorage\.removeItem/.test(src),
+      'storage.js : une seule écriture et un seul retrait dans localStorage, dans ecrire() et retirer(), tous deux derrière le verrou ; le démarrage protégé écrit seulement avant que la session commence');
+  }
+
+  // ---------------------------------------------------------------------------------------------------------------
   t.section('M2. Copie de sécurité dans l\'app (navigateur) : migration, Carnet, restauration, copie corrompue, stockage plein');
   const { devices } = chargerPlaywright();
   // Contexte qui pose une sauvegarde réelle avant le premier lancement ; « plein » : le navigateur refuse toute écriture.
@@ -332,6 +470,23 @@ export default async function ({ t, url: U, navigateur }) {
     await page.click('#btn-annuler-restauration');
     t.ok(await page.isHidden('#confirmation-restauration') && memes(await stockageDe(page), avantAnnuler) && JSON.parse(avantAnnuler.cle).xp === 245,
       '« Annuler » : confirmation refermée, rien de modifié (245 XP gardés)');
+
+    // Progression plus récente écrite APRÈS l'affichage de la confirmation (autre onglet) : la restauration est refusée,
+    // rien n'est écrasé ; rouverte, la confirmation compare la copie à la sauvegarde présente (et non à l'état en mémoire).
+    await page.click('#btn-restaurer');
+    await page.evaluate(k => { const d = JSON.parse(localStorage.getItem(k)); d.xp += 100; localStorage.setItem(k, JSON.stringify(d)); }, CLE);
+    const plusRecente = (await stockageDe(page)).cle;
+    await page.click('#btn-confirmer-restauration');
+    await page.waitForTimeout(800);
+    const refusChange = await texte(page, '#message');
+    t.ok(refusChange.includes('a changé depuis l\'affichage de la confirmation') && (await stockageDe(page)).cle === plusRecente && JSON.parse(plusRecente).xp === 345,
+      `progression plus récente écrite après l'affichage de la confirmation : restauration refusée (« ${refusChange.slice(0, 70)}… »), les 345 XP présents ne sont pas écrasés`);
+    await page.goto(U + '#/x'); await page.goto(U + '#/profil'); await page.waitForSelector('#btn-restaurer');
+    await page.click('#btn-restaurer');
+    const conf2 = await texte(page, '#confirmation-restauration');
+    t.ok(conf2.includes('140 XP gagnés') && await page.evaluate(async () => (await import('./js/storage.js')).lire().xp) === 245,
+      'confirmation rouverte : pertes recalculées sur la sauvegarde PRÉSENTE (« 140 XP gagnés » : 345 − 205), alors que l\'état en mémoire n\'en a que 245');
+    await page.click('#btn-annuler-restauration');
 
     // Confirmation : restauration vérifiée, redémarrage, retour à la progression de la copie.
     await page.click('#btn-restaurer');
@@ -410,6 +565,132 @@ export default async function ({ t, url: U, navigateur }) {
     const s2 = await stockageDe(page);
     t.ok(JSON.parse(s2.cle).xp === 205 && JSON.parse(s2.inst).brut === brutV1 && !(await page.$('.alerte-protection')),
       'stockage de nouveau disponible : au lancement suivant, la migration se fait normalement (205 XP, copie gardée), sans bandeau');
+    await ctx.close();
+  }
+
+  // ---------------------------------------------------------------------------------------------------------------
+  t.section('M4. Incident et verrou des écritures (navigateur) : remise en place ratée, lancement suivant, aucune écriture');
+  // Espion : chaque écriture dans localStorage (setItem, removeItem, clear) est notée dans sessionStorage, quelle qu'en
+  // soit l'origine. Mode « abime » : la 1re écriture de la sauvegarde est tronquée, la suivante refusée (quota).
+  async function contexteEspion(depart, mode) {
+    const ctx = await navigateur.newContext({ ...devices['iPhone 13'], serviceWorkers: 'block', acceptDownloads: true });
+    await ctx.addInitScript(([d, m, cle]) => {
+      const P = Storage.prototype, set = P.setItem, rem = P.removeItem, clr = P.clear, ss = window.sessionStorage;
+      if (!ss.getItem('test-pose')) {
+        set.call(ss, 'test-pose', '1'); set.call(ss, 'test-mode', m);
+        for (const [k, v] of Object.entries(d)) set.call(localStorage, k, v);
+      }
+      const noter = (op, k) => { const j = JSON.parse(ss.getItem('test-ecritures') || '[]'); j.push(`${op} ${k}`); set.call(ss, 'test-ecritures', JSON.stringify(j)); };
+      let n = 0;
+      P.setItem = function (k, v) {
+        if (this !== localStorage) return set.call(this, k, v);
+        noter('set', k);
+        if (ss.getItem('test-mode') === 'abime' && k === cle) {
+          if (++n === 1) return set.call(this, k, String(v).slice(0, 120));
+          throw new DOMException('The quota has been exceeded.', 'QuotaExceededError');
+        }
+        return set.call(this, k, v);
+      };
+      P.removeItem = function (k) { if (this === localStorage) noter('remove', k); return rem.call(this, k); };
+      P.clear = function () { if (this === localStorage) noter('clear', '*'); return clr.call(this); };
+    }, [depart, mode, CLE]);
+    const page = await ctx.newPage();
+    page.erreurs = [];
+    page.on('console', m => m.type() === 'error' && page.erreurs.push(m.text()));
+    page.on('pageerror', e => page.erreurs.push(e.message));
+    page.on('dialog', d => d.accept());
+    return { ctx, page };
+  }
+  const ecritures = page => page.evaluate(() => JSON.parse(sessionStorage.getItem('test-ecritures') || '[]'));
+  const remettreAZero = page => page.evaluate(() => sessionStorage.setItem('test-ecritures', '[]'));
+  const inattendues = page => page.erreurs.filter(e => !/Démarrage protégé|Sauvegarde convertie refusée|Failed to load resource/.test(e));
+
+  // Point 1, de bout en bout : écriture abîmée puis remise en place refusée, avec une sauvegarde v1 réelle.
+  {
+    const { ctx, page } = await contexteEspion({ [CLE]: brutV1 }, 'abime');
+    await page.goto(U + '#/');
+    await page.waitForSelector('.alerte-protection');
+    const bandeau = await texte(page, '.alerte-protection');
+    const s = await stockageDe(page);
+    const inst = JSON.parse(s.inst);
+    t.ok(bandeau.includes('demande une intervention') && bandeau.includes('restaure cette copie') && s.cle.length === 120 && inst.statut === 'en-cours' && inst.brut === brutV1
+      && memes(await ecritures(page), [`set ${INST}`, `set ${CLE}`, `set ${CLE}`]),
+      'écriture tronquée puis remise en place refusée : bandeau « … demande une intervention », instantané d\'origine intact (« en-cours »), seules les 3 écritures du démarrage tentées');
+    await remettreAZero(page);
+    await page.goto(U + '#/entrainement/reco?n=1'); await page.waitForSelector('.choix-btn'); await page.click('.choix-btn'); await page.waitForTimeout(200);
+    await page.goto(U + '#/profil'); await page.waitForSelector('.selecteur-profil');
+    await page.click('.selecteur-profil [data-profil="confirme"]'); await page.waitForTimeout(200);
+    t.ok((await ecritures(page)).length === 0 && memes(await stockageDe(page), s), 'pendant ce lancement : réponse, Carnet, changement de profil → aucune écriture tentée, stockage identique');
+
+    // Lancement suivant, stockage réparé : état incertain → incident, aucune écriture, pas de nouvelle migration.
+    await page.evaluate(() => sessionStorage.setItem('test-mode', 'normal'));
+    await remettreAZero(page);
+    await page.goto(U + '#/x'); await page.reload();
+    await page.waitForSelector('.alerte-protection');
+    const bandeau2 = await texte(page, '.alerte-protection');
+    t.ok(bandeau2.includes('état incertain') && bandeau2.includes('demande une intervention') && (await ecritures(page)).length === 0 && memes(await stockageDe(page), s),
+      `lancement suivant : « ${bandeau2.slice(0, 95)}… » ; aucune migration ni écriture, l'instantané n'est pas remplacé`);
+    // Intervention : le Carnet propose la copie (sauvegarde présente illisible : comparaison sur l'état affiché).
+    if (await page.$('#sas [data-profil="formation"]')) { await page.click('#sas [data-profil="formation"]'); await page.waitForSelector('#sas', { state: 'detached' }); }
+    await page.goto(U + '#/profil'); await page.waitForSelector('#btn-restaurer');
+    await page.click('#btn-restaurer');
+    const conf = await texte(page, '#confirmation-restauration');
+    t.ok(conf.includes('Ta sauvegarde présente est illisible') && (await ecritures(page)).length === 0, 'Carnet pendant l\'incident : restauration de la copie proposée, avec la confirmation (sauvegarde présente illisible signalée), toujours aucune écriture');
+    const recharge = page.waitForEvent('load', { timeout: 10000 });
+    await page.click('#btn-confirmer-restauration');
+    await recharge;
+    await page.goto(U + '#/');
+    await page.waitForFunction(k => JSON.parse(localStorage.getItem(k) ?? '{}').migrationModules === false, CLE, { timeout: 15000 });
+    const s3 = await stockageDe(page);
+    t.ok(JSON.parse(s3.cle).xp === 205 && aReviser(JSON.parse(s3.cle)).length === 25 && JSON.parse(s3.inst).statut === 'termine' && !(await page.$('.alerte-protection')) && inattendues(page).length === 0,
+      `copie restaurée : migration refaite normalement (205 XP, 25 erreurs à réviser), instantané confirmé, plus de bandeau, aucune autre erreur${inattendues(page).length ? ` (${inattendues(page).join(' | ')})` : ''}`);
+    await ctx.close();
+  }
+
+  // Point 3 : pendant un arrêt protégé, aucun chemin d'écriture n'aboutit (Carnet, séances, récompenses, import, migration).
+  {
+    const presente = JSON.stringify({ ...JSON.parse(propres['v2-f16b8c2.json'].ls.m.get(CLE)), xp: 300, migrationModules: true });
+    const enCours = JSON.stringify(I.creerInstantane({ brut: brutV1, cle: CLE, version: 1, raison: 'mise à jour v1 → v3', attendu: 'c53-00000000000000-1', maintenant: T }));
+    const { ctx, page } = await contexteEspion({ [CLE]: presente, [INST]: enCours }, 'normal');   // journal vide au départ
+    await page.goto(U + '#/');   // accueil : la conversion des modules (migrationModules) est tentée
+    await page.waitForSelector('.alerte-protection');
+    await page.waitForFunction(async () => (await import('./js/storage.js')).lire().migrationModules === false, null, { timeout: 15000 });
+    // Séance complète (XP, statistiques, révision, insignes, série), puis une série laissée en cours.
+    await page.goto(U + '#/entrainement/reco?n=1');
+    for (let i = 0; i < 40 && !(await page.$('.bilan')); i++) {
+      const choix = await page.$$('.choix-btn:not([disabled])');
+      if (choix.length) await choix[i % choix.length].click();
+      const suite = await page.$('#suivant, #suite');
+      if (suite) await suite.click();
+      await page.waitForTimeout(60);
+    }
+    const bilan = !!(await page.$('.bilan'));
+    await page.goto(U + '#/entrainement/calcul?n=1'); await page.waitForTimeout(600);   // série commencée puis quittée : reprise enregistrée d'habitude
+    const c1 = await page.$('.choix-btn'); if (c1) { await c1.click(); await page.waitForTimeout(150); }
+    await page.goto(U + '#/entrainement/panne'); await page.waitForTimeout(600);
+    const c2 = await page.$('.choix-btn'); if (c2) { await c2.click(); await page.waitForTimeout(150); }
+    // Carnet : profil, thème, export, import, « Tout effacer ».
+    await page.goto(U + '#/profil'); await page.waitForSelector('.selecteur-profil');
+    await page.click('.selecteur-profil [data-profil="debutant"]'); await page.waitForTimeout(150);
+    await page.waitForSelector('.selecteur-theme'); await page.click('.selecteur-theme [data-theme="porcelaine"]'); await page.waitForTimeout(150);
+    const [telechargement] = await Promise.all([page.waitForEvent('download', { timeout: 5000 }).catch(() => null), page.click('#btn-export')]);
+    await page.waitForTimeout(300);
+    await page.setInputFiles('#fichier-import', { name: 'sauvegarde.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ app: 'elec-learning', ...JSON.parse(presente), xp: 5 })) });
+    await page.waitForTimeout(400);
+    const msgImport = await texte(page, '#message');
+    await page.click('#btn-effacer'); await page.waitForTimeout(300);
+    const msgEffacer = await texte(page, '#message');
+    const memoire = await page.evaluate(async () => { const e = (await import('./js/storage.js')).lire(); return { xp: e.xp, profil: e.profil, migrationModules: e.migrationModules, theme: e.preferences?.matiere, stats: e.stats }; });
+    const reponses = I.resumer({ stats: memoire.stats }).reponses, avantReponses = I.resumer(JSON.parse(presente)).reponses;
+    const journal = await ecritures(page);
+    const final = await stockageDe(page);
+    t.ok(bilan && reponses > avantReponses && memoire.xp >= 300 && memoire.profil === 'debutant' && memoire.theme === 'porcelaine' && memoire.migrationModules === false && !!telechargement,
+      `l'app a bien tenté d'enregistrer : séance terminée (${reponses - avantReponses} réponses, ${memoire.xp - 300} XP), profil et thème changés, conversion des modules faite, export téléchargé — en mémoire seulement${bilan ? '' : ' — bilan non atteint'}${telechargement ? '' : ' — pas de téléchargement'}`);
+    t.ok(msgImport.startsWith('Import impossible pendant cette session') && msgEffacer.startsWith('Rien n\'a été effacé') && memoire.xp >= 300 && reponses > avantReponses,
+      `import refusé explicitement (« ${msgImport.slice(0, 60)}… ») ; « Tout effacer » refusé et expliqué (« ${msgEffacer.slice(0, 50)}… »), rien effacé même en mémoire`);
+    t.ok(journal.length === 0 && final.cle === presente && final.inst === enCours,
+      `arrêt protégé : séances, série en cours, cas de panne, insignes, profil, thème, export, import, « Tout effacer » et conversion des modules → ${journal.length} écriture tentée dans localStorage${journal.length ? ` (${journal.join(', ')})` : ''} ; sauvegarde et copie identiques octet pour octet`);
+    t.ok(inattendues(page).length === 0, `aucune erreur JavaScript inattendue${inattendues(page).length ? ` (${inattendues(page).join(' | ')})` : ''}`);
     await ctx.close();
   }
 }

@@ -5,6 +5,10 @@
 // storage.js garde ici la sauvegarde d'origine, TEXTE BRUT octet pour octet, avec sa taille et une empreinte.
 // L'empreinte (cyrb53, 53 bits) détecte une corruption accidentelle (troncature, octet modifié, écriture partielle) ;
 // elle ne protège pas d'une modification volontaire (quiconque accède au stockage peut la recalculer).
+//
+// statut « en-cours » : la transformation n'est pas encore confirmée ; attendu : empreinte de la sauvegarde convertie
+// qui doit être écrite. Au lancement suivant, storage.js compare la sauvegarde présente à `brut` et à `attendu` :
+// ni l'une ni l'autre = état incertain, on ne touche à rien (voir storage.demarrer). « termine » : confirmée.
 
 export const FORMAT = 1;
 
@@ -23,10 +27,10 @@ export function empreinte(texte) {
 }
 
 /**
- * @param {{ brut: string, cle: string, version: number | null, raison: string, maintenant?: number }} p
+ * @param {{ brut: string, cle: string, version: number | null, raison: string, attendu?: string | null, maintenant?: number }} p
  */
-export function creerInstantane({ brut, cle, version, raison, maintenant = Date.now() }) {
-  return { format: FORMAT, cree: maintenant, cle, version, raison, taille: brut.length, empreinte: empreinte(brut), brut };
+export function creerInstantane({ brut, cle, version, raison, attendu = null, maintenant = Date.now() }) {
+  return { format: FORMAT, cree: maintenant, cle, version, raison, statut: 'en-cours', attendu, taille: brut.length, empreinte: empreinte(brut), brut };
 }
 
 /**
@@ -47,20 +51,27 @@ export function verifierInstantane(inst) {
   return { intact: true, restaurable: true, probleme: null };
 }
 
-const elements = etat => Object.values(etat?.stats ?? {}).flatMap(m => Object.values(m?.elements ?? {}));
+// Lecture défensive : un champ absent ou mal typé compte pour rien (jamais d'erreur).
+const objet = x => (x && typeof x === 'object' && !Array.isArray(x) ? x : {});
+const nombre = x => (Number.isFinite(x) && x > 0 ? x : 0);
+const liste = x => (Array.isArray(x) ? x : []);
 
-/** Résumé lisible d'un état (contrôlé par sauvegarde.js) : ce que contient une sauvegarde. */
+/** Résumé lisible d'un état (normalement contrôlé par sauvegarde.js) : ce que contient une sauvegarde. */
 export function resumer(etat) {
-  const el = elements(etat);
-  const modules = Object.values(etat?.modules ?? {});
+  const e = objet(etat);
+  const el = Object.entries(objet(e.stats)).flatMap(([mode, m]) => Object.entries(objet(objet(m).elements)).map(([id, x]) => [`${mode}:${id}`, objet(x)]));
+  const modules = Object.entries(objet(e.modules)).map(([id, m]) => [id, objet(m)]);
+  const aReviserIds = el.filter(([, x]) => x.boite).map(([k]) => k).sort();
   return {
-    xp: etat?.xp ?? 0,
-    reponses: el.reduce((t, e) => t + (e.essais ?? 0), 0),
-    aReviser: el.filter(e => e.boite).length,
-    insignes: Object.keys(etat?.badges ?? {}),
-    modules: modules.filter(m => m.seances?.length || m.acquis).length,
-    seances: modules.reduce((t, m) => t + (m.seances?.length ?? 0), 0),
-    jours: etat?.activite?.jours?.length ?? 0
+    xp: nombre(e.xp),
+    reponses: el.reduce((t, [, x]) => t + nombre(x.essais), 0),
+    aReviser: aReviserIds.length,
+    aReviserIds,
+    insignes: Object.keys(objet(e.badges)),
+    modules: modules.filter(([, m]) => liste(m.seances).length || m.acquis).length,
+    modulesAcquis: modules.filter(([, m]) => m.acquis).map(([id]) => id).sort(),
+    seances: modules.reduce((t, [, m]) => t + liste(m.seances).length, 0),
+    jours: liste(objet(e.activite).jours).length
   };
 }
 
@@ -77,6 +88,14 @@ export function pertes(instantane, actuel) {
   plus('jours', actuel.jours - instantane.jours, 'jour d\'entraînement', 'jours d\'entraînement');
   const insignes = actuel.insignes.filter(i => !instantane.insignes.includes(i));
   if (insignes.length) p.push({ quoi: 'insignes', detail: insignes.join(', '), ids: insignes });
-  if (actuel.aReviser !== instantane.aReviser) p.push({ quoi: 'aReviser', detail: `ta liste d'erreurs à réviser repasse de ${actuel.aReviser} à ${instantane.aReviser}` });
+  const modules = actuel.modulesAcquis.filter(m => !instantane.modulesAcquis.includes(m));
+  if (modules.length) p.push({ quoi: 'modules', detail: `module${modules.length > 1 ? 's' : ''} maîtrisé${modules.length > 1 ? 's' : ''} : ${modules.join(', ')}`, ids: modules });
+  // Erreurs à réviser : comparées élément par élément (même nombre mais pas les mêmes = la liste change quand même).
+  const ajoutees = actuel.aReviserIds.filter(k => !instantane.aReviserIds.includes(k)).length;
+  const revenues = instantane.aReviserIds.filter(k => !actuel.aReviserIds.includes(k)).length;
+  if (ajoutees || revenues) {
+    const d = [ajoutees && `${ajoutees} ajoutée${ajoutees > 1 ? 's' : ''} depuis disparaîtrai${ajoutees > 1 ? 'ent' : 't'}`, revenues && `${revenues} déjà revue${revenues > 1 ? 's' : ''} reviendrai${revenues > 1 ? 'ent' : 't'}`].filter(Boolean).join(', ');
+    p.push({ quoi: 'aReviser', detail: `ta liste d'erreurs à réviser repasse de ${actuel.aReviser} à ${instantane.aReviser} (${d})` });
+  }
   return p;
 }
