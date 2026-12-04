@@ -62,7 +62,9 @@ css/style.css           tout le style ; jetons des thèmes sombre et clair en t�
 sw.js                   service worker : cache d'abord en production (version injectée au déploiement), réseau d'abord en dev — liste FICHIERS à tenir à jour
 js/app.js               routeur par hash : #/entrainement (accueil), #/entrainement/banc, /panne, /calcul, /reco, /isolement, /examen, #/profil
                         (anciens liens redirigés : #/dojo… → #/entrainement… ; #/cours et #/fiche/… → accueil)
-js/storage.js           SEUL fichier qui touche localStorage (clé "elec-learning:v1", reprend l'ancienne clé "dojo:v1")
+js/storage.js           SEUL fichier qui touche localStorage (clé "elec-learning:v1", reprend l'ancienne clé "dojo:v1") ;
+                        démarrage protégé : copie de sécurité "elec-learning:instantane" avant toute transformation
+js/instantane.js        copie de sécurité, logique pure : empreinte, vérification, résumé, pertes d'une restauration
 js/sauvegarde.js        contrôle strict des données (import refusé à la moindre anomalie, stockage local nettoyé au démarrage)
 js/profil.js            progression, export/import, remise à zéro
 js/entrainement.js      accueil : « Ta prochaine séance », modes dans l'ordre du profil, carte de l'opérateur ; en-tête de séance, rapport, toast
@@ -134,7 +136,7 @@ node tests/lancer.mjs
 ```
 
 On peut lancer une seule suite : `node tests/lancer.mjs unitaires` (quelques secondes, sans navigateur),
-`node tests/lancer.mjs non-regression`, `banc`, `parcours`, `isolement`, `guidage`, `insignes`, `lancement`, `ergonomie`, `statuts`, `fiabilite`, `simulation` ou `service-worker`. Le code de sortie vaut 0 si tout passe, 1 sinon.
+`node tests/lancer.mjs non-regression`, `banc`, `parcours`, `isolement`, `guidage`, `insignes`, `lancement`, `ergonomie`, `statuts`, `fiabilite`, `migration`, `simulation` ou `service-worker`. Le code de sortie vaut 0 si tout passe, 1 sinon.
 
 | Fichier | Contenu |
 |---|---|
@@ -153,6 +155,7 @@ On peut lancer une seule suite : `node tests/lancer.mjs unitaires` (quelques sec
 | `tests/socle.mjs` | **O** : premier lancement en deux grands choix, socle joué au doigt (4 manipulations, valeurs affichées), mini-quiz (erreur sans pénalité, révision, score), accueil puis examen calibré, carte « socle » si quitté en route, Confirmé / Pro direct, retour du choix après « Tout effacer », « Entre les deux » |
 | `tests/statuts.mjs` | **X1** : registre des statuts (242 contenus, deux dimensions, aucun « Validé » sans nom ni date), statut global, contrôle de l'audit. **X2** : statut visible dans les exercices, corrections, révision, examen, fiches, banc, catalogue |
 | `tests/fiabilite.mjs` | **F1** : maîtrise « provisoire » / « confirmée » (critères inchangés), rangs et insignes provisoires, l'audit n'attribue jamais « Validé », validation humaine traçable seulement, insignes Habitat, Industrie et Semaine de chantier. **F2** : affichage des deux états et évolution « À vérifier » → « Validé » sans perte de récompense. **F3** : passage de rang, 23 XP d'une notion découverte, « Niveau validé », les 7 modes de l'accueil, sigles en clair et lexique de l'accueil débutant, repères de série |
+| `tests/sauvegarde-migration.mjs` | Suite `migration`. **M1** (Node, faux stockage injecté dans `storage.demarrer`) : sauvegardes **réelles** (`tests/sauvegardes/`, écrites par les anciennes versions elles-mêmes) converties v1 → v3, v2 → v3, v1 → v2 → v3 et depuis l'ancien nom `dojo:v1`, avec XP, statistiques, insignes, erreurs à réviser, jours, profil et modules conservés ; instantané écrit en premier, identique octet pour octet ; instantané impossible (stockage plein, écriture coupée, relecture abîmée), migration interrompue puis reprise, conversion en erreur ou invalide, écriture abîmée (origine remise et vérifiée), stockage illisible ; corruption détectée (7 cas et un bit inversé à chaque position testée). **M2** (navigateur) : migration au lancement (modules convertis comme avant), copie affichée dans le Carnet, restauration manuelle avec confirmation explicite et liste des pertes, « Annuler », copie corrompue refusée, stockage plein (bandeau « Progression protégée », rien d'écrit), « Tout effacer » |
 | `tests/simulation.mjs` | **Y1** : mention « Simulation pédagogique — ne vaut pas autorisation d'intervenir » (texte exact, une note, jamais une alerte ni une fenêtre, précision sur l'habilitation). **Y2** : visible une fois sur le banc (4 circuits, banc libre, guide), les cas de panne et la mesure d'isolement, avec sa précision sur chaque rapport ; absente des 8 écrans sans simulation ; discrète (≤ 48 px, ne recouvre ni la console ni « ? Guide du banc ») ; insignes « Première panne diagnostiquée » et « Consignateur » ; Carnet. **Y3** : annonce d'un insigne lue dans l'ordre titre, nom, note, avec des pauses |
 | `tests/banc.mjs` | **I** : les pannes des 3 circuits du banc résolues au doigt dans l'interface : mesures, alertes de sécurité, pièce inutile, réarmement, rapport (avec risque et norme) ; chaque panne résolue en suivant seulement les indices, lectures en clair |
 
@@ -701,6 +704,19 @@ Un entraînement en conditions d'épreuve, pas un examen du diplôme : ni note s
   tension HTA 20 000 V, monophasé 230 V, vérification d'absence de tension).
 
 ## Accessibilité, sauvegarde et terrain
+
+- **Copie de sécurité avant migration** (`js/storage.js`, `js/instantane.js`, lot 1 · étape 1.3). Au lancement, une
+  sauvegarde à transformer (ancienne version, ancien nom `dojo:v1`, données abîmées à nettoyer, texte illisible) suit
+  toujours le même ordre : 1. copie du texte d'origine, octet pour octet, sous `elec-learning:instantane`, avec sa
+  taille et une empreinte (cyrb53), relue et vérifiée ; 2. contrôle strict de la sauvegarde convertie (les
+  conversions `migrer()` et `migrerModules()` sont inchangées) ; 3. une seule écriture, relue. Si l'une de ces étapes
+  échoue, la sauvegarde d'origine reste intacte (ou est remise en place et vérifiée), un bandeau « Progression
+  protégée » l'explique, et rien n'est écrit jusqu'au lancement suivant. Une sauvegarde déjà à jour n'est ni copiée
+  ni réécrite. Le Carnet montre la copie (date, raison, contenu) ; la restaurer demande une confirmation qui dit
+  quelle copie sera remise et ce qui serait perdu (XP, réponses, insignes, erreurs à réviser) ; l'écriture est relue,
+  puis l'app redémarre. Une copie dont l'empreinte ou la taille ne correspond plus est signalée « inutilisable » et
+  jamais restaurée. « Tout effacer » efface aussi la copie. Une seule copie est gardée : la plus récente.
+  L'empreinte détecte une corruption accidentelle, pas une modification volontaire.
 
 - **Couleurs en toutes lettres** (`js/couleurs.js`) : toute image dont les couleurs portent l'information reçoit sous
   le visuel la légende de ses couleurs avec le code IEC 60757 (« Fil du haut : Marron (BN) », « Bleu clair (BU) »,

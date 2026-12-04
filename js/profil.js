@@ -10,6 +10,7 @@ import { frontispice, titreSection, ligneEtat, deuxChiffres, typo } from './mise
 import { enRevision } from './leitner.js';
 import { vitrine, verifierBadges } from './insignes.js';
 import { mentionSimulation } from './simulation.js';
+import { badge } from './badges.js';
 import { esc, plurielS } from './util.js';
 import { PROFILS } from './parcours.js';
 
@@ -37,6 +38,43 @@ function ligneInterventions(libelle, mode) {
   const reussis = elements.filter(e => e.reussites > 0).length;
   const valeur = s.sessions ? `${(REUSSITE[mode] ?? REUSSITE.panne)(reussis)} · ${s.sessions} interv.` : '—';
   return `<li><span>${libelle}</span><span class="mono">${valeur}</span></li>`;
+}
+
+// ---------- Copie de sécurité (lot 1 · étape 1.3) ----------
+const QUAND = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+const quand = t => (Number.isFinite(t) ? QUAND.format(t) : 'date inconnue');
+const nomInsigne = id => badge(id)?.nom ?? id;
+const pl = n => (n > 1 ? 's' : '');
+const contenuCopie = r => [
+  `${r.xp} XP`, `${r.reponses} réponse${pl(r.reponses)}`, `${r.aReviser} erreur${pl(r.aReviser)} à réviser`,
+  `${r.modules} module${pl(r.modules)} commencé${pl(r.modules)}`,
+  r.insignes.length ? `${r.insignes.length} insigne${pl(r.insignes.length)} (${r.insignes.map(nomInsigne).join(', ')})` : 'aucun insigne'
+].join(' · ');
+
+// Une copie abîmée est signalée, jamais proposée à la restauration.
+function blocCopie(c) {
+  if (!c) return '';
+  if (!c.verification.restaurable) {
+    return `<div class="copie-securite abimee" data-copie="abimee">${ligneEtat('attention', esc(`Copie de sécurité${c.cree ? ` du ${quand(c.cree)}` : ''} inutilisable : ${c.verification.probleme}. Elle ne sera jamais restaurée.`))}</div>`;
+  }
+  const date = quand(c.cree);
+  return `<div class="copie-securite" data-copie="intacte">
+    <p class="copie-titre">Copie de sécurité</p>
+    <p class="copie-quand">Gardée le ${esc(date)}, avant : ${esc(c.raison)}. Empreinte vérifiée : intacte.</p>
+    <p class="copie-contenu">Elle contient : ${esc(contenuCopie(c.resume))}.</p>
+    <button id="btn-restaurer" class="btn" type="button" aria-expanded="false" aria-controls="confirmation-restauration">Restaurer cette copie…</button>
+    <div id="confirmation-restauration" class="confirmation-restauration" hidden>
+      <p><strong>Tu vas remplacer ta progression actuelle par la copie du ${esc(date)}.</strong></p>
+      ${c.pertes.length
+        ? `<p>Ce que tu as fait depuis sera perdu :</p><ul class="pertes">${c.pertes.map(x => `<li data-perte="${x.quoi}">${esc(x.quoi === 'insignes' ? `${x.ids.length > 1 ? 'les insignes' : 'l\'insigne'} ${x.ids.map(nomInsigne).join(', ')}` : x.detail)}</li>`).join('')}</ul>`
+        : '<p>Ta progression actuelle ne contient rien de plus que cette copie : rien ne sera perdu.</p>'}
+      <p class="discret petit">Exporte d'abord ta progression actuelle si tu veux pouvoir y revenir. L'app redémarre après la restauration.</p>
+      <div class="actions">
+        <button id="btn-confirmer-restauration" class="btn danger" type="button">Oui, restaurer la copie du ${esc(date)}</button>
+        <button id="btn-annuler-restauration" class="btn" type="button">Annuler</button>
+      </div>
+    </div>
+  </div>`;
 }
 
 function estInstallee() {
@@ -150,6 +188,8 @@ export async function renderProfil({ vue, definirTitre }) {
           </label>
         </div>
         <div id="message" class="message espace" role="status"></div>
+        ${stockage.etatProtection() ? ligneEtat('attention', esc(`Progression protégée : ${stockage.etatProtection().message}`)) : ''}
+        ${blocCopie(stockage.lireInstantane())}
       </div>
     </section>
 
@@ -216,6 +256,27 @@ export async function renderProfil({ vue, definirTitre }) {
       appliquerTheme();
       await renderProfil({ vue, definirTitre });
       afficher('Sauvegarde importée.', 'ok');
+    } catch (err) {
+      afficher(err.message, 'attention');
+    }
+  });
+
+  const confirmation = vue.querySelector('#confirmation-restauration');
+  vue.querySelector('#btn-restaurer')?.addEventListener('click', ev => {
+    confirmation.hidden = false;
+    ev.currentTarget.setAttribute('aria-expanded', 'true');
+    vue.querySelector('#btn-annuler-restauration').focus();   // le choix sûr d'abord
+  });
+  vue.querySelector('#btn-annuler-restauration')?.addEventListener('click', () => {
+    confirmation.hidden = true;
+    vue.querySelector('#btn-restaurer').setAttribute('aria-expanded', 'false');
+    vue.querySelector('#btn-restaurer').focus();
+  });
+  vue.querySelector('#btn-confirmer-restauration')?.addEventListener('click', () => {
+    try {
+      stockage.restaurerInstantane();
+      afficher('Copie restaurée et vérifiée. L\'app redémarre…', 'ok');
+      setTimeout(() => location.reload(), 600);
     } catch (err) {
       afficher(err.message, 'attention');
     }
