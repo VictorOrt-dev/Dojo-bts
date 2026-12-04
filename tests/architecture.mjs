@@ -155,4 +155,139 @@ export default async function ({ t, url: U, navigateur }) {
       `réponse donnée : le verdict est annoncé dans la zone permanente (« ${annonce.slice(0, 60)}… »)`);
     await contexte.close();
   }
+
+  // ---------------------------------------------------------------------------------------------------------------
+  // Caractérisation (écrite et vérifiée AVANT la refonte de l'étape 1.4 bis) : ce que l'élève voit après un gain.
+  // Les gains (xp.js) déclenchent trois retours visibles : bandeau « objectif du jour », bandeau « joker », annonce
+  // d'insigne. La refonte (services sans DOM) ne doit rien en changer.
+  t.section('A5. Retours visibles après un gain : objectif du jour, joker, insigne (caractérisation)');
+  {
+    // État préparé avant le chargement de l'app ; les jours sont calculés dans la page (date locale).
+    const preparer = (page, recette) => page.addInitScript(r => {
+      if (sessionStorage.getItem('a5-prepare')) return;
+      sessionStorage.setItem('a5-prepare', '1');
+      const deux = n => String(n).padStart(2, '0');
+      const jour = d => { const x = new Date(); x.setDate(x.getDate() + d); return `${x.getFullYear()}-${deux(x.getMonth() + 1)}-${deux(x.getDate())}`; };
+      const e = JSON.parse(localStorage.getItem('elec-learning:v1'));
+      if (r === 'objectif') { e.quotidien = { jour: jour(0), seances: 1 }; e.objectif = { quotidien: 2, atteints: [] }; e.activite = { jours: [jour(0)] }; }
+      if (r === 'joker') { e.activite = { jours: [jour(-2)] }; e.jokers = []; }
+      if (r === 'insigne') { e.activite = { jours: [jour(-2), jour(-1)] }; }
+      localStorage.setItem('elec-learning:v1', JSON.stringify(e));
+    }, recette);
+    const repondre = async page => { await page.waitForSelector('.choix-btn:not([disabled])'); await page.click('.choix-btn >> nth=0'); };
+    // Séance jouée question par question : on attend chaque question, puis le bouton « Suivant », jusqu'au bilan.
+    const seanceComplete = async page => {
+      await page.waitForSelector('.choix-btn:not([disabled])');
+      for (let i = 0; i < 12; i++) {
+        await page.click('.choix-btn:not([disabled]) >> nth=0');
+        await page.click('#suivant');
+        const suite = await page.waitForSelector('.bilan, .choix-btn:not([disabled])', { timeout: 5000 }).catch(() => null);
+        if (!suite || await page.$('.bilan')) break;
+      }
+      return !!(await page.$('.bilan'));
+    };
+    const lireEtat = page => page.evaluate(() => JSON.parse(localStorage.getItem('elec-learning:v1')));
+
+    // 1. Objectif du jour : 1 séance faite sur 2 ; la deuxième séance complète l'atteint.
+    {
+      const { contexte, page } = await nouvellePage(navigateur);
+      await preparer(page, 'objectif');
+      await page.goto(U + '#/entrainement/reco?n=1');
+      const bilan = await seanceComplete(page);
+      const texte = await page.waitForSelector('.felicitation', { timeout: 4000 }).then(el => el.textContent()).catch(() => null);
+      const attr = await page.evaluate(() => { const f = document.querySelector('.felicitation'); return f && { role: f.getAttribute('role'), parent: f.parentElement === document.body }; });
+      const e = await lireEtat(page);
+      t.ok(bilan && texte?.trim() === 'Objectif du jour atteint : 2 séances. Bien joué.' && attr?.role === 'status' && attr.parent,
+        `séance terminée, objectif 2/2 : bandeau .felicitation (role="status") « ${texte?.trim() ?? 'absent'} »`);
+      t.ok(e.quotidien?.seances === 2 && e.objectif?.atteints?.includes(e.quotidien.jour) && !!e.celebres?.[`objectif-${e.quotidien.jour}`],
+        'objectif enregistré (2 séances, jour ajouté aux objectifs atteints) et moment marqué comme célébré (etat.celebres)');
+      // Déjà célébré : une troisième séance n'affiche plus rien.
+      await page.waitForSelector('.felicitation', { state: 'detached', timeout: 6000 });
+      await page.goto(U + '#/x'); await page.goto(U + '#/entrainement/reco?n=1');
+      const bilan2 = await seanceComplete(page);
+      await page.waitForTimeout(1200);
+      const bandeaux = await page.$$eval('.felicitation', l => l.map(f => f.textContent.trim()));
+      const seances = (await lireEtat(page)).quotidien?.seances;
+      t.ok(bilan2 && bandeaux.length === 0 && seances === 3 && page.erreurs.length === 0,
+        `séance suivante le même jour : aucun nouveau bandeau (jamais célébré deux fois), aucune erreur${bilan2 ? '' : ' — bilan non atteint'}${bandeaux.length ? ` — bandeaux : ${bandeaux.join(' | ')}` : ''}${seances === 3 ? '' : ` — séances du jour : ${seances}`}${page.erreurs.length ? ` — ${page.erreurs.join(' | ')}` : ''}`);
+      await contexte.close();
+    }
+
+    // 2. Joker : actif avant-hier, rien hier ; la première réponse du jour protège la série.
+    {
+      const { contexte, page } = await nouvellePage(navigateur);
+      await preparer(page, 'joker');
+      await page.goto(U + '#/entrainement/reco?n=1');
+      await repondre(page);
+      const texte = await page.waitForSelector('.felicitation', { timeout: 4000 }).then(el => el.textContent()).catch(() => null);
+      const e = await lireEtat(page);
+      t.ok(texte?.trim() === 'Série protégée : ton joker de la semaine couvre hier.' && e.jokers?.length === 1 && !!e.celebres?.[`joker-${e.jokers[0]}`],
+        `réponse après un jour manqué : joker posé sur hier (${e.jokers?.[0]}) et bandeau « ${texte?.trim() ?? 'absent'} »`);
+      await page.waitForSelector('.felicitation', { state: 'detached', timeout: 6000 });
+      await page.click('#suivant'); await repondre(page); await page.waitForTimeout(900);
+      t.ok((await page.$$('.felicitation')).length === 0 && (await lireEtat(page)).jokers.length === 1 && page.erreurs.length === 0,
+        `réponse suivante : pas de second joker ni de second bandeau, aucune erreur${page.erreurs.length ? ` — ${page.erreurs.join(' | ')}` : ''}`);
+      await contexte.close();
+    }
+
+    // 3. Insigne : avant-hier et hier ; la réponse d'aujourd'hui fait 3 jours de suite (« Régularité de chantier »).
+    {
+      const { contexte, page } = await nouvellePage(navigateur);
+      await preparer(page, 'insigne');
+      await page.goto(U + '#/entrainement/reco?n=1');
+      await repondre(page);
+      const annonce = await page.waitForSelector('.insigne-obtenu', { timeout: 4000 }).then(async el => ({
+        nom: (await el.$eval('.insigne-obtenu-nom', n => n.textContent)).trim(),
+        role: await el.getAttribute('role'), atomic: await el.getAttribute('aria-atomic'),
+        parent: await el.evaluate(n => n.parentElement === document.body)
+      })).catch(() => null);
+      const e = await lireEtat(page);
+      t.ok(annonce?.nom === 'Régularité de chantier' && annonce.role === 'status' && annonce.atomic === 'true' && annonce.parent && !!e.badges?.regularite,
+        `3e jour de suite : insigne décerné (etat.badges.regularite) et annoncé (.insigne-obtenu, role="status", aria-atomic) « ${annonce?.nom ?? 'absent'} »`);
+      await page.waitForSelector('.insigne-obtenu', { state: 'detached', timeout: 6000 });
+      await page.click('#suivant'); await repondre(page); await page.waitForTimeout(900);
+      t.ok((await page.$$('.insigne-obtenu')).length === 0 && page.erreurs.length === 0,
+        `réponse suivante : l'insigne n'est pas annoncé deux fois, aucune erreur${page.erreurs.length ? ` — ${page.erreurs.join(' | ')}` : ''}`);
+      await contexte.close();
+    }
+  }
+
+  // ---------------------------------------------------------------------------------------------------------------
+  // Caractérisation (avant la refonte) : export sur mobile par la feuille de partage, et annulation par l'élève.
+  // Le téléchargement (ordinateur, ou partage indisponible) est vérifié dans tests/lancement.mjs.
+  t.section('A6. Export par la feuille de partage (mobile) et annulation (caractérisation)');
+  {
+    const { contexte, page } = await nouvellePage(navigateur);
+    await page.addInitScript(() => {
+      window.__partages = [];
+      window.__reponsePartage = 'ok';
+      navigator.canShare = d => Array.isArray(d?.files) && d.files.length === 1;
+      navigator.share = async d => {
+        const f = d.files[0];
+        window.__partages.push({ nom: f.name, type: f.type, titre: d.title, contenu: JSON.parse(await f.text()) });
+        if (window.__reponsePartage === 'annule') throw new DOMException('Annulé', 'AbortError');
+      };
+    });
+    await page.goto(U + '#/profil'); await page.waitForSelector('#btn-export');
+    const lireEtat = () => page.evaluate(() => JSON.parse(localStorage.getItem('elec-learning:v1')));
+    // Annulation : rien n'est noté, l'écran ne change pas.
+    await page.evaluate(() => { window.__reponsePartage = 'annule'; });
+    await page.click('#btn-export'); await page.waitForTimeout(300);
+    const apresAnnulation = await lireEtat();
+    t.ok((await page.evaluate(() => window.__partages.length)) === 1 && apresAnnulation.derniereSauvegarde == null,
+      'partage annulé par l\'élève : feuille ouverte une fois, aucune date de sauvegarde enregistrée');
+    // Partage mené à bout : un seul fichier JSON nommé du jour, contenu complet, date de sauvegarde enregistrée.
+    await page.evaluate(() => { window.__reponsePartage = 'ok'; });
+    const telechargements = [];
+    page.on('download', d => telechargements.push(d));
+    await page.click('#btn-export'); await page.waitForTimeout(300);
+    const p = await page.evaluate(() => window.__partages[1]);
+    const etat = await lireEtat();
+    t.ok(/^elec-learning-\d{4}-\d{2}-\d{2}\.json$/.test(p?.nom) && p.type === 'application/json' && p.titre === 'Sauvegarde Elec learning'
+      && p.contenu.app === 'elec-learning' && typeof p.contenu.exporteLe === 'string' && p.contenu.version === etat.version && p.contenu.profil === etat.profil,
+      `partage mené à bout : fichier ${p?.nom} (application/json, « Sauvegarde Elec learning »), sauvegarde complète avec app et exporteLe`);
+    t.ok(typeof etat.derniereSauvegarde === 'number' && telechargements.length === 0 && page.erreurs.length === 0,
+      `date de la dernière sauvegarde enregistrée, aucun téléchargement en plus, aucune erreur${page.erreurs.length ? ` — ${page.erreurs.join(' | ')}` : ''}`);
+    await contexte.close();
+  }
 }
