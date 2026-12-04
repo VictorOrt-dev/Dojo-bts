@@ -1,5 +1,5 @@
 // Insignes de terrain et séries de jours d'entraînement : logique pure (aucun accès au DOM ni au stockage),
-// vérifiée par tests/unitaires.mjs. L'affichage et la persistance sont dans insignes.js.
+// vérifiée par tests/unitaires.mjs. L'enregistrement est dans recompenses.js, l'affichage dans insignes.js.
 //
 // L'état lu : stats (réponses par mode), activite.jours (jours d'entraînement, « AAAA-MM-JJ », heure locale),
 // jalons (memosApresErreur : fiches ouvertes après une erreur ; isolementPropre : mesures réussies sans dégât),

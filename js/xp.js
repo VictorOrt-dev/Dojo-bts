@@ -1,16 +1,17 @@
-// Points d'expérience, rangs et statistiques des exercices.
-// Tout est enregistré via storage.js : e.xp (nombre) et e.stats[mode].
+// Points d'expérience, rangs et statistiques des exercices. Service sans DOM.
+// Tout est enregistré via storage.js : e.xp (nombre) et e.stats[mode]. Les moments à célébrer (joker, objectif du
+// jour) sont émis sur le bus (evenements.js) ; l'interface s'y abonne (celebration.js).
 
 import * as stockage from './storage.js';
 import { appliquerResultat } from './leitner.js';
 import { ajouterJour } from './badges.js';
-import { verifierBadges } from './insignes.js';
+import { decernerBadges } from './recompenses.js';
+import { emettre } from './evenements.js';
 import { SEUILS } from './seuils.js';
 import { jourDe } from './validation.js';
 import { moduleParId, etatModule } from './progression.js';
 import { jokerAAppliquer, compterSeance, xpPondere, facteurXP } from './gamification.js';
 import { jourLocal } from './badges.js';
-import { feliciter } from './celebration.js';
 
 export const NIVEAUX = [
   { nom: 'Apprenti', seuil: 0, icone: '🔰' },
@@ -60,6 +61,7 @@ function statsVides() {
 // Résultat d'une réponse (id de la question, du générateur de calcul, du cas, de la panne ou de la mesure) :
 // compteurs, 10 dernières réponses (aiguillage de l'accueil) et boîte de révision (leitner.js), jour d'activité (séries).
 export function noterReponse(mode, id, reussi) {
+  let joker = null;
   stockage.modifier(e => {
     e.stats ??= {};
     const m = (e.stats[mode] ??= statsVides());
@@ -71,11 +73,12 @@ export function noterReponse(mode, id, reussi) {
       m.elements[id].joursReussis = [...new Set([...jours, jourDe()])].slice(-SEUILS.journal.joursReussisMax);
     } else if (jours.length) m.elements[id].joursReussis = jours;
     // Série protégée : hier manqué, mais un joker disponible (un par semaine) couvre le trou.
-    const joker = jokerAAppliquer(e.activite?.jours ?? [], e.jokers ?? [], jourLocal());
-    if (joker) { e.jokers = [...(e.jokers ?? []), joker].sort(); setTimeout(() => feliciter('Série protégée : ton joker de la semaine couvre hier.', { cle: `joker-${joker}`, son: 'clic' }), 400); }
+    joker = jokerAAppliquer(e.activite?.jours ?? [], e.jokers ?? [], jourLocal());
+    if (joker) e.jokers = [...(e.jokers ?? []), joker].sort();
     e.activite = { jours: ajouterJour(e.activite?.jours) };       // un jour d'entraînement de plus pour la série
   });
-  verifierBadges();
+  if (joker) emettre('joker', { jour: joker });
+  decernerBadges();
 }
 
 // XP d'une bonne réponse, pondérée par la maîtrise (gamification.js) : à calculer AVANT noterReponse.
@@ -88,6 +91,7 @@ export function gainPondere(mode, id, base) {
 // total : séance complète d'un niveau (tous domaines, hors révision) en reconnaissance ou en calculs → elle entre
 // dans le journal des séances, qui sert à la règle « 80 % sur 2 séances espacées d'au moins 24 h » (validation.js).
 export function noterSession(mode, score, niveau, total) {
+  let atteint = null;
   stockage.modifier(e => {
     e.stats ??= {};
     const m = (e.stats[mode] ??= statsVides());
@@ -99,7 +103,7 @@ export function noterSession(mode, score, niveau, total) {
     e.quotidien = quotidien;
     if (vientDAtteindre) {
       e.objectif = { ...(e.objectif ?? { quotidien: 2 }), atteints: [...new Set([...(e.objectif?.atteints ?? []), quotidien.jour])].slice(-400) };
-      setTimeout(() => feliciter(`Objectif du jour atteint : ${quotidien.seances} séance${quotidien.seances > 1 ? 's' : ''}. Bien joué.`, { cle: `objectif-${quotidien.jour}` }), 600);
+      atteint = { jour: quotidien.jour, seances: quotidien.seances };
     }
     if (niveau) {
       m.niveaux ??= {};
@@ -107,7 +111,8 @@ export function noterSession(mode, score, niveau, total) {
       if (total) m.seances = [...(m.seances ?? []), { n: niveau, t: Date.now(), score, total }].slice(-SEUILS.journal.seancesMax);
     }
   });
-  verifierBadges();
+  if (atteint) emettre('objectif-atteint', atteint);
+  decernerBadges();
 }
 
 // Séance d'un module (reconnaissance ou calculs restreints au module) : journal de validation du module.
@@ -121,7 +126,7 @@ export function noterSeanceModule(id, mode, score, total) {
     const suivi = (e.modules[id] ??= { seances: [] });
     suivi.seances = [...(suivi.seances ?? []), { t: Date.now(), score, total, mode }].slice(-SEUILS.journal.seancesMax);
   });
-  verifierBadges();
+  decernerBadges();
   return { avant, apres: etatModule(stockage.lire(), m) };
 }
 

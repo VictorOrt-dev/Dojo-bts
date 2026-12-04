@@ -8,6 +8,10 @@
 // A4 (navigateur) : chaque fichier de données lu une seule fois pour toute l'app ; les écrans qui en dépendent
 //     s'affichent sans erreur ; #annonce est permanente (hors de #vue, même nœud d'un écran à l'autre) et reçoit les
 //     verdicts.
+// A5, A6 (navigateur, caractérisation écrite avant la refonte 1.4 bis) : bandeaux « objectif du jour » et « joker »,
+//     annonce d'insigne, export par la feuille de partage et annulation : inchangés pour l'élève.
+// A7 (Node) : services (stockage, gains, insignes, contenu, données, bus) sans DOM, imports transitifs compris.
+// A8 (Node, faux localStorage) : les services émettent 'joker', 'objectif-atteint', 'insignes', 'stockage:echec'.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -107,6 +111,112 @@ export default async function ({ t, url: U, navigateur }) {
         `banc : circuit inconnu → premier circuit (${CIRCUITS[0].id}), un chargement par circuit`);
     } finally {
       globalThis.fetch = vrai;
+    }
+  }
+
+  // ---------------------------------------------------------------------------------------------------------------
+  // Étape 1.4 bis : les services (stockage, gains, insignes, contenu, données, bus d'événements) n'affichent rien.
+  // Ils émettent des événements ; l'interface (alertes-stockage.js, celebration.js, insignes.js, partage.js) s'abonne.
+  t.section('A7. Services sans DOM : ils émettent, l\'interface s\'abonne');
+  const SERVICES = ['storage.js', 'xp.js', 'recompenses.js', 'contenu.js', 'donnees.js', 'evenements.js'];
+  // storage.js est le seul module autorisé à toucher localStorage, et il demande la persistance (navigator.storage).
+  const PERMIS = { 'storage.js': s => s.replace(/\blocalStorage\b/g, '').replace(/\bnavigator\.storage\b/g, '') };
+  const codeService = f => (PERMIS[f] ?? (s => s))(sansCommentaires(lireJs(f)).replace(/(['"`])(?:\\.|(?!\1).)*\1/g, '""'));
+  const servicesAvecDom = SERVICES.filter(f => DOM.test(codeService(f)));
+  t.ok(SERVICES.every(f => fs.existsSync(path.join(JS, f))) && servicesAvecDom.length === 0,
+    `${SERVICES.join(', ')} : aucun accès au DOM (localStorage et navigator.storage permis au seul storage.js)${servicesAvecDom.length ? ` — ${servicesAvecDom.join(', ')}` : ''}`);
+  t.ok(DOM.test(codeService('insignes.js')) && DOM.test(codeService('alertes-stockage.js')) && DOM.test(codeService('partage.js'))
+    && !DOM.test(PERMIS['storage.js']('localStorage.setItem(c, v); navigator.storage.persist();')) && DOM.test(PERMIS['storage.js']('document.body.append(b)')),
+    'contrôle du détecteur : les modules d\'affichage (insignes, alertes-stockage, partage) sont bien repérés ; pour storage.js, seuls localStorage et navigator.storage sont tolérés');
+  // Imports statiques transitifs : un service n'atteint que des services ou des modules de logique (jsconfig.json).
+  const atteints = f => { const vus = new Set(); const pile = [...graphe[f]]; while (pile.length) { const i = pile.pop(); if (!vus.has(i)) { vus.add(i); pile.push(...(graphe[i] ?? [])); } } return [...vus]; };
+  const fuites = SERVICES.flatMap(f => atteints(f).filter(i => !SERVICES.includes(i) && !logique.includes(i)).map(i => `${f} ⇢ ${i}`));
+  const fuitesDom = [...new Set(SERVICES.flatMap(atteints))].filter(i => !SERVICES.includes(i) && DOM.test(codeService(i)));
+  t.ok(fuites.length === 0 && fuitesDom.length === 0,
+    `leurs imports statiques, de proche en proche, n'atteignent que des services ou des modules de logique sans DOM (ni insignes.js, ni celebration.js, ni un écran)${fuites.length ? ` — ${fuites.join(', ')}` : ''}${fuitesDom.length ? ` — avec DOM : ${fuitesDom.join(', ')}` : ''}`);
+  t.ok(graphe['xp.js'].includes('recompenses.js') && !graphe['xp.js'].some(i => ['insignes.js', 'celebration.js'].includes(i))
+    && fichiers.filter(f => /export (async )?function exporter\b/.test(lireJs(f))).join() === 'partage.js',
+    'xp.js passe par recompenses.js (plus par insignes.js ni celebration.js) ; exporter() (partage, téléchargement) est dans partage.js');
+  const dynamiques = SERVICES.flatMap(f => (sansCommentaires(lireJs(f)).match(/import\(\s*['"]\.\/([^'"]+)['"]/g) ?? []).map(m => `${f} ⇢ ${m.match(/\.\/([^'"]+)/)[1]}`));
+  t.ok(dynamiques.join() === 'contenu.js ⇢ calcul.js',
+    `seul import dynamique d'un service : ${dynamiques.join(', ') || 'aucun'} (limite connue : les générateurs de calculs sont encore dans l'écran calcul.js)`);
+
+  // ---------------------------------------------------------------------------------------------------------------
+  t.section('A8. Événements des services (Node, faux localStorage)');
+  {
+    const vraiLs = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+    const memoire = new Map();
+    let refuser = false;
+    Object.defineProperty(globalThis, 'localStorage', { configurable: true, writable: true, value: {
+      getItem: k => memoire.get(k) ?? null,
+      setItem: (k, v) => { if (refuser) throw Object.assign(new Error('Quota dépassé'), { name: 'QuotaExceededError' }); memoire.set(k, String(v)); },
+      removeItem: k => { memoire.delete(k); }
+    } });
+    const vraiErreur = console.error;
+    const erreurs = [];
+    console.error = (...a) => { erreurs.push(a.map(String).join(' ')); };
+    try {
+      const bus = await import('../js/evenements.js');
+      const stockage = await import('../js/storage.js');
+      const xp = await import('../js/xp.js');
+      const { jourLocal } = await import('../js/badges.js');
+      const jour = d => { const x = new Date(); x.setDate(x.getDate() + d); return jourLocal(x); };
+      const sauve = structuredClone(stockage.lire());
+      const remplacer = champs => stockage.modifier(e => { for (const k of Object.keys(e)) delete e[k]; Object.assign(e, structuredClone(sauve), champs); });
+      const recus = [];
+      const arrets = ['joker', 'objectif-atteint', 'insignes', 'stockage:echec'].map(n => bus.ecouter(n, d => recus.push([n, d])));
+      const vider = () => recus.splice(0);
+
+      // Bus : désabonnement, abonné en erreur isolé.
+      const vus = [];
+      const arret = bus.ecouter('essai', d => vus.push(d));
+      bus.ecouter('essai', () => { throw new Error('affichage cassé'); });
+      bus.ecouter('essai', d => vus.push(-d));
+      const n = bus.emettre('essai', 7); arret(); bus.emettre('essai', 8);
+      t.ok(n === 3 && vus.join() === '7,-7,-8' && erreurs.some(e => e.includes('essai') && e.includes('affichage cassé')),
+        'bus : chaque abonné est prévenu, un abonné en erreur (journalisé) n\'empêche ni les autres ni le service qui émet, le désabonnement fonctionne');
+
+      // Joker : avant-hier actif, hier manqué → un événement 'joker' pour hier, une seule fois.
+      remplacer({ activite: { jours: [jour(-2)] }, jokers: [], badges: {}, celebres: {} });
+      vider(); xp.noterReponse('reco', 'essai-a8', true);
+      const j1 = vider().filter(([n]) => n === 'joker');
+      xp.noterReponse('reco', 'essai-a8', true);
+      const j2 = vider().filter(([n]) => n === 'joker');
+      t.ok(j1.length === 1 && j1[0][1].jour === jour(-1) && stockage.lire().jokers.join() === jour(-1) && j2.length === 0,
+        `noterReponse : joker posé sur hier et événement 'joker' { jour: ${j1[0]?.[1].jour} } émis une fois ; rien à la réponse suivante`);
+
+      // Objectif du jour : 1 séance sur 2 → la deuxième émet 'objectif-atteint', la troisième rien.
+      remplacer({ quotidien: { jour: jour(0), seances: 1 }, objectif: { quotidien: 2, atteints: [] }, activite: { jours: [jour(0)] }, badges: {} });
+      vider(); xp.noterSession('reco', 8, null, 0);
+      const o1 = vider().filter(([n]) => n === 'objectif-atteint');
+      xp.noterSession('reco', 8, null, 0);
+      const o2 = vider().filter(([n]) => n === 'objectif-atteint');
+      t.ok(o1.length === 1 && o1[0][1].jour === jour(0) && o1[0][1].seances === 2 && o2.length === 0 && stockage.lire().objectif.atteints.includes(jour(0)),
+        `noterSession : événement 'objectif-atteint' { seances: ${o1[0]?.[1].seances} } émis une fois, objectif enregistré ; rien à la séance suivante`);
+
+      // Insignes : avant-hier et hier, réponse aujourd'hui → 'insignes' avec « regularite », enregistré, une seule fois.
+      remplacer({ activite: { jours: [jour(-2), jour(-1)] }, jokers: [], badges: {} });
+      vider(); xp.noterReponse('reco', 'essai-a8', true);
+      const i1 = vider().filter(([n]) => n === 'insignes');
+      xp.noterReponse('reco', 'essai-a8', true);
+      const i2 = vider().filter(([n]) => n === 'insignes');
+      t.ok(i1.length === 1 && i1[0][1].ids.includes('regularite') && !!stockage.lire().badges.regularite && i2.length === 0,
+        `decernerBadges : insigne enregistré et événement 'insignes' { ids: ${JSON.stringify(i1[0]?.[1].ids)} } émis une fois`);
+
+      // Échec d'écriture : 'stockage:echec' une seule fois par ouverture, état lisible par un abonné branché après coup.
+      const dejaSignale = stockage.echecEcriture();
+      refuser = true;
+      vider(); const ok1 = stockage.modifier(e => { e.xp = (e.xp ?? 0) + 1; }); const ok2 = stockage.modifier(e => { e.xp += 1; });
+      refuser = false;
+      const e1 = vider().filter(([n]) => n === 'stockage:echec');
+      t.ok(dejaSignale === null && ok1 === false && ok2 === false && e1.length === 1 && e1[0][1].plein === true && stockage.echecEcriture()?.plein === true,
+        `stockage plein : modifier() renvoie false, événement 'stockage:echec' { plein: true } émis une seule fois malgré deux échecs, echecEcriture() le garde${dejaSignale ? ' — un échec était déjà signalé avant le test' : ''}`);
+
+      arrets.forEach(a => a());
+      remplacer({});
+    } finally {
+      console.error = vraiErreur;
+      if (vraiLs) Object.defineProperty(globalThis, 'localStorage', vraiLs); else delete globalThis.localStorage;
     }
   }
 

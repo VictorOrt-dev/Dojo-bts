@@ -18,7 +18,8 @@ import * as stockage from './storage.js';
 import { ordreModes, conseilBanc, PROFILS } from './parcours.js';
 import { aReviser } from './leitner.js';
 import { recommandation } from './guidage.js';
-import { verifierBadges, vibrer } from './insignes.js';
+import { vibrer } from './insignes.js';
+import { decernerBadges } from './recompenses.js';
 import { chargerPannes } from './donnees.js';
 import { bandeauSauvegarde, brancherBandeau } from './rappel-sauvegarde.js';
 import { cartesReprise } from './reprise.js';
@@ -149,7 +150,7 @@ export async function renderEntrainement({ vue, definirTitre }) {
   const contenu = await assurerMigration();
   const cas = await chargerPannes().catch(() => []);
   const etat = stockage.lire();
-  verifierBadges();   // un état importé ou ancien peut déjà mériter des insignes
+  decernerBadges();   // un état importé ou ancien peut déjà mériter des insignes
   const revisionDue = aReviser(etat).length;
   const prochaine = etat.profil === 'confirme' && !etat.positionnement
     ? { type: 'positionnement', titre: 'Test de positionnement', desc: '12 questions (reconnaissance, calculs, cas de panne), environ 6 minutes : il place ton point de départ et ouvre les modules que tu maîtrises déjà.', href: '#/entrainement/positionnement', module: null, etat: null, manque: null }

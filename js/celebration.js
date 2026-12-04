@@ -3,6 +3,7 @@
 import * as stockage from './storage.js';
 import { jouer } from './sons.js';
 import { vibrer } from './insignes.js';
+import { ecouter } from './evenements.js';
 import { esc } from './util.js';
 
 const dejaFait = cle => !!stockage.lire().celebres?.[cle];
@@ -65,4 +66,13 @@ export function feliciter(texte, { cle, son = 'objectif' } = {}) {
   setTimeout(() => el.classList.add('sortie'), 3200);
   setTimeout(() => el.remove(), 3600);
   return true;
+}
+
+// Gains annoncés par xp.js (service sans DOM) : bandeaux discrets, un peu après la réponse ou le bilan.
+export function brancherFelicitations() {
+  const arrets = [
+    ecouter('joker', ({ jour }) => setTimeout(() => feliciter('Série protégée : ton joker de la semaine couvre hier.', { cle: `joker-${jour}`, son: 'clic' }), 400)),
+    ecouter('objectif-atteint', ({ jour, seances }) => setTimeout(() => feliciter(`Objectif du jour atteint : ${seances} séance${seances > 1 ? 's' : ''}. Bien joué.`, { cle: `objectif-${jour}` }), 600))
+  ];
+  return () => arrets.forEach(arreter => arreter());
 }

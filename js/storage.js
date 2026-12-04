@@ -1,9 +1,11 @@
-// SEUL module autorisé à lire ou écrire dans localStorage.
+// SEUL module autorisé à lire ou écrire dans localStorage. Service sans DOM : les bandeaux qui expliquent un arrêt
+// protégé ou un échec d'écriture sont dans alertes-stockage.js, l'export (partage, téléchargement) dans partage.js.
 // Toutes les données de l'utilisateur tiennent dans un seul objet, sous une seule clé.
 
 import { controler, etatParDefaut, VERSION, TAILLE_MAX } from './sauvegarde.js';
 import { acquisAncienneRegle } from './validation.js';
 import { creerInstantane, verifierInstantane, resumer, pertes, empreinte } from './instantane.js';
+import { emettre } from './evenements.js';
 
 const CLE = 'elec-learning:v1';
 const ANCIENNE_CLE = 'dojo:v1'; // nom de l'app avant « Elec learning » : migrée au premier lancement
@@ -221,35 +223,15 @@ function retirer(cle, options) {
   return true;
 }
 
-// Bandeau d'arrêt du démarrage protégé : visible dès l'ouverture, jamais bloquant.
-if (protection && typeof document !== 'undefined') {
-  const afficher = () => {
-    const bandeau = document.createElement('div');
-    bandeau.className = 'alerte-stockage alerte-protection';
-    bandeau.setAttribute('role', 'alert');
-    bandeau.innerHTML = '<p><strong>Progression protégée.</strong> </p><button type="button" class="btn">Compris</button>';
-    bandeau.querySelector('p').append(protection.message);
-    bandeau.querySelector('button').addEventListener('click', () => bandeau.remove());
-    document.body.append(bandeau);
-  };
-  if (document.body) afficher(); else document.addEventListener('DOMContentLoaded', afficher, { once: true });
-}
-
-// Échec d'écriture (quota plein, navigation privée) : un bandeau visible, une fois par ouverture de l'app.
-let echecSignale = false;
+// Échec d'écriture (quota plein, navigation privée) : signalé une fois par ouverture de l'app (événement
+// 'stockage:echec' et echecEcriture() pour un abonné branché après coup ; bandeau dans alertes-stockage.js).
+let echec = null;
+/** Premier échec d'écriture de cette ouverture ({ plein }), ou null. */
+export const echecEcriture = () => echec;
 function signalerEchecEcriture(err) {
-  if (echecSignale || typeof document === 'undefined') return;
-  echecSignale = true;
-  const plein = err?.name === 'QuotaExceededError' || err?.code === 22;
-  const bandeau = document.createElement('div');
-  bandeau.className = 'alerte-stockage';
-  bandeau.setAttribute('role', 'alert');
-  bandeau.innerHTML = `<p><strong>Progression non enregistrée.</strong> ${plein
-    ? 'Le stockage de ton téléphone est plein pour cette app.'
-    : 'Le navigateur refuse l\'enregistrement (navigation privée ?).'} Exporte ta sauvegarde depuis le Carnet pour ne rien perdre.</p>
-    <button type="button" class="btn">Compris</button>`;
-  bandeau.querySelector('button').addEventListener('click', () => bandeau.remove());
-  document.body.append(bandeau);
+  if (echec) return;
+  echec = { plein: err?.name === 'QuotaExceededError' || err?.code === 22 };
+  emettre('stockage:echec', echec);
 }
 
 function enregistrer() {
@@ -296,35 +278,14 @@ export async function estPersistant() {
   return (await navigator.storage?.persisted?.()) ?? false;
 }
 
-// Exporte toutes les données dans un fichier JSON.
-// Sur mobile : feuille de partage (Enregistrer dans Fichiers, Drive, mail…). Sinon : téléchargement.
-export async function exporter() {
-  const contenu = JSON.stringify({ app: APP, exporteLe: new Date().toISOString(), ...etat }, null, 2);
-  const nom = `elec-learning-${new Date().toISOString().slice(0, 10)}.json`;
-  const fichier = new File([contenu], nom, { type: 'application/json' });
+// Contenu du fichier d'export (JSON lisible) ; le partage ou le téléchargement est dans partage.js.
+export function donneesExport(maintenant = new Date()) {
+  return JSON.stringify({ app: APP, exporteLe: maintenant.toISOString(), ...etat }, null, 2);
+}
 
-  const mobile = matchMedia('(pointer: coarse)').matches;
-  let partage = false;
-  if (mobile && navigator.canShare?.({ files: [fichier] })) {
-    try {
-      await navigator.share({ files: [fichier], title: 'Sauvegarde Elec learning' });
-      partage = true;
-    } catch (err) {
-      if (err.name === 'AbortError') return false; // l'utilisateur a annulé
-      // Autre erreur : on se rabat sur le téléchargement.
-    }
-  }
-  if (!partage) {
-    const url = URL.createObjectURL(fichier);
-    const lien = Object.assign(document.createElement('a'), { href: url, download: nom });
-    document.body.append(lien);
-    lien.click();
-    lien.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
-
-  modifier(e => { e.derniereSauvegarde = Date.now(); });
-  return true;
+// Export mené à bout : date de la dernière sauvegarde (rappel de l'accueil, Carnet).
+export function noterExport() {
+  return modifier(e => { e.derniereSauvegarde = Date.now(); });
 }
 
 // Remplace toutes les données par celles d'un fichier exporté. Lève une Error lisible si le fichier est invalide.

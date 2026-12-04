@@ -1,9 +1,11 @@
-// Insignes : décerner (et garder) ceux qui sont mérités, l'annoncer sobrement, et la vitrine du Carnet.
-// La logique (conditions, séries) est dans badges.js ; ici, le stockage et l'affichage.
+// Insignes à l'écran : l'annonce sobre d'un insigne obtenu, et la vitrine du Carnet.
+// Les conditions sont dans badges.js ; décerner et enregistrer, dans recompenses.js (service sans DOM), qui émet
+// 'insignes' : brancherAnnoncesInsignes() (appelé au démarrage, app.js) s'y abonne pour annoncer.
 
 import * as stockage from './storage.js';
-import { BADGES, badge, nouveauxBadges, serieEnCours, meilleureSerie, badgeConfirme } from './badges.js';
+import { BADGES, badge, serieEnCours, meilleureSerie, badgeConfirme } from './badges.js';
 import { INSIGNES_SENSIBLES, NOTE_INSIGNE } from './simulation.js';
+import { ecouter } from './evenements.js';
 import { esc } from './util.js';
 
 // Retour haptique bref, seulement après un geste de l'utilisateur (les navigateurs refusent sinon).
@@ -11,7 +13,6 @@ export const vibrer = ms => { try { if (navigator.userActivation?.hasBeenActive)
 
 // Annonce d'un insigne : l'icône se pose comme un tampon, puis le bandeau s'efface. Jamais bloquant.
 function annoncer(b) {
-  if (typeof document === 'undefined') return;
   const el = document.createElement('div');
   el.className = 'insigne-obtenu';
   el.setAttribute('role', 'status');
@@ -28,29 +29,9 @@ function annoncer(b) {
   setTimeout(() => el.remove(), 3400);
 }
 
-// Décerne les insignes mérités et pas encore enregistrés. Renvoie les ids décernés.
-export function verifierBadges({ annoncer: avecAnnonce = true } = {}) {
-  const nouveaux = nouveauxBadges(stockage.lire());
-  if (!nouveaux.length) return [];
-  const maintenant = Date.now();
-  stockage.modifier(e => { e.badges = { ...(e.badges ?? {}), ...Object.fromEntries(nouveaux.map(id => [id, maintenant])) }; });
-  if (avecAnnonce) nouveaux.forEach((id, i) => setTimeout(() => annoncer(badge(id)), i * 3500));
-  return nouveaux;
-}
-
-// Une fiche mémo ouverte sous une correction ratée.
-export function noterMemoOuvert() {
-  stockage.modifier(e => { e.jalons = { ...e.jalons, memosApresErreur: (e.jalons?.memosApresErreur ?? 0) + 1 }; });
-  verifierBadges();
-}
-
-// Une mesure d'isolement réussie sans endommager de matériel.
-export function noterIsolementPropre(id) {
-  stockage.modifier(e => {
-    const liste = e.jalons?.isolementPropre ?? [];
-    e.jalons = { ...e.jalons, isolementPropre: liste.includes(id) ? liste : [...liste, id] };
-  });
-  verifierBadges();
+// Insignes décernés (recompenses.js) : annoncés l'un après l'autre, espacés de 3,5 s.
+export function brancherAnnoncesInsignes() {
+  return ecouter('insignes', ({ ids }) => ids.forEach((id, i) => setTimeout(() => annoncer(badge(id)), i * 3500)));
 }
 
 // Petit indicateur de série pour l'accueil (rien tant qu'aucun jour n'est enregistré).

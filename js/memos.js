@@ -68,7 +68,7 @@ export function remplirMemo(zone) {
     zone.querySelector('.memo')?.addEventListener('toggle', ev => {
       if (!ev.target.open || zone.dataset.compte) return;
       zone.dataset.compte = '1';
-      import('./insignes.js').then(m => m.noterMemoOuvert());
+      import('./recompenses.js').then(m => m.noterMemoOuvert());
     });
   }).catch(() => {});
 }

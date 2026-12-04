@@ -3,6 +3,7 @@
 // navigateur ou un changement de téléphone. rappelDu() est pure : tests/unitaires.mjs la vérifie sans navigateur.
 
 import * as stockage from './storage.js';
+import { exporter } from './partage.js';
 import { esc } from './util.js';
 
 const JOUR = 86_400_000;
@@ -61,7 +62,7 @@ export function brancherBandeau(vue) {
   };
   vue.querySelector('#rappel-plus-tard').addEventListener('click', () => fermer(''));
   vue.querySelector('#rappel-exporter').addEventListener('click', async () => {
-    try { if (await stockage.exporter()) fermer('Sauvegarde exportée. Prochain rappel dans un mois.'); }
+    try { if (await exporter()) fermer('Sauvegarde exportée. Prochain rappel dans un mois.'); }
     catch { fermer('Export impossible : réessaie depuis le Carnet, section Sauvegarde.'); }
   });
 }

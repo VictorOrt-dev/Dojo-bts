@@ -1,6 +1,7 @@
 // Écran Carnet (profil) : plaque de l'opérateur, progression, matière d'affichage, sauvegarde, remise à zéro.
 
 import * as stockage from './storage.js';
+import { exporter } from './partage.js';
 import { carteNiveau, TAILLE_SESSION } from './entrainement.js';
 import { statsMode } from './xp.js';
 import { themeActuel, changerTheme, appliquerTheme } from './theme.js';
@@ -8,7 +9,8 @@ import { LEXIQUE } from './lexique.js';
 import { appliquerProfil } from './bienvenue.js';
 import { frontispice, titreSection, ligneEtat, deuxChiffres, typo } from './mise-en-page.js';
 import { enRevision } from './leitner.js';
-import { vitrine, verifierBadges } from './insignes.js';
+import { vitrine } from './insignes.js';
+import { decernerBadges } from './recompenses.js';
 import { mentionSimulation } from './simulation.js';
 import { badge } from './badges.js';
 import { esc, plurielS } from './util.js';
@@ -104,7 +106,7 @@ function blocRevision(etat) {
 
 export async function renderProfil({ vue, definirTitre }) {
   definirTitre('Carnet');
-  verifierBadges();   // insignes mérités par un état importé ou ancien
+  decernerBadges();   // insignes mérités par un état importé ou ancien
   const etat = stockage.lire();
   const persistant = await stockage.estPersistant();
   const sauvegarde = etatSauvegarde(etat.derniereSauvegarde);
@@ -243,7 +245,7 @@ export async function renderProfil({ vue, definirTitre }) {
 
   vue.querySelector('#btn-export').addEventListener('click', async () => {
     try {
-      if (await stockage.exporter()) renderProfil({ vue, definirTitre });
+      if (await exporter()) renderProfil({ vue, definirTitre });
     } catch (err) {
       afficher(`Export impossible : ${err.message}`, 'attention');
     }

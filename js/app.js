@@ -26,6 +26,15 @@ import { renderSchema } from './schema.js';
 import { chargerStatuts } from './statuts.js';
 import { brancherBoutonSon, jouer } from './sons.js';
 import { activerHorsConnexion } from './mise-a-jour.js';
+import { brancherAlertesStockage } from './alertes-stockage.js';
+import { brancherFelicitations } from './celebration.js';
+import { brancherAnnoncesInsignes } from './insignes.js';
+
+// Les services (storage.js, xp.js, recompenses.js) n'affichent rien : ils émettent des événements (evenements.js).
+// L'interface s'y abonne ici, avant le premier écran.
+brancherAlertesStockage();
+brancherFelicitations();
+brancherAnnoncesInsignes();
 
 let vue = document.getElementById('vue');
 let navigation = 0;            // numéro de la navigation en cours (voir router)
