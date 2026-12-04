@@ -15,8 +15,13 @@ function annoncer(b) {
   const el = document.createElement('div');
   el.className = 'insigne-obtenu';
   el.setAttribute('role', 'status');
-  el.innerHTML = `<span class="insigne-obtenu-icone">${b.icone}</span>
-    <span><span class="insigne-obtenu-surtitre">Insigne obtenu${badgeConfirme(stockage.lire(), b.id) ? '' : ' · provisoire'}</span><span class="insigne-obtenu-nom">${esc(b.nom)}</span>${INSIGNES_SENSIBLES.includes(b.id) ? `<span class="insigne-obtenu-note">${esc(NOTE_INSIGNE)}</span>` : ''}</span>`;
+  el.setAttribute('aria-atomic', 'true');
+  // Ordre de lecture : titre, nom, note, séparés par une ponctuation lue mais invisible (sinon les lecteurs d'écran
+  // enchaînent « provisoirePremière panne… » sans pause). L'icône est décorative.
+  const sep = '<span class="visuellement-cache">. </span>';
+  const note = INSIGNES_SENSIBLES.includes(b.id);
+  el.innerHTML = `<span class="insigne-obtenu-icone" aria-hidden="true">${b.icone}</span>
+    <span class="insigne-obtenu-texte"><span class="insigne-obtenu-surtitre">Insigne obtenu${badgeConfirme(stockage.lire(), b.id) ? '' : ' · provisoire'}</span>${sep}<span class="insigne-obtenu-nom">${esc(b.nom)}</span>${note ? `${sep}<span class="insigne-obtenu-note">${esc(NOTE_INSIGNE)}</span>` : '<span class="visuellement-cache">.</span>'}</span>`;
   document.body.append(el);
   vibrer([20, 40, 30]);
   setTimeout(() => el.classList.add('sortie'), 3000);

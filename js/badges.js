@@ -68,7 +68,7 @@ const svg = corps => `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor"
 
 export const BADGES = [
   {
-    id: 'habilite-banc', nom: 'Habilité au banc', critere: 'Réparer une première panne au banc sans alerte de sécurité.',
+    id: 'habilite-banc', nom: 'Première panne diagnostiquée', critere: 'Réparer une première panne au banc sans alerte de sécurité.',
     icone: svg('<rect x="13" y="6" width="22" height="34" rx="4"/><rect x="17" y="10" width="14" height="8" rx="1.5"/><circle cx="24" cy="27" r="5"/><path d="M24 27l3-3"/><path d="M18 40v4M30 40v4"/>'),
     progression: e => ({ valeur: elements(e, 'banc').some(([, s]) => s.reussites > 0) ? 1 : 0, cible: 1 })
   },

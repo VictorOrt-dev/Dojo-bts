@@ -24,8 +24,10 @@ export default async function ({ t, url: U, navigateur }) {
     'forme : une note (role="note"), ni alerte, ni fenêtre, ni bouton à fermer ; le lexique reste actif sur l\'écran');
   t.ok(!courte.includes(S.PRECISION_SIMULATION) && longue.includes(S.PRECISION_SIMULATION) && /habilitation électrique délivrée par l'employeur/.test(S.PRECISION_SIMULATION),
     'rapports et Carnet : précision « habilitation électrique délivrée par l\'employeur et procédures de l\'entreprise »');
-  t.ok(S.INSIGNES_SENSIBLES.every(id => BADGES.some(b => b.id === id)) && BADGES.some(b => b.id === 'habilite-banc' && b.nom === 'Habilité au banc'),
-    `insignes dont le nom évoque une habilitation : ${S.INSIGNES_SENSIBLES.join(', ')} (identifiants et noms inchangés)`);
+  // Modifiée le 04/12/2026 (accord explicite) : « Habilité au banc » renommé « Première panne diagnostiquée », même identifiant.
+  t.ok(S.INSIGNES_SENSIBLES.every(id => BADGES.some(b => b.id === id)) && BADGES.some(b => b.id === 'habilite-banc' && b.nom === 'Première panne diagnostiquée')
+    && !BADGES.some(b => /habilit/i.test(b.nom)),
+    `insignes concernés : ${S.INSIGNES_SENSIBLES.join(', ')} ; identifiant « habilite-banc » conservé, nom « Première panne diagnostiquée » (plus aucun nom d'insigne en « habilité »)`);
 
   // ---------------------------------------------------------------------------------------------------------------
   t.section('Y2. Visible sur chaque simulation et chaque rapport, absente ailleurs, discrète');
@@ -99,13 +101,34 @@ export default async function ({ t, url: U, navigateur }) {
   await p.goto(U + '#/profil'); await p.waitForSelector('.vitrine');
   const notes = await p.$$eval('.insigne-note-simulation', l => l.map(e => [e.closest('.insigne').dataset.badge, e.textContent]));
   t.ok(notes.length === 2 && S.INSIGNES_SENSIBLES.every(id => notes.some(([b, x]) => b === id && x === S.NOTE_INSIGNE)),
-    `vitrine : « ${S.NOTE_INSIGNE} » sous « Habilité au banc » et « Consignateur », et seulement eux`);
+    `vitrine : « ${S.NOTE_INSIGNE} » sous « Première panne diagnostiquée » et « Consignateur », et seulement eux`);
   t.ok(net(await p.textContent('.a-propos .mention-simulation')).startsWith(TEXTE) && net(await p.textContent('.a-propos .mention-simulation')).includes(S.PRECISION_SIMULATION),
     'Carnet › À propos : la mention et sa précision');
   t.ok(p.erreurs.length === 0, 'mention de simulation : aucune erreur dans la console' + (p.erreurs.length ? ' — ' + p.erreurs.join(' | ') : ''));
   await contexte.close();
 
-  // Annonce de l'insigne « Habilité au banc » : elle porte la précision
+  // ---------------------------------------------------------------------------------------------------------------
+  t.section('Y3. Insigne renommé : sauvegardes conservées ; annonce lue dans l\'ordre titre, nom, note');
+  // Une sauvegarde qui a l'insigne sous son identifiant historique : il reste obtenu, à la même date, sous le nouveau nom.
+  {
+    const { contexte: c1, page: q } = await nouvellePage(navigateur);
+    const date = Date.UTC(2026, 9, 15, 9);
+    await q.goto(U + '#/entrainement'); await q.waitForSelector('.prochaine');
+    await q.evaluate(d => {
+      const e = JSON.parse(localStorage.getItem('elec-learning:v1'));
+      e.stats = { ...e.stats, banc: { sessions: 1, meilleurScore: 1, derniereSession: d, elements: { 'fu1-fondu': { essais: 1, reussites: 1 } } } };
+      e.badges = { 'habilite-banc': d };
+      localStorage.setItem('elec-learning:v1', JSON.stringify(e));
+    }, date);
+    await q.reload(); await q.goto(U + '#/profil'); await q.waitForSelector('.vitrine');
+    const carte = net(await q.textContent('.insigne[data-badge="habilite-banc"]'));
+    const etat = await q.evaluate(() => JSON.parse(localStorage.getItem('elec-learning:v1')));
+    t.ok(carte.includes('Première panne diagnostiquée') && carte.includes('Obtenu le 15 oct. 2026') && carte.includes(S.NOTE_INSIGNE) && etat.badges['habilite-banc'] === date
+      && Object.keys(etat.badges).length === 1 && await q.locator('.insigne-obtenu').count() === 0,
+      'sauvegarde existante (insigne « habilite-banc » du 15 octobre) : relu sous le nouveau nom, même date, note conservée, aucune seconde attribution');
+    await c1.close();
+  }
+  // Annonce : titre, nom, note séparés pour les lecteurs d'écran (ponctuation lue, invisible), icône décorative.
   {
     const { contexte: c2, page: q } = await nouvellePage(navigateur);
     await q.goto(U + '#/entrainement'); await q.waitForSelector('.prochaine');
@@ -115,8 +138,29 @@ export default async function ({ t, url: U, navigateur }) {
       localStorage.setItem('elec-learning:v1', JSON.stringify(e));
     });
     await q.reload(); await q.waitForSelector('.insigne-obtenu');
-    const annonce = net(await q.textContent('.insigne-obtenu'));
-    t.ok(annonce.includes('Habilité au banc') && annonce.includes(S.NOTE_INSIGNE), `annonce : « ${annonce} »`);
+    const lu = net(await q.textContent('.insigne-obtenu'));
+    const attendu = `Insigne obtenu · provisoire. Première panne diagnostiquée. ${S.NOTE_INSIGNE}`;
+    t.ok(lu === attendu, `texte lu par un lecteur d'écran : « ${lu} »`);
+    const ordre = await q.$eval('.insigne-obtenu', el => ['.insigne-obtenu-surtitre', '.insigne-obtenu-nom', '.insigne-obtenu-note'].map(s => [...el.querySelectorAll('*')].indexOf(el.querySelector(s))));
+    const attributs = await q.$eval('.insigne-obtenu', el => ({ role: el.getAttribute('role'), atomique: el.getAttribute('aria-atomic'), icone: el.querySelector('.insigne-obtenu-icone').getAttribute('aria-hidden'),
+      separateurs: [...el.querySelectorAll('.visuellement-cache')].map(x => [x.textContent, getComputedStyle(x).position, x.getBoundingClientRect().width]) }));
+    t.ok(ordre[0] >= 0 && ordre[0] < ordre[1] && ordre[1] < ordre[2] && attributs.role === 'status' && attributs.atomique === 'true' && attributs.icone === 'true'
+      && attributs.separateurs.length === 2 && attributs.separateurs.every(([x, pos, l]) => x === '. ' && pos === 'absolute' && l <= 1),
+      'ordre de lecture titre → nom → note ; zone « status » lue en entier (aria-atomic) ; icône ignorée ; séparateurs invisibles à l\'écran');
+    const arbre = await q.locator('.insigne-obtenu').ariaSnapshot();
+    t.ok(/^- status: "Insigne obtenu · provisoire ?\. Première panne diagnostiquée ?\. Insigne d'entraînement : ne vaut pas habilitation électrique\."$/.test(arbre.trim()),
+      `arbre d'accessibilité (Playwright) : ${arbre.trim()} — titre, nom et note séparés par un point`);
+    await q.waitForSelector('.insigne-obtenu', { state: 'detached', timeout: 6000 });
+    // Insigne sans note : titre et nom, puis un point final.
+    await q.evaluate(() => {
+      const e = JSON.parse(localStorage.getItem('elec-learning:v1'));
+      e.objectif = { ...(e.objectif ?? { quotidien: 2 }), atteints: ['2026-11-01', '2026-11-02', '2026-11-03', '2026-11-04', '2026-11-05'] };
+      localStorage.setItem('elec-learning:v1', JSON.stringify(e));
+    });
+    await q.reload(); await q.waitForSelector('.insigne-obtenu');
+    t.ok(net(await q.textContent('.insigne-obtenu')) === 'Insigne obtenu. Objectif tenu.' && await q.locator('.insigne-obtenu .insigne-obtenu-note').count() === 0,
+      `insigne sans note : « ${net(await q.textContent('.insigne-obtenu'))} »`);
+    t.ok(q.erreurs.length === 0, 'annonces d\'insignes : aucune erreur dans la console' + (q.erreurs.length ? ' — ' + q.erreurs.join(' | ') : ''));
     await c2.close();
   }
 }
