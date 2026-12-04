@@ -5,11 +5,10 @@
 // III ; « Examen complet » reste au choix pour tous.
 // composerExamen(), compositionExamen() et bilanExamen() sont pures : tests/unitaires.mjs les vérifie sans navigateur.
 
-import { chargerQuestions } from './quiz.js';
+import { chargerQuestions } from './donnees.js';
 import { GENERATEURS } from './calcul.js';
 import { calculEnQcm } from './positionnement.js';
 import { gagnerXP, noterReponse, noterSession } from './xp.js';
-import { annoncerMontee } from './entrainement.js';
 import { DOMAINES, pucesDomaines } from './domaines.js';
 import { DIFFICULTES, difficulte, etiquetteNiveau } from './difficulte.js';
 import { deuxChiffres, frontispice, typo } from './mise-en-page.js';
@@ -257,7 +256,7 @@ function commencer({ vue, questions, duree, auNettoyage, quotas, reserve = null,
       noterReponse(r.mode, r.id, r.juste);
       if (r.juste) xp += difficulte(r.niveau).xp;
     });
-    if (xp) annoncerMontee(gagnerXP(xp));
+    if (xp) gagnerXP(xp);
     noterSession('examen', b.score);
     rapport(b, tempsPasse, xp);
   };

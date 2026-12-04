@@ -1,6 +1,8 @@
 {
   // Vérification de types sans réécriture (npm run types) : les modules de logique pure (règles, progression,
-  // solveur du banc, sauvegarde), annotés en JSDoc. L'interface reste en JS natif, contrôlée par le linter et les tests.
+  // solveur du banc, sauvegarde, service de données), annotés en JSDoc. L'interface reste en JS natif, contrôlée par le
+  // linter et les tests. tests/architecture.mjs vérifie que ces modules n'accèdent ni au DOM ni au stockage et
+  // n'importent que d'autres modules de cette liste.
   "compilerOptions": {
     "checkJs": true,
     "allowJs": true,
@@ -16,6 +18,6 @@
   },
   "files": [
     "js/seuils.js", "js/catalogue.js", "js/validation.js", "js/leitner.js", "js/circuit.js",
-    "js/sauvegarde.js", "js/badges.js", "js/hasard.js", "js/modules-donnees.js", "js/progression.js", "js/gamification.js", "js/banc-logement.js", "js/statuts.js", "js/instantane.js"
+    "js/sauvegarde.js", "js/badges.js", "js/hasard.js", "js/modules-donnees.js", "js/progression.js", "js/gamification.js", "js/banc-logement.js", "js/statuts.js", "js/instantane.js", "js/donnees.js", "js/banc-profils.js"
   ]
 }

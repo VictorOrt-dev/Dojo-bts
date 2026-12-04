@@ -2,12 +2,12 @@
 // par niveau de difficulté et par domaine technique. Le contenu vient de data/reconnaissance.json.
 
 import { gagnerXP, noterReponse, noterSession, BAREME, gainPondere } from './xp.js';
-import { TAILLE_SESSION, SEANCE_MIN_BONUS, enteteSession, afficherBilan, annoncerMontee, bilanModule } from './entrainement.js';
+import { TAILLE_SESSION, SEANCE_MIN_BONUS, enteteSession, afficherBilan, bilanModule } from './entrainement.js';
 import { DIFFICULTES, difficulte, etiquetteNiveau, renderChoixNiveau, lienSeance } from './difficulte.js';
 import { domaine, filtrerParDomaine, pucesDomaines } from './domaines.js';
 import { blocRisque, risqueComplet, ligneNorme, enSavoirPlus, resume, MOTS_POURQUOI } from './tuteur.js';
 import { conseilNiveau, niveauValide, progressionNiveau } from './parcours.js';
-import { definirCatalogue } from './catalogue.js';
+import { chargerQuestions } from './donnees.js';
 import { tirerPriorites } from './validation.js';
 import { moduleParId } from './progression.js';
 import { badgeStatut, noteCorrection } from './statuts.js';
@@ -25,22 +25,6 @@ const LEGENDES = {
   materiel: "Matériel · armoire électrique"
 };
 const TOUCHES = ['A', 'B', 'C', 'D'];
-
-let promesseQuestions = null;
-
-export function chargerQuestions() {
-  promesseQuestions ??= fetch('data/reconnaissance.json')
-    .then(rep => {
-      if (!rep.ok) throw new Error(`data/reconnaissance.json introuvable (HTTP ${rep.status})`);
-      return rep.json();
-    })
-    .then(questions => { definirCatalogue('reco', questions); return questions; })
-    .catch(err => {
-      promesseQuestions = null;
-      throw err;
-    });
-  return promesseQuestions;
-}
 
 export async function renderReco({ vue, definirTitre, params }) {
   definirTitre('Reconnaissance');
@@ -161,7 +145,7 @@ export async function renderReco({ vue, definirTitre, params }) {
       session.score++;
       gain = pondere.gain;
       session.xp += gain;
-      annoncerMontee(gagnerXP(gain));
+      gagnerXP(gain);
     }
     sauverSerie();
 
@@ -218,7 +202,7 @@ export async function renderReco({ vue, definirTitre, params }) {
     const total = session.questions.length;
     if (session.score === total && total >= SEANCE_MIN_BONUS) {
       session.xp += BAREME.sessionParfaite;
-      annoncerMontee(gagnerXP(BAREME.sessionParfaite));
+      gagnerXP(BAREME.sessionParfaite);
     }
     // Records par niveau : séances « tous domaines » seulement. Une séance complète entre dans le journal de validation.
     const parNiveau = !dom && !revision && !mod;

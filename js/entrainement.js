@@ -19,7 +19,7 @@ import { ordreModes, conseilBanc, PROFILS } from './parcours.js';
 import { aReviser } from './leitner.js';
 import { recommandation } from './guidage.js';
 import { verifierBadges, vibrer } from './insignes.js';
-import { chargerPannes } from './panne.js';
+import { chargerPannes } from './donnees.js';
 import { bandeauSauvegarde, brancherBandeau } from './rappel-sauvegarde.js';
 import { cartesReprise } from './reprise.js';
 import { BLOCS } from './blocs.js';
@@ -318,7 +318,3 @@ export function afficherToast(texte) {
   document.body.append(toast);
   setTimeout(() => toast.remove(), 3200);
 }
-
-// Les rangs ne s'achètent plus avec de l'XP (gamification.js) : ils se gagnent en maîtrisant des modules, et leur
-// passage est célébré par bilanModule. Conservée pour les écrans qui l'appellent après un gain d'XP.
-export function annoncerMontee(_resultat) {}

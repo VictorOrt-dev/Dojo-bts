@@ -4,7 +4,6 @@
 // Le contenu vient de data/pannes.json.
 
 import { gagnerXP, noterReponse, noterSession, statsMode, BAREME } from './xp.js';
-import { annoncerMontee } from './entrainement.js';
 import { DIFFICULTES, difficulte, etiquetteNiveau } from './difficulte.js';
 import { bornier } from './atelier.js';
 import { frontispice, typo, deuxChiffres } from './mise-en-page.js';
@@ -14,7 +13,7 @@ import { domaine, filtrerParDomaine, pucesDomaines, barreDomaines } from './doma
 import { blocRisque, risqueComplet, ligneNorme, enSavoirPlus, resume, MOTS_POURQUOI } from './tuteur.js';
 import { zoneMemo, remplirMemo } from './memos.js';
 import { conseilCas, progressionNiveau } from './parcours.js';
-import { definirCatalogue } from './catalogue.js';
+import { chargerPannes } from './donnees.js';
 import { badgeStatut, noteCorrection } from './statuts.js';
 import { mentionSimulation } from './simulation.js';
 import * as stockage from './storage.js';
@@ -26,22 +25,6 @@ const VERDICTS = {
   mauvais: { tampon: 'Pas encore.', classe: 'est-faux', bloc: 'diagnostic', titre: 'Pourquoi ce n\'est pas ça', suite: false, borne: 'faux' },
   danger: { tampon: 'Danger.', classe: 'est-danger', bloc: 'alerte-securite', titre: 'Pourquoi c\'est dangereux', suite: false, borne: 'faux' }
 };
-
-let promessePannes = null;
-
-export function chargerPannes() {
-  promessePannes ??= fetch('data/pannes.json')
-    .then(rep => {
-      if (!rep.ok) throw new Error(`data/pannes.json introuvable (HTTP ${rep.status})`);
-      return rep.json();
-    })
-    .then(cas => { definirCatalogue('panne', cas); return cas; })
-    .catch(err => {
-      promessePannes = null;
-      throw err;
-    });
-  return promessePannes;
-}
 
 export async function renderPanne({ vue, definirTitre, params }) {
   definirTitre('Cas de panne');
@@ -204,7 +187,7 @@ function jouer(vue, c, tousLesCas) {
     const parfait = partie.reussies === partie.numero && partie.alertes === 0 && !partie.consequences.length;
     const minutesPerdues = partie.consequences.reduce((t, k) => t + (k.minutes ?? 0), 0);
     const xp = partie.reussies * diff.xp + (parfait ? BAREME.sessionParfaite : 0);
-    if (xp) annoncerMontee(gagnerXP(xp));
+    if (xp) gagnerXP(xp);
     const dejaValide = progressionNiveau(stockage.lire(), 'panne', c.niveau, tousLesCas).valide;
     noterReponse('panne', c.id, parfait);
     noterSession('panne', partie.reussies, c.niveau);

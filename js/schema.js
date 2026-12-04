@@ -4,7 +4,7 @@
 // genererSeance est pure (tests/progression.mjs, U23) ; le reste dessine.
 
 import { APPAREILS } from './schema-donnees.js';
-import { chargerQuestions } from './quiz.js';
+import { chargerQuestions } from './donnees.js';
 import { gagnerXP, noterSession } from './xp.js';
 import { afficherBilan, enteteSession } from './entrainement.js';
 import { frontispice, typo } from './mise-en-page.js';

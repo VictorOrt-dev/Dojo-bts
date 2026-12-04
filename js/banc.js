@@ -5,7 +5,7 @@
 
 import { tension, resistance } from './circuit.js';
 import { gagnerXP, noterReponse, noterSession } from './xp.js';
-import { annoncerMontee } from './entrainement.js';
+import { chargerBanc } from './donnees.js';
 import { typo as typoBase } from './mise-en-page.js';
 import { parmi } from './hasard.js';
 import { pannesCandidates, progressionNiveau } from './parcours.js';
@@ -30,17 +30,6 @@ const FONCTIONS = [
 ];
 const nb = (x, d = 1) => x.toLocaleString('fr-FR', { maximumFractionDigits: d });
 const horloge = m => `${String(Math.floor(m / 60)).padStart(2, '0')} h ${String(m % 60).padStart(2, '0')}`;
-
-const promesses = new Map();
-export function chargerBanc(id = 'depart-moteur') {
-  const c = CIRCUITS.find(x => x.id === id) ?? CIRCUITS[0];
-  if (!promesses.has(c.id)) {
-    promesses.set(c.id, fetch(c.fichier)
-      .then(r => { if (!r.ok) throw new Error(`${c.fichier} introuvable (HTTP ${r.status})`); return r.json(); })
-      .catch(err => { promesses.delete(c.id); throw err; }));
-  }
-  return promesses.get(c.id);
-}
 
 // Le schéma de l'armoire en grand, par-dessus le banc (guide : consultable sans replier l'appareil).
 function ouvrirSchema(banc) {
@@ -665,7 +654,7 @@ function demarrer(vue, banc, panne, { tuto = false, libre = false, retour = null
     let xp = 0;
     if (etat.resolu) {
       xp = Math.max(10, 50 - 10 * inutiles.length - 15 * etat.dangers.length - 5 * etat.indices) + (parfait ? 20 : 0);
-      annoncerMontee(gagnerXP(xp));
+      gagnerXP(xp);
     }
     // Réussite = panne réparée sans alerte de sécurité, indices compris : c'est elle qui valide l'étape du parcours
     // et fait passer au niveau de panne suivant. Le « sans faute » (sans indice, dans les temps) reste le bonus XP.

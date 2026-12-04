@@ -8,7 +8,7 @@
 // La fonction lecture() est pure : tests/unitaires.mjs la vérifie sans navigateur.
 
 import { gagnerXP, noterReponse, noterSession, statsMode } from './xp.js';
-import { annoncerMontee } from './entrainement.js';
+import { chargerScenarios } from './donnees.js';
 import { badgeStatut, noteCorrection } from './statuts.js';
 import { mentionSimulation } from './simulation.js';
 import { frontispice, typo } from './mise-en-page.js';
@@ -92,15 +92,6 @@ export function formater(v) {
   if (v === null || v === undefined) return '—';
   const texte = v >= 100 ? Math.round(v).toLocaleString('fr-FR') : v >= 10 ? v.toLocaleString('fr-FR', { maximumFractionDigits: 1 }) : v.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   return `${texte} MΩ`;
-}
-
-let promesse = null;
-export function chargerScenarios() {
-  promesse ??= fetch('data/isolement.json').then(r => {
-    if (!r.ok) throw new Error(`data/isolement.json introuvable (HTTP ${r.status})`);
-    return r.json();
-  }).catch(err => { promesse = null; throw err; });
-  return promesse;
 }
 
 let essaiCourant = null;
@@ -226,7 +217,7 @@ function jouer(vue, s, scenarios) {
     const juste = v.bon && !manquantes.length && !ipManquant;
     const parfait = juste && !etat.dangers.length && !etat.degats.length && !etat.methode.length;
     const xp = juste ? Math.max(10, 30 - 15 * etat.dangers.length - 10 * etat.degats.length - 5 * etat.methode.length) + (parfait ? 20 : 0) : 0;
-    if (xp) annoncerMontee(gagnerXP(xp));
+    if (xp) gagnerXP(xp);
     noterReponse('isolement', s.id, juste && !etat.dangers.length);
     if (juste && !etat.degats.length) noterIsolementPropre(s.id);
     noterSession('isolement', juste ? 1 : 0);

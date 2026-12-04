@@ -6,11 +6,8 @@
 // La logique pure est dans leitner.js (vérifiée par tests/unitaires.mjs) ; ce fichier affiche l'écran « À réviser ».
 
 import * as stockage from './storage.js';
-import { chargerQuestions } from './quiz.js';
-import { chargerPannes } from './panne.js';
+import { chargerQuestions, chargerPannes, chargerScenarios, chargerBanc } from './donnees.js';
 import { GENERATEURS } from './calcul.js';
-import { chargerScenarios } from './isolement.js';
-import { chargerBanc } from './banc.js';
 import { CIRCUITS } from './banc-profils.js';
 import { frontispice, titreSection } from './mise-en-page.js';
 import { etiquetteNiveau } from './difficulte.js';

@@ -4,7 +4,7 @@
 // d'une erreur, la référence normative et les erreurs types qu'il sait reconnaître.
 
 import { gagnerXP, noterReponse, noterSession, BAREME, gainPondere } from './xp.js';
-import { TAILLE_SESSION, SEANCE_MIN_BONUS, enteteSession, afficherBilan, annoncerMontee, bilanModule } from './entrainement.js';
+import { TAILLE_SESSION, SEANCE_MIN_BONUS, enteteSession, afficherBilan, bilanModule } from './entrainement.js';
 import { DIFFICULTES, difficulte, etiquetteNiveau, renderChoixNiveau, lienSeance } from './difficulte.js';
 import { domaine, filtrerParDomaine, pucesDomaines } from './domaines.js';
 import { blocRisque, risqueComplet, ligneNorme, enSavoirPlus, resume, MOTS_POURQUOI } from './tuteur.js';
@@ -1593,7 +1593,7 @@ export function renderCalcul({ vue, definirTitre, auNettoyage, params }) {
       gain = pondere.gain;
       session.score++;
       session.xp += gain;
-      annoncerMontee(gagnerXP(gain));
+      gagnerXP(gain);
     }
     sauverSerie();
 
@@ -1648,7 +1648,7 @@ export function renderCalcul({ vue, definirTitre, auNettoyage, params }) {
     reprise.effacer('calcul');   // série terminée : plus rien à reprendre
     if (session.score === TAILLE_SESSION && TAILLE_SESSION >= SEANCE_MIN_BONUS) {
       session.xp += BAREME.sessionParfaite;
-      annoncerMontee(gagnerXP(BAREME.sessionParfaite));
+      gagnerXP(BAREME.sessionParfaite);
     }
     // Records par niveau : séances « tous domaines » seulement. Une séance complète entre dans le journal de validation.
     const total = session.exercices.length;

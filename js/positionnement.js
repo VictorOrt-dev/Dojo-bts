@@ -5,8 +5,7 @@
 // « Ta prochaine séance » saute les étapes correspondantes.
 
 import * as stockage from './storage.js';
-import { chargerQuestions } from './quiz.js';
-import { chargerPannes } from './panne.js';
+import { chargerQuestions, chargerPannes } from './donnees.js';
 import { GENERATEURS } from './calcul.js';
 import { enteteSession } from './entrainement.js';
 import { etiquetteNiveau } from './difficulte.js';

@@ -7,7 +7,7 @@ import { carte, etatModule, moduleParId, lienSeance, texteManque, parcoursSuivis
 import { assurerMigration } from './contenu.js';
 import { frontispice } from './mise-en-page.js';
 import { esc } from './util.js';
-import { chargerPannes } from './panne.js';
+import { chargerPannes } from './donnees.js';
 import { badgeStatut, compterStatuts } from './statuts.js';
 import { MODES_MODULE } from './progression.js';
 
