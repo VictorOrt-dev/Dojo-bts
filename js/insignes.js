@@ -3,6 +3,7 @@
 
 import * as stockage from './storage.js';
 import { BADGES, badge, nouveauxBadges, serieEnCours, meilleureSerie, badgeConfirme } from './badges.js';
+import { INSIGNES_SENSIBLES, NOTE_INSIGNE } from './simulation.js';
 import { esc } from './util.js';
 
 // Retour haptique bref, seulement après un geste de l'utilisateur (les navigateurs refusent sinon).
@@ -15,7 +16,7 @@ function annoncer(b) {
   el.className = 'insigne-obtenu';
   el.setAttribute('role', 'status');
   el.innerHTML = `<span class="insigne-obtenu-icone">${b.icone}</span>
-    <span><span class="insigne-obtenu-surtitre">Insigne obtenu${badgeConfirme(stockage.lire(), b.id) ? '' : ' · provisoire'}</span><span class="insigne-obtenu-nom">${esc(b.nom)}</span></span>`;
+    <span><span class="insigne-obtenu-surtitre">Insigne obtenu${badgeConfirme(stockage.lire(), b.id) ? '' : ' · provisoire'}</span><span class="insigne-obtenu-nom">${esc(b.nom)}</span>${INSIGNES_SENSIBLES.includes(b.id) ? `<span class="insigne-obtenu-note">${esc(NOTE_INSIGNE)}</span>` : ''}</span>`;
   document.body.append(el);
   vibrer([20, 40, 30]);
   setTimeout(() => el.classList.add('sortie'), 3000);
@@ -72,6 +73,7 @@ export function vitrine(etat) {
           <span class="insigne-icone">${b.icone}</span>
           <span class="insigne-nom">${esc(b.nom)}</span>
           <span class="insigne-critere">${esc(b.critere)}</span>
+          ${INSIGNES_SENSIBLES.includes(b.id) ? `<span class="insigne-note-simulation">${esc(NOTE_INSIGNE)}</span>` : ''}
           <span class="insigne-etat">${date ? `Obtenu le ${esc(DATE.format(date))}${fiable ? ' · confirmé' : ' · provisoire'}` : `Verrouillé · ${Math.min(p.valeur, p.cible)}/${p.cible}`}</span>
         </li>`;
       }).join('')}

@@ -1729,3 +1729,12 @@ nav.modes[aria-label="Modes d'entraînement"] .mode-titre { font-size: 18px; }
 .vitrine .insigne.provisoire .insigne-icone, .vitrine .insigne.provisoire svg { opacity: .8; }
 .vitrine .insigne.provisoire .insigne-etat { color: var(--attention); }
 .tuile-serie .serie-marques { display: flex; margin-top: 4px; }
+
+/* Mention « Simulation pédagogique — ne vaut pas autorisation d'intervenir » (lot 1 · étape 1.2) : une ligne discrète,
+   jamais une fenêtre ; lisible (≥ 12 px, contraste du texte secondaire), filet à gauche couleur attention. */
+.mention-simulation { display: flex; align-items: flex-start; gap: 6px; margin: 8px 0 0; padding: 4px 0 4px 8px; border-left: 2px solid var(--attention); font: 500 12.5px/1.35 var(--texte); color: var(--texte-2); }
+.mention-simulation svg { flex: none; width: 15px; height: 15px; margin-top: 1px; fill: none; stroke: var(--attention); stroke-width: 2; stroke-linecap: round; }
+.mention-simulation strong { font-weight: 700; color: var(--texte-1); }
+.mention-simulation.detail { margin: 12px 0; padding: 8px 10px; border-radius: 0 var(--rayon) var(--rayon) 0; background: color-mix(in srgb, var(--attention) 7%, var(--surface)); font-size: 13.5px; }
+.mention-precision { display: block; margin-top: 2px; font-weight: 400; }
+.insigne-note-simulation, .insigne-obtenu-note { display: block; margin-top: 4px; font: 500 12px/1.35 var(--texte); color: var(--texte-2); }

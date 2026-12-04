@@ -82,7 +82,7 @@ export function termePour(fragment) {
 
 // Là où un mot ne doit pas devenir touchable : commandes (un bouton dans un bouton est interdit), listes, afficheurs,
 // schémas, et les épreuves sans aide (examen blanc, positionnement : [data-sans-lexique]).
-const EXCLUS = 'button, a, select, option, summary, label, input, textarea, svg, code, pre, dialog, .terme, .nixie, .tabbar, .topbar, .puce-domaine, .bilan-score, [data-sans-lexique], .frontispice, .titre-chapitre';
+const EXCLUS = 'button, a, select, option, summary, label, input, textarea, svg, code, pre, dialog, .terme, .nixie, .tabbar, .topbar, .puce-domaine, .bilan-score, [data-sans-lexique], .frontispice, .titre-chapitre, .mention-simulation';
 
 // Texte invisible pour l'instant : dans un volet replié ou une zone masquée. On attend qu'il s'ouvre.
 const cache = el => !!el.closest('[hidden]') || [...ancetres(el)].some(a => a.tagName === 'DETAILS' && !a.open && !el.closest('summary'));

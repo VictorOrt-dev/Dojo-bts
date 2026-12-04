@@ -16,6 +16,7 @@ import { zoneMemo, remplirMemo } from './memos.js';
 import { conseilCas, progressionNiveau } from './parcours.js';
 import { definirCatalogue } from './catalogue.js';
 import { badgeStatut, noteCorrection } from './statuts.js';
+import { mentionSimulation } from './simulation.js';
 import * as stockage from './storage.js';
 
 // suite : le choix permet-il de passer à l'étape suivante ?
@@ -123,6 +124,7 @@ function jouer(vue, c, tousLesCas) {
         <p class="reco-domaines">${pucesDomaines(c.domaines)}</p>
         <h2 class="titre-chapitre">${esc(typo(c.titre))}</h2>
         ${badgeStatut(`panne:${c.id}`)}
+        ${mentionSimulation()}
       </header>
       ${partie.etape === 0 ? bon : `<details class="approfondir"><summary>Relire le bon d'intervention</summary>${bon}</details>`}
       <div class="session-entete">
@@ -221,6 +223,7 @@ function jouer(vue, c, tousLesCas) {
         ${progression.valide && !dejaValide ? `<p class="tampon-valide" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Cas de niveau ${difficulte(c.niveau).romain} validés</p>` : ''}
         ${progression.valide ? '' : `<p class="bilan-progression">Pour valider les cas de niveau ${difficulte(c.niveau).romain} : ${esc(progression.texte)}</p>`}
       </section>
+      ${mentionSimulation({ detail: true })}
       <section class="rapport-panne">
         ${partie.consequences.length ? `<div class="consequence bilan-degats"><p class="lecon-titre">Ce que tes choix ont coûté${minutesPerdues ? ` · ${horaire(minutesPerdues)} d'arrêt en plus` : ''}</p><ul>${partie.consequences.map(k => `<li>${esc(typo(k.texte))}</li>`).join('')}</ul></div>` : ''}
         <div class="essentiel">

@@ -17,6 +17,7 @@ import { blocRisque, risqueComplet, ligneNorme, enSavoirPlus, resume, MOTS_POURQ
 import * as stockage from './storage.js';
 import * as T from './tutoriel-banc.js';
 import { badgeStatut, noteCorrection } from './statuts.js';
+import { mentionSimulation } from './simulation.js';
 
 // Repères de borne (« X1 : 1 », « KM1 : 13 ») : jamais coupés en fin de ligne.
 const typo = t => typoBase(t).replace(/\b([A-Z][A-Z0-9]*)\u202F: (?=[0-9A-Z])/g, '$1\u202F:\u00A0');
@@ -359,6 +360,7 @@ function demarrer(vue, banc, panne, { tuto = false, libre = false, retour = null
       <header class="frontispice frontispice-banc">
         <p class="surtitre">${etat.tuto ? 'Guide du banc · première intervention' : etat.libre ? 'Banc libre · circuit sain, rien ne compte' : `Banc de mesure · panne cachée ${etiquetteNiveau(panne.niveau, { long: true })}`}</p>
         <h2 class="titre-chapitre">${banc.titreHtml}</h2>
+        ${mentionSimulation()}
       </header>
       ${etat.tuto ? '' : `<nav class="segments choix-circuit" aria-label="Circuit du banc">
         ${CIRCUITS.map(c => `<a href="#/entrainement/banc?circuit=${c.id}${etat.libre ? '&libre=1' : ''}"${c.id === banc.id ? ' aria-current="true"' : ''}>${esc(c.court)}</a>`).join('')}
@@ -680,6 +682,7 @@ function demarrer(vue, banc, panne, { tuto = false, libre = false, retour = null
         <p class="bilan-message">${message}</p>
         <p class="bilan-xp">${etat.resolu ? `+${xp} XP · ` : ''}référence d'un technicien confirmé : ${horloge(panne.reference)}</p>
       </section>
+      ${mentionSimulation({ detail: true })}
       ${noteCorrection(`banc:${panne.id}`)}
       <ul class="stats">
         <li><span>Alertes sécurité</span><span class="mono">${etat.dangers.length}</span></li>

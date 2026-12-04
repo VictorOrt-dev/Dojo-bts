@@ -27,6 +27,7 @@ const SUITES = {
   'ergonomie': { fichier: './ergonomie.mjs', navigateur: true, titre: 'Ergonomie de terrain : banc sous le pouce, lisibilité, thème (navigateur iPhone 13)' },
   'statuts': { fichier: './statuts.mjs', navigateur: true, titre: 'Statuts des contenus : registre, audit, affichage (Node + navigateur iPhone 13)' },
   'fiabilite': { fichier: './fiabilite.mjs', navigateur: true, titre: 'Fiabilité des récompenses et couvertures rétablies (Node + navigateur iPhone 13)' },
+  'simulation': { fichier: './simulation.mjs', navigateur: true, titre: 'Mention « Simulation pédagogique — ne vaut pas autorisation d\'intervenir » (Node + navigateur iPhone 13)' },
   'service-worker': { fichier: './service-worker.mjs', navigateur: true, titre: 'Service worker en production : réseau lent, hors ligne, mise à jour' }
 };
 

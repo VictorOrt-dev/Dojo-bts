@@ -10,6 +10,7 @@
 import { gagnerXP, noterReponse, noterSession, statsMode } from './xp.js';
 import { annoncerMontee } from './entrainement.js';
 import { badgeStatut, noteCorrection } from './statuts.js';
+import { mentionSimulation } from './simulation.js';
 import { frontispice, typo } from './mise-en-page.js';
 import { DIFFICULTES, etiquetteNiveau } from './difficulte.js';
 import { pucesDomaines } from './domaines.js';
@@ -143,6 +144,7 @@ function jouer(vue, s, scenarios) {
         <p class="surtitre">Mesure d'isolement ${etiquetteNiveau(s.niveau, { long: true })}</p>
         <h2 class="titre-chapitre">${esc(typo(s.titre))}</h2>
         ${badgeStatut(`isolement:${s.id}`)}
+        ${mentionSimulation()}
       </header>
       <p class="reco-domaines">${pucesDomaines(s.domaines)}</p>
       <div class="bon-intervention"><p class="lecon-titre">Bon d'intervention</p><p>${esc(typo(s.contexte))}</p></div>
@@ -236,6 +238,7 @@ function jouer(vue, s, scenarios) {
         <p class="bilan-message">${message}</p>
         <p class="bilan-xp">${xp ? `+${xp} XP` : 'Pas d\'XP cette fois'}</p>
       </section>
+      ${mentionSimulation({ detail: true })}
       ${noteCorrection(`isolement:${s.id}`)}
       <ul class="stats">
         <li><span>Alertes sécurité</span><span class="mono">${etat.dangers.length}</span></li>
