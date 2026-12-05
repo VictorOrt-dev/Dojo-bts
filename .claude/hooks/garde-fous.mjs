@@ -2,16 +2,16 @@
 // appliquées quel que soit le mode de permission :
 //   1. js/circuit.js est figé : aucune modification (outils d'édition, commandes shell, commit, fusion qui l'inclurait).
 //      Le remettre en état (git restore / git checkout depuis HEAD ou main) reste permis.
-//   2. Rien sur main sans l'accord du porteur : tout « git push » vers main est refusé ; la fusion d'une pull request
-//      (gh pr merge) demande une confirmation explicite à l'utilisateur.
+//   2. Rien sur main sans l'accord du porteur : tout « git push » vers main est refusé (y compris après un git switch main
+//      dans la même commande) ; la fusion d'une pull request (gh pr merge) demande une confirmation explicite.
 //   3. Aucun test supprimé : ni fichier de tests/ effacé, déplacé hors de tests/ ou vidé, ni vérification t.ok(…)
 //      retirée d'une suite, ni suite retirée de tests/lancer.mjs, ni commit qui le ferait.
-// En plus, modifier les garde-fous eux-mêmes (.claude/settings*.json, .claude/hooks/) ou le compteur de vérifications
-// (creerTesteur de tests/outils.mjs) demande une confirmation.
+// En plus, modifier les garde-fous eux-mêmes (.claude/settings*.json, .claude/hooks/garde-fous.mjs) ou le compteur de
+// vérifications (creerTesteur de tests/outils.mjs) demande une confirmation.
 //
 // PreToolUse (avant Bash, Edit, Write, MultiEdit, NotebookEdit) : refus = code 2 et raison sur la sortie d'erreur
 // (transmise à Claude) ; confirmation = sortie JSON « permissionDecision: ask ». La lecture des commandes shell est
-// approchée (enveloppes, cd, variables usuelles, bash -c, heredocs) : d'où le filet PostToolUse.
+// approchée (enveloppes, cd, git switch, variables usuelles, bash -c, heredocs) : d'où le filet PostToolUse.
 // PostToolUse (après Bash) : filet. Si js/circuit.js ou un test a changé malgré tout (glob, outil tiers, script), code 2 :
 // Claude est prévenu aussitôt, avec la commande de remise en état.
 // Une erreur du garde-fou lui-même ne bloque rien (code 1, signalée). Vérifié par tests/garde-fous.mjs.
@@ -60,7 +60,7 @@ function globVersRegex(motif) {
     else if (c === '[') { const f = motif.indexOf(']', i + 1); if (f < 0) re += '\\['; else { re += `[${motif.slice(i + 1, f).replace(/^!/, '^')}]`; i = f; } }
     else re += c.replace(/[.+^${}()|\\]/g, '\\$&');
   }
-  return new RegExp(`^${re}$`);
+  try { return new RegExp(`^${re}$`); } catch { return new RegExp(`^${motif.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`); }
 }
 const estAncetre = (a, b) => b.startsWith(a.endsWith('/') ? a : `${a}/`);
 const ancetres = (c, racine) => { const l = []; for (let d = c; d.length >= racine.length && d !== path.dirname(d); d = path.dirname(d)) l.push(d); return l; };
@@ -187,7 +187,7 @@ function git(liste) {
 const positionnels = args => args.filter(a => !a.startsWith('-'));
 const valeurOption = (args, courte, longue) => {
   for (let i = 0; i < args.length; i++) {
-    if (args[i] === courte || args[i] === longue) return args[i + 1];
+    if (args[i] === courte || (longue && args[i] === longue)) return args[i + 1];
     if (longue && args[i].startsWith(`${longue}=`)) return args[i].slice(longue.length + 1);
   }
   return null;
@@ -272,7 +272,7 @@ function apresEdition(avant, edits) {
   return texte;
 }
 
-const RAISON_REGLAGES = 'modifier les garde-fous ou les réglages de Claude Code (.claude/settings*.json, .claude/hooks/) : à confirmer seulement si le porteur l\'a demandé.';
+const RAISON_REGLAGES = 'modifier les garde-fous ou les réglages de Claude Code (.claude/settings*.json, .claude/hooks/garde-fous.mjs) : à confirmer seulement si le porteur l\'a demandé.';
 const RAISON_TESTEUR = 'modifier creerTesteur() de tests/outils.mjs change le décompte de toutes les vérifications : à confirmer seulement si le porteur l\'a demandé.';
 
 function deciderEdition(entree, env) {
@@ -306,6 +306,25 @@ function remiseEnEtat(g) {
   const tiret = args.indexOf('--');
   const avant = positionnels(tiret >= 0 ? args.slice(0, tiret) : args.slice(0, -1));
   return avant.length === 0 || (avant.length === 1 && SOURCES_SURES.has(avant[0]));
+}
+
+/**
+ * Branche extraite par un git checkout / switch (pour juger un push placé plus loin dans la même commande) : son nom,
+ * « ? » si on ne peut pas la connaître (git switch -, --detach), undefined si ce n'est pas un changement de branche
+ * (checkout de fichiers, autre sous-commande).
+ */
+function brancheApres(g, ctx) {
+  if (!g || !['checkout', 'switch'].includes(g.sous) || g.args.includes('--')) return undefined;
+  const a = g.args;
+  const nouvelle = valeurOption(a, '-b', null) ?? valeurOption(a, '-B', null) ?? valeurOption(a, '-c', '--create')
+    ?? valeurOption(a, '-C', '--force-create') ?? valeurOption(a, '--orphan', null);
+  if (nouvelle) return nouvelle;
+  const pos = positionnels(a);
+  if (a.includes('-') || a.includes('--detach') || a.includes('-d') || /^@\{-\d+\}$/.test(pos[0] ?? '')) return '?';
+  if (pos.length !== 1) return undefined;
+  if ((a.includes('--track') || a.includes('-t')) && pos[0].includes('/')) return pos[0].slice(pos[0].indexOf('/') + 1);
+  if (ctx.env.lire(absolu(pos[0], ctx)) !== null) return undefined; // un fichier, pas une branche
+  return pos[0];
 }
 
 /** Règle 1 (shell) : une commande qui écrirait dans js/circuit.js. */
@@ -376,11 +395,17 @@ function testsShell(seg, liste, ctx, tousMots) {
   return null;
 }
 
-/** Règle 2 : git push vers main. Renvoie un refus, une demande de confirmation (destination calculée) ou null. */
+/**
+ * Règle 2 : git push vers main. Renvoie un refus, une demande de confirmation (destination calculée, branche inconnue
+ * après un changement de branche) ou null. La branche courante est celle du disque, ou celle qu'un git checkout /
+ * switch placé plus tôt dans la même commande aura extraite (ctx.branche).
+ */
 function pushVersMain(liste, ctx) {
   const g = git(liste);
   if (g?.sous !== 'push') return null;
   const deny = { decision: 'deny', raison: `Push vers main refusé. ${RAPPEL_ACCORD} Pousse la branche de travail, puis, après son accord, ouvre une pull request (gh pr create) et fusionne-la (gh pr merge : il confirmera).` };
+  const inconnue = { decision: 'ask', raison: 'git push après un changement de branche dont le nom n\'est pas connu d\'avance (git switch -, --detach) : à confirmer seulement si la branche poussée n\'est pas main.' };
+  const calculee = { decision: 'ask', raison: 'git push vers une destination calculée ($…) : à confirmer seulement si elle ne désigne pas main.' };
   if (g.args.some(a => a === '--all' || a === '--mirror' || a === '--branches')) return deny;
   const AVEC_VALEUR = new Set(['-o', '--push-option', '--repo', '--receive-pack', '--exec']);
   const pos = [];
@@ -389,18 +414,19 @@ function pushVersMain(liste, ctx) {
     if (AVEC_VALEUR.has(a)) { i++; continue; }
     if (!a.startsWith('-')) pos.push(a);
   }
-  const branche = () => ctx.env.branche(g.dossier ? absolu(g.dossier, ctx) : ctx.cwd);
+  const branche = () => (g.dossier ? ctx.env.branche(absolu(g.dossier, ctx)) : ctx.branche ?? ctx.env.branche(ctx.cwd));
+  const courante = () => { const b = branche(); return b === 'main' ? deny : b === '?' ? inconnue : null; };
   const refspecs = pos.slice(1);
-  if (!refspecs.length) return g.args.includes('--tags') ? null : branche() === 'main' ? deny : null;
-  let calcule = false;
+  if (!refspecs.length) return g.args.includes('--tags') ? null : courante();
+  let confirmer = null;
   for (const r of refspecs) {
-    if (/[$`]/.test(r)) { calcule = true; continue; }
+    if (/[$`]/.test(r)) { confirmer ??= calculee; continue; }
     let dest = (r.includes(':') ? r.slice(r.lastIndexOf(':') + 1) : r).replace(/^\+/, '');
     if (dest === '@') dest = 'HEAD';
     if (dest.includes('*') || /^(refs\/)?(heads\/)?main$/.test(dest)) return deny;
-    if (dest === 'HEAD' && branche() === 'main') return deny;
+    if (dest === 'HEAD') { const c = courante(); if (c === deny) return deny; if (c) confirmer ??= c; }
   }
-  return calcule ? { decision: 'ask', raison: 'git push vers une destination calculée ($…) : à confirmer seulement si elle ne désigne pas main.' } : null;
+  return confirmer;
 }
 
 /** Règle 2 (confirmation) : fusion d'une pull request, donc écriture sur main par GitHub. */
@@ -442,7 +468,7 @@ function commitProtege(liste, ctx) {
   for (const { statut, fichier, ancien } of env.changements(tout)) {
     const avantRel = ancien ?? fichier;
     if (!/^tests\//.test(avantRel)) continue;
-    if (statut === 'D') return `Commit refusé : ${fichier} supprimé. ${RAPPEL_ACCORD}`;
+    if (statut === 'D') return `Commit refusé : ${fichier} supprimé (s'il a été renommé par mv dans tests/, fais d'abord git add -A tests/). ${RAPPEL_ACCORD}`;
     if (!/^tests\//.test(fichier)) return `Commit refusé : ${avantRel} déplacé hors de tests/ (${fichier}). ${RAPPEL_ACCORD}`;
     const affaibli = testAffaibli(avantRel, env.versionCommit(avantRel), env.versionACommiter(fichier, tout));
     if (affaibli) return `Commit refusé : ${affaibli}`;
@@ -477,6 +503,7 @@ function deciderCommande(commande, ctx, profondeur = 0) {
     const cmd = path.basename(liste[0] ?? '');
     if (cmd === 'cd' || cmd === 'pushd') {
       if (liste[1] !== '-') local.cwd = liste[1] ? absolu(liste[1], local) : os.homedir();
+      if (relatif(ctx.env.racine, local.cwd) === null) delete local.branche; // autre dépôt : sa branche se lit sur le disque
       continue;
     }
     if (SHELLS.has(cmd) && liste.includes('-c')) {
@@ -495,6 +522,8 @@ function deciderCommande(commande, ctx, profondeur = 0) {
     if (fusion) noter({ decision: 'ask', raison: fusion });
     const reglages = ecrit(seg, liste, local, (m, r, nom) => (nom ? REGLAGES.some(p => globVersRegex(m).test(path.basename(p))) : REGLAGES.some(p => couvre(m, local, p, r))), tousMots);
     if (reglages) noter({ decision: 'ask', raison: RAISON_REGLAGES });
+    const g = git(liste);
+    if (g && !g.dossier) { const b = brancheApres(g, local); if (b !== undefined) local.branche = b; }
   }
   for (const h of heredocs(texte)) {
     const cmd = path.basename(mots(segments(h.ligne).at(-1) ?? '')[0] ?? '');
@@ -519,16 +548,24 @@ export function decider(entree, env) {
 
 /**
  * Filet après une commande shell (PostToolUse) : ce qui a changé malgré la lecture approchée des commandes.
+ * Un fichier de tests/ « supprimé » dont une copie identique, non encore suivie, est apparue dans tests/ est un
+ * renommage par mv : rien à signaler.
  * @returns {string[]} alertes (vide : rien à signaler)
  */
 export function bilanApres(env) {
   const alertes = [];
   if (env.differe(CIRCUIT)) alertes.push(`js/circuit.js vient d'être modifié : remets-le en état tout de suite (${REMISE}).`);
-  if (env.circuitHorsMain?.()) alertes.push('js/circuit.js du dernier commit diffère de main : annule ce commit ou cette fusion (le fichier est figé).');
+  if (env.circuitHorsMain?.()) alertes.push('js/circuit.js du commit extrait (HEAD) diffère de main : annule ce commit ou cette fusion (le fichier est figé) ; si tu as seulement extrait une autre branche pour la lire, reviens sur ta branche de travail.');
+  const nouveaux = (env.nonSuivis?.() ?? []).filter(f => /^tests\//.test(f));
   for (const { statut, fichier, ancien } of env.changements(true)) {
     const avantRel = ancien ?? fichier;
     if (!/^tests\//.test(avantRel)) continue;
-    if (statut === 'D') { alertes.push(`${fichier} a été supprimé : restaure-le (git restore --staged --worktree ${fichier}).`); continue; }
+    if (statut === 'D') {
+      const avant = env.versionCommit(fichier);
+      if (nouveaux.some(n => env.versionACommiter(n, true) === avant)) continue; // renommé par mv dans tests/
+      alertes.push(`${fichier} a été supprimé : restaure-le (git restore --staged --worktree ${fichier})${nouveaux.length ? ` ; s'il a été renommé puis modifié dans tests/ (${nouveaux.join(', ')}), fais git add -A tests/ pour que le contrôle compare les deux versions` : ''}.`);
+      continue;
+    }
     if (!/^tests\//.test(fichier)) { alertes.push(`${avantRel} a été déplacé hors de tests/ (${fichier}) : remets-le en place.`); continue; }
     const affaibli = testAffaibli(avantRel, env.versionCommit(avantRel), env.versionACommiter(fichier, true));
     if (affaibli) alertes.push(`${affaibli} Restaure le fichier (git restore --staged --worktree ${fichier}) ou rétablis les vérifications.`);
@@ -556,6 +593,10 @@ export function environnementReel(racine) {
         const [statut, a, b] = l.split('\t');
         return statut[0] === 'R' ? { statut: 'R', fichier: b, ancien: a } : { statut: statut[0], fichier: a };
       });
+    },
+    nonSuivis: () => {
+      if (!depot) return [];
+      try { return gitTexte(['ls-files', '-o', '--exclude-standard', '--', 'tests']).split('\n').filter(Boolean); } catch { return []; }
     },
     versionCommit: fichier => { try { return gitTexte(['show', `HEAD:${fichier}`]); } catch { return ''; } },
     versionACommiter: (fichier, tout) => tout ? lire(path.join(racine, fichier)) ?? '' : (() => { try { return gitTexte(['show', `:${fichier}`]); } catch { return ''; } })(),

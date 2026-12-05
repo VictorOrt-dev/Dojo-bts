@@ -14,7 +14,7 @@ arrivant : https://claude.ai/artifact/G6pxZQu2cE2WmCHkvQwVGY (5 décembre 2026).
 
 - `lot2-etape-2.3` (`5f72489` : deux tests de la 2.2 fiabilisés ; `c22d484` : qualité des réussites avec aide,
   autonome, différée, transfert). 984 vérifications, 0 échec. Après l'accord : fusion, CI, vérification de production.
-- `outillage-claude` : CLAUDE.md, ce fichier, 5 skills, garde-fous (+27 vérifications). Actifs dès que la branche
+- `outillage-claude` : CLAUDE.md, ce fichier, 5 skills, garde-fous (+30 vérifications). Actifs dès que la branche
   est extraite ; les nouvelles sessions cloud partent de main, donc pour elles seulement après la fusion.
 
 ## Prochaine étape proposée (ne pas commencer sans accord)

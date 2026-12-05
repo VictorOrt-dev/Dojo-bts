@@ -29,7 +29,8 @@ gh run watch <id> --repo VictorOrt-dev/Dojo-bts --exit-status   # en arrière-pl
 ```
 
 `--merge` ajoute un commit de fusion, alors que l'historique de main était linéaire jusqu'ici : si le porteur préfère
-`--rebase` (historique linéaire, mêmes commits), l'utiliser ; la version servie est toujours le commit de tête de main.
+`--rebase` (historique linéaire, mais GitHub réécrit les commits : nouveaux identifiants, à reporter dans le bilan et
+`docs/etat.md`), l'utiliser. La version servie est toujours le commit de tête de main.
 
 Les deux jobs doivent réussir : « Tests automatisés », puis « Déploiement GitHub Pages ». Si la CI échoue, rien n'est
 publié : lire le journal (`gh run view <id> --log-failed`), le dire au porteur et proposer une correction sur une branche.

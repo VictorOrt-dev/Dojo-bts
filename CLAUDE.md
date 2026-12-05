@@ -87,7 +87,8 @@ locales. En ligne : https://victorort-dev.github.io/Dojo-bts/ (dépôt `VictorOr
 - Demande de confirmation : `gh pr merge` ; modifier `.claude/settings*.json`, `.claude/hooks/garde-fous.mjs` ou
   `creerTesteur()` de `tests/outils.mjs`. Chemin de fusion, après l'accord : `gh pr create --base main`, puis `gh pr merge <n> --merge`
   (la CI tourne aussi sur la pull request).
-- Filet après chaque commande shell : si `js/circuit.js` ou un test a changé malgré tout, Claude est prévenu aussitôt.
+- Filet après chaque commande shell : si `js/circuit.js` ou un test a changé malgré tout (certaines formes, comme
+  `cp /dev/null tests/….json`, ne sont vues qu'après coup), Claude est prévenu aussitôt.
 - Ne contourne jamais un refus, et ne désactive pas les hooks sans son accord. Les hooks lisent le shell de façon
   approchée : une assertion mise en commentaire passe au travers, mais la règle 1 s'applique quand même. Un script
   (node, python…) qui cite `js/circuit.js` et semble écrire est refusé, même s'il écrit ailleurs : l'écrire alors dans

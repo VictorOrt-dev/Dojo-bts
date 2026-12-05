@@ -183,7 +183,8 @@ if (mode === 'avant') {
     const horsLigne = await p.reload({ waitUntil: 'load' }).then(() => aller(p, '#/entrainement/carte', '.noeud')).then(() => true, () => false);
     await ctx.setOffline(false);
     const refusees = [...p.erreurs.splice(n[0]), ...p.http.splice(n[1])];
-    const appRefusees = refusees.filter(r => fichiersApp.some(f => r.split(' ').includes(f)));
+    const sansRequete = u => u.split(/[?#]/)[0]; // css/style.css?v=7 est le fichier css/style.css de sw.js
+    const appRefusees = refusees.filter(r => r.split(' ').some(m => fichiersApp.includes(sansRequete(m))));
     v(fichiersApp.length > 0 && horsLigne && appRefusees.length === 0, `hors connexion : page rechargée, carte des modules affichée depuis le cache, aucun des ${fichiersApp.length} fichiers de l'app refusé (${refusees.length} requête(s) refusée(s) en tout${refusees.length ? ` : ${refusees.join(' | ')}` : ''})`);
     v(propre(p).length === 0, `aucune erreur JavaScript ni requête échouée${propre(p).length ? ` (${propre(p).join(' | ')})` : ''}`);
     await nav.close();

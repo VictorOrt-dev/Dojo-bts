@@ -36,7 +36,8 @@ export default async function ({ t }) {
     versionCommit: f => (o.commit ?? {})[f] ?? '',
     versionACommiter: f => (o.aCommiter ?? {})[f] ?? '',
     circuitChange: (_sous, ref) => ref === 'branche-circuit',
-    circuitHorsMain: () => o.circuitHorsMain ?? false
+    circuitHorsMain: () => o.circuitHorsMain ?? false,
+    nonSuivis: () => o.nonSuivis ?? []
   });
   const bash = (command, o) => G.decider({ tool_name: 'Bash', tool_input: { command }, cwd: R }, faux(o));
   const outil = (tool_name, tool_input, o) => G.decider({ tool_name, tool_input, cwd: R }, faux(o));
@@ -160,6 +161,14 @@ export default async function ({ t }) {
   const p1 = tableau(pushDetournes, 'deny'); const p2 = tableau(pushDepuisMain, 'deny', { branche: 'main' }); const p3 = tableau(pushCalcules, 'ask'); const p4 = tableau(pushVoisins, 'passe');
   t.ok(p1.ok && p2.ok && p3.ok && p4.ok, `push détournés : ${pushDetournes.length} refusés (motif *, heads/main, branche calculée:main, --branches, cd ou -C vers un dépôt sur main), ${pushDepuisMain.length} depuis main (@, branche calculée, ligne continuée) ; ${pushCalcules.length} destinations en variable à confirmer ; ${pushVoisins.length} voisins passent (--tags, autre branche, étiquette)${ecarts(p1, p2, p3, p4)}`);
 
+  const apresBascule = ['git switch main && git merge --ff-only lot && git push', 'git checkout main && git merge lot && git push origin HEAD',
+    "git checkout main\ngit merge --no-ff lot\ngit push -u origin @", 'git checkout --track origin/main && git push', 'git checkout -B main && git push origin HEAD'];
+  const basculeInconnue = ['git switch - && git push', 'git switch --detach abc123 && git push origin HEAD'];
+  const basculeDepuisMain = ['git switch -c lot2-etape-2.4 && git push -u origin HEAD', 'git checkout lot2-etape-2.3 && git push', 'git checkout -b x main && git push -u origin x'];
+  const basculeVoisins = ['git checkout main -- js/circuit.js && git push', 'git switch main && git pull --ff-only && git switch -c lot2-etape-2.4 && git push -u origin HEAD'];
+  const s1 = tableau(apresBascule, 'deny'); const s2 = tableau(basculeInconnue, 'ask'); const s3 = tableau(basculeDepuisMain, 'passe', { branche: 'main' }); const s4 = tableau(basculeVoisins, 'passe');
+  t.ok(s1.ok && s2.ok && s3.ok && s4.ok, `push après un changement de branche dans la même commande : ${apresBascule.length} pushs vers main refusés (switch, checkout, --track, -B, sur plusieurs lignes) ; ${basculeInconnue.length} branches inconnues d'avance à confirmer (switch -, --detach) ; ${basculeDepuisMain.length + basculeVoisins.length} passent (nouvelle branche depuis main, remise en état d'un fichier, retour sur une branche de travail)${ecarts(s1, s2, s3, s4)}`);
+
   const remises = ['git checkout -- js/circuit.js', 'git checkout HEAD -- js/circuit.js', 'git checkout main -- js/circuit.js', 'git restore js/circuit.js',
     'git restore --staged --worktree js/circuit.js', 'git restore --source=origin/main js/circuit.js'];
   const autresSources = ['git checkout autre -- js/circuit.js', 'git checkout autre js/circuit.js', 'git restore -s autre js/circuit.js',
@@ -211,6 +220,11 @@ export default async function ({ t }) {
     && b3[0]?.includes('tests/banc.mjs a été supprimé') && b4[0]?.includes('déplacé hors de tests/') && b5[0]?.includes('(2 → 1)')
     && b6[0]?.includes('SUITES') && b7.length === 0,
     `filet d'après commande : alerte si js/circuit.js est modifié (avec la remise en état) ou diffère de main, si un test est supprimé, sorti de tests/, affaibli ou désinscrit ; muet sur un dépôt propre et sur du code, un renommage ou un test enrichi`);
+  const renommeParMv = bilan({ changements: [{ statut: 'D', fichier: 'tests/banc.mjs' }], commit: { 'tests/banc.mjs': SUITE }, nonSuivis: ['tests/banc-bis.mjs'], aCommiter: { 'tests/banc-bis.mjs': SUITE } });
+  const renommeModifie = bilan({ changements: [{ statut: 'D', fichier: 'tests/banc.mjs' }], commit: { 'tests/banc.mjs': SUITE }, nonSuivis: ['tests/banc-bis.mjs'], aCommiter: { 'tests/banc-bis.mjs': "t.ok(1, 'un');" } });
+  const sansCopie = bilan({ changements: [{ statut: 'D', fichier: 'tests/banc.mjs' }], commit: { 'tests/banc.mjs': SUITE }, nonSuivis: ['js/banc.mjs'], aCommiter: { 'js/banc.mjs': SUITE } });
+  t.ok(renommeParMv.length === 0 && renommeModifie.length === 1 && renommeModifie[0].includes('git add -A tests/') && sansCopie.length === 1 && !sansCopie[0].includes('git add -A'),
+    `filet et renommage par mv dans tests/ : copie identique non suivie → muet ; copie modifiée → alerte qui propose git add -A tests/ pour comparer ; copie hors de tests/ → suppression signalée`);
 
   // ---------------------------------------------------------------------------------------------------------------
   t.section('G2. Script réel lancé comme un hook, sur un dépôt git temporaire');
@@ -295,6 +309,17 @@ export default async function ({ t }) {
     t.ok(supprime.code === 2 && supprime.erreur.includes('tests/a.mjs a été supprimé') && affaibli.code === 2 && affaibli.erreur.includes('(2 → 1)')
       && renommage.code === 0 && renommageApres.code === 0,
       `filet réel sur tests/ : suite supprimée ou affaiblie hors garde-fou signalée (code 2) ; renommage dans tests/ accepté au commit et muet`);
+
+    fs.renameSync(path.join(dossier, 'tests/a.mjs'), path.join(dossier, 'tests/c.mjs'));
+    const mvApres = apres();
+    fs.writeFileSync(path.join(dossier, 'tests/c.mjs'), "t.ok(1 === 1, 'un');\n");
+    const mvModifie = apres();
+    fs.rmSync(path.join(dossier, 'tests/c.mjs')); gitT('checkout', '--', 'tests/a.mjs');
+    const basculeMain = shell('git switch main && git merge --ff-only travail && git push');
+    const basculeNouvelle = shell('git switch -c autre && git push -u origin HEAD');
+    t.ok(mvApres.code === 0 && mvModifie.code === 2 && mvModifie.erreur.includes('git add -A tests/') && basculeMain.code === 2 && basculeMain.erreur.includes('Push vers main refusé')
+      && basculeNouvelle.code === 0,
+      `réel : renommage par mv dans tests/ muet au filet, renommage avec vérification retirée signalé ; « git switch main && … && git push » refusé depuis « travail », push d'une nouvelle branche accepté`);
 
     gitT('checkout', '-q', '-b', 'branche-circuit');
     fs.writeFileSync(path.join(dossier, 'js/circuit.js'), '// autre solveur\n');
