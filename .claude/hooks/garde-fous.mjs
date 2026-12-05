@@ -1,0 +1,649 @@
+// Garde-fous de Claude Code pour Elec learning (.claude/settings.json). Trois règles du projet (CLAUDE.md › Invariants),
+// appliquées quel que soit le mode de permission :
+//   1. js/circuit.js est figé : aucune modification (outils d'édition, commandes shell, commit, fusion qui l'inclurait).
+//      Le remettre en état (git restore / git checkout depuis HEAD ou main) reste permis.
+//   2. Rien sur main sans l'accord du porteur : tout « git push » vers main est refusé (y compris après un git switch main
+//      dans la même commande) ; la fusion d'une pull request (gh pr merge) demande une confirmation explicite.
+//   3. Aucun test supprimé : ni fichier de tests/ effacé, déplacé hors de tests/ ou vidé, ni vérification t.ok(…)
+//      retirée d'une suite, ni suite retirée de tests/lancer.mjs, ni commit qui le ferait.
+// En plus, modifier les garde-fous eux-mêmes (.claude/settings*.json, .claude/hooks/garde-fous.mjs) ou le compteur de
+// vérifications (creerTesteur de tests/outils.mjs) demande une confirmation.
+//
+// PreToolUse (avant Bash, Edit, Write, MultiEdit, NotebookEdit) : refus = code 2 et raison sur la sortie d'erreur
+// (transmise à Claude) ; confirmation = sortie JSON « permissionDecision: ask ». La lecture des commandes shell est
+// approchée (enveloppes, cd, git switch, variables usuelles, bash -c, heredocs) : d'où le filet PostToolUse.
+// PostToolUse (après Bash) : filet. Si js/circuit.js ou un test a changé malgré tout (glob, outil tiers, script), code 2 :
+// Claude est prévenu aussitôt, avec la commande de remise en état.
+// Une erreur du garde-fou lui-même ne bloque rien (code 1, signalée). Vérifié par tests/garde-fous.mjs.
+
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const CIRCUIT = 'js/circuit.js';
+const LANCEUR = 'tests/lancer.mjs';
+const OUTILS_TESTS = 'tests/outils.mjs';
+const REGLAGES = ['.claude/settings.json', '.claude/settings.local.json', '.claude/hooks/garde-fous.mjs'];
+const SOURCES_SURES = new Set(['HEAD', '@', 'main', 'origin/main']); // remettre js/circuit.js depuis ces sources est permis
+const INTERPRETES = new Set(['node', 'python', 'python3', 'perl', 'ruby', 'deno', 'bun', 'php']);
+const SHELLS = new Set(['bash', 'sh', 'zsh', 'dash']);
+const MOTS_CLES = new Set(['if', 'then', 'else', 'elif', 'do', 'while', 'until']);
+const SUR_PLACE = /^-[a-zA-Z0-9]*i/; // sed -i, perl -pi, perl -0pi, ruby -i…
+
+const RAPPEL_ACCORD = 'Règle du projet (CLAUDE.md › Invariants) : seulement avec l\'accord explicite du porteur.';
+const REMISE = 'git restore --staged --worktree js/circuit.js';
+
+/** Nombre de vérifications t.ok(…) d'un texte de suite de tests. */
+export const compterVerifications = texte => (String(texte ?? '').match(/\bt\.ok\(/g) ?? []).length;
+/** Nombre de suites déclarées dans tests/lancer.mjs (entrées « fichier: './…' »). */
+export const compterSuites = texte => (String(texte ?? '').match(/\bfichier:\s*['"]/g) ?? []).length;
+/** Texte de creerTesteur() dans tests/outils.mjs : c'est lui qui compte réussites et échecs. */
+const testeur = texte => String(texte ?? '').match(/export function creerTesteur\(\)[\s\S]*?\n\}/)?.[0] ?? '';
+
+// ---------- Chemins ----------
+
+/** Chemin relatif à la racine du projet, avec des « / » ; null s'il est en dehors. */
+function relatif(racine, fichier) {
+  if (!fichier) return null;
+  const r = path.relative(racine, path.resolve(racine, fichier)).split(path.sep).join('/');
+  return r.startsWith('..') || path.isAbsolute(r) ? null : r;
+}
+const aGlob = m => /[*?[]/.test(m);
+function globVersRegex(motif) {
+  let re = '';
+  for (let i = 0; i < motif.length; i++) {
+    const c = motif[i];
+    if (c === '*') { if (motif[i + 1] === '*') { re += '.*'; i++; } else re += '[^/]*'; }
+    else if (c === '?') re += '[^/]';
+    else if (c === '[') { const f = motif.indexOf(']', i + 1); if (f < 0) re += '\\['; else { re += `[${motif.slice(i + 1, f).replace(/^!/, '^')}]`; i = f; } }
+    else re += c.replace(/[.+^${}()|\\]/g, '\\$&');
+  }
+  try { return new RegExp(`^${re}$`); } catch { return new RegExp(`^${motif.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`); }
+}
+const estAncetre = (a, b) => b.startsWith(a.endsWith('/') ? a : `${a}/`);
+const ancetres = (c, racine) => { const l = []; for (let d = c; d.length >= racine.length && d !== path.dirname(d); d = path.dirname(d)) l.push(d); return l; };
+/** Mot du shell avec ~, $HOME, $PWD et $CLAUDE_PROJECT_DIR développés. */
+const developper = (mot, ctx) => String(mot).replace(/^~(?=\/|$)/, os.homedir())
+  .replace(/\$\{?(PWD|CLAUDE_PROJECT_DIR|HOME)\}?/g, (_m, v) => (v === 'PWD' ? ctx.cwd : v === 'HOME' ? os.homedir() : ctx.env.racine));
+const absolu = (mot, ctx) => path.resolve(ctx.cwd, developper(mot, ctx));
+
+/** Le mot désigne-t-il le fichier protégé `rel` (chemin exact, motif glob, ou dossier parent si `recursif`) ? */
+function couvre(mot, ctx, rel, recursif) {
+  if (!mot || mot.startsWith('-')) return false;
+  const abs = absolu(mot, ctx);
+  const cible = path.join(ctx.env.racine, rel);
+  if (aGlob(abs)) { const re = globVersRegex(abs); return re.test(cible) || (recursif && ancetres(cible, ctx.env.racine).some(a => re.test(a))); }
+  return abs === cible || (recursif && estAncetre(abs, cible));
+}
+/** Le mot désigne-t-il tests/ ou un fichier de tests/ (ou, si `recursif`, un dossier qui contient tests/) ? */
+function toucheTests(mot, ctx, recursif = false) {
+  if (!mot || mot.startsWith('-')) return false;
+  const abs = absolu(mot, ctx);
+  if (/^tests(\/|$)/.test(relatif(ctx.env.racine, abs) ?? '')) return true;
+  if (!recursif) return false;
+  const tests = path.join(ctx.env.racine, 'tests');
+  return aGlob(abs) ? ancetres(tests, ctx.env.racine).some(a => globVersRegex(abs).test(a)) : estAncetre(abs, tests);
+}
+const estSuiteDeTests = rel => rel !== null && /^tests\/.+\.mjs$/.test(rel);
+
+// ---------- Lecture d'une commande shell (approchée : assez pour les garde-fous, pas un analyseur complet) ----------
+
+/** Heredocs d'une commande : la ligne qui les reçoit (texte avant « << ») et leur corps. */
+export function heredocs(commande) {
+  const texte = String(commande ?? '');
+  return [...texte.matchAll(/<<-?\s*(['"]?)([A-Za-z_][A-Za-z0-9_]*)\1([^\n]*)\n([\s\S]*?)\n[ \t]*\2[ \t]*(?=\n|$)/g)]
+    .map(m => ({ ligne: texte.slice(texte.lastIndexOf('\n', m.index) + 1, m.index), corps: m[4] }));
+}
+
+/** Commande sans le corps de ses heredocs (<<'EOF' … EOF) : un message de commit n'est pas une commande. */
+export function sansHeredocs(commande) {
+  return String(commande ?? '').replace(/<<-?\s*(['"]?)([A-Za-z_][A-Za-z0-9_]*)\1([^\n]*)\n[\s\S]*?\n[ \t]*\2[ \t]*(?=\n|$)/g, (_m, _q, mot, reste) => `<<${mot}${reste}`);
+}
+
+/** Commande normalisée : lignes continuées (\ + retour) jointes, branche courante calculée remplacée par HEAD. */
+function normaliser(commande) {
+  return String(commande ?? '').replace(/\\\n/g, ' ')
+    .replace(/\$\(\s*git\s+(?:branch\s+--show-current|rev-parse\s+--abbrev-ref\s+HEAD|symbolic-ref\s+--short\s+HEAD)\s*\)|`\s*git\s+(?:branch\s+--show-current|rev-parse\s+--abbrev-ref\s+HEAD|symbolic-ref\s+--short\s+HEAD)\s*`/g, 'HEAD');
+}
+
+/** Segments d'une commande : séparés par &&, ||, ;, |, & et les retours à la ligne, hors guillemets et heredocs. */
+export function segments(commande) {
+  const texte = sansHeredocs(commande);
+  const liste = []; let courant = ''; let guillemet = null;
+  for (let i = 0; i < texte.length; i++) {
+    const c = texte[i];
+    if (guillemet) {
+      courant += c;
+      if (c === '\\' && guillemet === '"') courant += texte[++i] ?? '';
+      else if (c === guillemet) guillemet = null;
+      continue;
+    }
+    if (c === '"' || c === '\'') { guillemet = c; courant += c; continue; }
+    if (c === '\\') { courant += texte[i + 1] === '\n' ? ' ' : c + (texte[i + 1] ?? ''); i++; continue; }
+    if (c === '&' && (courant.endsWith('>') || texte[i + 1] === '>')) { courant += c; continue; } // 2>&1, &>fichier
+    if (c === '|' && courant.endsWith('>')) { courant += c; continue; } // >| fichier
+    if (c === ';' || c === '\n' || c === '|' || c === '&') {
+      if ((c === '&' || c === '|') && texte[i + 1] === c) i++;
+      liste.push(courant); courant = '';
+      continue;
+    }
+    courant += c;
+  }
+  liste.push(courant);
+  return liste.map(s => s.trim()).filter(Boolean);
+}
+
+// Commandes « enveloppes » : la vraie commande suit (options à valeur listées pour être sautées).
+const ENVELOPPES = {
+  sudo: ['-u', '-g'], command: [], builtin: [], env: ['-u', '-C', '-S', '--unset', '--chdir'], nohup: [], time: ['-f', '-o'], exec: ['-a'],
+  nice: ['-n', '--adjustment'], timeout: ['-s', '-k', '--signal', '--kill-after'], stdbuf: ['-i', '-o', '-e'], ionice: ['-c', '-n'],
+  xargs: ['-n', '-I', '-i', '-d', '-L', '-P', '-s', '-a', '-E', '--delimiter', '--max-args', '--replace', '--max-procs', '--arg-file']
+};
+
+/**
+ * Mots d'un segment, guillemets retirés ; sans ce qui précède la vraie commande : affectations (A=1 cmd), « ( », « { »,
+ * « \ », mots-clés (if, then, do…), enveloppes (sudo, env, time, nohup, nice, timeout, exec, xargs…). Le tableau porte
+ * `xargs: true` si la commande reçoit ses arguments de xargs.
+ */
+export function mots(segment) {
+  const brut = segment.match(/"(?:\\.|[^"\\])*"|'[^']*'|\S+/g) ?? [];
+  const liste = brut.map(m => m.replace(/^(['"])([\s\S]*)\1$/, '$2'));
+  while (liste.length && /^[)}]+;?$/.test(liste.at(-1))) liste.pop();
+  if (liste.length) liste[liste.length - 1] = liste.at(-1).replace(/[)}]+;?$/, '');
+  let xargs = false;
+  for (;;) {
+    const m = liste[0];
+    if (m === undefined) break;
+    if (m === '(' || m === '{' || m === '!' || m === '((' || MOTS_CLES.has(m)) { liste.shift(); continue; }
+    if (/^[({]./.test(m)) { liste[0] = m.slice(1); continue; }
+    if (m.startsWith('\\') && m.length > 1) { liste[0] = m.slice(1); continue; }
+    if (/^[A-Za-z_][A-Za-z0-9_]*=/.test(m)) { liste.shift(); continue; }
+    const nom = path.basename(m);
+    if (!Object.hasOwn(ENVELOPPES, nom)) break;
+    if (nom === 'xargs') xargs = true;
+    liste.shift();
+    while (liste.length && (liste[0].startsWith('-') || /^[A-Za-z_][A-Za-z0-9_]*=/.test(liste[0]))) {
+      if (ENVELOPPES[nom].includes(liste.shift())) liste.shift();
+    }
+    if (nom === 'timeout' && /^\d/.test(liste[0] ?? '')) liste.shift();
+  }
+  if (xargs) liste.xargs = true;
+  return liste;
+}
+
+/** Sous-commande git d'un segment (git -C dir push … → { sous: 'push', args, dossier }) ; null si ce n'est pas git. */
+function git(liste) {
+  if (path.basename(liste[0] ?? '') !== 'git') return null;
+  let i = 1; let dossier = null;
+  while (i < liste.length && liste[i].startsWith('-')) {
+    if (liste[i] === '-C') { dossier = liste[i + 1]; i += 2; continue; }
+    if (['-c', '--git-dir', '--work-tree', '--namespace', '--super-prefix', '--config-env'].includes(liste[i])) { i += 2; continue; }
+    i++;
+  }
+  return { sous: liste[i], args: liste.slice(i + 1), dossier };
+}
+const positionnels = args => args.filter(a => !a.startsWith('-'));
+const valeurOption = (args, courte, longue) => {
+  for (let i = 0; i < args.length; i++) {
+    if (args[i] === courte || (longue && args[i] === longue)) return args[i + 1];
+    if (longue && args[i].startsWith(`${longue}=`)) return args[i].slice(longue.length + 1);
+  }
+  return null;
+};
+
+/** Cibles de redirection d'écriture d'un segment (>, >>, 1>, 2>, &>, >|) ; [] s'il n'y en a pas. */
+function redirections(segment) {
+  return [...segment.matchAll(/(^|[^>&0-9])(?:\d*|&)(>>?)\|?\s*(['"]?)([^\s'";|&<>]+)\3/g)].map(m => ({ ajout: m[2] === '>>', cible: m[4] }));
+}
+
+/**
+ * Le segment écrit-il ou efface-t-il ce que `touche(mot, recursif, estUnNom)` désigne ? Renvoie un libellé, ou null.
+ * Couvre : redirections, éditions sur place (sed, perl, ruby -i ; awk -i inplace), rm, tee, truncate, chmod, dd of=,
+ * mv / cp / rsync / install / ln (cible finale, y compris dans un dossier ou avec -t), xargs, git rm / mv, find.
+ */
+function ecrit(seg, liste, ctx, touche, tousMots) {
+  const cmd = path.basename(liste[0] ?? '');
+  const args = liste.slice(1);
+  const pos = positionnels(args);
+  const recursif = args.some(a => /^-[a-zA-Z]*[rR]/.test(a) || a === '--recursive');
+  if (redirections(seg).some(r => touche(r.cible, false))) return 'redirection';
+  if (['sed', 'perl', 'ruby'].includes(cmd) && args.some(a => SUR_PLACE.test(a) || a.startsWith('--in-place')) && pos.some(m => touche(m, false))) return `${cmd} -i`;
+  if (['awk', 'gawk'].includes(cmd) && liste.includes('inplace') && pos.some(m => touche(m, false))) return 'awk -i inplace';
+  if (['rm', 'unlink', 'shred', 'truncate', 'tee', 'chmod', 'chown'].includes(cmd) && pos.some(m => touche(m, recursif))) return cmd;
+  if (cmd === 'dd' && args.some(a => a.startsWith('of=') && touche(a.slice(3), false))) return 'dd';
+  if (['mv', 'cp', 'rsync', 'install', 'ln'].includes(cmd)) {
+    const t = valeurOption(args, '-t', '--target-directory');
+    const sources = t ? pos.filter(p => p !== t) : pos.slice(0, -1);
+    const dest = t ?? pos.at(-1);
+    if (dest && sources.length) {
+      const dossier = Boolean(t) || dest.endsWith('/') || ctx.env.estDossier?.(absolu(dest, ctx));
+      const cibles = dossier ? sources.map(s => path.join(developper(dest, ctx), path.basename(s))) : [dest];
+      if (cibles.some(c => touche(c, false))) return cmd;
+      if (cmd === 'mv' && sources.some(s => touche(s, true))) return 'mv';
+    }
+  }
+  if (liste.xargs && ['rm', 'unlink', 'shred', 'truncate', 'mv', 'sed', 'perl', 'tee'].includes(cmd) && tousMots.some(m => touche(m, true))) return `xargs ${cmd}`;
+  const g = git(liste);
+  if (g && ['rm', 'mv'].includes(g.sous) && positionnels(g.args).some(m => touche(m, true))) return `git ${g.sous}`;
+  if (cmd === 'find') {
+    const i = args.findIndex(a => /^[-(!]/.test(a));
+    const departs = (i < 0 ? args : args.slice(0, i));
+    const expr = i < 0 ? [] : args.slice(i);
+    const detruit = expr.includes('-delete') || expr.some((a, k) => ['-exec', '-execdir', '-ok', '-okdir'].includes(a)
+      && (/^(rm|unlink|shred|truncate|mv|tee|cp|dd)$/.test(path.basename(expr[k + 1] ?? ''))
+        || (/^(sed|perl|ruby)$/.test(path.basename(expr[k + 1] ?? '')) && expr.slice(k + 2).some(x => SUR_PLACE.test(x)))));
+    const noms = expr.flatMap((a, k) => (['-name', '-iname'].includes(a) ? [expr[k + 1] ?? ''] : []));
+    if (detruit && (departs.length ? departs : ['.']).some(d => touche(d, true)) && (!noms.length || noms.some(n => touche(n, false, true)))) return 'find';
+  }
+  return null;
+}
+
+// ---------- Règles ----------
+
+/** Règle 1 (outils d'édition) : js/circuit.js. */
+function circuitEdite(rel) {
+  return rel === CIRCUIT ? `js/circuit.js est figé (solveur électrique du banc) : aucune modification. ${RAPPEL_ACCORD}` : null;
+}
+
+/** Règle 3 (outils d'édition et commit) : un fichier de tests/ vidé, une suite privée de vérifications, une suite désinscrite. */
+function testAffaibli(rel, avant, apres) {
+  if (rel === null || !/^tests\//.test(rel) || avant === null) return null;
+  if (!String(apres).trim() && String(avant).trim()) return `${rel} : vider un fichier de tests est interdit. ${RAPPEL_ACCORD}`;
+  if (rel === LANCEUR && compterSuites(apres) < compterSuites(avant)) {
+    return `${rel} : ${compterSuites(avant) - compterSuites(apres)} suite(s) retirée(s) de SUITES (${compterSuites(avant)} → ${compterSuites(apres)}) : elle(s) ne serai(en)t plus jamais lancée(s), CI comprise. ${RAPPEL_ACCORD}`;
+  }
+  if (!estSuiteDeTests(rel)) return null;
+  const a = compterVerifications(avant); const b = compterVerifications(apres);
+  if (b < a) {
+    return `${rel} : ${a - b} vérification${a - b > 1 ? 's' : ''} t.ok(…) retirée${a - b > 1 ? 's' : ''} (${a} → ${b}). Ne jamais supprimer ni affaiblir un test : remplace une vérification par une autre au moins aussi stricte, sans en diminuer le nombre. ${RAPPEL_ACCORD}`;
+  }
+  return null;
+}
+
+/** Contenu d'un fichier après une édition Edit / MultiEdit (null si le fichier n'existe pas ou si l'ancien texte manque). */
+function apresEdition(avant, edits) {
+  let texte = avant;
+  for (const e of edits) {
+    if (typeof e?.old_string !== 'string' || !texte.includes(e.old_string)) return null;
+    texte = e.replace_all ? texte.split(e.old_string).join(e.new_string ?? '') : texte.replace(e.old_string, () => e.new_string ?? '');
+  }
+  return texte;
+}
+
+const RAISON_REGLAGES = 'modifier les garde-fous ou les réglages de Claude Code (.claude/settings*.json, .claude/hooks/garde-fous.mjs) : à confirmer seulement si le porteur l\'a demandé.';
+const RAISON_TESTEUR = 'modifier creerTesteur() de tests/outils.mjs change le décompte de toutes les vérifications : à confirmer seulement si le porteur l\'a demandé.';
+
+function deciderEdition(entree, env) {
+  const ti = entree.tool_input ?? {};
+  const rel = relatif(env.racine, ti.file_path ?? ti.notebook_path);
+  const circuit = circuitEdite(rel);
+  if (circuit) return { decision: 'deny', raison: circuit };
+  if (REGLAGES.includes(rel)) return { decision: 'ask', raison: RAISON_REGLAGES };
+  if (rel === null || !/^tests\//.test(rel)) return null;
+  const avant = env.lire(path.join(env.racine, rel));
+  if (avant === null) return null; // nouveau fichier de test : rien à protéger
+  const outil = entree.tool_name;
+  const apres = outil === 'Write' ? ti.content ?? ''
+    : outil === 'Edit' ? apresEdition(avant, [ti])
+    : outil === 'MultiEdit' ? apresEdition(avant, Array.isArray(ti.edits) ? ti.edits : [])
+    : null;
+  if (apres === null) return null; // l'outil échouera de lui-même (texte introuvable)
+  const affaibli = testAffaibli(rel, avant, apres);
+  if (affaibli) return { decision: 'deny', raison: affaibli };
+  if (rel === OUTILS_TESTS && testeur(apres) !== testeur(avant)) return { decision: 'ask', raison: RAISON_TESTEUR };
+  return null;
+}
+
+/** git checkout / restore qui ramène js/circuit.js à HEAD ou à main (sans source, ou source sûre) : permis. */
+function remiseEnEtat(g) {
+  const args = g.args;
+  if (g.sous === 'restore') {
+    const source = valeurOption(args, '-s', '--source') ?? args.find(a => /^-s./.test(a))?.slice(2) ?? null;
+    return source === null || SOURCES_SURES.has(source);
+  }
+  const tiret = args.indexOf('--');
+  const avant = positionnels(tiret >= 0 ? args.slice(0, tiret) : args.slice(0, -1));
+  return avant.length === 0 || (avant.length === 1 && SOURCES_SURES.has(avant[0]));
+}
+
+/**
+ * Branche extraite par un git checkout / switch (pour juger un push placé plus loin dans la même commande) : son nom,
+ * « ? » si on ne peut pas la connaître (git switch -, --detach), undefined si ce n'est pas un changement de branche
+ * (checkout de fichiers, autre sous-commande).
+ */
+function brancheApres(g, ctx) {
+  if (!g || !['checkout', 'switch'].includes(g.sous) || g.args.includes('--')) return undefined;
+  const a = g.args;
+  const nouvelle = valeurOption(a, '-b', null) ?? valeurOption(a, '-B', null) ?? valeurOption(a, '-c', '--create')
+    ?? valeurOption(a, '-C', '--force-create') ?? valeurOption(a, '--orphan', null);
+  if (nouvelle) return nouvelle;
+  const pos = positionnels(a);
+  if (a.includes('-') || a.includes('--detach') || a.includes('-d') || /^@\{-\d+\}$/.test(pos[0] ?? '')) return '?';
+  if (pos.length !== 1) return undefined;
+  if ((a.includes('--track') || a.includes('-t')) && pos[0].includes('/')) return pos[0].slice(pos[0].indexOf('/') + 1);
+  if (ctx.env.lire(absolu(pos[0], ctx)) !== null) return undefined; // un fichier, pas une branche
+  return pos[0];
+}
+
+/** Règle 1 (shell) : une commande qui écrirait dans js/circuit.js. */
+function circuitShell(seg, liste, ctx, tousMots) {
+  const g = git(liste);
+  const gctx = g?.dossier ? { ...ctx, cwd: absolu(g.dossier, ctx) } : ctx;
+  const touche = (m, recursif) => couvre(m, gctx, CIRCUIT, recursif);
+  const refus = quoi => `js/circuit.js est figé (solveur électrique du banc) : cette commande le modifierait (${quoi} : « ${seg.slice(0, 80)} »). Pour le lire : cat, grep, sed -n, git show. Pour le remettre en état : ${REMISE}. ${RAPPEL_ACCORD}`;
+  const quoi = ecrit(seg, liste, gctx, (m, r, nom) => (nom ? globVersRegex(m).test('circuit.js') : touche(m, r)), tousMots);
+  if (quoi) return refus(quoi);
+  if (g && ['checkout', 'restore'].includes(g.sous)) {
+    const tiret = g.args.indexOf('--');
+    const chemins = tiret >= 0 ? g.args.slice(tiret + 1) : positionnels(g.args);
+    if (chemins.some(m => touche(m, false)) && !remiseEnEtat(g)) return refus(`git ${g.sous} depuis une autre source`);
+  }
+  if (g && ['apply', 'am'].includes(g.sous) && /circuit\.js/.test(seg)) return refus(`git ${g.sous}`);
+  if (g && ['merge', 'rebase', 'cherry-pick', 'revert'].includes(g.sous)) {
+    const refs = positionnels(g.args).filter(r => !['origin'].includes(r));
+    const r = refs.find(ref => ctx.env.circuitChange?.(g.sous, ref, gctx.cwd));
+    if (r) return refus(`git ${g.sous} ${r} apporte une modification de js/circuit.js`);
+  }
+  return null;
+}
+
+/** Règle 3 (shell) : une commande qui effacerait, viderait, écraserait ou sortirait un fichier de tests/. */
+function testsShell(seg, liste, ctx, tousMots) {
+  const refus = quoi => `${quoi} : supprimer ou affaiblir un test est interdit (« ${seg.slice(0, 80)} »). Pour modifier une suite, utilise Edit ou Write (le nombre de vérifications est contrôlé). ${RAPPEL_ACCORD}`;
+  const g = git(liste);
+  const gctx = g?.dossier ? { ...ctx, cwd: absolu(g.dossier, ctx) } : ctx;
+  const touche = (m, recursif = false) => toucheTests(m, gctx, recursif);
+  const cmd = path.basename(liste[0] ?? '');
+  const args = liste.slice(1);
+  const pos = positionnels(args);
+  const recursif = args.some(a => /^-[a-zA-Z]*[rR]/.test(a) || a === '--recursive');
+  if (['rm', 'unlink', 'shred', 'truncate', 'rmdir'].includes(cmd) && pos.some(m => touche(m, recursif || cmd === 'rmdir'))) return refus('Fichier de tests/ effacé');
+  if (g?.sous === 'rm' && positionnels(g.args).some(m => touche(m, true))) return refus('Fichier de tests/ retiré du dépôt');
+  if (g?.sous === 'clean' && g.args.some(a => /^-[a-zA-Z]*f/.test(a) || a === '--force')) {
+    const tiret = g.args.indexOf('--');
+    const chemins = tiret >= 0 ? g.args.slice(tiret + 1) : positionnels(g.args);
+    if ((chemins.length ? chemins : ['.']).some(m => touche(m, true))) return refus('git clean sur tests/ (fichiers non suivis effacés sans retour)');
+  }
+  if (cmd === 'mv' || g?.sous === 'mv') {
+    const a = g ? g.args : args;
+    const t = valeurOption(a, '-t', '--target-directory');
+    const p = positionnels(a);
+    const sources = t ? p.filter(x => x !== t) : p.slice(0, -1);
+    const dest = t ?? p.at(-1);
+    if (dest && sources.length && sources.some(s => touche(s, true)) && !touche(dest)) return refus('Fichier de tests/ déplacé hors de tests/');
+  }
+  if (cmd === 'find') {
+    const i = args.findIndex(a => /^[-(!]/.test(a));
+    const depuisTests = (i < 0 ? args : args.slice(0, i)).some(d => touche(d));
+    const quoi = ecrit(seg, liste, gctx, (m, r, nom) => (nom ? depuisTests || /\.(mjs|js|json)$|\*$/.test(m) : touche(m, r)), tousMots);
+    if (quoi) return refus('Fichiers de tests/ effacés');
+  }
+  if (liste.xargs && ['rm', 'unlink', 'shred', 'truncate', 'mv'].includes(cmd) && tousMots.some(m => touche(m, true))) return refus(`xargs ${cmd} sur tests/`);
+  for (const r of redirections(seg)) {
+    if (!r.ajout && touche(r.cible) && gctx.env.lire(absolu(r.cible, gctx)) !== null) return refus(`${r.cible} écrasé par une redirection`);
+  }
+  if ((['sed', 'perl', 'ruby'].includes(cmd) && args.some(a => SUR_PLACE.test(a) || a.startsWith('--in-place')))
+    || (['awk', 'gawk'].includes(cmd) && liste.includes('inplace'))) {
+    if (pos.some(m => touche(m) && /\.mjs$/.test(m))) return refus('Suite de tests modifiée sur place (sed / perl / awk -i)');
+  }
+  if (['cp', 'install', 'rsync'].includes(cmd)) {
+    const dest = valeurOption(args, '-t', '--target-directory') ?? pos.at(-1);
+    if (dest && touche(dest) && /\.mjs$/.test(dest) && gctx.env.lire(absolu(dest, gctx)) !== null) return refus(`${dest} écrasé par ${cmd}`);
+  }
+  return null;
+}
+
+/**
+ * Règle 2 : git push vers main. Renvoie un refus, une demande de confirmation (destination calculée, branche inconnue
+ * après un changement de branche) ou null. La branche courante est celle du disque, ou celle qu'un git checkout /
+ * switch placé plus tôt dans la même commande aura extraite (ctx.branche).
+ */
+function pushVersMain(liste, ctx) {
+  const g = git(liste);
+  if (g?.sous !== 'push') return null;
+  const deny = { decision: 'deny', raison: `Push vers main refusé. ${RAPPEL_ACCORD} Pousse la branche de travail, puis, après son accord, ouvre une pull request (gh pr create) et fusionne-la (gh pr merge : il confirmera).` };
+  const inconnue = { decision: 'ask', raison: 'git push après un changement de branche dont le nom n\'est pas connu d\'avance (git switch -, --detach) : à confirmer seulement si la branche poussée n\'est pas main.' };
+  const calculee = { decision: 'ask', raison: 'git push vers une destination calculée ($…) : à confirmer seulement si elle ne désigne pas main.' };
+  if (g.args.some(a => a === '--all' || a === '--mirror' || a === '--branches')) return deny;
+  const AVEC_VALEUR = new Set(['-o', '--push-option', '--repo', '--receive-pack', '--exec']);
+  const pos = [];
+  for (let i = 0; i < g.args.length; i++) {
+    const a = g.args[i];
+    if (AVEC_VALEUR.has(a)) { i++; continue; }
+    if (!a.startsWith('-')) pos.push(a);
+  }
+  const branche = () => (g.dossier ? ctx.env.branche(absolu(g.dossier, ctx)) : ctx.branche ?? ctx.env.branche(ctx.cwd));
+  const courante = () => { const b = branche(); return b === 'main' ? deny : b === '?' ? inconnue : null; };
+  const refspecs = pos.slice(1);
+  if (!refspecs.length) return g.args.includes('--tags') ? null : courante();
+  let confirmer = null;
+  for (const r of refspecs) {
+    if (/[$`]/.test(r)) { confirmer ??= calculee; continue; }
+    let dest = (r.includes(':') ? r.slice(r.lastIndexOf(':') + 1) : r).replace(/^\+/, '');
+    if (dest === '@') dest = 'HEAD';
+    if (dest.includes('*') || /^(refs\/)?(heads\/)?main$/.test(dest)) return deny;
+    if (dest === 'HEAD') { const c = courante(); if (c === deny) return deny; if (c) confirmer ??= c; }
+  }
+  return confirmer;
+}
+
+/** Règle 2 (confirmation) : fusion d'une pull request, donc écriture sur main par GitHub. */
+function fusionPR(seg, liste) {
+  if (path.basename(liste[0] ?? '') !== 'gh') return null;
+  if ((liste[1] === 'pr' && liste[2] === 'merge') || (liste[1] === 'api' && /\/(merges|pulls\/\d+\/merge)\b/.test(seg))) {
+    return 'Fusion sur main (déploiement en production) : à confirmer seulement si le porteur a donné son accord explicite pour cette étape.';
+  }
+  return null;
+}
+
+/** Le commit prend-il la copie de travail (-a, -i, -o, chemins nommés) plutôt que l'index seul ? */
+function commitCopieDeTravail(args) {
+  for (let i = 0; i < args.length; i++) {
+    const a = args[i];
+    if (a === '--') return i < args.length - 1;
+    if (/^--(all|include|only)$/.test(a)) return true;
+    if (/^--(message|file|reuse-message|reedit-message|author|date|template|fixup|squash|trailer|cleanup|pathspec-from-file)$/.test(a)) { i++; continue; }
+    if (a.startsWith('--')) continue;
+    if (/^-[a-zA-Z]+$/.test(a)) {
+      const lettres = a.slice(1);
+      const k = lettres.search(/[mFCct]/); // option à valeur : la suite du mot est sa valeur, sinon le mot suivant
+      if (/[aio]/.test(k < 0 ? lettres : lettres.slice(0, k))) return true;
+      if (k === lettres.length - 1) i++;
+      continue;
+    }
+    return true; // un chemin nommé : git commit <chemins> prend la copie de travail
+  }
+  return false;
+}
+
+/** Commit : il ne doit inclure ni js/circuit.js modifié, ni test supprimé, affaibli ou désinscrit. */
+function commitProtege(liste, ctx) {
+  const g = git(liste);
+  if (g?.sous !== 'commit') return null;
+  const env = ctx.env;
+  const tout = commitCopieDeTravail(g.args);
+  if (env.differe(CIRCUIT)) return `Commit refusé : js/circuit.js est modifié par rapport au dernier commit. Il est figé ; remets-le en état (${REMISE}). ${RAPPEL_ACCORD}`;
+  for (const { statut, fichier, ancien } of env.changements(tout)) {
+    const avantRel = ancien ?? fichier;
+    if (!/^tests\//.test(avantRel)) continue;
+    if (statut === 'D') return `Commit refusé : ${fichier} supprimé (s'il a été renommé par mv dans tests/, fais d'abord git add -A tests/). ${RAPPEL_ACCORD}`;
+    if (!/^tests\//.test(fichier)) return `Commit refusé : ${avantRel} déplacé hors de tests/ (${fichier}). ${RAPPEL_ACCORD}`;
+    const affaibli = testAffaibli(avantRel, env.versionCommit(avantRel), env.versionACommiter(fichier, tout));
+    if (affaibli) return `Commit refusé : ${affaibli}`;
+  }
+  return null;
+}
+
+/** Règle 1 (script en ligne ou en heredoc) : un interpréteur qui écrirait dans js/circuit.js. */
+function circuitScript(commande) {
+  const ECRIT = /writeFile|appendFile|createWriteStream|copyFile|\brename(Sync)?\s*\(|\bunlink(Sync)?\s*\(|\brmSync\s*\(|\btruncate(Sync)?\s*\(|\bopen\s*\([^)]*,\s*['"][wax+]|\bopen\s*\([^)]*['"]\+?>|write_text|write_bytes|shutil\.(copy|move)|os\.(remove|rename|replace|unlink)/;
+  const commandeDe = ligne => path.basename(mots(segments(ligne).at(-1) ?? '')[0] ?? '');
+  const scripts = [
+    ...segments(commande).filter(s => INTERPRETES.has(path.basename(mots(s)[0] ?? ''))),
+    ...heredocs(commande).filter(h => INTERPRETES.has(commandeDe(h.ligne))).map(h => h.corps)
+  ];
+  return scripts.some(s => /circuit\.js/.test(s) && ECRIT.test(s))
+    ? `js/circuit.js est figé (solveur électrique du banc) : ce script semble y écrire. Si ce n'est pas le cas, écris le script dans un fichier avec Write, puis lance-le. ${RAPPEL_ACCORD}` : null;
+}
+
+function deciderCommande(commande, ctx, profondeur = 0) {
+  if (profondeur > 3) return null;
+  const texte = normaliser(commande);
+  const script = circuitScript(texte);
+  if (script) return { decision: 'deny', raison: script };
+  const segs = segments(texte);
+  const tousMots = segs.flatMap(s => mots(s));
+  const local = { ...ctx };
+  let confirmer = null;
+  const noter = r => { if (r?.decision === 'ask') confirmer ??= r; return r?.decision === 'deny' ? r : null; };
+  for (const seg of segs) {
+    const liste = mots(seg);
+    const cmd = path.basename(liste[0] ?? '');
+    if (cmd === 'cd' || cmd === 'pushd') {
+      if (liste[1] !== '-') local.cwd = liste[1] ? absolu(liste[1], local) : os.homedir();
+      if (relatif(ctx.env.racine, local.cwd) === null) delete local.branche; // autre dépôt : sa branche se lit sur le disque
+      continue;
+    }
+    if (SHELLS.has(cmd) && liste.includes('-c')) {
+      const r = noter(deciderCommande(liste[liste.indexOf('-c') + 1] ?? '', local, profondeur + 1));
+      if (r) return r;
+    }
+    if (cmd === 'eval') {
+      const r = noter(deciderCommande(liste.slice(1).join(' '), local, profondeur + 1));
+      if (r) return r;
+    }
+    const refus = circuitShell(seg, liste, local, tousMots) ?? testsShell(seg, liste, local, tousMots) ?? commitProtege(liste, local);
+    if (refus) return { decision: 'deny', raison: refus };
+    const push = noter(pushVersMain(liste, local));
+    if (push) return push;
+    const fusion = fusionPR(seg, liste);
+    if (fusion) noter({ decision: 'ask', raison: fusion });
+    const reglages = ecrit(seg, liste, local, (m, r, nom) => (nom ? REGLAGES.some(p => globVersRegex(m).test(path.basename(p))) : REGLAGES.some(p => couvre(m, local, p, r))), tousMots);
+    if (reglages) noter({ decision: 'ask', raison: RAISON_REGLAGES });
+    const g = git(liste);
+    if (g && !g.dossier) { const b = brancheApres(g, local); if (b !== undefined) local.branche = b; }
+  }
+  for (const h of heredocs(texte)) {
+    const cmd = path.basename(mots(segments(h.ligne).at(-1) ?? '')[0] ?? '');
+    if (!SHELLS.has(cmd)) continue;
+    const r = noter(deciderCommande(h.corps, ctx, profondeur + 1));
+    if (r) return r;
+  }
+  return confirmer;
+}
+
+/**
+ * Décision du garde-fou pour un appel d'outil (entrée du hook PreToolUse). null : laisser passer.
+ * @param {{ tool_name?: string, tool_input?: any, cwd?: string }} entree
+ * @param {ReturnType<typeof environnementReel>} env accès au disque et à git (remplaçable dans les tests)
+ * @returns {{ decision: 'deny' | 'ask', raison: string } | null}
+ */
+export function decider(entree, env) {
+  if (entree?.tool_name === 'Bash') return deciderCommande(entree.tool_input?.command ?? '', { env, cwd: entree.cwd ?? env.racine });
+  if (['Edit', 'Write', 'MultiEdit', 'NotebookEdit'].includes(entree?.tool_name)) return deciderEdition(entree, env);
+  return null;
+}
+
+/**
+ * Filet après une commande shell (PostToolUse) : ce qui a changé malgré la lecture approchée des commandes.
+ * Un fichier de tests/ « supprimé » dont une copie identique, non encore suivie, est apparue dans tests/ est un
+ * renommage par mv : rien à signaler.
+ * @returns {string[]} alertes (vide : rien à signaler)
+ */
+export function bilanApres(env) {
+  const alertes = [];
+  if (env.differe(CIRCUIT)) alertes.push(`js/circuit.js vient d'être modifié : remets-le en état tout de suite (${REMISE}).`);
+  if (env.circuitHorsMain?.()) alertes.push('js/circuit.js du commit extrait (HEAD) diffère de main : annule ce commit ou cette fusion (le fichier est figé) ; si tu as seulement extrait une autre branche pour la lire, reviens sur ta branche de travail.');
+  const nouveaux = (env.nonSuivis?.() ?? []).filter(f => /^tests\//.test(f));
+  for (const { statut, fichier, ancien } of env.changements(true)) {
+    const avantRel = ancien ?? fichier;
+    if (!/^tests\//.test(avantRel)) continue;
+    if (statut === 'D') {
+      const avant = env.versionCommit(fichier);
+      if (nouveaux.some(n => env.versionACommiter(n, true) === avant)) continue; // renommé par mv dans tests/
+      alertes.push(`${fichier} a été supprimé : restaure-le (git restore --staged --worktree ${fichier})${nouveaux.length ? ` ; s'il a été renommé puis modifié dans tests/ (${nouveaux.join(', ')}), fais git add -A tests/ pour que le contrôle compare les deux versions` : ''}.`);
+      continue;
+    }
+    if (!/^tests\//.test(fichier)) { alertes.push(`${avantRel} a été déplacé hors de tests/ (${fichier}) : remets-le en place.`); continue; }
+    const affaibli = testAffaibli(avantRel, env.versionCommit(avantRel), env.versionACommiter(fichier, true));
+    if (affaibli) alertes.push(`${affaibli} Restaure le fichier (git restore --staged --worktree ${fichier}) ou rétablis les vérifications.`);
+  }
+  return alertes;
+}
+
+/** Accès réels : fichiers du projet et dépôt git à la racine donnée. */
+export function environnementReel(racine) {
+  const gitTexte = (args, dossier = racine) => execFileSync('git', args, { cwd: dossier, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+  /** git diff --quiet … : true si différent, false si identique ou impossible à dire (référence inconnue, hors dépôt). */
+  const different = (args, dossier = racine) => { try { gitTexte(['diff', '--quiet', ...args], dossier); return false; } catch (e) { return e.status === 1; } };
+  const lire = fichier => { try { return fs.readFileSync(fichier, 'utf8'); } catch { return null; } };
+  const depot = (() => { try { return gitTexte(['rev-parse', '--is-inside-work-tree']).trim() === 'true'; } catch { return false; } })();
+  return {
+    racine,
+    lire,
+    estDossier: chemin => { try { return fs.statSync(chemin).isDirectory(); } catch { return false; } },
+    branche: dossier => { try { return gitTexte(['rev-parse', '--abbrev-ref', 'HEAD'], dossier).trim(); } catch { return null; } },
+    differe: fichier => depot && (different(['HEAD', '--', fichier]) || different(['--cached', 'HEAD', '--', fichier])),
+    changements: tout => {
+      if (!depot) return [];
+      const sortie = (() => { try { return gitTexte(['diff', ...(tout ? [] : ['--cached']), '--name-status', '--find-renames', 'HEAD']); } catch { return ''; } })();
+      return sortie.split('\n').filter(Boolean).map(l => {
+        const [statut, a, b] = l.split('\t');
+        return statut[0] === 'R' ? { statut: 'R', fichier: b, ancien: a } : { statut: statut[0], fichier: a };
+      });
+    },
+    nonSuivis: () => {
+      if (!depot) return [];
+      try { return gitTexte(['ls-files', '-o', '--exclude-standard', '--', 'tests']).split('\n').filter(Boolean); } catch { return []; }
+    },
+    versionCommit: fichier => { try { return gitTexte(['show', `HEAD:${fichier}`]); } catch { return ''; } },
+    versionACommiter: (fichier, tout) => tout ? lire(path.join(racine, fichier)) ?? '' : (() => { try { return gitTexte(['show', `:${fichier}`]); } catch { return ''; } })(),
+    circuitChange: (sous, ref, dossier) => {
+      if (!depot) return false;
+      if (['merge', 'rebase'].includes(sous)) return different([`HEAD...${ref}`, '--', CIRCUIT], dossier);
+      const [a, b] = ref.includes('..') ? ref.split(/\.{2,3}/) : [`${ref}^`, ref];
+      return different([a || 'HEAD', b || 'HEAD', '--', CIRCUIT], dossier);
+    },
+    circuitHorsMain: () => {
+      if (!depot) return false;
+      const ref = ['origin/main', 'main'].find(r => { try { gitTexte(['rev-parse', '--verify', '-q', r]); return true; } catch { return false; } });
+      return ref ? different([ref, 'HEAD', '--', CIRCUIT]) : false;
+    }
+  };
+}
+
+// ---------- Exécution en hook ----------
+
+async function principal() {
+  let texte = '';
+  for await (const morceau of process.stdin) texte += morceau;
+  const entree = JSON.parse(texte || '{}');
+  const racine = process.env.CLAUDE_PROJECT_DIR || entree.cwd || process.cwd();
+  const env = environnementReel(racine);
+  if (entree.hook_event_name === 'PostToolUse') {
+    const alertes = entree.tool_name === 'Bash' ? bilanApres(env) : [];
+    if (alertes.length) {
+      process.stderr.write(`Garde-fou Elec learning (après la commande) : ${alertes.join(' ')} ${RAPPEL_ACCORD}\n`);
+      process.exit(2);
+    }
+    process.exit(0);
+  }
+  const resultat = decider(entree, env);
+  if (resultat?.decision === 'deny') {
+    process.stderr.write(`Garde-fou Elec learning : ${resultat.raison}\n`);
+    process.exit(2);
+  }
+  if (resultat?.decision === 'ask') {
+    process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'ask', permissionDecisionReason: `Garde-fou Elec learning : ${resultat.raison}` } }));
+  }
+  process.exit(0);
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  principal().catch(err => {
+    process.stderr.write(`Garde-fou Elec learning en erreur (rien n'est bloqué) : ${err.message}\n`);
+    process.exit(1);
+  });
+}

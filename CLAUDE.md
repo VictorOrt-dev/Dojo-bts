@@ -1,0 +1,112 @@
+# Elec learning : consignes de travail pour Claude
+
+Simulateur de terrain de l'électricien (PWA) : de zéro au niveau expert, au bâtiment puis à l'industrie. La pratique
+d'abord (banc de mesure, cas de panne, calculs, reconnaissance) ; chaque erreur est corrigée comme par un tuteur (le
+pourquoi physique, le piège, le risque, la norme). JS et CSS natifs, sans framework ni build, hors ligne, données 100 %
+locales. En ligne : https://victorort-dev.github.io/Dojo-bts/ (dépôt `VictorOrt-dev/Dojo-bts`). Le porteur du projet
+écrit en français et tutoie : réponds en français, en le tutoyant.
+
+- Où en est le projet, ce qui attend un accord, les décisions ouvertes : @docs/etat.md
+- Référence complète (structure fichier par fichier, formats du contenu, conventions) : `README.md`
+- Plan pédagogique : `docs/modules-proposition.md` ; rapports d'audit : `docs/audit-*.md`
+
+## Commandes
+
+- `npm run verifier` : lint, types, audit, puis toute la suite (≈ 1 000 vérifications, ≈ 10 min avec Chromium).
+  Long : le lancer en arrière-plan dans un journal, puis comparer à main (skill `etape-lot`).
+- `node tests/lancer.mjs <suite…>` : une ou plusieurs suites (liste dans `tests/lancer.mjs`). Sans navigateur :
+  `unitaires`, `progression`, `garde-fous` (quelques secondes).
+- `npm run lint`, `npm run types` (tsc sur les modules de logique de `jsconfig.json`), `npm run audit` (réécrit
+  `docs/audit-conformite.md`), `npm run serveur` (http://localhost:8000, service worker en mode « dev »).
+- Session cloud : Playwright et Chromium sont déjà installés, ne pas les réinstaller. Fichiers temporaires dans le
+  scratchpad, jamais dans le dépôt. La CI (`.github/workflows/test.yml`) teste chaque push sur main et chaque pull
+  request ; elle ne déploie que main, et seulement si tout passe. Elle est figée sur Ubuntu 24.04, Node 22, Playwright 1.63.0.
+
+## Architecture (4 couches, vérifiées par la suite `architecture`)
+
+- **Interface** : un écran = `render…({ vue, definirTitre, id, params })`, branché dans le `switch` de `js/app.js`
+  (routeur par hash `#/entrainement/...`, `#/profil`). Tout texte injecté dans `innerHTML` passe par `esc()`.
+- **Services sans DOM** : `storage.js` (SEUL accès à `localStorage`, par `lire()` et `modifier(e => …)`), `xp.js`,
+  `recompenses.js`, `contenu.js`, `donnees.js` (questions, pannes, isolement, bancs), `evenements.js` (l'interface
+  s'abonne). `memos.js`, `statuts.js` et `carte.js` chargent encore eux-mêmes leurs fichiers `data/`.
+- **Logique pure** (liste `files` de `jsconfig.json`) : `seuils`, `validation`, `progression`, `securite`,
+  `dimensions`, `statuts`, `sauvegarde`, `circuit`… Ni DOM ni stockage, n'importe que de la logique ; aucun cycle.
+- **Données** : `data/*.json` (questions, cas de panne, bancs, isolement, mémos), `data/statuts.json` (registre
+  `"mode:id"`), `js/modules-donnees.js` (14 modules), `js/seuils.js` (TOUS les seuils de validation),
+  `GENERATEURS` de `js/calcul.js`.
+- **Sauvegarde** : nouveau champ = l'ajouter dans `etatParDefaut()` ET `controler()` (`js/sauvegarde.js`), sinon il est
+  effacé au démarrage. Format changé = `VERSION` (`js/sauvegarde.js`) + `migrer()` (`js/storage.js`), instantané
+  vérifié avant toute migration.
+- **Hors ligne** : tout nouveau fichier de l'app va dans `FICHIERS` de `sw.js`. Ne jamais toucher la ligne
+  `const VERSION = 'dev';` : le déploiement y écrit les 12 premiers caractères du commit.
+
+## Invariants : à ne jamais casser sans l'accord explicite du porteur
+
+1. **Tests jamais affaiblis.** Ne supprime pas d'assertion, ne l'élargis pas, ne la mets pas en commentaire, ne change
+   pas une valeur attendue pour faire passer un test. Si un changement voulu impose de modifier une assertion,
+   présente l'ancienne, la nouvelle, la raison et la couverture perdue, puis attends son accord. Une nouvelle
+   fonction appelle une nouvelle vérification. Seule exception, prévue par le README : quand on ajoute du contenu, un
+   compteur (242 statuts, 178 éléments…) prend la nouvelle valeur exacte, et chaque compteur modifié est listé dans
+   le bilan.
+2. **Identifiants des contenus figés** : questions, cas, pannes, scénarios, modules, mémos, insignes, clés du registre
+   des statuts. Un libellé peut changer, son `id` jamais (les sauvegardes en dépendent).
+3. **`js/circuit.js` figé** : la physique du solveur du banc ne se modifie pas.
+4. **Règles pédagogiques conservées** : 24 h, 80 %, prérequis, option A (migration v2 → v3 des acquis), seuils de
+   `js/seuils.js`, sécurité non compensable. Les migrations existantes s'étendent et ne se réécrivent pas.
+5. **Jamais « Validé » sans nom et date.** Le statut `valide` exige `par` et `le` (AAAA-MM-JJ), donnés par une
+   validation humaine. Un audit, un script ou une IA ne valide jamais. Nouveau contenu : `en-relecture` sur les
+   deux dimensions (`a-verifier` est réservé au contenu existant ; skill `ajouter-contenu`).
+6. **Rien sur main sans son accord.** Travaille sur une branche, pousse-la, attends « accord pour fusionner ». Une
+   fusion dans main déploie en production.
+7. Aucun contenu pédagogique existant modifié sans demande ; fonctions d'accessibilité préservées.
+
+## Méthode de travail par étapes (lots 1 à 7, une étape à la fois)
+
+1. Lire le code réel. Ne considère jamais une fonction comme faite parce qu'un plan ou un document le dit.
+2. Partir de main : branche `lot<N>-etape-<x.y>`. Annoncer les choix d'interprétation ; poser au porteur les
+   décisions qui lui reviennent.
+3. Tests de caractérisation du comportement actuel avant de le changer (commit séparé).
+4. Implémenter par petits pas, un commit distinct par sous-étape (message : `Lot N · x.y : …`).
+5. Ajouter des tests, puis les éprouver par mutation : le code cassé exprès, le test doit échouer.
+6. Lancer `npm run verifier`, puis comparer à main : aucune vérification perdue, chaque nouvelle expliquée.
+7. Rédiger le bilan (skill `bilan-etape`) : fichiers, changements, tests, limites, incidents honnêtes. Pousser la
+   branche, puis S'ARRÊTER et attendre l'accord.
+8. Après l'accord, et seulement alors :
+   - fusionner ;
+   - suivre la CI ;
+   - vérifier la production (skill `verifier-production`) ;
+   - rédiger le bilan final et proposer l'étape suivante, sans la commencer.
+9. Au moindre problème, ne pas enchaîner : le signaler tel quel, sans l'enjoliver.
+
+## Garde-fous automatiques (`.claude/settings.json` → `.claude/hooks/garde-fous.mjs`)
+
+- Refusé avant d'agir : modifier `js/circuit.js` (y compris par fusion ou cherry-pick qui le changerait) ; `git push`
+  vers main ; supprimer, vider ou sortir un fichier de `tests/` ; réduire le nombre de `t.ok(` d'une suite ou de suites
+  dans `tests/lancer.mjs` ; commiter l'un de ces changements. Permis : remettre `js/circuit.js` en état
+  (`git restore --staged --worktree js/circuit.js`, ou `git checkout main -- js/circuit.js`).
+- Demande de confirmation : fusion d'une pull request ; modifier `.claude/settings*.json`, `.claude/hooks/garde-fous.mjs`
+  ou `creerTesteur()` de `tests/outils.mjs`. Chemin de fusion, après l'accord : pull request vers main, puis fusion
+  (la CI tourne aussi sur la pull request). En session cloud, `gh pr …` est refusé (GraphQL) : passer par l'API REST,
+  commandes dans la skill `verifier-production`.
+- Filet après chaque commande shell : si `js/circuit.js` ou un test a changé malgré tout (certaines formes, comme
+  `cp /dev/null tests/….json`, ne sont vues qu'après coup), Claude est prévenu aussitôt.
+- Ne contourne jamais un refus, et ne désactive pas les hooks sans son accord. Les hooks lisent le shell de façon
+  approchée : une assertion mise en commentaire passe au travers, mais la règle 1 s'applique quand même. Un script
+  (node, python…) qui cite `js/circuit.js` et semble écrire est refusé, même s'il écrit ailleurs : l'écrire alors dans
+  un fichier avec Write, puis le lancer. Tests des hooks : `node tests/lancer.mjs garde-fous`.
+
+## Pièges connus
+
+- Tests de navigation par hash : attendre que le nouvel écran soit affiché avant de le lire, sinon le test lit encore
+  l'ancien DOM (exemple : `ouvrirFiche` de `tests/securite.mjs`, sur la branche `lot2-etape-2.3`).
+- Les tirages aléatoires changent les nombres d'un journal de tests à l'autre : comparer les journaux normalisés
+  (`.claude/skills/etape-lot/comparer.mjs`).
+- Cache GitHub Pages : 10 min. Juste après un déploiement, un téléphone peut mélanger ancien et nouveau JS. Pour une
+  fonction partagée, préférer un nouveau fichier à un nouvel export.
+- Contenu : 3 distracteurs avec `pourquoiPas`, aucun biais de longueur, images muettes, `domaines`, `risque`, `norme`
+  avec son édition dans `EDITIONS` de `js/normes.js` (détails : skill `ajouter-contenu`).
+
+## Skills du dépôt
+
+`/etape-lot` (mener une étape), `/bilan-etape` (bilan avant accord), `/verifier-production` (après une fusion),
+`/ajouter-contenu` (exercice ou mémo), `/clore-session` (fin de session, met à jour `docs/etat.md`).
