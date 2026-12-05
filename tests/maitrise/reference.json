@@ -1,0 +1,1216 @@
+{
+ "genere": "avant la sécurité non compensable (lot 2 · 2.2), sur le code de ef9d8f3",
+ "graine": 20261205,
+ "nombre": 300,
+ "T0": 1767225600000,
+ "maintenant": 1782864000000,
+ "statuts": {
+  "maitrise": 203,
+  "a-revoir": 17,
+  "en-cours": 2412,
+  "ouvert": 301,
+  "verrouille": 1267
+ },
+ "attendu": [
+  {
+   "statuts": "OVCVCVCVVCVVVC",
+   "empreinte": "31bdabe3b1c03e9ff415d847839244d5"
+  },
+  {
+   "statuts": "OVVVVVVVCVCVCV",
+   "empreinte": "3e6ad166d5ba98e21d25a9e2f88712b9"
+  },
+  {
+   "statuts": "CCCCCCMCCCMCOO",
+   "empreinte": "2a363f0d369e713a38b34f5559b0ca6f"
+  },
+  {
+   "statuts": "CCCMMMCCCCCCCC",
+   "empreinte": "6de00ce27eae91a195cb5fcbb6f56e92"
+  },
+  {
+   "statuts": "OCCCMCCCCCCCCC",
+   "empreinte": "2015c50808fdab9cd93d683732cd7b71"
+  },
+  {
+   "statuts": "CVCCVVCVCCVCCV",
+   "empreinte": "1e4ad8602e090861fb16276a76fb3b50"
+  },
+  {
+   "statuts": "CCCCCMCCCCCMCC",
+   "empreinte": "b89eedf35326301c4f17495ea6a1f6f2"
+  },
+  {
+   "statuts": "CCCMMCCCCCMCCC",
+   "empreinte": "2e09034357c781560a0c36f9ff0bef60"
+  },
+  {
+   "statuts": "OCCCCCVCVCMCCC",
+   "empreinte": "0d6d581993845674762575e86020ff79"
+  },
+  {
+   "statuts": "CVMCCVCCCCCCCC",
+   "empreinte": "17cf5c2113721e5f8c7ef44c8382284f"
+  },
+  {
+   "statuts": "CCCCMCCCCCCCMC",
+   "empreinte": "0cb7f467747e27dddfd48fa28c276aa9"
+  },
+  {
+   "statuts": "CCVVCCCCCVVVCC",
+   "empreinte": "c6d1ba9d6edf5aae210d383be162ea27"
+  },
+  {
+   "statuts": "OCCVVCVCCVCVCC",
+   "empreinte": "e9454df3cb148e86b701507d87023f5b"
+  },
+  {
+   "statuts": "OOOCCCOOOCOCOO",
+   "empreinte": "59b9f0cb80940bfe8500a818a1f79c4b"
+  },
+  {
+   "statuts": "CCVVVVVVVVVVCC",
+   "empreinte": "e709bade2e3d8e04b4350ebf08ca1245"
+  },
+  {
+   "statuts": "OCCCOOMCCVVVVC",
+   "empreinte": "20390703fb494e670992e886d69f8a1c"
+  },
+  {
+   "statuts": "CCCCCCMMCCCCCC",
+   "empreinte": "a92428320cd7920010d383c80bd7bb4d"
+  },
+  {
+   "statuts": "CCCCCCCCCCCCCC",
+   "empreinte": "4e36c75b8505762f228aaa6d456b0a4a"
+  },
+  {
+   "statuts": "MCCCVCVCVCCVCV",
+   "empreinte": "52e4acd451c435ceef1403ce986cf0e8"
+  },
+  {
+   "statuts": "CCCVCCCVVCCCVC",
+   "empreinte": "686ddfa51509446f10796cdd7d15b32b"
+  },
+  {
+   "statuts": "CVMCMCOCCCCCCC",
+   "empreinte": "5b51bf234edc71e91969b2ccc01d6633"
+  },
+  {
+   "statuts": "OCOOCOCCCCCVCV",
+   "empreinte": "b60176885ecd6f6ec77cc4b9dd7bfbb3"
+  },
+  {
+   "statuts": "MMCMOCCVCCMOOC",
+   "empreinte": "cbda87596bd84bd20d7ad3cb7380a67a"
+  },
+  {
+   "statuts": "CCCOCCOCCCCOCO",
+   "empreinte": "4c51de710c3f86cabbebf8c02f486878"
+  },
+  {
+   "statuts": "OCVVCVCVVVVVCV",
+   "empreinte": "996f562561e93d564062c1f5700ff022"
+  },
+  {
+   "statuts": "OCVVMVCCVVVVCC",
+   "empreinte": "27d341ac6c543177a050891bf37c400f"
+  },
+  {
+   "statuts": "CCCCCCCCCVCVCV",
+   "empreinte": "4542113e24947e39727d4d01c6208137"
+  },
+  {
+   "statuts": "CCCCCCCCMCCCCC",
+   "empreinte": "4be0a92ead96c06244afb8fd10c877a0"
+  },
+  {
+   "statuts": "CCCCCMCCCCCCCC",
+   "empreinte": "66110fc369e8f6b67bd3f65af6f847d5"
+  },
+  {
+   "statuts": "CCCCCCCCMCCCMC",
+   "empreinte": "bbcee007f4941ca13d9ce59f145d3b8c"
+  },
+  {
+   "statuts": "CCVVMMCCCVCVCM",
+   "empreinte": "8a7961b43615d9ffe08bc7f57987daef"
+  },
+  {
+   "statuts": "OVCVCVVCVVCVCC",
+   "empreinte": "1e948dde141ccc98f1e31e72876c0c9f"
+  },
+  {
+   "statuts": "CCCCCCCCCCCCCC",
+   "empreinte": "7f67aca8921f6511a9fbd21dff4b86d9"
+  },
+  {
+   "statuts": "CVCCCCCMCCMCCC",
+   "empreinte": "16ff4067af57eb001eb44b5a8af55788"
+  },
+  {
+   "statuts": "OVCCCCCVVCCVCC",
+   "empreinte": "bb2dbcc32b7815b786d35383d1e47268"
+  },
+  {
+   "statuts": "CCMCCCCCCCCCCC",
+   "empreinte": "95505c33c531725674803be5a340dbbe"
+  },
+  {
+   "statuts": "CCCCCCCCMCCCCC",
+   "empreinte": "3eaf54a5e3d3920f28532e69b24a0ef0"
+  },
+  {
+   "statuts": "CCVCCCCCCCCVMC",
+   "empreinte": "89a13fb107695a711095cf0369a790da"
+  },
+  {
+   "statuts": "CCVCCVCVCVMVVV",
+   "empreinte": "3c7582c3ecdcb96585c2fce2a525b9cf"
+  },
+  {
+   "statuts": "OMCCCVVCCMRCCC",
+   "empreinte": "85bfe248f730ac8fe3dab6e7a6f569b5"
+  },
+  {
+   "statuts": "CVVVCVVVCVCVVV",
+   "empreinte": "37c57e946a6ba2ca2d05d47c6fbb5a39"
+  },
+  {
+   "statuts": "CCCCCCCCCCCCCC",
+   "empreinte": "1815824c3eeeb7abdff6eca19bc10b0a"
+  },
+  {
+   "statuts": "OCCCVVMVVVCVVV",
+   "empreinte": "7dd2719d5211c0ca957262c5b66625b7"
+  },
+  {
+   "statuts": "OVCVCVCCCCCCCV",
+   "empreinte": "c68aabf5e79d2d538ff03752cc925ec5"
+  },
+  {
+   "statuts": "CCMVCVCCVVCCCC",
+   "empreinte": "2d07fa08e1c07ee7865b9183a820b5dd"
+  },
+  {
+   "statuts": "CCCCCCCCCCCCMC",
+   "empreinte": "9550cbf96b9140d3b52e61190acb9e91"
+  },
+  {
+   "statuts": "MMCCCCCCCVCCCC",
+   "empreinte": "4774ab5e94e0e39b4c3bcada788cbde6"
+  },
+  {
+   "statuts": "CCCCCCCCCCCCCC",
+   "empreinte": "f041f29ec3fa3e449daafce3daac0e7c"
+  },
+  {
+   "statuts": "OVCVVVVVVVVVVC",
+   "empreinte": "2714a57fffa640636cad7d642a08bc97"
+  },
+  {
+   "statuts": "OCCVCMCCVCOVCV",
+   "empreinte": "04aac94881bc9e3eea892f51ecb7e3bc"
+  },
+  {
+   "statuts": "OCOCOOOMVVCVCV",
+   "empreinte": "779ced16c94a21e83952d13f4a832f81"
+  },
+  {
+   "statuts": "COCCMMCMCCCCCC",
+   "empreinte": "87722d772c86e5618df84ca60bce2843"
+  },
+  {
+   "statuts": "CCCCCCCCCCCCCC",
+   "empreinte": "9cc649a2e1db798d4745b7d7e4d131d7"
+  },
+  {
+   "statuts": "OVVVVVCVVVVVVV",
+   "empreinte": "aa4c35c4a3e5d998e9256ad92b40ce0a"
+  },
+  {
+   "statuts": "CCVCVCVCCCVCVC",
+   "empreinte": "505a3e96c028d0fa2f318eab5cc66fc7"
+  },
+  {
+   "statuts": "CCVVCCVVVVCCVC",
+   "empreinte": "9784464ab975beda73ac6bd463d0a0af"
+  },
+  {
+   "statuts": "CCCCVVCCVCVCCC",
+   "empreinte": "642aa8e31d90d2e7e57a777a92cc85cd"
+  },
+  {
+   "statuts": "CCVCVVCCCCCCCC",
+   "empreinte": "5e0aef3e9af742040634de41c6cdbc4e"
+  },
+  {
+   "statuts": "COCCOOCOOOROCC",
+   "empreinte": "d17c5cab395c663a428256f54cf11e01"
+  },
+  {
+   "statuts": "CCVCCMCCCCOVCM",
+   "empreinte": "a39b9ac1601e05e6c2b56a9cd62fc0ef"
+  },
+  {
+   "statuts": "OMCVCVCCCCCVCC",
+   "empreinte": "876c01b562339560395ad75d0076d463"
+  },
+  {
+   "statuts": "CCVVVCVVCCCVCV",
+   "empreinte": "d085ba5415f147491a5d9b58eb474bcb"
+  },
+  {
+   "statuts": "OCCCCCCCCCCCCC",
+   "empreinte": "20ca94c5128ba2ab4a9f8c4c5cae9fcd"
+  },
+  {
+   "statuts": "OCCVVVVVVVVCMV",
+   "empreinte": "3c56f0b75de156af459637afc2fdf378"
+  },
+  {
+   "statuts": "OVCCCCCCCCCVVC",
+   "empreinte": "9bd2f10cb46f0a3036f45a5fb5418c5b"
+  },
+  {
+   "statuts": "MMOOVOVCCCVVVC",
+   "empreinte": "7bc9472ad57ebb14f033457909a0e7f8"
+  },
+  {
+   "statuts": "CCCCCCMCCCCCCV",
+   "empreinte": "e51963310d7fdbb2a4ad41da74540a98"
+  },
+  {
+   "statuts": "CCCOOCCVVCCCVV",
+   "empreinte": "e35f6b92d153ee74b81e5cedd75cbc78"
+  },
+  {
+   "statuts": "CMCCCCCCMCCCCM",
+   "empreinte": "b29ec1ef1f80eb1e59f9301bddc25d14"
+  },
+  {
+   "statuts": "OVVVCMCVVCOCCC",
+   "empreinte": "cba8df96fba6587990055834285cb5d0"
+  },
+  {
+   "statuts": "OVVVVVVMCVVVVV",
+   "empreinte": "83621d666284eb41ddc3c4ff7685d3b2"
+  },
+  {
+   "statuts": "MCCCVCVVVCCCVC",
+   "empreinte": "aa584087d7073fc3e07d0793b1234c95"
+  },
+  {
+   "statuts": "CVVCVVCCVVVCCC",
+   "empreinte": "34a3f24bfc17dbda630defeb2eb2aac4"
+  },
+  {
+   "statuts": "OCCCVCVVCVVVVV",
+   "empreinte": "84080bd70be7148347b322d08d328194"
+  },
+  {
+   "statuts": "OVVVVVVVCVMVVC",
+   "empreinte": "2550feb657a67d79628aaf60023ad8cd"
+  },
+  {
+   "statuts": "OVVCVVVVVCVVCV",
+   "empreinte": "653c97fdfb62df2e52b69aa55257e441"
+  },
+  {
+   "statuts": "CVCVCVCCVVCVCV",
+   "empreinte": "0fc06c4f75896f76796aa21a8e092beb"
+  },
+  {
+   "statuts": "CCCCCCCCCCCCCC",
+   "empreinte": "1e651676bf89fa82e780616be79de55f"
+  },
+  {
+   "statuts": "MCCMCCCCCCCMCC",
+   "empreinte": "42dafcd180859d5b3a1cc1b40df8c965"
+  },
+  {
+   "statuts": "CCCCCCCMMMCCCC",
+   "empreinte": "3a1f53304f0b69d55a0ff3675157533d"
+  },
+  {
+   "statuts": "CCVCCCMCCCMCVC",
+   "empreinte": "cab5bc5b9501b23cd13ecec0e550de7a"
+  },
+  {
+   "statuts": "CCCMVVVCVVCCVC",
+   "empreinte": "ac201570c3e642fb8e3cb05a535109e2"
+  },
+  {
+   "statuts": "CCCCCCCCCCCVCC",
+   "empreinte": "443770c9a994d5165246399223e82169"
+  },
+  {
+   "statuts": "CCCCCCCMCCCMCC",
+   "empreinte": "86e1452868b8611b0f58c69af3a1c3a4"
+  },
+  {
+   "statuts": "CCCVVCCCVVCVCC",
+   "empreinte": "54d442c82fc458ff9389984b986ab6fb"
+  },
+  {
+   "statuts": "OVVVCVVVVCVVCV",
+   "empreinte": "aa4b6bba16ff3837262cff84db0ae35b"
+  },
+  {
+   "statuts": "CVVVVVVCVMVCVV",
+   "empreinte": "8b99ec92f4e0f6965b66216cb9d752d7"
+  },
+  {
+   "statuts": "CCCCCCCCCCCCCC",
+   "empreinte": "c6a5d3ab585ce5561b5ea0157f98aac2"
+  },
+  {
+   "statuts": "CCCCCCCMCCCCCC",
+   "empreinte": "9628c8a233229f479a66da968a08610c"
+  },
+  {
+   "statuts": "CCCCCCMVCCCCCC",
+   "empreinte": "b8480f6d1cc98b55087d1d63668d2c48"
+  },
+  {
+   "statuts": "CVVCCVVVVCMCCV",
+   "empreinte": "f4b8d624bdc48211e6dd3609c85c45f0"
+  },
+  {
+   "statuts": "CCCCCCCCCCCCCC",
+   "empreinte": "a565e561ea6e3d6170c71c5b40908f8b"
+  },
+  {
+   "statuts": "OVCVVVVCVCVRCV",
+   "empreinte": "64fd94d3ce373d1da91e87f4eeecd1e1"
+  },
+  {
+   "statuts": "COOCOOOOOROOCO",
+   "empreinte": "aaaae81d37f9c59ed44572becac61b29"
+  },
+  {
+   "statuts": "COCOCCCCCCCOCC",
+   "empreinte": "52d1d26aa84dbf6828da5148eef21390"
+  },
+  {
+   "statuts": "CCCCCCCCCCCCCM",
+   "empreinte": "bc4b22714a3ef31e64210f5936d2f23e"
+  },
+  {
+   "statuts": "CCCMCCCCCCOCCC",
+   "empreinte": "982c77bb1289a91d1889da26d78f9592"
+  },
+  {
+   "statuts": "CCVVCCVCVVVCCC",
+   "empreinte": "036ca7f8142f7add918a8c4888a27706"
+  },
+  {
+   "statuts": "CCCCCVCCCCCMCC",
+   "empreinte": "8d68bcb9f40d0cbac458f0c51b6b202f"
+  },
+  {
+   "statuts": "COOCOOCCOCOOOO",
+   "empreinte": "3e01220e25ff9281c76102ba542dfb97"
+  },
+  {
+   "statuts": "OCMCCCCCVCCCVC",
+   "empreinte": "05ab26db0d0a3e44af710b14d072bafb"
+  },
+  {
+   "statuts": "OVCCCCCCVCCCCC",
+   "empreinte": "92ee674d7089481e397a0d15e60415d8"
+  },
+  {
+   "statuts": "CCCCCCCCCCCCCC",
+   "empreinte": "d7a0f235f625cdabe752e731af65d6ce"
+  },
+  {
+   "statuts": "OVCVCVVVVVVCVV",
+   "empreinte": "b212bff11e84aac2f276d99e56976afb"
+  },
+  {
+   "statuts": "CCCCCCCCCCCCCC",
+   "empreinte": "dbd1b13655427ce696220ba42434594c"
+  },
+  {
+   "statuts": "OCCVCVVCCCVMVC",
+   "empreinte": "d628bb99fa22659ba3184aaa6ea90e47"
+  },
+  {
+   "statuts": "CCVCVVMVVMCVVC",
+   "empreinte": "d1421959749d9ae88995b2128b657474"
+  },
+  {
+   "statuts": "COOCOOOCOCOCCO",
+   "empreinte": "c1b6a239e8d7d4f003c7bab30d12454a"
+  },
+  {
+   "statuts": "CCCCCCOCCCCCCV",
+   "empreinte": "bb484f3278ff1982c0d744d9b0ba56d2"
+  },
+  {
+   "statuts": "CCCCVVVVVVRVVV",
+   "empreinte": "bb9b580d46ee379a390a052f3f3054b4"
+  },
+  {
+   "statuts": "OVVVVVCVCCCCCM",
+   "empreinte": "d428f7915761370827289054f1d057f9"
+  },
+  {
+   "statuts": "CCCCCVCCCCCCCC",
+   "empreinte": "03075bb00db4c243e94394ee65980e4f"
+  },
+  {
+   "statuts": "CCCCVVVCCCCCCV",
+   "empreinte": "e797a5195a16b4d2b540143475f81e09"
+  },
+  {
+   "statuts": "CVVCVCVVVVCVCV",
+   "empreinte": "3c4dcfa110b28215254dd01e4866eb5d"
+  },
+  {
+   "statuts": "CVCVVCCCCCVCCC",
+   "empreinte": "1c40a816cd243e59ef679717bc66b002"
+  },
+  {
+   "statuts": "MOVOVOVVVVVVCV",
+   "empreinte": "f5078dad9f84ea5d53e863e25ad9bfc5"
+  },
+  {
+   "statuts": "CCMCCCCCCCCCCC",
+   "empreinte": "86380d9e5e32077d9fa6561d50b4f33a"
+  },
+  {
+   "statuts": "CCVMCVVVVCCVCM",
+   "empreinte": "763218f4ba9f8b00b1be32b3a13e7c8b"
+  },
+  {
+   "statuts": "OVMMVMCCVCCCCV",
+   "empreinte": "d49175d6592b077b10532feb7072d8de"
+  },
+  {
+   "statuts": "CCCVCVCCCVVCVV",
+   "empreinte": "bd6f53165f7ea34934ec6e0958b39c9a"
+  },
+  {
+   "statuts": "MOVCCCVCVVCCCV",
+   "empreinte": "e67d7d057d0931d58f687143e9756d2c"
+  },
+  {
+   "statuts": "CCCCCCVCVCCCVC",
+   "empreinte": "908acad7fa0e17871796a29f424b7c65"
+  },
+  {
+   "statuts": "CCVCCCMCVCCCVC",
+   "empreinte": "37e419ed735bcd3bb3151ceb6b380709"
+  },
+  {
+   "statuts": "MCCOCOMCCCCCVV",
+   "empreinte": "eec4e08ad26f03a74a479c7aa500fe9e"
+  },
+  {
+   "statuts": "CVVCCCCVVVVVRV",
+   "empreinte": "87ef7534b89f132e1b91ef2572760222"
+  },
+  {
+   "statuts": "OCVCVCCVVCCCCC",
+   "empreinte": "dc187b1911f898cc56d1292c21adfd90"
+  },
+  {
+   "statuts": "OCVCCCCCVCCCCV",
+   "empreinte": "464bd55de7615e76ba57e25a30b351dd"
+  },
+  {
+   "statuts": "CCCCCCCCCCCRCC",
+   "empreinte": "c99d554745263b8cd49f32b888e695e3"
+  },
+  {
+   "statuts": "CCCCCCCCMCCCCC",
+   "empreinte": "85f504c386aa6496a850753bd539ea60"
+  },
+  {
+   "statuts": "CVCCVCCCCCCVVC",
+   "empreinte": "143a2985c98594976fc79ea78eafbd8d"
+  },
+  {
+   "statuts": "OMOCCVCCCVCCCC",
+   "empreinte": "8a64d7e70511f935330d8bb51bb30d83"
+  },
+  {
+   "statuts": "CVCVCCCVCCCCCC",
+   "empreinte": "27836065778afa75c839340023142195"
+  },
+  {
+   "statuts": "CCCMCCCMCCCCCV",
+   "empreinte": "ffaf5f817877db63b26f300b3674984d"
+  },
+  {
+   "statuts": "CCVCCCCCCCCCCC",
+   "empreinte": "745f9342dc18f2834ae243cb41358234"
+  },
+  {
+   "statuts": "CVCVVVCVVCCVVV",
+   "empreinte": "604a4e36a63c1eed2da3c2eeccba64bc"
+  },
+  {
+   "statuts": "CCMMCCCCCCCCCM",
+   "empreinte": "602669f5dfd67acc0039330c98a9ac3b"
+  },
+  {
+   "statuts": "CCCCCCCVMCCCCC",
+   "empreinte": "2de63cfaee041f5aed27e3ed74da0f39"
+  },
+  {
+   "statuts": "CCMCCMMVCCCMCC",
+   "empreinte": "da0b06e65c70fcc4db412281de60b812"
+  },
+  {
+   "statuts": "OOOMCOCCOOOOOO",
+   "empreinte": "600ad6de47c3108203f3ca4152b3ae02"
+  },
+  {
+   "statuts": "CVVCCVCCVVCVCV",
+   "empreinte": "43d90adfcaeb7aa3cd1fc4d9e026b5b2"
+  },
+  {
+   "statuts": "OCOOOOCVVCVVCV",
+   "empreinte": "be7f0d3b2de14998a46e119a68c224ec"
+  },
+  {
+   "statuts": "OCVCCVCVCVCVCC",
+   "empreinte": "a811d75817e88ac6ec9f89db0f68e400"
+  },
+  {
+   "statuts": "OCCVVVCVVCCVVC",
+   "empreinte": "014a4eebb361e2a9105e699ebe48e99a"
+  },
+  {
+   "statuts": "CCCVCCVCCCCCCC",
+   "empreinte": "0019165995a3c1cec372bf46a219ecd9"
+  },
+  {
+   "statuts": "CCCCCVCCVCVCMC",
+   "empreinte": "4c17494490d729682e3a5b799e0979f7"
+  },
+  {
+   "statuts": "OVVVVVVCVVCCCV",
+   "empreinte": "c1142d0533db6beb3d9b24a9b85953e5"
+  },
+  {
+   "statuts": "MCVCCOMCVCCRVM",
+   "empreinte": "480138d3f5cc87c5677c4bcb6bb9ce40"
+  },
+  {
+   "statuts": "CCCCCCCCCCCCCC",
+   "empreinte": "2ee50fe486e552e60647e86720b51fca"
+  },
+  {
+   "statuts": "OVCVVVVVVVCVVC",
+   "empreinte": "ced1ddf62d2efd920c27f09f0ae90232"
+  },
+  {
+   "statuts": "CCCCCCCCCCMVCC",
+   "empreinte": "22e56d9af1d85caa0c3d9ef4bc14f5cd"
+  },
+  {
+   "statuts": "OVVVCVVVVVVVVM",
+   "empreinte": "7e3bbd41be13e6a2f4a569f24ec140d3"
+  },
+  {
+   "statuts": "CVVCVCMCCCCCVC",
+   "empreinte": "9fb4d1d0edc2e6b045452f2439bca05b"
+  },
+  {
+   "statuts": "OCCVMCMCCVCCCV",
+   "empreinte": "9be1824012043452c7f627d9b74b6ff8"
+  },
+  {
+   "statuts": "OVVCVCMVCCVVVV",
+   "empreinte": "dd7d602958fa0ab14f07d38a3cfc4f70"
+  },
+  {
+   "statuts": "CCCCCOCCCCCOCC",
+   "empreinte": "fe7d45d2490c83cb4f3aa356f79a0e36"
+  },
+  {
+   "statuts": "CCCMCCCCCCCCCC",
+   "empreinte": "24c7111202b19bebbe7fd9012b85f0c8"
+  },
+  {
+   "statuts": "CCVCMVCVCCVCVV",
+   "empreinte": "22e317ff67e76c9596fbd9cd53b46fc1"
+  },
+  {
+   "statuts": "CCCCCMCVCCCCMC",
+   "empreinte": "503c22188b61d8aff45d0785081ba1cc"
+  },
+  {
+   "statuts": "CCCCCCCVCVCCVV",
+   "empreinte": "930025656619f482534ce55682394c6c"
+  },
+  {
+   "statuts": "OVCVVVCVMCVCCV",
+   "empreinte": "331a92cf505e71352dc366f2f0fa9555"
+  },
+  {
+   "statuts": "CCCCCCCCCCCCCM",
+   "empreinte": "07ece6bbecae0e671003d6f0d7c92645"
+  },
+  {
+   "statuts": "OVCVVVVVVCVVVV",
+   "empreinte": "164c1bb0505e88b7f9d1b576dfebf46c"
+  },
+  {
+   "statuts": "CCCCCCCCMCCCCC",
+   "empreinte": "b859d7f9f8fce05e8e87a820a09563e8"
+  },
+  {
+   "statuts": "CMCCCCCCVCCCCV",
+   "empreinte": "ca55702ab3e74d0e3591b769f4e76523"
+  },
+  {
+   "statuts": "CCCCCCCCCCCCCC",
+   "empreinte": "b4b8b93cef15ab111c9627a6b8874bbe"
+  },
+  {
+   "statuts": "OCVCVCVVVCVCCC",
+   "empreinte": "04f0b832cb7df7c7b50164d12ba4984b"
+  },
+  {
+   "statuts": "CCCVCCVVCVCCCV",
+   "empreinte": "2504881b1262977aa432ea39a4322298"
+  },
+  {
+   "statuts": "CCCMCCMCCCCRCC",
+   "empreinte": "035b031c9ee78eebc9be35cdd48b2761"
+  },
+  {
+   "statuts": "CVVVVVCCCCVVVC",
+   "empreinte": "50c12257c9feea7af0d02439de6161a0"
+  },
+  {
+   "statuts": "OCOOCCCCCVVVCV",
+   "empreinte": "be9dbff13e0230a436e20d2b709f70b1"
+  },
+  {
+   "statuts": "OVCVVVVVVVCVVV",
+   "empreinte": "eb8756d1fa502688fb86162f1a4b6a2f"
+  },
+  {
+   "statuts": "MCOCORCVCCCCVC",
+   "empreinte": "1a492da37b24a1adc15e694e71dd438b"
+  },
+  {
+   "statuts": "OVVCCVVVCVVVVC",
+   "empreinte": "8bb693302236723f89bfbf5bd35f210b"
+  },
+  {
+   "statuts": "CVVCCCCCCVVCCC",
+   "empreinte": "c1f95b5a80c6c714e2ebdafa2e99d36d"
+  },
+  {
+   "statuts": "OVVCVVCVVVCMVV",
+   "empreinte": "c2ff24a3117374c2bcdfd4a9c47fafa8"
+  },
+  {
+   "statuts": "CCCCCCVCCCCCCC",
+   "empreinte": "42de1021c5b22fcd9dba65ad722a015e"
+  },
+  {
+   "statuts": "CCVVCCCCCCCCCV",
+   "empreinte": "fccc4334974db08091aa5ce5f86992be"
+  },
+  {
+   "statuts": "CCCRCCCCCCCCMC",
+   "empreinte": "a1648b57469be0a419cac5a65d47e31a"
+  },
+  {
+   "statuts": "OVCVVVMVVVCVVV",
+   "empreinte": "ed924827c380c2258ad8a9cef67d851f"
+  },
+  {
+   "statuts": "CCCCCMCCCCCVMV",
+   "empreinte": "e004f9999af63b7f98a1f63411bfe37e"
+  },
+  {
+   "statuts": "CCCCCCROCCCCOM",
+   "empreinte": "4c1dc5a1e30386e984b0cb425e143f0b"
+  },
+  {
+   "statuts": "CCVVVCCCCVCCVV",
+   "empreinte": "2437de9aea725ab22440befd48ce092a"
+  },
+  {
+   "statuts": "OMOVVVVVVVVCVV",
+   "empreinte": "51469810ae869ba8476ede48dbff4a4f"
+  },
+  {
+   "statuts": "OVVVVVVVCVCVCV",
+   "empreinte": "d54e5074c62ed303ae3a50dbb5f01f3c"
+  },
+  {
+   "statuts": "CCCVVVVVVVVCCC",
+   "empreinte": "265d8d7e0f247c2a7e1e512ae08bbe63"
+  },
+  {
+   "statuts": "CVVVVVCMVVVVVV",
+   "empreinte": "06cc1f0ad193f03f1eb0a191fc546e8c"
+  },
+  {
+   "statuts": "OVVVVVVVCCVVVV",
+   "empreinte": "5bf19238ce143183f9a182aaf1b4ce0a"
+  },
+  {
+   "statuts": "OVCVCCVVCCCCVV",
+   "empreinte": "ee550bde8b33d39301ac6f03f7695b85"
+  },
+  {
+   "statuts": "OVVCVVVVVVVVVV",
+   "empreinte": "f065104a654a5f24d553bfd804134f6b"
+  },
+  {
+   "statuts": "CCMCCCCCCMCRCC",
+   "empreinte": "22f591acca7d7297f5c39f4314b71b75"
+  },
+  {
+   "statuts": "OCVVCCCVVCCCVV",
+   "empreinte": "5a1cc2c4794a44cdf70f31e70d2c16c7"
+  },
+  {
+   "statuts": "CCCCCCVCMMVCVC",
+   "empreinte": "23e29f9c8bdfbf6a381a281cce8ac247"
+  },
+  {
+   "statuts": "OVCVCVVVVVVVVV",
+   "empreinte": "5a112a9269efadfc8a9a2ad7092f9d3c"
+  },
+  {
+   "statuts": "CCOCCCCCOCCCOC",
+   "empreinte": "72f4ca0cd34a8e30f4eced016b945585"
+  },
+  {
+   "statuts": "CCCCCCCCCCCCCC",
+   "empreinte": "92d7758d8a8edc85223204b5bd6c61cb"
+  },
+  {
+   "statuts": "CVVCVVVVVVVVVV",
+   "empreinte": "630c406d7623819edfe2bf0fb0c6bb7e"
+  },
+  {
+   "statuts": "OCMCVCVVVVVVVV",
+   "empreinte": "11903558d1f4dabe0d74b986c4628aad"
+  },
+  {
+   "statuts": "CCCCCCCCCCVCMC",
+   "empreinte": "5d6504b4e8a94cc50f86cf8ffdfb423e"
+  },
+  {
+   "statuts": "CVCVVVCVCCCVCC",
+   "empreinte": "276be8b4d9f7d98564fa2d449ff7dddd"
+  },
+  {
+   "statuts": "OCMVCVVVCVCVCC",
+   "empreinte": "bf66d5605d2a987132caf4ec0ad95b5c"
+  },
+  {
+   "statuts": "OVCVVVVVVVVCVV",
+   "empreinte": "e79430e41f053ca29f804750ccfe886d"
+  },
+  {
+   "statuts": "CMCCVCCCCCCVCC",
+   "empreinte": "ee5ab79b3d470c510d900ac6747e0f7c"
+  },
+  {
+   "statuts": "OVVVVVVCVCMCCV",
+   "empreinte": "30f3dc8a12a4fc2bf8d5d21e3b1877f9"
+  },
+  {
+   "statuts": "OMMCOOCOCCOCCC",
+   "empreinte": "ac6f1baa99a0715ac5bd58d7ddad4447"
+  },
+  {
+   "statuts": "OVVVCVCVVVVVVV",
+   "empreinte": "1a8973700000b6773dffa0aa01acdb1e"
+  },
+  {
+   "statuts": "CCCCCCCVCCVCCC",
+   "empreinte": "dc83d6278e1fcdff3df4becf236d47e4"
+  },
+  {
+   "statuts": "CCCCCOOOOOOOOO",
+   "empreinte": "d7ef8f9d2ba68616d4d9d219218c9122"
+  },
+  {
+   "statuts": "OVVCVVVVVVCVVV",
+   "empreinte": "32a0bc9b97f79ff515cb95c2a1d4035f"
+  },
+  {
+   "statuts": "CCCVCCCCCCCCCC",
+   "empreinte": "e959fcd07d9223686fb37bd1074f7539"
+  },
+  {
+   "statuts": "CVVVVVVVVVVVCV",
+   "empreinte": "f12526e0b56ff1dbe0fe723e751b59ed"
+  },
+  {
+   "statuts": "CCCVVVCCVCCCCC",
+   "empreinte": "66df5ce351211ab9494f50e7c4a1c7b7"
+  },
+  {
+   "statuts": "MOCCCOCCVVCCVV",
+   "empreinte": "4e6478c02ce84e54742939b50556cadf"
+  },
+  {
+   "statuts": "CVVCVCVVCVVVCV",
+   "empreinte": "88cdcb12254df7cff4294a6b1c137f7f"
+  },
+  {
+   "statuts": "MOCCVOCVCCVCVM",
+   "empreinte": "32891282e0e81e0836cfe913381a2e73"
+  },
+  {
+   "statuts": "CCCCCCCCMCCCCC",
+   "empreinte": "524942d51fc545e9911665656bcddc83"
+  },
+  {
+   "statuts": "CVVVCVVVVVVVVC",
+   "empreinte": "c0b309d29f54769645f9b2208e6c75ec"
+  },
+  {
+   "statuts": "CVVVCVVCCVCCVV",
+   "empreinte": "ab33506f8145208be5d9f3bcc7bfcec2"
+  },
+  {
+   "statuts": "OOOOOOOOOOOOCC",
+   "empreinte": "66cfcd9c404a7a58679fd0a009f80627"
+  },
+  {
+   "statuts": "CCCCRVCCVCVCMC",
+   "empreinte": "2f69fa226639b4dd6a4bcc14480155f6"
+  },
+  {
+   "statuts": "CCCCCCCCCCCMCC",
+   "empreinte": "3a6bb122871d544899d21268f43ede58"
+  },
+  {
+   "statuts": "CVVVCVVVVVVVVC",
+   "empreinte": "23d336670d5a3edd5e29c2523bc39de5"
+  },
+  {
+   "statuts": "OVVMCCVCCVVVCV",
+   "empreinte": "c3ec2be10b51ca8e607a127d66be6dc2"
+  },
+  {
+   "statuts": "CCCCCCCCCCCCCV",
+   "empreinte": "a22e5e2504ebf10738b2059fdb2624f3"
+  },
+  {
+   "statuts": "MCCCCCCCCCCMCC",
+   "empreinte": "2ff818ec925c8488e823f63011eed8ab"
+  },
+  {
+   "statuts": "CCCCOOOOOCCOCC",
+   "empreinte": "e5c8efd2dae2fd6ca07c7880875bf640"
+  },
+  {
+   "statuts": "CCMMCMCCCCCCCC",
+   "empreinte": "87e1bee4b2e88fa55bc3e36d3f5c2682"
+  },
+  {
+   "statuts": "CCCCCCCMCCCCCC",
+   "empreinte": "c040202a02fb4f0886f652412d2ebc7e"
+  },
+  {
+   "statuts": "OOOOCCCVVVVVVV",
+   "empreinte": "2c8a121d62b12c12e6e0d2bfb29276dd"
+  },
+  {
+   "statuts": "CCCCCCCCCCCCCC",
+   "empreinte": "d501582067c41a96f3555ec99fbd691a"
+  },
+  {
+   "statuts": "OVCCCVCCCVCCCC",
+   "empreinte": "03b356da220c175b61d38029cfcbaf8f"
+  },
+  {
+   "statuts": "CCCCCCCCMCCCCC",
+   "empreinte": "846d3caf4f8a35b97f6db5604852c34e"
+  },
+  {
+   "statuts": "OVVMVVVCCCCVVC",
+   "empreinte": "4136579b36df6456f61d572a48fd5c7c"
+  },
+  {
+   "statuts": "CVCVCCCCVVVVVV",
+   "empreinte": "77ef66ff8a61608a26ab5852e93b78b8"
+  },
+  {
+   "statuts": "CCVCVCCCVVVVCC",
+   "empreinte": "b968953833f0eb41f6d01d38b0187ffd"
+  },
+  {
+   "statuts": "OCVVVVVVVCVVCV",
+   "empreinte": "41fc9ee57333bab41ba42491f142a0a3"
+  },
+  {
+   "statuts": "CCVCCCVCVCCVCC",
+   "empreinte": "343a563924fb92fb708cfb0f76bf3957"
+  },
+  {
+   "statuts": "CCVCCCCCCCCCCC",
+   "empreinte": "4e17a037f28c6e7b607b3b76589249ba"
+  },
+  {
+   "statuts": "CCVCCCCCCCCVVC",
+   "empreinte": "1d89c0ecf38c1a1ce281d105d3223dc8"
+  },
+  {
+   "statuts": "CVVVVVCVVVVVVV",
+   "empreinte": "fdc9447058c67ad535c06f6d4c47b88b"
+  },
+  {
+   "statuts": "CVCCCCVCCCCCCV",
+   "empreinte": "c641368d5c37235fb96462b52b1b4e9a"
+  },
+  {
+   "statuts": "CCVVVCVCCVCCCC",
+   "empreinte": "92925d8978130b09dda0bf84a7f5977c"
+  },
+  {
+   "statuts": "OCVMVCCCVCVVCV",
+   "empreinte": "fa7d68a5807f515eba2c77e2f14e9a8f"
+  },
+  {
+   "statuts": "OCOOOOCCOCCCCO",
+   "empreinte": "796e2af25941414924f1f602996bcf26"
+  },
+  {
+   "statuts": "CCMCCCCCCCCCCC",
+   "empreinte": "8cdcdcef7812f0abfcc79389f70a1054"
+  },
+  {
+   "statuts": "CVCVCCVVVCCVVV",
+   "empreinte": "45e844a39c79c7fb99149c20a70e924e"
+  },
+  {
+   "statuts": "CCCRCVMCVCVCCV",
+   "empreinte": "18a7693904f989933dee53ef6bd77a38"
+  },
+  {
+   "statuts": "MCCCCCCCCCMMCM",
+   "empreinte": "e68b2ba3f1d80047c3d57783315c1795"
+  },
+  {
+   "statuts": "OVCCVCVVVVCCVV",
+   "empreinte": "178de86a88470da64982cf5798261097"
+  },
+  {
+   "statuts": "OOCMCOOOOCOOOO",
+   "empreinte": "58752b99158ea33b2214b45f9789531e"
+  },
+  {
+   "statuts": "OMOCVVVCVVCVVC",
+   "empreinte": "97e9f6e492b4f9ee454d7e4fb467983f"
+  },
+  {
+   "statuts": "OVVCVCVCVVCCVV",
+   "empreinte": "b340d7d45d47be0b305e08fd415bb1c3"
+  },
+  {
+   "statuts": "CCCCCCVCCCCCVV",
+   "empreinte": "0dc09d03a9ac60e02e3658ad06cb5371"
+  },
+  {
+   "statuts": "OOOOCCOCMVVCVC",
+   "empreinte": "59fea951dc34f6e2771d312519b00adc"
+  },
+  {
+   "statuts": "MOVCVOCVVVCVVV",
+   "empreinte": "90cc99894d60732d3b15114a4246aca7"
+  },
+  {
+   "statuts": "CCVCCCCCCMCCCC",
+   "empreinte": "e80b52fe2f9dc24a02b5150cd5c2e579"
+  },
+  {
+   "statuts": "CCVVVVVVVCVCCM",
+   "empreinte": "117d745713d1ad532893f06c83ff5a8b"
+  },
+  {
+   "statuts": "CCVVMCCCVCCCCV",
+   "empreinte": "27be07386a13fc83bb3c09a036878871"
+  },
+  {
+   "statuts": "OVCCVCCCCVCVCV",
+   "empreinte": "d43806b8f5a926f632b86e9fb8b4c0aa"
+  },
+  {
+   "statuts": "CCCCCCCCCCMCCC",
+   "empreinte": "744edab8c20c1f4fc716ee183d6de39b"
+  },
+  {
+   "statuts": "CCCCVVCCCVVCCC",
+   "empreinte": "13fa0e4cee2a013ec77a8288e510b486"
+  },
+  {
+   "statuts": "OVVVVVCVVVVCVC",
+   "empreinte": "d7fddb984c7323b19ae2ad8b2ddd3271"
+  },
+  {
+   "statuts": "OVCVVCVCVVVVVV",
+   "empreinte": "1e38353329f599b99a1f4de0533b238a"
+  },
+  {
+   "statuts": "OVVCVVVCVCCCCV",
+   "empreinte": "3e7eb537c74cdaed2baf66faa36c5812"
+  },
+  {
+   "statuts": "OVCVCVVCVCVVMM",
+   "empreinte": "2eef9634ab6a60fc0bdbf0243fafaa22"
+  },
+  {
+   "statuts": "COOOOOOOCOOCOO",
+   "empreinte": "86790e5cdc4cbd11b099885710fb5bed"
+  },
+  {
+   "statuts": "CCVVCCVCVCCCVC",
+   "empreinte": "1a4a1962d86b7160eabc34c4bd4b46e1"
+  },
+  {
+   "statuts": "CVCCCCCCCCVCCV",
+   "empreinte": "c12d5f4ce093650b9660fe56808c52dc"
+  },
+  {
+   "statuts": "CCCCCCCCCMCCCC",
+   "empreinte": "6ac3d4d35d5ca19334ce7a8f205fa72e"
+  },
+  {
+   "statuts": "CVVVVVVVVVVCCC",
+   "empreinte": "e2617b7790c603933660d6f5ff6ef58c"
+  },
+  {
+   "statuts": "CVVVCVVCCCCVVC",
+   "empreinte": "2e3f74fe70ddfd0fcd50466571de4346"
+  },
+  {
+   "statuts": "CVVVCVMVVVVCCV",
+   "empreinte": "ae7adf3411ae9e4fdbf1a933edabd6fe"
+  },
+  {
+   "statuts": "CVCVVCCCVCCCVC",
+   "empreinte": "245dee25ec1664f96742cbbdd6f908c0"
+  },
+  {
+   "statuts": "OVCVCVVVVVVVVC",
+   "empreinte": "117d6f793475ba9c050efbce9c308adb"
+  },
+  {
+   "statuts": "CCCCCCCCCCCCCC",
+   "empreinte": "1e1dd9fb87280a4cd9a8fa6b21f38a6b"
+  },
+  {
+   "statuts": "OCCCCVCCVCCCCV",
+   "empreinte": "0d80ce74a62d1b6fa7c8c7bfd678d61e"
+  },
+  {
+   "statuts": "OVCVVVCVVVVCVV",
+   "empreinte": "c9578b32d0fa6153b3ccd9a8e11d2cad"
+  },
+  {
+   "statuts": "CCVCCCCCVCCVVC",
+   "empreinte": "6878a2c493181111625f4e0ead7625b4"
+  },
+  {
+   "statuts": "MCCCCCCCCCCVCC",
+   "empreinte": "5dcaeb10d011589a1e7a8dbb0a5cfe86"
+  },
+  {
+   "statuts": "CCCCCCCCVCMCCC",
+   "empreinte": "eeb42fabdeef2ecc1cfb7dd7934cdd77"
+  },
+  {
+   "statuts": "CMCVCVCCCCCVVC",
+   "empreinte": "d9c681c5c56a348bfcef0f0788d2c39f"
+  },
+  {
+   "statuts": "CCCCVCCCCCCCCC",
+   "empreinte": "3b30ab485e216cb44feaeaf515b98801"
+  },
+  {
+   "statuts": "OVVVVVCCVVVVVM",
+   "empreinte": "feab80158925f79c75aee20a13b6c1d3"
+  },
+  {
+   "statuts": "OCCCVVVVVCVVCC",
+   "empreinte": "f89ccb8e096a1d9e776eff8532155af7"
+  },
+  {
+   "statuts": "MOVCCOVVVVVVVV",
+   "empreinte": "83ac786194b39c97c69fba3e803dc0e5"
+  },
+  {
+   "statuts": "CVVVVCVVVVVCVV",
+   "empreinte": "19fb9a3c124025ccce565fc0fe0a6185"
+  },
+  {
+   "statuts": "CCCCCCCCCMCRMC",
+   "empreinte": "bacb74fc6c47a6b799b762057a9427aa"
+  },
+  {
+   "statuts": "CVVVVVVVVVVVVC",
+   "empreinte": "b1dca04266a29d4ea7cb46394d45326d"
+  },
+  {
+   "statuts": "CCCCCCCCVMCCVC",
+   "empreinte": "978bedb278df8428201970fdf6f178a0"
+  },
+  {
+   "statuts": "OCOCOMOOOORCOO",
+   "empreinte": "609fb24318f19732bab73ef670f130e9"
+  },
+  {
+   "statuts": "CCCCCCCCCCMCVC",
+   "empreinte": "71f7853ee5a2eed4aba3b9aea523d2c8"
+  },
+  {
+   "statuts": "OVVVVVVVCVVVVV",
+   "empreinte": "a4c94d7e144028236bedbf278a725417"
+  },
+  {
+   "statuts": "OCCVCCCCVCVCCV",
+   "empreinte": "ce7cf912b986dbae081bd99fb5ddca62"
+  },
+  {
+   "statuts": "MCCCCOVCVCVCMC",
+   "empreinte": "3bd2ca9fee48120421a4fccf8e91ca66"
+  },
+  {
+   "statuts": "OVCCVMVMCVOVVC",
+   "empreinte": "72f09f7a7bb52ee8a645e1d14065e633"
+  },
+  {
+   "statuts": "OVMCCVCVCCCCCC",
+   "empreinte": "c2f970c6089b06486e7d7a3e323f79c6"
+  },
+  {
+   "statuts": "CCVVVVVVCVCVVV",
+   "empreinte": "fc0ef9cdc71090890f67f474a1fe2e1e"
+  },
+  {
+   "statuts": "OCCVVVVVCVVVCC",
+   "empreinte": "8a844efb0466f61248537c111fd530fd"
+  },
+  {
+   "statuts": "OCOOOOOOOOOOOC",
+   "empreinte": "60ca26d03ee6cef5c51cf3bed89d48bc"
+  },
+  {
+   "statuts": "CVCCCVCMCVCVVV",
+   "empreinte": "a94a141fda9ca823f5e0525022394a1b"
+  },
+  {
+   "statuts": "CMCCVCCCCCCCCV",
+   "empreinte": "140c9db32fc2e15c5fab7810f702cfbf"
+  }
+ ]
+}
