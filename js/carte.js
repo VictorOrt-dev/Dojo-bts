@@ -119,11 +119,15 @@ export async function renderModule({ vue, definirTitre, params }) {
     ...m.banc.map((id, i) => ({ href: `#/entrainement/banc?panne=${encodeURIComponent(id)}`, titre: `Panne cachée n° ${i + 1}`, type: 'Banc de mesure', mode: 'banc', id })),
     ...m.isolement.map(id => ({ href: `#/entrainement/isolement?s=${encodeURIComponent(id)}`, titre: titreIso(id), type: 'Mesure d\'isolement', mode: 'isolement', id }))
   ];
-  // Erreurs critiques en attente (lot 2 · 2.2) : l'exercice à réussir de nouveau. Une question de reconnaissance revient
-  // dans la révision (elle y est due dès l'erreur) ; un cas, une panne ou une mesure se refait directement.
-  const aRefaire = e.critiques.map(c => c.mode === 'reco'
-    ? { href: '#/entrainement/revision', type: 'Question de reconnaissance', titre: 'Question de sécurité manquée', action: 'Dans ta révision' }
-    : { ...pratique.find(p => p.mode === c.mode && p.id === c.id), action: 'À refaire' });
+  // Erreurs critiques en attente (lot 2 · 2.2) : l'exercice à réussir de nouveau. Un cas, une panne ou une mesure se
+  // refait directement ; une question (ou, d'une sauvegarde modifiée à la main, un calcul) revient dans la révision.
+  const aRefaire = e.critiques.map(c => {
+    const exercice = pratique.find(p => p.mode === c.mode && p.id === c.id);
+    if (exercice) return { ...exercice, action: 'À refaire' };
+    return c.mode === 'calcul'
+      ? { href: '#/entrainement/revision', type: 'Calcul', titre: 'Calcul à reprendre', action: 'Dans ta révision' }
+      : { href: '#/entrainement/revision', type: 'Question de reconnaissance', titre: 'Question de sécurité manquée', action: 'Dans ta révision' };
+  });
   const s = STATUTS[e.statut];
   vue.innerHTML = `
     <header class="module-tete module-${m.parcours}">

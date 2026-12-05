@@ -262,13 +262,15 @@ export default async function ({ t, url: U, navigateur }) {
   }
 
   // Fiche du module et accueil, sur une sauvegarde préparée : S01 maîtrisé puis une question sécurité ratée ;
-  // S03 complet, mais un cas de panne avec un choix « danger » avant sa 2e séance.
+  // S03 complet, mais un cas de panne avec un choix « danger » avant sa 2e séance ; S04, une erreur critique sur un calcul
+  // (que l'application n'enregistre jamais : sauvegarde modifiée à la main).
   {
     const { contexte, page: p } = await nouvellePage(navigateur);
     const s01 = maitriser(P.moduleParId('S01'), { [`reco:${qSecu01}`]: { essais: 2, reussites: 1, recents: '10', boite: 1, revoir: T0 + 40 * H, critique: T0 + 40 * H } });
     const s03 = maitriser(P.moduleParId('S03'), { 'panne:consignation-contacteur': { critique: T0 + 1 * H } });
     const prepare = { stats: {}, modules: { ...s01.modules, ...s03.modules } };
     for (const x of [s01, s03]) for (const [mode, m] of Object.entries(x.stats)) prepare.stats[mode] = { ...m, elements: { ...prepare.stats[mode]?.elements, ...m.elements } };
+    prepare.stats.calcul.elements['reglage-ir'] = { essais: 1, reussites: 0, recents: '0', boite: 1, revoir: T0, critique: T0 };
     await p.addInitScript(d => {
       if (sessionStorage.getItem('s3-prepare')) return;
       sessionStorage.setItem('s3-prepare', '1');
@@ -290,6 +292,10 @@ export default async function ({ t, url: U, navigateur }) {
     const fiche03 = { chip: net(await p.textContent('.module-etat .chip')), bloc: net(await p.textContent('.securite-attente')), liens: await p.$$eval('.securite-attente a', l => l.map(a => a.getAttribute('href'))), marque: await p.$$eval('.liste-pratique .etat-critique', l => l.length) };
     t.ok(fiche03.chip === 'En cours' && fiche03.bloc.includes('le module ne peut pas être maîtrisé') && fiche03.liens.join() === '#/entrainement/panne?c=consignation-contacteur' && fiche03.marque === 1,
       `fiche S03 : « ${fiche03.chip} », « ${fiche03.bloc.slice(0, 140)}… » ; le cas à refaire ; dans « Mise en pratique », ${fiche03.marque} exercice marqué « Erreur de sécurité »`);
+    await p.goto(U + '#/entrainement/module?m=S04'); await p.waitForSelector('.module-tete');
+    const fiche04 = { bloc: net(await p.textContent('.securite-attente')), liens: await p.$$eval('.securite-attente a', l => l.map(a => a.getAttribute('href'))) };
+    t.ok(fiche04.bloc.startsWith('1 erreur de sécurité à corriger') && fiche04.bloc.includes('Calcul à reprendre') && fiche04.liens.join() === '#/entrainement/revision',
+      `fiche S04, erreur critique sur un calcul (sauvegarde modifiée à la main) : lien vers la révision, jamais un lien vide (${fiche04.liens.join(', ')})`);
     const largeur = await p.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
     t.ok(largeur[0] <= largeur[1] && p.erreurs.length === 0, `fiche sans débordement (${largeur.join(' / ')}) ni erreur${p.erreurs.length ? ` — ${p.erreurs.join(' | ')}` : ''}`);
     await contexte.close();
