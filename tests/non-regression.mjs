@@ -379,7 +379,7 @@ export default async function ({ t, url: U, navigateur }) {
 
   for (const h of ['#/entrainement', '#/entrainement/reco', '#/entrainement/reco?n=3', '#/entrainement/calcul', '#/entrainement/calcul?n=3', '#/entrainement/panne', '#/entrainement/panne?c=variateur-surtension', '#/entrainement/panne?d=hta', '#/entrainement/reco?d=securite', '#/entrainement/banc', '#/profil']) {
     await p.goto(U + h); await p.waitForTimeout(250);
-    if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)) t.ok(false, 'débordement horizontal sur ' + h);
+    if (await p.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)) t.ok(false, 'débordement horizontal sur ' + h);
   }
   t.ok(true, 'aucun débordement horizontal (11 écrans)');
 

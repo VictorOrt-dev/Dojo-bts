@@ -249,4 +249,33 @@ export default async function ({ t, url: U, navigateur }) {
 
   t.ok(p.erreurs.length === 0, 'ergonomie : aucune erreur dans la console' + (p.erreurs.length ? ' — ' + p.erreurs.join(' | ') : ''));
   await contexte.close();
+
+  // Accueil d'un élève qui a commencé tous les modules : les titres longs (« Mesure d'isolement et vérifications
+  // d'installation ») ne doivent pas élargir la page. Constaté en production le 5/12 : page de 451 px sur un écran de
+  // 390, carte « Ta prochaine séance » coupée, bouton « Recharger » de la mise à jour masqué. La largeur de référence est
+  // celle de l'écran (clientWidth) : sur mobile, innerWidth s'élargit avec le débordement et ne le voit donc pas.
+  const { MODULES } = await import('../js/modules-donnees.js');
+  for (const profil of ['debutant', 'formation']) {
+    const { contexte: c4, page: q } = await nouvellePage(navigateur, { profil });
+    await q.addInitScript(ids => {
+      if (sessionStorage.getItem('debord-prepare')) return;
+      sessionStorage.setItem('debord-prepare', '1');
+      const e = JSON.parse(localStorage.getItem('elec-learning:v1'));
+      e.stats = { reco: { sessions: 1, meilleurScore: 5, derniereSession: 1, elements: Object.fromEntries(ids.map(id => [id, { essais: 1, reussites: 0, recents: '0', boite: 1, revoir: 1 }])) } };
+      localStorage.setItem('elec-learning:v1', JSON.stringify(e));
+    }, MODULES.filter(m => m.reco.length).map(m => m.reco[0]));
+    await q.goto(U + '#/entrainement'); await q.waitForSelector('.prochaine'); await q.waitForTimeout(300);
+    const mesure = await q.evaluate(() => {
+      const largeur = document.documentElement.clientWidth;
+      const debordent = [...document.querySelectorAll('#vue *')].filter(n => n.getBoundingClientRect().right > largeur + 0.5)
+        .map(n => `${n.tagName.toLowerCase()}.${String(n.className).split(' ')[0]}`);
+      const titres = [...document.querySelectorAll('.modules-en-cours .mec-titre')];
+      return { largeur, page: document.documentElement.scrollWidth, debordent: [...new Set(debordent)].slice(0, 6),
+        modules: titres.length, coupes: titres.filter(x => x.scrollWidth > x.clientWidth).length };
+    });
+    t.ok(mesure.page <= mesure.largeur && mesure.debordent.length === 0 && mesure.modules > 0,
+      `accueil (${profil}), ${mesure.modules} modules en cours : page de ${mesure.page} px pour un écran de ${mesure.largeur} px, aucun élément au-delà du bord droit${mesure.coupes ? ` (${mesure.coupes} titre(s) longs abrégés par « … »)` : ''}${mesure.debordent.length ? ` — débordent : ${mesure.debordent.join(', ')}` : ''}`);
+    t.ok(q.erreurs.length === 0, `accueil (${profil}) : aucune erreur${q.erreurs.length ? ` — ${q.erreurs.join(' | ')}` : ''}`);
+    await c4.close();
+  }
 }

@@ -1494,8 +1494,10 @@ html.sas-actif, html.sas-actif body { overflow: hidden; }
 
 /* ---------- Accueil ---------- */
 .section-courte { margin: 0; font: 800 17px/1.2 var(--texte); letter-spacing: -.02em; }
-.accueil-grille { display: grid; gap: 14px; }
-.accueil-principal, .accueil-cote { display: grid; gap: 14px; align-content: start; }
+/* Colonnes bornées à la largeur de l'écran (minmax(0, 1fr)) : sans cela, une colonne implicite « auto » prend la largeur
+   minimale de son contenu, et un titre de module long (abrégé par « … ») élargissait toute la page sur téléphone. */
+.accueil-grille { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.accueil-principal, .accueil-cote { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-content: start; }
 .prochaine-module { display: flex; align-items: center; gap: 10px; }
 .prochaine .pastille-module { background: rgb(255 255 255 / .14); color: inherit; }
 .prochaine .etoiles svg { stroke: rgb(255 255 255 / .45); }
@@ -1523,7 +1525,7 @@ nav.modes[aria-label="Modes d'entraînement"] .mode-titre { font-size: 18px; }
 .tuile-serie.active .tuile-flamme { background: color-mix(in srgb, var(--c-industrie) 18%, transparent); }
 .tuile-serie.active .tuile-flamme svg { fill: var(--c-industrie); stroke: var(--c-industrie); animation: flamme 2.4s ease-in-out infinite; transform-origin: bottom; }
 @keyframes flamme { 50% { transform: scale(1.06, .96); } }
-.progression-accueil { display: grid; gap: 12px; padding: 16px; border-radius: var(--rayon-carte); background: var(--surface); box-shadow: inset 0 0 0 1px var(--filet); }
+.progression-accueil { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 16px; border-radius: var(--rayon-carte); background: var(--surface); box-shadow: inset 0 0 0 1px var(--filet); }
 .progression-tete { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
 .lien-fort { font: 700 14px/1.2 var(--texte); color: var(--lien); text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
 .progression-parcours { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
@@ -1531,7 +1533,7 @@ nav.modes[aria-label="Modes d'entraînement"] .mode-titre { font-size: 18px; }
 .parcours-socle .anneau-valeur, .carte-socle-titre .anneau-valeur { stroke: var(--c-socle); }
 .parcours-habitat .anneau-valeur { stroke: var(--c-habitat); }
 .parcours-industrie .anneau-valeur { stroke: var(--c-industrie); }
-.modules-en-cours { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.modules-en-cours { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin: 0; padding: 0; list-style: none; }
 .modules-en-cours a { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 10px; border-radius: 12px; background: var(--surface-2); text-decoration: none; font-size: 14px; }
 .mec-titre { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mec-statut { color: var(--accent); display: inline-flex; }

@@ -246,7 +246,7 @@ export default async function ({ t, url: U, navigateur }) {
   await p.click('.en-savoir-plus summary');
   t.ok(await p.isVisible('.reco-domaines') && await p.isVisible('.piege-terrain') && await p.isVisible('.norme') && (await p.textContent('.en-savoir-plus')).includes('démarche d\'un pro'),
     'rapport : « En savoir plus » donne la démarche d\'un pro, le piège et la référence normative');
-  t.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'pas de débordement horizontal');
+  t.ok(await p.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), 'pas de débordement horizontal (largeur de l\'écran, pas innerWidth qui s\'élargit avec le débordement)');
   t.ok(errs.length === 0, 'console : ' + (errs.length ? errs.join(' | ') : 'aucune erreur'));
   await contexte.close();
 }
