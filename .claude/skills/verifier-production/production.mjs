@@ -139,7 +139,9 @@ if (mode === 'avant') {
     const manquants = await p.evaluate(async () => {
       const texte = await (await fetch('sw.js', { cache: 'no-store' })).text();
       const liste = [...texte.matchAll(/^ {2}'([^']+)',?$/gm)].map(m => m[1]).filter(f => f !== './');
-      const cache = await caches.open((await caches.keys())[0]);
+      const cles = await caches.keys();
+      if (!cles.length) return { total: liste.length, absents: ['(aucun cache)'] };
+      const cache = await caches.open(cles[0]);
       const absents = [];
       for (const f of liste) if (!(await cache.match(f))) absents.push(f);
       return { total: liste.length, absents };
@@ -169,12 +171,20 @@ if (mode === 'avant') {
     v(await controle(p), 'service worker aux commandes');
     const vides = await parcourir(p);
     v(vides.length === 0, `${ROUTES.length} écrans affichés${vides.length ? ` — vides : ${vides.join(', ')}` : ''}`);
+    // Fichiers de l'app (FICHIERS de sw.js) : hors connexion, aucun ne doit être refusé. sw.js lui-même est exclu : le
+    // navigateur cherche sa mise à jour sur le réseau, et cet échec-là est normal.
+    const fichiersApp = await p.evaluate(async () => {
+      const texte = await (await fetch('sw.js', { cache: 'no-store' })).text();
+      return [...texte.matchAll(/^ {2}'([^']+)',?$/gm)].map(m => new URL(m[1], location.href).href).filter(f => !f.endsWith('/sw.js'));
+    });
     const n = [p.erreurs.length, p.http.length];
     await ctx.setOffline(true);
-    const horsLigne = await aller(p, '#/entrainement/carte', '.noeud').then(() => true, () => false);
+    // Rechargement complet (pas un simple changement de #) : la page elle-même doit venir du cache du service worker.
+    const horsLigne = await p.reload({ waitUntil: 'load' }).then(() => aller(p, '#/entrainement/carte', '.noeud')).then(() => true, () => false);
     await ctx.setOffline(false);
     const refusees = [...p.erreurs.splice(n[0]), ...p.http.splice(n[1])];
-    v(horsLigne, `hors connexion : la carte des modules s'affiche depuis le cache (${refusees.length} requête(s) refusée(s) pendant ce temps${refusees.length ? ` : ${refusees.join(' | ')}` : ''})`);
+    const appRefusees = refusees.filter(r => fichiersApp.some(f => r.split(' ').includes(f)));
+    v(fichiersApp.length > 0 && horsLigne && appRefusees.length === 0, `hors connexion : page rechargée, carte des modules affichée depuis le cache, aucun des ${fichiersApp.length} fichiers de l'app refusé (${refusees.length} requête(s) refusée(s) en tout${refusees.length ? ` : ${refusees.join(' | ')}` : ''})`);
     v(propre(p).length === 0, `aucune erreur JavaScript ni requête échouée${propre(p).length ? ` (${propre(p).join(' | ')})` : ''}`);
     await nav.close();
   }

@@ -45,10 +45,12 @@ norme, le dire au porteur plutôt que d'inventer.
 
 ## 3. Statut au registre (`data/statuts.json`), obligatoire
 
-- Ajouter `"<mode>:<id>"`, avec `mode` parmi `reco`, `calcul`, `panne`, `banc`, `isolement` et `memo`.
+- Ajouter `"<mode>:<id>"` dans l'objet `elements` du registre, avec `mode` parmi `reco`, `calcul`, `panne`, `banc`,
+  `isolement` et `memo`.
   Exemple : `"reco:mat-exemple": { "pedagogique": { "statut": "en-relecture" }, "technique": { "statut": "en-relecture" } }`.
 - Un nouveau contenu porte `"relecture": true` dans ses données (reconnaissance, cas, panne de banc) et `en-relecture`
-  sur les deux dimensions, comme le lot de décembre 2026. Sans relecture prévue : `a-verifier`.
+  sur les deux dimensions, comme le lot de décembre 2026. `a-verifier` est réservé au contenu existant jamais relu
+  (légende du registre) : ne pas l'utiliser pour un contenu nouveau.
 - JAMAIS `valide` : seul le porteur l'inscrit, avec `par` (le nom d'une personne) et `le` (AAAA-MM-JJ), après une
   relecture humaine. Un audit, un script ou une IA ne valide jamais (`VALIDEURS_INTERDITS`, `js/statuts.js`).
 - Ne pas ajouter de champ `dimensions` : la règle automatique de 2.1 s'applique tant que le formateur n'a pas validé
@@ -57,7 +59,8 @@ norme, le dire au porteur plutôt que d'inventer.
 ## 4. Rattacher et relier
 
 - Module : ajouter l'`id` dans le tableau du bon module de `js/modules-donnees.js` (`reco`, `calcul`, `panne`, `banc`,
-  `isolement`) selon ses objectifs « Je sais… » et son niveau. Signaler un module qui reste sous 8 questions rapides.
+  `isolement`, et `memos` pour une fiche mémo) selon ses objectifs « Je sais… » et son niveau. Signaler un module
+  qui reste sous 8 questions rapides.
 - Fiche mémo : chaque question, calcul, cas et mesure doit être la cible d'une fiche (`cibles` d'un mémo existant, ou
   nouvelle fiche, qui reçoit alors son propre statut `memo:<id>`).
 - Hors ligne : toute nouvelle image ou tout nouveau fichier va dans `FICHIERS` de `sw.js`.

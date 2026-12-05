@@ -28,13 +28,17 @@ gh run list --repo VictorOrt-dev/Dojo-bts --branch main --limit 3
 gh run watch <id> --repo VictorOrt-dev/Dojo-bts --exit-status   # en arrière-plan : ≈ 11 min
 ```
 
+`--merge` ajoute un commit de fusion, alors que l'historique de main était linéaire jusqu'ici : si le porteur préfère
+`--rebase` (historique linéaire, mêmes commits), l'utiliser ; la version servie est toujours le commit de tête de main.
+
 Les deux jobs doivent réussir : « Tests automatisés », puis « Déploiement GitHub Pages ». Si la CI échoue, rien n'est
 publié : lire le journal (`gh run view <id> --log-failed`), le dire au porteur et proposer une correction sur une branche.
 
 ## 3. Après le déploiement
 
 ```bash
-SHA=$(git rev-parse origin/main | cut -c1-12)
+git fetch origin main            # sans lui, origin/main est l'ancien commit et la version attendue est fausse
+SHA=$(git rev-parse origin/main | cut -c1-12)   # ou : gh pr view <n> --json mergeCommit -q .mergeCommit.oid | cut -c1-12
 node .claude/skills/verifier-production/production.mjs apres $SHA <D> [<D>/scenario-<x.y>.mjs]
 ```
 

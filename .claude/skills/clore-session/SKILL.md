@@ -24,7 +24,8 @@ git stash list
 
 ## 2. Mettre à jour `docs/etat.md` (40 lignes au plus)
 
-Sur la branche de travail. Sections, dans cet ordre :
+Sur la branche de travail ; si la session n'en a pas (on est sur main), en créer une d'abord :
+`git switch -c etat-AAAA-MM-JJ`. Sections, dans cet ordre :
 1. **En production** : commit de main, version servie, nombre de vérifications.
 2. **En attente de l'accord du porteur** : chaque branche poussée, ses commits et ses chiffres de tests.
 3. **Prochaine étape proposée**.

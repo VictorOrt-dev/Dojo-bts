@@ -27,13 +27,16 @@ locales. En ligne : https://victorort-dev.github.io/Dojo-bts/ (dépôt `VictorOr
 - **Interface** : un écran = `render…({ vue, definirTitre, id, params })`, branché dans le `switch` de `js/app.js`
   (routeur par hash `#/entrainement/...`, `#/profil`). Tout texte injecté dans `innerHTML` passe par `esc()`.
 - **Services sans DOM** : `storage.js` (SEUL accès à `localStorage`, par `lire()` et `modifier(e => …)`), `xp.js`,
-  `recompenses.js`, `contenu.js`, `donnees.js` (seul chargeur de `data/`), `evenements.js` (l'interface s'abonne).
+  `recompenses.js`, `contenu.js`, `donnees.js` (questions, pannes, isolement, bancs), `evenements.js` (l'interface
+  s'abonne). `memos.js`, `statuts.js` et `carte.js` chargent encore eux-mêmes leurs fichiers `data/`.
 - **Logique pure** (liste `files` de `jsconfig.json`) : `seuils`, `validation`, `progression`, `securite`,
   `dimensions`, `statuts`, `sauvegarde`, `circuit`… Ni DOM ni stockage, n'importe que de la logique ; aucun cycle.
 - **Données** : `data/*.json` (questions, cas de panne, bancs, isolement, mémos), `data/statuts.json` (registre
-  `"mode:id"`), `js/modules-donnees.js` (14 modules), `js/seuils.js` (TOUS les seuils), `GENERATEURS` de `js/calcul.js`.
+  `"mode:id"`), `js/modules-donnees.js` (14 modules), `js/seuils.js` (TOUS les seuils de validation),
+  `GENERATEURS` de `js/calcul.js`.
 - **Sauvegarde** : nouveau champ = l'ajouter dans `etatParDefaut()` ET `controler()` (`js/sauvegarde.js`), sinon il est
-  effacé au démarrage. Format changé = `VERSION` + `migrer()` dans `storage.js`, instantané vérifié avant toute migration.
+  effacé au démarrage. Format changé = `VERSION` (`js/sauvegarde.js`) + `migrer()` (`js/storage.js`), instantané
+  vérifié avant toute migration.
 - **Hors ligne** : tout nouveau fichier de l'app va dans `FICHIERS` de `sw.js`. Ne jamais toucher la ligne
   `const VERSION = 'dev';` : le déploiement y écrit les 12 premiers caractères du commit.
 
@@ -52,7 +55,7 @@ locales. En ligne : https://victorort-dev.github.io/Dojo-bts/ (dépôt `VictorOr
    `js/seuils.js`, sécurité non compensable. Les migrations existantes s'étendent et ne se réécrivent pas.
 5. **Jamais « Validé » sans nom et date.** Le statut `valide` exige `par` et `le` (AAAA-MM-JJ), donnés par une
    validation humaine. Un audit, un script ou une IA ne valide jamais. Nouveau contenu : `en-relecture` sur les
-   deux dimensions, ou `a-verifier` (skill `ajouter-contenu`).
+   deux dimensions (`a-verifier` est réservé au contenu existant ; skill `ajouter-contenu`).
 6. **Rien sur main sans son accord.** Travaille sur une branche, pousse-la, attends « accord pour fusionner ». Une
    fusion dans main déploie en production.
 7. Aucun contenu pédagogique existant modifié sans demande ; fonctions d'accessibilité préservées.
@@ -77,19 +80,23 @@ locales. En ligne : https://victorort-dev.github.io/Dojo-bts/ (dépôt `VictorOr
 
 ## Garde-fous automatiques (`.claude/settings.json` → `.claude/hooks/garde-fous.mjs`)
 
-- Refusé : modifier `js/circuit.js` ; `git push` vers main ; supprimer un fichier de `tests/` ; réduire le nombre de
-  `t.ok(` d'une suite ; commiter l'un de ces changements.
-- Demande de confirmation : `gh pr merge`. Chemin de fusion, après l'accord : `gh pr create --base main`, puis
-  `gh pr merge <n> --merge` (la CI tourne aussi sur la pull request).
-- Ne contourne jamais un refus, et ne désactive pas les hooks sans son accord. Les hooks sont heuristiques : une assertion
-  mise en commentaire passe au travers, mais la règle 1 s'applique quand même. Par prudence, un script shell qui cite
-  `js/circuit.js` et écrit un fichier est refusé, même s'il écrit ailleurs : passer alors par Edit ou Write.
-  Tests des hooks : `node tests/lancer.mjs garde-fous`.
+- Refusé avant d'agir : modifier `js/circuit.js` (y compris par fusion ou cherry-pick qui le changerait) ; `git push`
+  vers main ; supprimer, vider ou sortir un fichier de `tests/` ; réduire le nombre de `t.ok(` d'une suite ou de suites
+  dans `tests/lancer.mjs` ; commiter l'un de ces changements. Permis : remettre `js/circuit.js` en état
+  (`git restore --staged --worktree js/circuit.js`, ou `git checkout main -- js/circuit.js`).
+- Demande de confirmation : `gh pr merge` ; modifier `.claude/settings*.json`, `.claude/hooks/garde-fous.mjs` ou
+  `creerTesteur()` de `tests/outils.mjs`. Chemin de fusion, après l'accord : `gh pr create --base main`, puis `gh pr merge <n> --merge`
+  (la CI tourne aussi sur la pull request).
+- Filet après chaque commande shell : si `js/circuit.js` ou un test a changé malgré tout, Claude est prévenu aussitôt.
+- Ne contourne jamais un refus, et ne désactive pas les hooks sans son accord. Les hooks lisent le shell de façon
+  approchée : une assertion mise en commentaire passe au travers, mais la règle 1 s'applique quand même. Un script
+  (node, python…) qui cite `js/circuit.js` et semble écrire est refusé, même s'il écrit ailleurs : l'écrire alors dans
+  un fichier avec Write, puis le lancer. Tests des hooks : `node tests/lancer.mjs garde-fous`.
 
 ## Pièges connus
 
 - Tests de navigation par hash : attendre que le nouvel écran soit affiché avant de le lire, sinon le test lit encore
-  l'ancien DOM (exemple : `ouvrirFiche`, ajouté à `tests/securite.mjs` à l'étape 2.3).
+  l'ancien DOM (exemple : `ouvrirFiche` de `tests/securite.mjs`, sur la branche `lot2-etape-2.3`).
 - Les tirages aléatoires changent les nombres d'un journal de tests à l'autre : comparer les journaux normalisés
   (`.claude/skills/etape-lot/comparer.mjs`).
 - Cache GitHub Pages : 10 min. Juste après un déploiement, un téléphone peut mélanger ancien et nouveau JS. Pour une

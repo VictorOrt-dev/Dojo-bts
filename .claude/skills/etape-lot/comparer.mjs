@@ -9,7 +9,8 @@
 //
 // Affiche les totaux, les VARIANTES (même vérification, citation ou parenthèse tirée au hasard), les vérifications
 // DISPARUES (à expliquer une par une dans le bilan : renommée ? supprimée ?) et les NOUVELLES.
-// Code de sortie : 0 si aucune disparue et aucun échec dans la branche, 1 sinon, 2 si usage incorrect.
+// Code de sortie : 0 si aucune disparue, aucun échec dans la branche, et les deux journaux complets (ligne de bilan
+// présente, « 0 échec » pour la branche) ; 1 sinon ; 2 si usage incorrect.
 
 import fs from 'node:fs';
 
@@ -27,8 +28,8 @@ function lire(fichier) {
     if (/^\s*✔\s/.test(l)) { const n = normaliser(l); ok.set(n, (ok.get(n) ?? 0) + 1); }
     else if (/^\s*✘\s/.test(l)) ko.push(l.trim());
   }
-  const bilan = lignes.find(l => /vérifications? réussies?,/.test(l))?.trim() ?? '(pas de ligne de bilan : exécution interrompue ?)';
-  return { ok, ko: [...new Set(ko)], total: [...ok.values()].reduce((a, b) => a + b, 0), bilan };
+  const ligne = lignes.filter(l => /vérifications? réussies?,/.test(l)).at(-1)?.trim();
+  return { ok, ko: [...new Set(ko)], total: [...ok.values()].reduce((a, b) => a + b, 0), complet: Boolean(ligne), bilan: ligne ?? '(pas de ligne de bilan : exécution interrompue ?)' };
 }
 const ecart = (a, b) => [...a].flatMap(([n, c]) => Array(Math.max(0, c - (b.get(n) ?? 0))).fill(n));
 
@@ -51,4 +52,8 @@ if (B.ko.length) console.log(`\nÉCHECS DANS LA BRANCHE (${B.ko.length}) :\n${B.
 if (disparues.length) console.log(`\nDISPARUES (${disparues.length}) — à expliquer dans le bilan, jamais à taire :\n${disparues.map(l => `  - ${l}`).join('\n')}`);
 if (variantes.length) console.log(`\nVARIANTES (${variantes.length}) — même vérification, autre tirage (à survoler) :\n${variantes.map(([a, b]) => `  ~ ${a}\n    ${b}`).join('\n')}`);
 if (nouvelles.length) console.log(`\nNOUVELLES (${nouvelles.length}) :\n${nouvelles.map(l => `  + ${l}`).join('\n')}`);
-process.exit(disparues.length || B.ko.length ? 1 : 0);
+const incomplets = [[A, 'référence'], [B, 'branche']].filter(([j]) => !j.complet).map(([, nom]) => nom);
+const brancheEnEchec = B.complet && !/\b0 échec/.test(B.bilan);
+if (incomplets.length) console.log(`\nJOURNAL INCOMPLET (${incomplets.join(', ')}) : pas de ligne de bilan, la comparaison ne vaut rien. Relancer la suite.`);
+if (brancheEnEchec) console.log(`\nBILAN DE LA BRANCHE EN ÉCHEC : ${B.bilan}`);
+process.exit(disparues.length || B.ko.length || incomplets.length || brancheEnEchec ? 1 : 0);
