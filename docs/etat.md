@@ -23,8 +23,7 @@ arrivant : https://claude.ai/artifact/G6pxZQu2cE2WmCHkvQwVGY (5 décembre 2026).
   passée à son état d'avant l'examen ; attendre la fiche du module demandé. D'ici là, un échec en CI se relance.
 
 ## Prochaine étape proposée (ne pas commencer sans accord)
-- 2.4 · journal d'erreurs et métacognition (confiance déclarée / résultat réel, lacunes récurrentes) ; journal de
-  taille bornée dans la sauvegarde actuelle, déplacé en IndexedDB au lot 3.
+- 2.4 · journal d'erreurs et métacognition (confiance / résultat, lacunes) ; borné ici, en IndexedDB au lot 3.
 
 ## Feuille de route (directive de pilotage)
 - Lot 3 · persistance : interface de stockage, IndexedDB pour l'historique et le journal, onglets sans écrasement.
