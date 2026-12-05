@@ -75,5 +75,5 @@ git push -u origin lot<N>-etape-<x.y>
 ```
 
 Puis rédiger le bilan avec la skill `bilan-etape` et ATTENDRE. Ne pas fusionner : un `git push` vers main est refusé
-par les garde-fous. Après l'accord seulement : `gh pr create --base main`, `gh pr merge <n> --merge` (confirmation
-demandée), suivi de la CI, puis skill `verifier-production`. Mettre à jour `docs/etat.md` (skill `clore-session`).
+par les garde-fous. Après l'accord seulement : pull request vers main puis fusion (confirmation demandée ; commandes
+dans la skill `verifier-production`), suivi de la CI, puis skill `verifier-production`. Mettre à jour `docs/etat.md` (skill `clore-session`).

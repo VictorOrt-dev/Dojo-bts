@@ -84,9 +84,10 @@ locales. En ligne : https://victorort-dev.github.io/Dojo-bts/ (dépôt `VictorOr
   vers main ; supprimer, vider ou sortir un fichier de `tests/` ; réduire le nombre de `t.ok(` d'une suite ou de suites
   dans `tests/lancer.mjs` ; commiter l'un de ces changements. Permis : remettre `js/circuit.js` en état
   (`git restore --staged --worktree js/circuit.js`, ou `git checkout main -- js/circuit.js`).
-- Demande de confirmation : `gh pr merge` ; modifier `.claude/settings*.json`, `.claude/hooks/garde-fous.mjs` ou
-  `creerTesteur()` de `tests/outils.mjs`. Chemin de fusion, après l'accord : `gh pr create --base main`, puis `gh pr merge <n> --merge`
-  (la CI tourne aussi sur la pull request).
+- Demande de confirmation : fusion d'une pull request ; modifier `.claude/settings*.json`, `.claude/hooks/garde-fous.mjs`
+  ou `creerTesteur()` de `tests/outils.mjs`. Chemin de fusion, après l'accord : pull request vers main, puis fusion
+  (la CI tourne aussi sur la pull request). En session cloud, `gh pr …` est refusé (GraphQL) : passer par l'API REST,
+  commandes dans la skill `verifier-production`.
 - Filet après chaque commande shell : si `js/circuit.js` ou un test a changé malgré tout (certaines formes, comme
   `cp /dev/null tests/….json`, ne sont vues qu'après coup), Claude est prévenu aussitôt.
 - Ne contourne jamais un refus, et ne désactive pas les hooks sans son accord. Les hooks lisent le shell de façon

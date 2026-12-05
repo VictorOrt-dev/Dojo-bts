@@ -10,7 +10,7 @@ Script commun : `.claude/skills/verifier-production/production.mjs` (Playwright,
 de travail du scratchpad, noté `<D>` ci-dessous (par exemple `<scratchpad>/prod`), jamais dans le dépôt. Le relevé
 « avant » et le profil persistant de `<D>` doivent être ceux de cette session.
 
-## 1. Avant la fusion (une fois l'accord reçu, avant `gh pr merge`)
+## 1. Avant la fusion (une fois l'accord reçu)
 
 ```bash
 node .claude/skills/verifier-production/production.mjs avant <D>
@@ -21,9 +21,12 @@ premier usage, le profil reçoit une vraie sauvegarde v1 → v2 (`tests/sauvegar
 
 ## 2. Fusion et CI
 
+En session cloud, `gh pr create / merge / view` échouent (GraphQL refusé, HTTP 403) : l'API REST les remplace.
+
 ```bash
-gh pr create --base main --head <branche> --title "<Lot N · x.y : …>" --body "<résumé du bilan>"
-gh pr merge <n> --merge          # le garde-fou demande la confirmation du porteur
+gh api repos/VictorOrt-dev/Dojo-bts/pulls -f title="<Lot N · x.y : …>" -f head=<branche> -f base=main -f body="<bilan>" -q .number
+gh api repos/VictorOrt-dev/Dojo-bts/commits/<branche>/check-runs -q '.check_runs[] | "\(.name) \(.status) \(.conclusion)"'
+gh api -X PUT repos/VictorOrt-dev/Dojo-bts/pulls/<n>/merge -f merge_method=merge   # le garde-fou demande la confirmation
 gh run list --repo VictorOrt-dev/Dojo-bts --branch main --limit 3
 gh run watch <id> --repo VictorOrt-dev/Dojo-bts --exit-status   # en arrière-plan : ≈ 11 min
 ```
@@ -39,7 +42,7 @@ publié : lire le journal (`gh run view <id> --log-failed`), le dire au porteur 
 
 ```bash
 git fetch origin main            # sans lui, origin/main est l'ancien commit et la version attendue est fausse
-SHA=$(git rev-parse origin/main | cut -c1-12)   # ou : gh pr view <n> --json mergeCommit -q .mergeCommit.oid | cut -c1-12
+SHA=$(git rev-parse origin/main | cut -c1-12)   # ou : gh api repos/VictorOrt-dev/Dojo-bts/pulls/<n> -q .merge_commit_sha | cut -c1-12
 node .claude/skills/verifier-production/production.mjs apres $SHA <D> [<D>/scenario-<x.y>.mjs]
 ```
 
