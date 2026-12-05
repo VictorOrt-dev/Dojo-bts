@@ -22,7 +22,7 @@ export default [
     languageOptions: { ecmaVersion: 2024, sourceType: 'script', globals: { ...globals.serviceworker } }
   },
   {
-    files: ['tests/**/*.mjs', 'outils/**/*.mjs', 'eslint.config.js'],
+    files: ['tests/**/*.mjs', 'outils/**/*.mjs', '.claude/**/*.mjs', 'eslint.config.js'],
     languageOptions: { ecmaVersion: 2024, sourceType: 'module', globals: { ...globals.node, ...globals.browser } },
     rules: { 'no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_', destructuredArrayIgnorePattern: '^_', caughtErrors: 'none' }], 'no-empty': ['error', { allowEmptyCatch: true }] }
   }
