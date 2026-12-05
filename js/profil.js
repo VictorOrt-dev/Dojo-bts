@@ -15,6 +15,10 @@ import { mentionSimulation } from './simulation.js';
 import { badge } from './badges.js';
 import { esc, plurielS } from './util.js';
 import { PROFILS } from './parcours.js';
+import { DIMENSIONS, etatDimensions } from './dimensions.js';
+import { chargerContenu } from './contenu.js';
+import { chargerScenarios, chargerBanc } from './donnees.js';
+import { CIRCUITS } from './banc-profils.js';
 
 const JOUR = 24 * 60 * 60 * 1000;
 
@@ -40,6 +44,35 @@ function ligneInterventions(libelle, mode) {
   const reussis = elements.filter(e => e.reussites > 0).length;
   const valeur = s.sessions ? `${(REUSSITE[mode] ?? REUSSITE.panne)(reussis)} · ${s.sessions} interv.` : '—';
   return `<li><span>${libelle}</span><span class="mono">${valeur}</span></li>`;
+}
+
+// ---------- Quatre dimensions (lot 2 · étape 2.1, dimensions.js) ----------
+// Domaines de tout le contenu des modules : questions, calculs, cas (contenu.js), mesures d'isolement, pannes des 4 bancs.
+// Un fichier indisponible (hors connexion, jamais ouvert) : ses éléments restent classés par leur type d'exercice.
+async function contenuDimensions() {
+  const [base, isolement, bancs] = await Promise.all([
+    chargerContenu().catch(() => ({})),
+    chargerScenarios().catch(() => []),
+    Promise.all(CIRCUITS.map(c => chargerBanc(c.id).then(b => b.pannes ?? []).catch(() => [])))
+  ]);
+  return { ...base, isolement, banc: bancs.flat() };
+}
+
+function listeDimensions(lignes) {
+  return `<ul class="stats dimensions-liste">${lignes.map(l => {
+    const part = l.total ? Math.round((100 * l.acquis) / l.total) : 0;
+    const detail = [`${l.vus} vu${pl(l.vus)}`, ...(l.enRevision ? [`${l.enRevision} en révision`] : [])].join(' · ');
+    return `<li data-dimension="${l.id}"><span>${esc(l.nom)}</span><span class="mono">${l.acquis}/${l.total} acquis</span>
+      <span class="dimension-barre" aria-hidden="true"><span style="width: ${part}%"></span></span>
+      <span class="dimension-detail">${esc(detail)}</span></li>`;
+  }).join('')}</ul>`;
+}
+
+async function remplirDimensions(zone) {
+  const contenu = await contenuDimensions();
+  if (!zone.isConnected) return;   // écran quitté pendant le chargement
+  zone.querySelector('.dimensions-corps').innerHTML = listeDimensions(etatDimensions(stockage.lire(), contenu));
+  zone.removeAttribute('aria-busy');
 }
 
 // ---------- Copie de sécurité (lot 1 · étape 1.3) ----------
@@ -129,6 +162,11 @@ export async function renderProfil({ vue, definirTitre }) {
           ${ligneInterventions('Banc de mesure', 'banc')}
           ${ligneInterventions('Mesure d\'isolement', 'isolement')}
         </ul>
+        <div class="dimensions" aria-busy="true">
+          <h4 class="dimensions-titre">Par dimension</h4>
+          <div class="dimensions-corps"><p class="dimensions-note">${DIMENSIONS.length} dimensions : calcul en cours…</p></div>
+          <p class="dimensions-note">Acquis : réussi au moins une fois, sans erreur à réviser. Classement automatique, à valider avec ton formateur : selon le type d'exercice, et « Sécurité et méthode » en plus pour les contenus du domaine sécurité. Ce suivi ne change pas la validation des modules.</p>
+        </div>
         ${blocRevision(etat)}
       </div>
     </section>
@@ -242,6 +280,8 @@ export async function renderProfil({ vue, definirTitre }) {
     changerTheme(b.dataset.theme);
     vue.querySelectorAll('.selecteur button[data-theme]').forEach(x => x.setAttribute('aria-pressed', x === b));
   }));
+
+  remplirDimensions(vue.querySelector('.dimensions'));
 
   vue.querySelector('#btn-export').addEventListener('click', async () => {
     try {

@@ -4,7 +4,8 @@ import * as stockage from './storage.js';
 import { migrerModules } from './progression.js';
 import { chargerQuestions, chargerPannes } from './donnees.js';
 
-const reduire = l => l.map(e => ({ id: e.id, niveau: e.niveau, domaines: e.domaines ?? [] }));
+// dimensions : classement explicite (dimensions.js), gardé s'il est renseigné dans les données.
+const reduire = l => l.map(e => ({ id: e.id, niveau: e.niveau, domaines: e.domaines ?? [], ...(e.dimensions ? { dimensions: e.dimensions } : {}) }));
 let promesse = null;
 
 export function chargerContenu() {
