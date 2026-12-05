@@ -84,6 +84,21 @@ function controlerElement(valeur, chemin, anomalies) {
     const jours = controlerJours(valeur.joursReussis, `${chemin}.joursReussis`, anomalies);
     if (jours?.length) base.joursReussis = jours;
   }
+  // Qualité des réussites (lot 2 · 2.3, reussites.js) : réussites avec aide et différées (comptes bornés par les
+  // réussites), date de la réussite de transfert, date de la dernière tentative.
+  if (valeur.assistees !== undefined) {
+    if (estEntierPositif(valeur.assistees) && valeur.assistees <= valeur.reussites) { if (valeur.assistees) base.assistees = valeur.assistees; }
+    else anomalies.push(`${chemin} : réussites avec aide attendues (entier, au plus le nombre de réussites)`);
+  }
+  if (valeur.differees !== undefined) {
+    if (estEntierPositif(valeur.differees) && valeur.differees <= valeur.reussites - (base.assistees ?? 0)) { if (valeur.differees) base.differees = valeur.differees; }
+    else anomalies.push(`${chemin} : réussites différées attendues (entier, au plus le nombre de réussites autonomes)`);
+  }
+  for (const champ of ['transfert', 'derniere']) {
+    if (valeur[champ] === undefined) continue;
+    if (estHorodatage(valeur[champ])) base[champ] = valeur[champ];
+    else anomalies.push(`${chemin} : ${champ === 'transfert' ? 'réussite de transfert' : 'dernière tentative'} attendue sous forme de date`);
+  }
   // Erreur critique en attente (lot 2 · 2.2, securite.js) : la date de l'erreur de sécurité, effacée par une réussite.
   if (valeur.critique !== undefined) {
     if (estHorodatage(valeur.critique)) base.critique = valeur.critique;

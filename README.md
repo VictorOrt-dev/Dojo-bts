@@ -73,6 +73,7 @@ js/parcours.js          parcours guidé, logique pure : profils, prochaine séan
 js/modules-donnees.js   les 14 modules (socle, habitat, industrie) : objectifs, prérequis, contenu rattaché
 js/progression.js       progression par modules, logique pure : maîtrise, étoiles, déblocage, prochaine séance, migration v3
 js/securite.js          sécurité non compensable, logique pure : quelles erreurs sont critiques, date enregistrée ou effacée
+js/reussites.js         qualité des réussites, logique pure : avec aide, autonome, différée, transfert ; bilan du Carnet
 js/carte.js             carte des modules et fiche de module
 js/contenu.js           chargement du contenu et application unique de la migration v3
 js/gamification.js      rangs par modules, XP pondérée, objectif du jour, joker de série (logique pure)
@@ -160,6 +161,7 @@ On peut lancer une seule suite : `node tests/lancer.mjs unitaires` (quelques sec
 | `tests/sauvegarde-migration.mjs` | Suite `migration`. **M1** (Node, faux stockage injecté dans `storage.demarrer`) : sauvegardes **réelles** (`tests/sauvegardes/`, écrites par les anciennes versions elles-mêmes) converties v1 → v3, v2 → v3, v1 → v2 → v3 et depuis l'ancien nom `dojo:v1`, avec XP, statistiques, insignes, erreurs à réviser, jours, profil et modules conservés ; instantané écrit en premier, identique octet pour octet ; instantané impossible (stockage plein, écriture coupée, relecture abîmée), migration interrompue puis reprise, conversion en erreur ou invalide, écriture abîmée (origine remise et vérifiée), stockage illisible ; corruption détectée (7 cas et un bit inversé à chaque position testée). **M2** (navigateur) : migration au lancement (modules convertis comme avant), copie affichée dans le Carnet, restauration manuelle avec confirmation explicite et liste des pertes, « Annuler », progression modifiée après la confirmation (restauration refusée, pertes recalculées sur la sauvegarde présente), copie corrompue refusée, stockage plein (bandeau « Progression protégée », rien d'écrit), « Tout effacer ». **M3** (Node) : écriture abîmée et remise en place impossible, puis lancements suivants (incident sans aucune écriture, confirmation, reprise), confirmation impossible, résumé et pertes sur des champs absents ou invalides, restauration refusée sans le jeton de la confirmation affichée, un seul point d'écriture dans le code source. **M4** (navigateur, espion sur chaque écriture) : la même panne de bout en bout jusqu'à la restauration ; pendant un arrêt protégé, séances, série en cours, cas de panne, insignes, profil, thème, export, import, « Tout effacer » et conversion des modules ne tentent aucune écriture |
 | `tests/architecture.mjs` | Suite `architecture`. **A1** : aucun cycle dans les imports de `js/` (détecteur contrôlé sur l'ancien cycle), `annoncerMontee` retirée, les écrans (`quiz`, `panne`, `isolement`, `banc`) ne servent plus de source de données, chargeurs définis seulement dans `donnees.js`. **A2** : les modules de logique (liste de `jsconfig.json`) n'accèdent ni au DOM ni au stockage et n'importent que des modules de logique. **A3** : service de données avec un faux `fetch` (un chargement par fichier, catalogue, nouvel essai après échec, circuit inconnu). **A4** : dans l'app, chaque fichier de données lu une seule fois, 8 écrans affichés sans erreur, `#annonce` permanente (même nœud, hors de `#vue`) qui reçoit les verdicts. **A5, A6** (caractérisation, écrite avant la refonte 1.4 bis) : bandeaux « Objectif du jour atteint » et « Série protégée » (joker), annonce d'insigne, jamais deux fois ; export par la feuille de partage et annulation. **A7** : services (`storage`, `xp`, `recompenses`, `contenu`, `donnees`, `evenements`) sans DOM, imports transitifs compris. **A8** (Node, faux `localStorage`) : événements `joker`, `objectif-atteint`, `insignes`, `stockage:echec`, chacun émis une fois |
 | `tests/securite.mjs` | Suite `securite` (lot 2 · 2.2). **S1** (Node) : 300 sauvegardes sans erreur critique, maîtrise identique à la référence d'avant l'étape (`tests/maitrise/reference.json`). **S2** (Node) : erreurs critiques, enregistrement et effacement, contrôle de la sauvegarde, maîtrise bloquée avant / « à revoir » après sans rien retirer, textes. **S3** : cas de panne, banc, isolement, questions et examen enregistrent l'erreur critique ; fiche du module et accueil |
+| `tests/reussites.mjs` | Suite `reussites` (lot 2 · 2.3). **Q1** (Node) : sans réussite avec aide, maîtrise des 300 sauvegardes de référence inchangée. **Q2** (Node) : qualification (avec aide, autonome, différée, transfert), champs enregistrés, non-rétroactivité, contrôle de la sauvegarde, maîtrise (mise en pratique sans aide exigée, réussites antérieures conservées), textes, bilan. **Q3** : banc avec indices → réussite avec aide (rapport, fiche du module), même panne sans indice → maîtrise ; transfert, réussite différée, mini-quiz du socle ; Carnet › Qualité des réussites |
 | `tests/dimensions.mjs` | Suite `dimensions` (lot 2 · 2.1). **D1** (Node, vraies données) : les 4 dimensions de la directive, les 178 éléments des modules classés (règle et classement explicite), état par dimension en lecture seule, validation des modules indépendante. **D2** : Carnet › Par dimension, mêmes nombres que le calcul, classement présenté comme automatique et à valider |
 | `tests/simulation.mjs` | **Y1** : mention « Simulation pédagogique — ne vaut pas autorisation d'intervenir » (texte exact, une note, jamais une alerte ni une fenêtre, précision sur l'habilitation). **Y2** : visible une fois sur le banc (4 circuits, banc libre, guide), les cas de panne et la mesure d'isolement, avec sa précision sur chaque rapport ; absente des 8 écrans sans simulation ; discrète (≤ 48 px, ne recouvre ni la console ni « ? Guide du banc ») ; insignes « Première panne diagnostiquée » et « Consignateur » ; Carnet. **Y3** : annonce d'un insigne lue dans l'ordre titre, nom, note, avec des pauses |
 | `tests/banc.mjs` | **I** : les pannes des 3 circuits du banc résolues au doigt dans l'interface : mesures, alertes de sécurité, pièce inutile, réarmement, rapport (avec risque et norme) ; chaque panne résolue en suivant seulement les indices, lectures en clair |
@@ -519,7 +521,8 @@ la cause, la démarche d'un pro et le piège du cas.
 - **14 modules** en trois parcours : socle commun (S01 à S07), Habitat (H01 à H03), Industrie (I01 à I04). Chaque module :
   objectifs « Je sais… », prérequis, `competenceReferentiel` vide (à remplir avec le formateur), contenu rattaché par identifiant.
 - **Maîtrise** (`progression.js`, seuils dans `seuils.js › module`) : tout le contenu de questions rapides vu, au moins 80 %
-  sur 2 séances du module espacées d'au moins 24 h, et une mise en pratique réussie (cas, banc ou mesure) si le module en a.
+  sur 2 séances du module espacées d'au moins 24 h, et une mise en pratique réussie **sans aide** (cas, banc ou mesure) si le
+  module en a (voir « Qualité des réussites »).
   Étoiles : 1 commencé, 2 tout vu + une séance réussie, 3 maîtrisé. Un module maîtrisé repasse « à revoir » après 2 erreurs de révision,
   ou dès une erreur de sécurité (voir « Sécurité non compensable »).
 - **Déblocage souple** : un module est ouvert si ses prérequis sont maîtrisés, s'il a été commencé, ou si le positionnement
@@ -563,6 +566,28 @@ la cause, la démarche d'un pro et le piège du cas.
 - **Inchangé** : la validation des niveaux (`validation.js`), les XP, les rangs et les insignes. Sans erreur critique, la
   maîtrise des modules est identique à celle d'avant l'étape : 300 sauvegardes de référence le vérifient
   (`tests/maitrise/`, `tests/securite.mjs`).
+
+## Qualité des réussites (lot 2 · 2.3 : `js/reussites.js`)
+
+- **Quatre qualités** (directive, § 2 ; règles proposées, à valider avec le formateur) :
+  - **avec aide** : réussite obtenue après une aide demandée avant de conclure : au banc, au moins un indice ; au socle,
+    la réponse au mini-quiz qui suit la leçon. Ailleurs, la correction et la fiche mémo n'apparaissent qu'après la
+    réponse : la réussite est autonome ;
+  - **autonome** : réussite sans aide ;
+  - **différée** : réussite autonome alors que la tentative précédente sur le même exercice date d'au moins 24 h ;
+  - **transfert** : réussite autonome du premier coup sur une situation pratique jamais rencontrée (cas de panne, panne de
+    banc, mesure d'isolement), hors panne du guide du banc.
+- **Enregistrement** (`xp.noterReponse`, champs facultatifs des statistiques de l'exercice) : `assistees`, `differees`,
+  `transfert` (date), `derniere` (date de la dernière tentative). Pas de changement de version ni de migration ; une
+  valeur invalide est écartée au contrôle (`sauvegarde.js`).
+- **Non rétroactif** : les réussites d'avant l'étape comptent comme autonomes (l'aide n'était pas notée) ; les réussites
+  différées et les transferts ne sont comptés qu'à partir de l'étape.
+- **Effet sur la maîtrise** (`progression.js`) : la mise en pratique exigée doit être réussie sans aide. Une panne réparée
+  avec indices apparaît « Réussi avec aide » sur la fiche du module, et le rapport du banc le dit. Elle valide toujours
+  l'étape « Banc » du parcours (`validation.js`, inchangée).
+- **Carnet** (Progression › Qualité des réussites) : réussites sans aide, avec aide, différées, transferts.
+- **Inchangé** : XP, rangs, insignes, validation des niveaux, mesure « acquis » des dimensions. Sans réussite avec aide, la
+  maîtrise des modules est identique à celle d'avant l'étape (300 sauvegardes de référence, `tests/reussites.mjs`).
 
 ## Gamification (`js/gamification.js`, `js/celebration.js`, `js/sons.js`)
 

@@ -10,6 +10,7 @@ import { esc } from './util.js';
 import { chargerPannes } from './donnees.js';
 import { badgeStatut, compterStatuts } from './statuts.js';
 import { MODES_MODULE } from './progression.js';
+import { reussiSeul } from './reussites.js';
 
 export const STATUTS = {
   verrouille: { libelle: 'Conseillé plus tard', icone: 'cadenas' },
@@ -111,8 +112,10 @@ export async function renderModule({ vue, definirTitre, params }) {
   const titreCas = id => cas.find(c => c.id === id)?.titre ?? id;
   const niveau = (mode, id) => contenu[mode]?.find(x => x.id === id)?.niveau;
   const el = (mode, id) => etat.stats?.[mode]?.elements?.[id];
+  // Lot 2 · 2.3 : une réussite seulement avec aide (indices) est distinguée ; elle ne compte pas pour la maîtrise.
   const etatEl = (mode, id) => el(mode, id)?.critique ? '<span class="etat-critique">Erreur de sécurité</span>'
-    : el(mode, id)?.reussites > 0 ? '<span class="etat-lu">Réussi</span>' : el(mode, id)?.essais ? 'Fait' : 'À faire';
+    : reussiSeul(el(mode, id)) ? '<span class="etat-lu">Réussi</span>'
+    : el(mode, id)?.reussites > 0 ? '<span class="etat-aide">Réussi avec aide</span>' : el(mode, id)?.essais ? 'Fait' : 'À faire';
   const pratique = [
     ...m.panne.map(id => ({ href: `#/entrainement/panne?c=${encodeURIComponent(id)}`, titre: titreCas(id), type: 'Cas de panne', mode: 'panne', id })),
     // Banc : la panne reste cachée (son identifiant la trahirait) ; seul son rang est affiché.
@@ -142,7 +145,7 @@ export async function renderModule({ vue, definirTitre, params }) {
       <div class="module-jauges">
         ${e.total ? `<div class="jauge-ligne"><span>Questions vues</span><b class="mono">${e.vus}/${e.total}</b><span class="jauge" aria-hidden="true"><span style="--part: ${(e.vus / e.total).toFixed(3)}"></span></span></div>
         <div class="jauge-ligne"><span>Séances réussies (24 h d'écart)</span><b class="mono">${e.seancesReussies}/${e.seancesRequises}</b><span class="jauge" aria-hidden="true"><span style="--part: ${(e.seancesReussies / e.seancesRequises).toFixed(3)}"></span></span></div>` : ''}
-        ${e.pratiqueRequise ? `<div class="jauge-ligne"><span>Mise en pratique</span><b>${e.pratiqueReussie ? 'réussie' : 'à réussir'}</b><span class="jauge" aria-hidden="true"><span style="--part: ${e.pratiqueReussie ? 1 : 0}"></span></span></div>` : ''}
+        ${e.pratiqueRequise ? `<div class="jauge-ligne"><span>Mise en pratique${e.pratiqueReussie ? '' : ' sans aide'}</span><b>${e.pratiqueReussie ? 'réussie' : e.pratiqueAssistee ? 'réussie avec aide' : 'à réussir'}</b><span class="jauge" aria-hidden="true"><span style="--part: ${e.pratiqueReussie ? 1 : e.pratiqueAssistee ? 0.5 : 0}"></span></span></div>` : ''}
       </div>
       ${e.maitrise || e.aRevoir || e.pratiqueRequise || e.prochaineLe || aRefaire.length ? `<p class="module-manque">${esc(texteManque(e))}</p>` : ''}
       ${aRefaire.length ? `<section class="securite-attente" aria-labelledby="securite-attente-titre">

@@ -8,6 +8,7 @@ import { ajouterJour } from './badges.js';
 import { decernerBadges } from './recompenses.js';
 import { emettre } from './evenements.js';
 import { critiqueApres } from './securite.js';
+import { qualifier, champsApres } from './reussites.js';
 import { SEUILS } from './seuils.js';
 import { jourDe } from './validation.js';
 import { moduleParId, etatModule } from './progression.js';
@@ -62,15 +63,18 @@ function statsVides() {
 // Résultat d'une réponse (id de la question, du générateur de calcul, du cas, de la panne ou de la mesure) :
 // compteurs, 10 dernières réponses (aiguillage de l'accueil) et boîte de révision (leitner.js), jour d'activité (séries).
 // critique : erreur de sécurité (securite.js › estCritique). Sa date reste sur l'élément jusqu'à la prochaine réussite.
-/** @param {string} mode @param {string} id @param {boolean} reussi @param {{ critique?: boolean }} [options] */
-export function noterReponse(mode, id, reussi, { critique = false } = {}) {
+// assiste : réussite obtenue avec une aide (indices au banc, quiz du socle juste après la leçon) ; inedit : faux si la
+// situation a déjà été vue hors statistiques (panne du guide du banc). Qualité de la réussite : reussites.js.
+/** @param {string} mode @param {string} id @param {boolean} reussi @param {{ critique?: boolean, assiste?: boolean, inedit?: boolean }} [options] */
+export function noterReponse(mode, id, reussi, { critique = false, assiste = false, inedit = true } = {}) {
   let joker = null;
   stockage.modifier(e => {
     e.stats ??= {};
     const m = (e.stats[mode] ??= statsVides());
     const avant = m.elements[id];
     const maintenant = Date.now();
-    m.elements[id] = appliquerResultat(avant, reussi, maintenant);   // compteurs + boîte de révision (revision.js)
+    const qualite = qualifier(mode, avant, { reussi, assiste, inedit, maintenant });
+    m.elements[id] = { ...appliquerResultat(avant, reussi, maintenant), ...champsApres(avant, qualite, maintenant) };   // compteurs, révision (leitner.js), qualité
     const date = critiqueApres(avant?.critique, reussi, critique, maintenant);
     if (date !== undefined) m.elements[id].critique = date;
     // Cas de panne et banc : les jours de réussite (règle « sur au moins 2 jours différents », validation.js).

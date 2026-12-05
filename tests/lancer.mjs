@@ -31,6 +31,7 @@ const SUITES = {
   'architecture': { fichier: './architecture.mjs', navigateur: true, titre: 'Architecture : services sans DOM, aucun cycle d\'imports, zone d\'annonce permanente (Node + navigateur iPhone 13)' },
   'dimensions': { fichier: './dimensions.mjs', navigateur: true, titre: 'Lot 2 · quatre dimensions de la compétence : classement du contenu, suivi dans le Carnet (Node + navigateur iPhone 13)' },
   'securite': { fichier: './securite.mjs', navigateur: true, titre: 'Lot 2 · sécurité non compensable : erreurs critiques, maîtrise bloquée ou à revoir (Node + navigateur iPhone 13)' },
+  'reussites': { fichier: './reussites.mjs', navigateur: true, titre: 'Lot 2 · qualité des réussites : avec aide, autonome, différée, transfert (Node + navigateur iPhone 13)' },
   'simulation': { fichier: './simulation.mjs', navigateur: true, titre: 'Mention « Simulation pédagogique — ne vaut pas autorisation d\'intervenir » (Node + navigateur iPhone 13)' },
   'service-worker': { fichier: './service-worker.mjs', navigateur: true, titre: 'Service worker en production : réseau lent, hors ligne, mise à jour' }
 };

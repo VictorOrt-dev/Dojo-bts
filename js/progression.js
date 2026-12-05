@@ -5,7 +5,9 @@
 // Maîtrise d'un module (seuils.js › module) :
 //   1. tout son contenu de questions rapides (reconnaissance + calculs) vu au moins une fois ;
 //   2. au moins 80 % sur 2 séances du module, espacées d'au moins 24 h ;
-//   3. au moins un cas de panne, une panne de banc ou une mesure d'isolement du module réussi, s'il en a.
+//   3. au moins un cas de panne, une panne de banc ou une mesure d'isolement du module réussi SANS AIDE, s'il en a
+//      (lot 2 · étape 2.3, reussites.js : une réussite avec indices ne suffit pas ; les réussites enregistrées avant
+//      l'étape 2.3 comptent comme autonomes).
 // Un module maîtrisé repasse « à revoir » quand ses révisions espacées échouent (2 erreurs après la maîtrise).
 //
 // Sécurité non compensable (lot 2 · étape 2.2, securite.js) : une erreur critique en attente sur un exercice du module
@@ -18,6 +20,7 @@ import { MODULES } from './modules-donnees.js';
 import { SEUILS } from './seuils.js';
 import { seancesEspacees, etatNiveau, etatCas, etatBanc } from './validation.js';
 import { statutDe } from './statuts.js';
+import { reussiSeul } from './reussites.js';
 
 /** @typedef {typeof MODULES[number]} Module */
 /** @typedef {'verrouille' | 'ouvert' | 'en-cours' | 'maitrise' | 'a-revoir'} Statut */
@@ -26,7 +29,7 @@ import { statutDe } from './statuts.js';
  * @typedef {{ module: Module, vus: number, total: number, seancesReussies: number, seancesRequises: number,
  *   pratiqueRequise: boolean, pratiqueReussie: boolean, maitrise: boolean, maitriseLe: number | null, ancien: boolean,
  *   aRevoir: boolean, etoiles: number, ouvert: boolean, statut: Statut, prochaineLe: number | null,
- *   confirme: boolean, aValider: number, critiques: Critique[], bloqueSecurite: boolean }} EtatModule
+ *   confirme: boolean, aValider: number, critiques: Critique[], bloqueSecurite: boolean, pratiqueAssistee: boolean }} EtatModule
  */
 
 const H = 3_600_000;
@@ -72,7 +75,9 @@ export function etatModule(etat, m) {
   const reussies = (suivi.seances ?? []).filter(s => s.total >= S.seanceMin && s.score / s.total >= S.taux).map(s => s.t);
   const comptees = seancesEspacees(reussies, S.ecartHeures);
   const pratiqueRequise = PRATIQUE.some(mode => m[mode].length > 0);
-  const pratiqueReussie = PRATIQUE.some(mode => m[mode].some(id => reussi(etat, mode, id)));
+  const pratiqueReussie = PRATIQUE.some(mode => m[mode].some(id => reussiSeul(element(etat, mode, id))));
+  // Mise en pratique réussie, mais seulement avec de l'aide (indices) : elle ne compte pas encore pour la maîtrise.
+  const pratiqueAssistee = !pratiqueReussie && PRATIQUE.some(mode => m[mode].some(id => reussi(etat, mode, id)));
   const ancien = suivi.acquis === 'anterieur';
   const criteres = vus === rapides.length && (rapides.length === 0 || comptees.length >= S.seances) && (!pratiqueRequise || pratiqueReussie)
     && (rapides.length > 0 || pratiqueReussie);
@@ -100,7 +105,7 @@ export function etatModule(etat, m) {
     ouvert: true, statut: /** @type {Statut} */ (aRevoir ? 'a-revoir' : maitrise ? 'maitrise' : commence ? 'en-cours' : 'ouvert'),
     prochaineLe: comptees.length && comptees.length < S.seances ? comptees.at(-1) + S.ecartHeures * H : null,
     confirme: maitrise && aValider === 0, aValider,
-    critiques, bloqueSecurite: criteres && !maitrise
+    critiques, bloqueSecurite: criteres && !maitrise, pratiqueAssistee
   };
 }
 
@@ -160,7 +165,7 @@ export function texteManque(e) {
   if (n) parts.push(`${texteCritiques(n)} à corriger (exercice à réussir de nouveau, sans erreur)`);
   if (e.total) parts.push(`${e.vus}/${e.total} questions vues`);
   if (e.total) parts.push(`${e.seancesReussies}/${e.seancesRequises} séances réussies`);
-  if (e.pratiqueRequise) parts.push(e.pratiqueReussie ? 'mise en pratique réussie' : 'une mise en pratique à réussir (cas, banc ou mesure)');
+  if (e.pratiqueRequise) parts.push(e.pratiqueReussie ? 'mise en pratique réussie' : e.pratiqueAssistee ? 'une mise en pratique à réussir sans aide (réussie avec indices)' : 'une mise en pratique à réussir (cas, banc ou mesure)');
   let t = parts.join(' · ');
   if (e.prochaineLe && e.prochaineLe > Date.now()) t += ' · la prochaine séance compte dans 24 h';
   return t;
@@ -191,7 +196,8 @@ export function prochaineSeance(etat, { revisionDue = 0, maintenant = Date.now()
   if (pret?.bloqueSecurite) return { type: 'en-cours', titre: pret.module.titre, desc: 'Il ne manque qu\'une chose : corriger l\'erreur de sécurité, en refaisant l\'exercice concerné sans erreur.', ...base(pret), href: lienModule(pret.module) };
   if (pret) {
     const pratique = pret.vus === pret.total && pret.seancesReussies >= pret.seancesRequises && pret.pratiqueRequise && !pret.pratiqueReussie;
-    return { type: 'en-cours', titre: pret.module.titre, desc: pratique ? 'Il reste une mise en pratique : un cas, une panne ou une mesure du module.' : pret.module.objectifs[0], ...base(pret), href: pratique ? `#/entrainement/module?m=${pret.module.id}` : lienSeance(etat, pret.module) };
+    const descPratique = pret.pratiqueAssistee ? 'Il reste une mise en pratique à réussir sans aide : un cas, une panne ou une mesure du module, sans indice.' : 'Il reste une mise en pratique : un cas, une panne ou une mesure du module.';
+    return { type: 'en-cours', titre: pret.module.titre, desc: pratique ? descPratique : pret.module.objectifs[0], ...base(pret), href: pratique ? `#/entrainement/module?m=${pret.module.id}` : lienSeance(etat, pret.module) };
   }
   const nouveau = dans.find(e => e.statut === 'ouvert');
   if (nouveau) return { type: 'decouverte', titre: nouveau.module.titre, desc: nouveau.module.objectifs[0], ...base(nouveau) };

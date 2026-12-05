@@ -16,6 +16,7 @@ import { badge } from './badges.js';
 import { esc, plurielS } from './util.js';
 import { PROFILS } from './parcours.js';
 import { DIMENSIONS, etatDimensions } from './dimensions.js';
+import { bilanReussites, ECART_DIFFERE_HEURES } from './reussites.js';
 import { chargerContenu } from './contenu.js';
 import { chargerScenarios, chargerBanc } from './donnees.js';
 import { CIRCUITS } from './banc-profils.js';
@@ -66,6 +67,22 @@ function listeDimensions(lignes) {
       <span class="dimension-barre" aria-hidden="true"><span style="width: ${part}%"></span></span>
       <span class="dimension-detail">${esc(detail)}</span></li>`;
   }).join('')}</ul>`;
+}
+
+// ---------- Qualité des réussites (lot 2 · étape 2.3, reussites.js) ----------
+function blocReussites(etat) {
+  const b = bilanReussites(etat);
+  const lignes = [
+    ['autonomes', 'Sans aide', b.autonomes, 'réussies seul, sans indice'],
+    ['assistees', 'Avec aide', b.assistees, 'indices au banc, quiz juste après la leçon'],
+    ['differees', 'Différées', b.differees, `réussies au moins ${ECART_DIFFERE_HEURES} h après la tentative précédente`],
+    ['transferts', 'Transferts', b.transferts, 'situation pratique nouvelle, réussie du premier coup']
+  ];
+  return `<div class="reussites">
+    <h4 class="reussites-titre">Qualité des réussites</h4>
+    <ul class="stats reussites-liste">${lignes.map(([id, nom, n, detail]) => `<li data-reussite="${id}"><span>${nom}</span><span class="mono">${n}</span><span class="reussite-detail">${esc(detail)}</span></li>`).join('')}</ul>
+    <p class="reussites-note">Pour maîtriser un module, la mise en pratique doit être réussie sans aide. Les réussites d'avant le suivi de l'aide comptent comme réussies sans aide ; les réussites différées et les transferts sont comptés depuis. Règles automatiques, à valider avec ton formateur.</p>
+  </div>`;
 }
 
 async function remplirDimensions(zone) {
@@ -167,6 +184,7 @@ export async function renderProfil({ vue, definirTitre }) {
           <div class="dimensions-corps"><p class="dimensions-note">${DIMENSIONS.length} dimensions : calcul en cours…</p></div>
           <p class="dimensions-note">Acquis : réussi au moins une fois, sans erreur à réviser. Classement automatique, à valider avec ton formateur : selon le type d'exercice, et « Sécurité et méthode » en plus pour les contenus du domaine sécurité. Ce suivi ne change pas la validation des modules.</p>
         </div>
+        ${blocReussites(etat)}
         ${blocRevision(etat)}
       </div>
     </section>
