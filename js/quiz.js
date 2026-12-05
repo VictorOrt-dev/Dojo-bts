@@ -2,6 +2,7 @@
 // par niveau de difficulté et par domaine technique. Le contenu vient de data/reconnaissance.json.
 
 import { gagnerXP, noterReponse, noterSession, BAREME, gainPondere } from './xp.js';
+import { estCritique } from './securite.js';
 import { TAILLE_SESSION, SEANCE_MIN_BONUS, enteteSession, afficherBilan, bilanModule } from './entrainement.js';
 import { DIFFICULTES, difficulte, etiquetteNiveau, renderChoixNiveau, lienSeance } from './difficulte.js';
 import { domaine, filtrerParDomaine, pucesDomaines } from './domaines.js';
@@ -139,7 +140,7 @@ export async function renderReco({ vue, definirTitre, params }) {
     if (q.rappel) session.rappelsReussis = (session.rappelsReussis ?? 0) + (juste ? 1 : 0);
     vue.querySelectorAll('.borne')[session.index].className = `borne ${juste ? 'juste' : decouverte ? 'faux decouverte' : 'faux'}`;
     const pondere = gainPondere('reco', q.id, difficulte(q.niveau).xp);   // avant d'enregistrer la réponse
-    noterReponse('reco', q.id, juste);
+    noterReponse('reco', q.id, juste, { critique: estCritique('reco', { reussi: juste, domaines: q.domaines, decouverte }) });
     let gain = 0;
     if (juste) {
       session.score++;

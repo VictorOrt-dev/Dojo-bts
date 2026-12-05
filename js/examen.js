@@ -9,6 +9,7 @@ import { chargerQuestions } from './donnees.js';
 import { GENERATEURS } from './calcul.js';
 import { calculEnQcm } from './positionnement.js';
 import { gagnerXP, noterReponse, noterSession } from './xp.js';
+import { estCritique } from './securite.js';
 import { DOMAINES, pucesDomaines } from './domaines.js';
 import { DIFFICULTES, difficulte, etiquetteNiveau } from './difficulte.js';
 import { deuxChiffres, frontispice, typo } from './mise-en-page.js';
@@ -252,8 +253,10 @@ function commencer({ vue, questions, duree, auNettoyage, quotas, reserve = null,
     }
     const b = examen.bilan = bilanExamen(examen.reponses);
     let xp = 0;
-    examen.reponses.filter(r => r.repondu || r.passe).forEach(r => {
-      noterReponse(r.mode, r.id, r.juste);
+    examen.reponses.forEach((r, i) => {
+      if (!r.repondu && !r.passe) return;
+      // Erreur de sécurité : une mauvaise réponse (pas une question passée) à une question du domaine sécurité.
+      noterReponse(r.mode, r.id, r.juste, { critique: estCritique(r.mode, { reussi: r.juste, domaines: liste[i]?.domaines, decouverte: r.passe }) });
       if (r.juste) xp += difficulte(r.niveau).xp;
     });
     if (xp) gagnerXP(xp);

@@ -7,6 +7,12 @@
 //   2. au moins 80 % sur 2 séances du module, espacées d'au moins 24 h ;
 //   3. au moins un cas de panne, une panne de banc ou une mesure d'isolement du module réussi, s'il en a.
 // Un module maîtrisé repasse « à revoir » quand ses révisions espacées échouent (2 erreurs après la maîtrise).
+//
+// Sécurité non compensable (lot 2 · étape 2.2, securite.js) : une erreur critique en attente sur un exercice du module
+// (erreur de sécurité pas encore rattrapée par une réussite de ce même exercice) :
+//   - survenue avant la maîtrise : empêche la maîtrise, quels que soient les autres résultats ;
+//   - survenue après la maîtrise (ou sur un acquis antérieur) : le module repasse « à revoir ». La maîtrise reste
+//     acquise : ni rang, ni insigne, ni XP ne sont retirés.
 
 import { MODULES } from './modules-donnees.js';
 import { SEUILS } from './seuils.js';
@@ -15,11 +21,12 @@ import { statutDe } from './statuts.js';
 
 /** @typedef {typeof MODULES[number]} Module */
 /** @typedef {'verrouille' | 'ouvert' | 'en-cours' | 'maitrise' | 'a-revoir'} Statut */
+/** @typedef {{ mode: typeof MODES_MODULE[number], id: string, t: number }} Critique */
 /**
  * @typedef {{ module: Module, vus: number, total: number, seancesReussies: number, seancesRequises: number,
  *   pratiqueRequise: boolean, pratiqueReussie: boolean, maitrise: boolean, maitriseLe: number | null, ancien: boolean,
  *   aRevoir: boolean, etoiles: number, ouvert: boolean, statut: Statut, prochaineLe: number | null,
- *   confirme: boolean, aValider: number }} EtatModule
+ *   confirme: boolean, aValider: number, critiques: Critique[], bloqueSecurite: boolean }} EtatModule
  */
 
 const H = 3_600_000;
@@ -67,14 +74,21 @@ export function etatModule(etat, m) {
   const pratiqueRequise = PRATIQUE.some(mode => m[mode].length > 0);
   const pratiqueReussie = PRATIQUE.some(mode => m[mode].some(id => reussi(etat, mode, id)));
   const ancien = suivi.acquis === 'anterieur';
-  const nouveau = vus === rapides.length && (rapides.length === 0 || comptees.length >= S.seances) && (!pratiqueRequise || pratiqueReussie)
+  const criteres = vus === rapides.length && (rapides.length === 0 || comptees.length >= S.seances) && (!pratiqueRequise || pratiqueReussie)
     && (rapides.length > 0 || pratiqueReussie);
+  // Erreurs critiques en attente (securite.js), les plus anciennes d'abord.
+  const critiques = MODES_MODULE.flatMap(mode => m[mode].map(id => ({ mode, id, t: element(etat, mode, id)?.critique })))
+    .filter(c => Number.isFinite(c.t)).sort((a, b) => a.t - b.t);
+  const dateCriteres = criteres && comptees.length >= S.seances ? comptees[S.seances - 1] : null;
+  // Une erreur critique antérieure à la date où les critères sont remplis (ou sans date de maîtrise) l'empêche.
+  const nouveau = criteres && !critiques.some(c => dateCriteres === null || c.t <= dateCriteres);
   const maitrise = ancien || nouveau;
   const maitriseLe = !maitrise ? null : nouveau && comptees.length >= S.seances ? comptees[S.seances - 1] : suivi.depuis ?? null;
-  // À revoir : des erreurs de révision sur ce module après la date de maîtrise.
+  // À revoir : des erreurs de révision sur ce module après la date de maîtrise, ou une erreur critique en attente
+  // (pour un module maîtrisé, elle est forcément postérieure à la maîtrise, ou porte sur un acquis antérieur).
   const erreursApres = maitriseLe === null ? 0 : MODES_MODULE.flatMap(mode => m[mode].map(id => element(etat, mode, id)))
     .filter(e => e?.boite === 1 && e.revoir >= maitriseLe).length;
-  const aRevoir = maitrise && erreursApres >= S.erreursARevoir;
+  const aRevoir = maitrise && (erreursApres >= S.erreursARevoir || critiques.length > 0);
   const commence = vus > 0 || PRATIQUE.some(mode => m[mode].some(id => vu(etat, mode, id))) || (suivi.seances?.length ?? 0) > 0;
   const etoiles = maitrise ? 3 : vus === rapides.length && rapides.length > 0 && comptees.length >= 1 ? 2 : commence ? 1 : 0;
   // Fiabilité (lot 1) : les critères ci-dessus décident de la maîtrise ; elle n'est « confirmée » que si tout le contenu
@@ -85,7 +99,8 @@ export function etatModule(etat, m) {
     pratiqueRequise, pratiqueReussie, maitrise, maitriseLe, ancien: ancien && !nouveau, aRevoir, etoiles,
     ouvert: true, statut: /** @type {Statut} */ (aRevoir ? 'a-revoir' : maitrise ? 'maitrise' : commence ? 'en-cours' : 'ouvert'),
     prochaineLe: comptees.length && comptees.length < S.seances ? comptees.at(-1) + S.ecartHeures * H : null,
-    confirme: maitrise && aValider === 0, aValider
+    confirme: maitrise && aValider === 0, aValider,
+    critiques, bloqueSecurite: criteres && !maitrise
   };
 }
 
@@ -137,9 +152,12 @@ export function lienSeance(etat, m) {
 
 /** Ce qui manque pour maîtriser le module, en clair. @param {EtatModule} e */
 export function texteManque(e) {
+  const n = e.critiques?.length ?? 0;
+  if (e.aRevoir && n) return `À revoir : ${texteCritiques(n)} depuis la maîtrise. Réussis de nouveau l'exercice concerné, sans erreur ; ta maîtrise et tes récompenses restent acquises.`;
   if (e.aRevoir) return 'À revoir : des erreurs de révision depuis la maîtrise. Une séance du module le remet d\'aplomb.';
   if (e.maitrise) return e.ancien ? 'Maîtrisé (acquis antérieur).' : 'Maîtrisé.';
   const parts = [];
+  if (n) parts.push(`${texteCritiques(n)} à corriger (exercice à réussir de nouveau, sans erreur)`);
   if (e.total) parts.push(`${e.vus}/${e.total} questions vues`);
   if (e.total) parts.push(`${e.seancesReussies}/${e.seancesRequises} séances réussies`);
   if (e.pratiqueRequise) parts.push(e.pratiqueReussie ? 'mise en pratique réussie' : 'une mise en pratique à réussir (cas, banc ou mesure)');
@@ -147,6 +165,12 @@ export function texteManque(e) {
   if (e.prochaineLe && e.prochaineLe > Date.now()) t += ' · la prochaine séance compte dans 24 h';
   return t;
 }
+
+/** « 1 erreur de sécurité », « 2 erreurs de sécurité ». */
+export const texteCritiques = n => `${n} erreur${n > 1 ? 's' : ''} de sécurité`;
+
+/** Adresse de la fiche d'un module (on y trouve les exercices à refaire). */
+export const lienModule = m => `#/entrainement/module?m=${m.id}`;
 
 /**
  * La prochaine séance recommandée : un module à revoir d'abord, puis la révision espacée si elle déborde, puis le
@@ -159,10 +183,12 @@ export function prochaineSeance(etat, { revisionDue = 0, maintenant = Date.now()
   const dans = ordre.map(id => etats.find(e => e.module.id === id));
   const base = e => ({ module: e.module, etat: e, href: lienSeance(etat, e.module), manque: texteManque(e) });
   const aRevoir = dans.find(e => e.statut === 'a-revoir');
+  if (aRevoir && aRevoir.critiques.length) return { type: 'a-revoir', titre: aRevoir.module.titre, desc: 'Module maîtrisé, mais une erreur de sécurité attend : refais l\'exercice concerné, sans erreur.', ...base(aRevoir), href: lienModule(aRevoir.module) };
   if (aRevoir) return { type: 'a-revoir', titre: aRevoir.module.titre, desc: 'Module maîtrisé, mais des erreurs reviennent : une séance pour le consolider.', ...base(aRevoir) };
   if (revisionDue >= 8) return { type: 'revision', titre: 'À réviser', desc: `${revisionDue} erreurs passées à revoir aujourd'hui, tous modules mélangés.`, href: '#/entrainement/revision', module: null, etat: null, manque: null };
   const enCours = dans.filter(e => e.statut === 'en-cours');
   const pret = enCours.find(e => !e.prochaineLe || e.prochaineLe <= maintenant) ?? enCours[0];
+  if (pret?.bloqueSecurite) return { type: 'en-cours', titre: pret.module.titre, desc: 'Il ne manque qu\'une chose : corriger l\'erreur de sécurité, en refaisant l\'exercice concerné sans erreur.', ...base(pret), href: lienModule(pret.module) };
   if (pret) {
     const pratique = pret.vus === pret.total && pret.seancesReussies >= pret.seancesRequises && pret.pratiqueRequise && !pret.pratiqueReussie;
     return { type: 'en-cours', titre: pret.module.titre, desc: pratique ? 'Il reste une mise en pratique : un cas, une panne ou une mesure du module.' : pret.module.objectifs[0], ...base(pret), href: pratique ? `#/entrainement/module?m=${pret.module.id}` : lienSeance(etat, pret.module) };

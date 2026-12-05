@@ -559,6 +559,8 @@ code { font-size: .85em; padding: 1px 6px; border-radius: 6px; background: var(-
 .ligne-fin { font: 500 12px/1 var(--mono); color: var(--texte-3); text-align: right; }
 .etat-lu { display: inline-flex; align-items: center; gap: 6px; color: var(--juste); }
 .etat-lu::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.etat-critique { display: inline-flex; align-items: center; gap: 6px; color: var(--faux); font-weight: 600; }
+.etat-critique::before { content: "!"; display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: currentColor; color: var(--fond); font-size: 11px; font-weight: 700; }
 
 /* ---------- Carnet ---------- */
 .stats { margin: 16px 0 0; padding: 0; list-style: none; }
@@ -1598,6 +1600,10 @@ nav.modes[aria-label="Modes d'entraînement"] .mode-titre { font-size: 18px; }
 .jauge-ligne { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; font-size: 14px; }
 .jauge-ligne .jauge { grid-column: 1 / -1; }
 .module-manque { margin: 0; font-size: 14px; color: var(--texte-2); }
+/* Lot 2 · 2.2 : erreurs de sécurité en attente sur un module (non compensables). */
+.securite-attente { display: grid; gap: 8px; padding: 12px; border-radius: 12px; background: color-mix(in srgb, var(--faux) 10%, transparent); box-shadow: inset 3px 0 0 var(--faux); }
+.securite-attente-titre { margin: 0; font-size: 15px; color: var(--texte-1); }
+.securite-attente-note { margin: 0; font-size: 14px; color: var(--texte-2); }
 .actions-module { display: flex; flex-wrap: wrap; gap: 8px; }
 .actions-module .btn.principal { flex: 1 1 100%; }
 .actions-module .btn:not(.principal) { flex: 1; }

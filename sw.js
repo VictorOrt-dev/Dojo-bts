@@ -72,6 +72,7 @@ const FICHIERS = [
   'js/partage.js',
   'js/alertes-stockage.js',
   'js/dimensions.js',
+  'js/securite.js',
   'js/schema.js',
   'js/schema-donnees.js',
   'js/banc-logement.js',

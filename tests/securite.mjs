@@ -2,14 +2,34 @@
 // S1 (Node) : caractérisation. Les 300 sauvegardes de tests/maitrise (aucune erreur critique) donnent exactement ce que
 //     le code donnait AVANT l'étape 2.2 (référence tests/maitrise/reference.json, écrite sur ef9d8f3) : statut des
 //     14 modules, champs, texte de ce qui manque, prochaine séance.
+// S2 (Node) : quelles erreurs sont critiques ; enregistrement et effacement ; contrôle des sauvegardes ; règle non
+//     compensable sur les modules (maîtrise bloquée avant, « à revoir » après, sans rien retirer) ; textes.
+// S3 (navigateur) : les écrans enregistrent l'erreur critique (cas de panne, banc, isolement, questions, examen) et
+//     l'effacent à la réussite ; la fiche du module et l'accueil la montrent.
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { RACINE } from './outils.mjs';
+import { isDeepStrictEqual } from 'node:util';
+import { RACINE, nouvellePage } from './outils.mjs';
 
 const lire = f => JSON.parse(fs.readFileSync(path.join(RACINE, f), 'utf8'));
+const net = x => String(x ?? '').replace(/[\s\u00a0\u202f]+/g, ' ').trim();
+const H = 3_600_000;
+const T0 = Date.UTC(2026, 9, 1, 8);
 
-export default async function ({ t }) {
+// Sauvegarde où le module m remplit tous les critères de maîtrise : questions rapides vues et réussies, 2 séances à 90 %
+// à T0 et T0 + 25 h (maîtrise datée de T0 + 25 h), première mise en pratique réussie. `plus` : éléments à superposer.
+function maitriser(m, plus = {}) {
+  const stats = {};
+  const mettre = (mode, id, e) => { ((stats[mode] ??= { sessions: 1, meilleurScore: 9, derniereSession: T0, elements: {} }).elements)[id] = e; };
+  for (const mode of ['reco', 'calcul']) for (const id of m[mode]) mettre(mode, id, { essais: 1, reussites: 1, recents: '1' });
+  const pratique = ['panne', 'banc', 'isolement'].find(mode => m[mode].length);
+  if (pratique) mettre(pratique, m[pratique][0], { essais: 1, reussites: 1, recents: '1' });
+  for (const [cle, e] of Object.entries(plus)) { const [mode, id] = cle.split(':'); mettre(mode, id, { ...(stats[mode]?.elements[id] ?? {}), ...e }); }
+  return { stats, modules: { [m.id]: { seances: [{ t: T0, score: 9, total: 10, mode: 'reco' }, { t: T0 + 25 * H, score: 9, total: 10, mode: 'calcul' }] } } };
+}
+
+export default async function ({ t, url: U, navigateur }) {
   globalThis.localStorage ??= { getItem: () => null, setItem: () => {}, removeItem: () => {} };
   const { etatsDeReference, NOMBRE } = await import('./maitrise/etats.mjs');
   const { decrire, resumer } = await import('./maitrise/decrire.mjs');
@@ -23,4 +43,256 @@ export default async function ({ t }) {
   const sansCritique = etats.every(e => Object.values(e.stats ?? {}).every(s => Object.values(s.elements).every(x => !('critique' in x))));
   t.ok(reference.nombre === NOMBRE && etats.length === 300 && obtenu.length === reference.attendu.length && sansCritique && ecarts.length === 0,
     `${etats.length} sauvegardes variées sans erreur critique (${Object.entries(reference.statuts).map(([s, n]) => `${s} ${n}`).join(', ')}) : statut, champs, texte et prochaine séance identiques à la référence d'avant l'étape 2.2${ecarts.length ? ` — ${ecarts.length} écart(s), sauvegardes ${ecarts.slice(0, 5).map(x => `n° ${x.i} (${x.a.statuts} → ${x.o.statuts})`).join(', ')}` : ''}`);
+
+  // ---------------------------------------------------------------------------------------------------------------
+  t.section('S2. Règle (Node) : erreurs critiques, enregistrement, sauvegarde, maîtrise non compensable, textes');
+  const S = await import('../js/securite.js');
+  const P = await import('../js/progression.js');
+  const { controler } = await import('../js/sauvegarde.js');
+  const { MODULES } = await import('../js/modules-donnees.js');
+  const qs = lire('data/reconnaissance.json');
+  const cas = [
+    ['reco', { reussi: false, domaines: ['securite'] }, true, 'question sécurité ratée'],
+    ['reco', { reussi: false, domaines: ['tri', 'securite'], decouverte: true }, false, 'question sécurité, « Je ne sais pas encore » ou passée'],
+    ['reco', { reussi: true, domaines: ['securite'] }, false, 'question sécurité réussie'],
+    ['reco', { reussi: false, domaines: ['tri'] }, false, 'question hors sécurité ratée'],
+    ['calcul', { reussi: false, domaines: ['securite'] }, false, 'calcul du domaine sécurité raté'],
+    ['panne', { reussi: true, alertes: 1 }, true, 'cas de panne avec un choix « danger »'],
+    ['panne', { reussi: false, alertes: 0 }, false, 'cas de panne raté sans danger'],
+    ['banc', { alertes: 2 }, true, 'banc avec alertes de sécurité'],
+    ['banc', { alertes: 0 }, false, 'banc sans alerte'],
+    ['isolement', { alertes: 1 }, true, 'mesure d\'isolement avec alerte'],
+    ['isolement', { alertes: 0, reussi: false }, false, 'mesure d\'isolement ratée sans alerte'],
+    ['schema', { alertes: 3 }, false, 'mode inconnu']
+  ];
+  const fauxCas = cas.filter(([mode, issue, attendu]) => S.estCritique(mode, issue) !== attendu);
+  t.ok(fauxCas.length === 0,
+    `erreurs critiques : ${cas.filter(c => c[2]).map(c => c[3]).join(', ')} ; pas critiques : ${cas.filter(c => !c[2]).map(c => c[3]).join(', ')}${fauxCas.length ? ` — faux : ${fauxCas.map(c => c[3]).join(', ')}` : ''}`);
+  t.ok(S.critiqueApres(undefined, false, true, 5) === 5 && S.critiqueApres(3, false, true, 5) === 5 && S.critiqueApres(3, false, false, 5) === 3
+    && S.critiqueApres(3, true, false, 5) === undefined && S.critiqueApres(undefined, false, false, 5) === undefined,
+    'date enregistrée : posée par une erreur critique (la plus récente), gardée par une erreur ordinaire, effacée par une réussite du même exercice');
+
+  const avecCritique = { version: 3, stats: { panne: { sessions: 1, meilleurScore: 1, derniereSession: T0, elements: { 'vat-procedure': { essais: 2, reussites: 1, recents: '10', critique: T0, boite: 1, revoir: T0 } } } } };
+  const lu = controler(avecCritique);
+  const invalides = ['hier', -1, null, 1e20].map(v => controler({ version: 3, stats: { reco: { sessions: 0, meilleurScore: 0, derniereSession: null, elements: { x: { essais: 1, reussites: 0, critique: v } } } } }));
+  t.ok(lu.anomalies.length === 0 && lu.etat.stats.panne.elements['vat-procedure'].critique === T0 && lu.etat.version === 3
+    && invalides.every(r => r.anomalies.some(a => a.includes('erreur critique')) && !('critique' in r.etat.stats.reco.elements.x) && r.etat.stats.reco.elements.x.essais === 1),
+    'sauvegarde : le champ « critique » (date) est relu tel quel, sans changer de version ni migrer ; une valeur invalide est signalée et écartée, le reste de l\'élément gardé');
+
+  // Règle non compensable, sur S03 (4 questions dont des questions sécurité, 3 cas de panne) et S01.
+  const s03 = P.moduleParId('S03');
+  const qSecu = s03.reco.find(id => qs.find(q => q.id === id).domaines.includes('securite'));
+  const e = etat => P.etatModule(etat, s03);
+  const base = e(maitriser(s03));
+  t.ok(qSecu && base.maitrise && base.statut === 'maitrise' && base.maitriseLe === T0 + 25 * H && base.critiques.length === 0 && !base.bloqueSecurite,
+    `sans erreur critique : S03 maîtrisé (maîtrise datée de la 2e séance), aucune erreur en attente`);
+
+  const avant = e(maitriser(s03, { [`reco:${qSecu}`]: { critique: T0 + 1 * H } }));
+  const nonCompense = maitriser(s03, { [`reco:${qSecu}`]: { critique: T0 + 1 * H } });
+  for (const id of s03.panne) nonCompense.stats.panne.elements[id] = { essais: 5, reussites: 5, recents: '11111' };
+  for (let k = 2; k < 8; k++) nonCompense.modules.S03.seances.push({ t: T0 + k * 25 * H, score: 10, total: 10, mode: 'reco' });
+  const bloque = e(nonCompense);
+  t.ok(!avant.maitrise && avant.bloqueSecurite && avant.statut === 'en-cours' && avant.etoiles === 2 && avant.maitriseLe === null
+    && avant.critiques.length === 1 && avant.critiques[0].mode === 'reco' && avant.critiques[0].id === qSecu
+    && !bloque.maitrise && bloque.bloqueSecurite && bloque.statut === 'en-cours',
+    `erreur de sécurité AVANT la maîtrise : S03 pas maîtrisé (« en cours », 2 étoiles), même avec 8 séances à 100 % et tous les cas réussis 5 fois — non compensable`);
+  t.ok(net(P.texteManque(avant)).startsWith('1 erreur de sécurité à corriger (exercice à réussir de nouveau, sans erreur)'),
+    `ce qui manque : « ${P.texteManque(avant)} »`);
+
+  const repare = maitriser(s03, { [`reco:${qSecu}`]: { critique: T0 + 1 * H } });
+  const el = repare.stats.reco.elements[qSecu];
+  const apresReussite = { ...el, essais: 2, reussites: 2 };
+  const date = S.critiqueApres(el.critique, true, false, T0 + 30 * H);
+  if (date !== undefined) apresReussite.critique = date; else delete apresReussite.critique;
+  repare.stats.reco.elements[qSecu] = apresReussite;
+  t.ok(e(repare).maitrise && e(repare).statut === 'maitrise' && e(repare).maitriseLe === T0 + 25 * H,
+    'la question sécurité réussie de nouveau : l\'erreur est effacée, S03 maîtrisé (à la date de sa 2e séance)');
+
+  const ensuite = maitriser(s03, { [`panne:${s03.panne[0]}`]: { critique: T0 + 40 * H } });
+  const apres = e(ensuite);
+  const comptesAvant = P.comptesMaitrise(maitriser(s03));
+  const comptesApres = P.comptesMaitrise(ensuite);
+  t.ok(apres.maitrise && apres.aRevoir && apres.statut === 'a-revoir' && apres.etoiles === 3 && apres.maitriseLe === T0 + 25 * H && !apres.bloqueSecurite
+    && isDeepStrictEqual(comptesAvant, comptesApres),
+    `erreur de sécurité APRÈS la maîtrise (cas de panne avec un choix « danger ») : S03 « à revoir », toujours maîtrisé, 3 étoiles ; modules maîtrisés comptés pour les rangs inchangés (${comptesApres.maitrises})`);
+  t.ok(net(P.texteManque(apres)) === 'À revoir : 1 erreur de sécurité depuis la maîtrise. Réussis de nouveau l\'exercice concerné, sans erreur ; ta maîtrise et tes récompenses restent acquises.',
+    `texte : « ${P.texteManque(apres)} »`);
+
+  const ancien = { stats: { reco: { sessions: 1, meilleurScore: 1, derniereSession: T0, elements: { [qSecu]: { essais: 1, reussites: 0, recents: '0', boite: 1, revoir: T0 + 50 * H, critique: T0 + 50 * H } } } }, modules: { S03: { seances: [], acquis: 'anterieur', depuis: T0 + 60 * H } } };
+  const a = e(ancien);
+  t.ok(a.maitrise && a.ancien && a.aRevoir && a.statut === 'a-revoir',
+    'acquis antérieur (migration, option A) : une erreur de sécurité en attente le fait passer « à revoir », sans retirer l\'acquis');
+  const ordinaire = e(maitriser(s03, { [`reco:${s03.reco.find(id => id !== qSecu)}`]: { essais: 2, reussites: 1, recents: '10', boite: 1, revoir: T0 + 40 * H } }));
+  t.ok(ordinaire.statut === 'maitrise' && !ordinaire.aRevoir,
+    'une erreur ordinaire après la maîtrise ne suffit toujours pas (« à revoir » dès 2 erreurs de révision, règle inchangée)');
+
+  // Prochaine séance : le module concerné, et sa fiche (où se trouve l'exercice à refaire).
+  const s01 = P.moduleParId('S01');
+  const qSecu01 = s01.reco.find(id => qs.find(q => q.id === id).domaines.includes('securite'));
+  const pRevoir = P.prochaineSeance(maitriser(s01, { [`reco:${qSecu01}`]: { critique: T0 + 40 * H } }), { maintenant: T0 + 50 * H });
+  const pBloque = P.prochaineSeance(maitriser(s01, { [`reco:${qSecu01}`]: { critique: T0 + 1 * H } }), { maintenant: T0 + 50 * H });
+  t.ok(pRevoir.type === 'a-revoir' && pRevoir.module.id === 'S01' && pRevoir.href === '#/entrainement/module?m=S01' && pRevoir.desc.includes('erreur de sécurité')
+    && pBloque.type === 'en-cours' && pBloque.module.id === 'S01' && pBloque.href === '#/entrainement/module?m=S01' && pBloque.desc.includes('erreur de sécurité'),
+    `prochaine séance : « ${pRevoir.desc} » / « ${pBloque.desc} » → fiche du module S01`);
+
+  const importeurs = fs.readdirSync(path.join(RACINE, 'js')).filter(f => f.endsWith('.js') && /from\s+['"]\.\/securite\.js['"]/.test(fs.readFileSync(path.join(RACINE, 'js', f), 'utf8'))).sort();
+  t.ok(importeurs.join() === 'banc.js,examen.js,isolement.js,panne.js,quiz.js,xp.js' && MODULES.length === 14,
+    `securite.js lu par les écrans qui notent une réponse et par xp.js (${importeurs.join(', ')}) ; validation.js (niveaux), les XP et les insignes n'en dépendent pas`);
+  // ---------------------------------------------------------------------------------------------------------------
+  t.section('S3. Écrans (navigateur) : l\'erreur critique enregistrée par chaque exercice, effacée à la réussite, montrée sur la fiche du module');
+  const pannes = lire('data/pannes.json');
+  const statsDe = p => p.evaluate(() => JSON.parse(localStorage.getItem('elec-learning:v1')).stats ?? {});
+  const critiqueDe = (stats, mode, id) => stats[mode]?.elements?.[id]?.critique;
+  const recent = v => Number.isFinite(v) && Math.abs(Date.now() - v) < 10 * 60_000;
+  {
+    const { contexte, page: p } = await nouvellePage(navigateur);
+    await p.addInitScript(() => {
+      const e = JSON.parse(localStorage.getItem('elec-learning:v1') ?? '{"version":1}');
+      if (e.preferences?.tutoBanc) return;
+      e.preferences = { ...e.preferences, tutoBanc: true };
+      localStorage.setItem('elec-learning:v1', JSON.stringify(e));
+    });
+    await p.goto(U + '#/entrainement'); await p.waitForSelector('.prochaine');
+
+    // Service : pose, garde, efface ; la sauvegarde relue au démarrage la conserve.
+    const suite = await p.evaluate(async id => {
+      const x = await import('/js/xp.js'); const st = await import('/js/storage.js');
+      const c = () => st.lire().stats.reco.elements[id].critique ?? null;
+      x.noterReponse('reco', id, false, { critique: true }); const a = c();
+      x.noterReponse('reco', id, false); const b = c();
+      x.noterReponse('reco', id, true); const d = c();
+      x.noterReponse('reco', id, false, { critique: true });
+      return { a, b, d, e: c() };
+    }, qSecu01);
+    await p.reload(); await p.waitForSelector('.prochaine');
+    const relu = await p.evaluate(async id => (await import('/js/storage.js')).lire().stats.reco.elements[id].critique, qSecu01);
+    t.ok(recent(suite.a) && suite.b === suite.a && suite.d === null && recent(suite.e) && relu === suite.e,
+      'xp.noterReponse : erreur critique datée, gardée par une erreur ordinaire, effacée par une réussite ; relue à l\'identique après rechargement (contrôle de la sauvegarde)');
+
+    // Cas de panne : un choix « danger », puis la même intervention sans faute.
+    const casP = pannes.find(c => c.id === 'commande-hs');
+    const jouerCas = async avecDanger => {
+      await p.goto(U + '#/entrainement'); await p.goto(U + '#/entrainement/panne?c=commande-hs'); await p.waitForSelector('.etape');
+      for (let etape = 0; etape < casP.etapes.length; etape++) {
+        await p.waitForSelector('.etape .choix-btn:not([disabled])');
+        const choix = casP.etapes[etape].choix;
+        if (avecDanger && etape === 2) { await p.click(`.choix-btn[data-i="${choix.findIndex(x => x.verdict === 'danger')}"]`); await p.click('#suite'); await p.waitForSelector('.etape .choix-btn:not([disabled])'); }
+        await p.click(`.choix-btn[data-i="${choix.findIndex(x => x.verdict === 'bon')}"]`); await p.click('#suite');
+      }
+      await p.waitForSelector('.rapport-panne');
+      return critiqueDe(await statsDe(p), 'panne', 'commande-hs');
+    };
+    const casDanger = await jouerCas(true);
+    const casPropre = await jouerCas(false);
+    t.ok(recent(casDanger) && casPropre === undefined,
+      'cas de panne « commande-hs » : un choix dangereux (panne pourtant trouvée) → erreur critique enregistrée ; refait sans faute → effacée');
+
+    // Banc : remplacer une pièce sans consigner (alerte), puis réparer.
+    const deplier = async () => { if (await p.$('.poignee-console[aria-expanded="false"]')) await p.click('.poignee-console'); };
+    const action = async (a, choix) => {
+      await deplier(); await p.click('[data-onglet-banc="actions"]');
+      if (a === 'remplacer') await p.selectOption('#piece', choix);
+      await p.click(`[data-action="${a}"]`);
+    };
+    await p.goto(U + '#/entrainement'); await p.goto(U + '#/entrainement/banc?panne=cable-pupitre'); await p.waitForSelector('.tableau-bord');
+    await action('remplacer', 'transfo');
+    const alertesBanc = await p.evaluate(async () => (await import('/js/banc.js')).interventionEnCours().dangers.length);
+    await action('consigner'); await action('remplacer', 'cable'); await action('consigner'); await action('essai');
+    await p.waitForSelector('.bilan');
+    const banc = await statsDe(p);
+    t.ok(alertesBanc === 1 && recent(critiqueDe(banc, 'banc', 'cable-pupitre')) && banc.banc.elements['cable-pupitre'].reussites === 0,
+      `banc « cable-pupitre » : pièce remplacée sans consigner (${alertesBanc} alerte), panne réparée → pas une réussite, erreur critique enregistrée`);
+
+    // Mesure d'isolement : essai sans consigner (alerte), puis bonne méthode et bonne conclusion.
+    const mesurer = async (a, b) => { await p.click('[data-tension="500"]'); await p.selectOption('#iso-a', a); await p.selectOption('#iso-b', b); await p.click('#tester'); };
+    await p.goto(U + '#/entrainement'); await p.goto(U + '#/entrainement/isolement?s=iso-moteur-variateur'); await p.waitForSelector('#tester');
+    await mesurer('L1', 'PE');
+    await p.click('[data-prep="consigne"]'); await p.click('[data-prep="debranche"]');
+    for (const [a, b] of [['L1', 'PE'], ['L1', 'L2'], ['L2', 'PE'], ['L3', 'PE']]) await mesurer(a, b);
+    await p.click('.choix-btn:has-text("sécher")'); await p.waitForSelector('.bilan');
+    const iso = await statsDe(p);
+    t.ok(recent(critiqueDe(iso, 'isolement', 'iso-moteur-variateur')) && net(await p.textContent('main')).includes('Bonne conclusion'),
+      'mesure d\'isolement « iso-moteur-variateur » : essai sans consigner puis bonne conclusion → erreur critique enregistrée');
+
+    // Reconnaissance (domaine sécurité) : une mauvaise réponse, puis « Je ne sais pas encore ».
+    const question = async () => {
+      await p.waitForSelector('.choix-btn:not([disabled])');
+      const src = await p.getAttribute('.reco-visuel img', 'src');
+      const enonce = (await p.textContent('.question')).replace(/\s/g, '');
+      return qs.find(x => x.image === src && x.question.replace(/\s/g, '') === enonce);
+    };
+    await p.goto(U + '#/entrainement'); await p.goto(U + '#/entrainement/reco?n=2&d=securite');
+    const q1 = await question();
+    const textes = (await p.locator('.choix-btn').allTextContents()).map(x => x.replace(/\s/g, '').slice(1));
+    await p.locator('.choix-btn').nth(textes.findIndex(x => x !== q1.nom.replace(/\s/g, ''))).click();
+    await p.click('#suivant');
+    const q2 = await question();
+    await p.click('#je-ne-sais-pas');
+    const reco = await statsDe(p);
+    t.ok(q1.domaines.includes('securite') && q2.domaines.includes('securite') && q1.id !== q2.id
+      && recent(critiqueDe(reco, 'reco', q1.id)) && reco.reco.elements[q1.id].boite === 1
+      && critiqueDe(reco, 'reco', q2.id) === undefined && reco.reco.elements[q2.id].boite === 1,
+      `questions sécurité : mauvaise réponse (${q1.id}) → erreur critique ; « Je ne sais pas encore » (${q2.id}) → en révision, sans erreur critique`);
+
+    // Examen blanc : questions sécurité ratées → critiques ; passées → non ; calculs → jamais.
+    let examen = null;
+    for (let essai = 0; essai < 6 && !examen; essai++) {
+      await p.goto(U + '#/entrainement'); await p.goto(U + '#/entrainement/examen'); await p.click('#commencer-examen'); await p.waitForSelector('.chrono');
+      const liste = await p.evaluate(async () => (await import('/js/examen.js')).examenEnCours().liste.map(q => ({ mode: q.mode, id: q.id, bonne: q.choix.indexOf(q.bonne), n: q.choix.length, secu: (q.domaines ?? []).includes('securite') })));
+      if (liste.filter(q => q.mode === 'reco' && q.secu).length >= 2) examen = liste;
+    }
+    const plan = (examen ?? []).map((q, i, l) => q.mode === 'reco' && q.secu
+      ? (l.filter((x, j) => j < i && x.mode === 'reco' && x.secu).length % 2 ? 'passer' : 'faux')
+      : q.mode === 'calcul' && q.secu ? 'faux' : 'juste');
+    for (let i = 0; i < plan.length; i++) {
+      await p.waitForFunction(n => document.querySelector('.session-chiffres')?.textContent.includes(`Question ${String(n).padStart(2, '0')}/15`), i + 1);
+      if (plan[i] === 'passer') await p.click('#passer');
+      else await p.click(`.choix-btn[data-i="${plan[i] === 'juste' ? examen[i].bonne : (examen[i].bonne + 1) % examen[i].n}"]`);
+    }
+    if (examen) await p.waitForSelector('.bilan-examen');
+    const ex = await statsDe(p);
+    const rates = (examen ?? []).filter((q, i) => q.mode === 'reco' && plan[i] === 'faux');
+    const passes = (examen ?? []).filter((q, i) => plan[i] === 'passer');
+    const calculs = (examen ?? []).filter((q, i) => q.mode === 'calcul' && plan[i] === 'faux');
+    t.ok(examen && rates.length >= 1 && passes.length >= 1 && rates.every(q => recent(critiqueDe(ex, 'reco', q.id)))
+      && passes.every(q => critiqueDe(ex, 'reco', q.id) === undefined || q.id === q1.id) && calculs.every(q => critiqueDe(ex, 'calcul', q.id) === undefined),
+      `examen blanc : ${rates.length} question(s) sécurité ratée(s) → erreur critique ; ${passes.length} passée(s) → non ; ${calculs.length} calcul(s) du domaine sécurité raté(s) → non`);
+    t.ok(p.erreurs.length === 0, `aucune erreur dans la console${p.erreurs.length ? ` — ${p.erreurs.join(' | ')}` : ''}`);
+    await contexte.close();
+  }
+
+  // Fiche du module et accueil, sur une sauvegarde préparée : S01 maîtrisé puis une question sécurité ratée ;
+  // S03 complet, mais un cas de panne avec un choix « danger » avant sa 2e séance.
+  {
+    const { contexte, page: p } = await nouvellePage(navigateur);
+    const s01 = maitriser(P.moduleParId('S01'), { [`reco:${qSecu01}`]: { essais: 2, reussites: 1, recents: '10', boite: 1, revoir: T0 + 40 * H, critique: T0 + 40 * H } });
+    const s03 = maitriser(P.moduleParId('S03'), { 'panne:consignation-contacteur': { critique: T0 + 1 * H } });
+    const prepare = { stats: {}, modules: { ...s01.modules, ...s03.modules } };
+    for (const x of [s01, s03]) for (const [mode, m] of Object.entries(x.stats)) prepare.stats[mode] = { ...m, elements: { ...prepare.stats[mode]?.elements, ...m.elements } };
+    await p.addInitScript(d => {
+      if (sessionStorage.getItem('s3-prepare')) return;
+      sessionStorage.setItem('s3-prepare', '1');
+      const e = JSON.parse(localStorage.getItem('elec-learning:v1'));
+      localStorage.setItem('elec-learning:v1', JSON.stringify({ ...e, version: 3, migrationModules: false, ...d }));
+    }, prepare);
+    await p.goto(U + '#/entrainement'); await p.waitForSelector('.prochaine');
+    const carteP = await p.$eval('.prochaine', a => ({ type: a.dataset.type, href: a.getAttribute('href'), texte: a.textContent }));
+    t.ok(carteP.type === 'a-revoir' && carteP.href === '#/entrainement/module?m=S01' && net(carteP.texte).includes('une erreur de sécurité attend'),
+      `accueil : « Ta prochaine séance · à revoir » → fiche de S01 (« ${net(carteP.texte).slice(0, 120)}… »)`);
+
+    await p.goto(U + '#/entrainement/module?m=S01'); await p.waitForSelector('.module-tete');
+    const fiche01 = { chip: net(await p.textContent('.module-etat .chip')), bloc: net(await p.textContent('.securite-attente')), liens: await p.$$eval('.securite-attente a', l => l.map(a => a.getAttribute('href'))), titre: await p.$eval('.securite-attente h3', h => h.id) };
+    t.ok(fiche01.chip === 'À revoir' && fiche01.bloc.startsWith('1 erreur de sécurité à corriger') && fiche01.bloc.includes('le module reste maîtrisé, mais repasse « à revoir »')
+      && fiche01.liens.join() === '#/entrainement/revision' && fiche01.titre === 'securite-attente-titre',
+      `fiche S01 : « ${fiche01.chip} », « ${fiche01.bloc.slice(0, 160)}… », question à reprendre dans la révision`);
+
+    await p.goto(U + '#/entrainement/module?m=S03'); await p.waitForSelector('.module-tete');
+    const fiche03 = { chip: net(await p.textContent('.module-etat .chip')), bloc: net(await p.textContent('.securite-attente')), liens: await p.$$eval('.securite-attente a', l => l.map(a => a.getAttribute('href'))), marque: await p.$$eval('.liste-pratique .etat-critique', l => l.length) };
+    t.ok(fiche03.chip === 'En cours' && fiche03.bloc.includes('le module ne peut pas être maîtrisé') && fiche03.liens.join() === '#/entrainement/panne?c=consignation-contacteur' && fiche03.marque === 1,
+      `fiche S03 : « ${fiche03.chip} », « ${fiche03.bloc.slice(0, 140)}… » ; le cas à refaire ; dans « Mise en pratique », ${fiche03.marque} exercice marqué « Erreur de sécurité »`);
+    const largeur = await p.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
+    t.ok(largeur[0] <= largeur[1] && p.erreurs.length === 0, `fiche sans débordement (${largeur.join(' / ')}) ni erreur${p.erreurs.length ? ` — ${p.erreurs.join(' | ')}` : ''}`);
+    await contexte.close();
+  }
 }
+

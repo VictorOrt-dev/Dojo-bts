@@ -4,6 +4,7 @@
 // Le contenu vient de data/pannes.json.
 
 import { gagnerXP, noterReponse, noterSession, statsMode, BAREME } from './xp.js';
+import { estCritique } from './securite.js';
 import { DIFFICULTES, difficulte, etiquetteNiveau } from './difficulte.js';
 import { bornier } from './atelier.js';
 import { frontispice, typo, deuxChiffres } from './mise-en-page.js';
@@ -189,7 +190,7 @@ function jouer(vue, c, tousLesCas) {
     const xp = partie.reussies * diff.xp + (parfait ? BAREME.sessionParfaite : 0);
     if (xp) gagnerXP(xp);
     const dejaValide = progressionNiveau(stockage.lire(), 'panne', c.niveau, tousLesCas).valide;
-    noterReponse('panne', c.id, parfait);
+    noterReponse('panne', c.id, parfait, { critique: estCritique('panne', { alertes: partie.alertes }) });
     noterSession('panne', partie.reussies, c.niveau);
     const progression = progressionNiveau(stockage.lire(), 'panne', c.niveau, tousLesCas);
 

@@ -190,7 +190,7 @@ export function renderSocle({ vue, definirTitre, params }) {
       const choisi = Number(b.dataset.choix);
       const c = corriger(q, choisi);
       s.reponses[s.question] = { choisi, juste: c.juste };
-      noterReponse(q.revision[0], q.revision[1], c.juste);   // une erreur rejoint la révision espacée
+      noterReponse(q.revision[0], q.revision[1], c.juste);   // une erreur rejoint la révision espacée (quiz de découverte : jamais critique)
       afficherQuestion();
       vue.querySelector('.explication')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }));

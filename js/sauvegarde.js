@@ -84,6 +84,11 @@ function controlerElement(valeur, chemin, anomalies) {
     const jours = controlerJours(valeur.joursReussis, `${chemin}.joursReussis`, anomalies);
     if (jours?.length) base.joursReussis = jours;
   }
+  // Erreur critique en attente (lot 2 · 2.2, securite.js) : la date de l'erreur de sécurité, effacée par une réussite.
+  if (valeur.critique !== undefined) {
+    if (estHorodatage(valeur.critique)) base.critique = valeur.critique;
+    else anomalies.push(`${chemin} : erreur critique attendue sous forme de date`);
+  }
   // Révision (Leitner) : boîte 1 à 5 et date de prochaine révision, toujours ensemble.
   if (valeur.boite === undefined && valeur.revoir === undefined) return base;
   if (!(Number.isSafeInteger(valeur.boite) && valeur.boite >= 1 && valeur.boite <= 5 && estHorodatage(valeur.revoir))) {

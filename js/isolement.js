@@ -8,6 +8,7 @@
 // La fonction lecture() est pure : tests/unitaires.mjs la vérifie sans navigateur.
 
 import { gagnerXP, noterReponse, noterSession, statsMode } from './xp.js';
+import { estCritique } from './securite.js';
 import { chargerScenarios } from './donnees.js';
 import { badgeStatut, noteCorrection } from './statuts.js';
 import { mentionSimulation } from './simulation.js';
@@ -218,7 +219,7 @@ function jouer(vue, s, scenarios) {
     const parfait = juste && !etat.dangers.length && !etat.degats.length && !etat.methode.length;
     const xp = juste ? Math.max(10, 30 - 15 * etat.dangers.length - 10 * etat.degats.length - 5 * etat.methode.length) + (parfait ? 20 : 0) : 0;
     if (xp) gagnerXP(xp);
-    noterReponse('isolement', s.id, juste && !etat.dangers.length);
+    noterReponse('isolement', s.id, juste && !etat.dangers.length, { critique: estCritique('isolement', { alertes: etat.dangers.length }) });
     if (juste && !etat.degats.length) noterIsolementPropre(s.id);
     noterSession('isolement', juste ? 1 : 0);
     const message = parfait ? 'Mesure de pro.' : juste ? 'Bonne conclusion.' : v.bon ? 'Bonne intuition, mesures incomplètes.' : 'Conclusion à revoir.';

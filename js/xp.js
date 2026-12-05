@@ -7,6 +7,7 @@ import { appliquerResultat } from './leitner.js';
 import { ajouterJour } from './badges.js';
 import { decernerBadges } from './recompenses.js';
 import { emettre } from './evenements.js';
+import { critiqueApres } from './securite.js';
 import { SEUILS } from './seuils.js';
 import { jourDe } from './validation.js';
 import { moduleParId, etatModule } from './progression.js';
@@ -60,13 +61,18 @@ function statsVides() {
 
 // Résultat d'une réponse (id de la question, du générateur de calcul, du cas, de la panne ou de la mesure) :
 // compteurs, 10 dernières réponses (aiguillage de l'accueil) et boîte de révision (leitner.js), jour d'activité (séries).
-export function noterReponse(mode, id, reussi) {
+// critique : erreur de sécurité (securite.js › estCritique). Sa date reste sur l'élément jusqu'à la prochaine réussite.
+/** @param {string} mode @param {string} id @param {boolean} reussi @param {{ critique?: boolean }} [options] */
+export function noterReponse(mode, id, reussi, { critique = false } = {}) {
   let joker = null;
   stockage.modifier(e => {
     e.stats ??= {};
     const m = (e.stats[mode] ??= statsVides());
     const avant = m.elements[id];
-    m.elements[id] = appliquerResultat(avant, reussi);   // compteurs + boîte de révision (revision.js)
+    const maintenant = Date.now();
+    m.elements[id] = appliquerResultat(avant, reussi, maintenant);   // compteurs + boîte de révision (revision.js)
+    const date = critiqueApres(avant?.critique, reussi, critique, maintenant);
+    if (date !== undefined) m.elements[id].critique = date;
     // Cas de panne et banc : les jours de réussite (règle « sur au moins 2 jours différents », validation.js).
     const jours = avant?.joursReussis ?? [];
     if (reussi && (mode === 'panne' || mode === 'banc')) {

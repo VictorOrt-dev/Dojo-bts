@@ -5,6 +5,7 @@
 
 import { tension, resistance } from './circuit.js';
 import { gagnerXP, noterReponse, noterSession } from './xp.js';
+import { estCritique } from './securite.js';
 import { chargerBanc } from './donnees.js';
 import { typo as typoBase } from './mise-en-page.js';
 import { parmi } from './hasard.js';
@@ -659,7 +660,7 @@ function demarrer(vue, banc, panne, { tuto = false, libre = false, retour = null
     // Réussite = panne réparée sans alerte de sécurité, indices compris : c'est elle qui valide l'étape du parcours
     // et fait passer au niveau de panne suivant. Le « sans faute » (sans indice, dans les temps) reste le bonus XP.
     const reussie = etat.resolu && !etat.dangers.length;
-    noterReponse('banc', panne.id, reussie);
+    noterReponse('banc', panne.id, reussie, { critique: estCritique('banc', { alertes: etat.dangers.length }) });
     noterSession('banc', etat.resolu ? 1 : 0);
     const etapeBanc = progressionNiveau(stockage.lire(), 'banc');
     const message = !etat.resolu ? 'Intervention abandonnée.' : parfait ? 'Diagnostic de pro.' : etat.dangers.length ? 'Réparé, mais pas en sécurité.' : 'Panne réparée.';
