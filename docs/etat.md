@@ -6,35 +6,34 @@ arrivant : https://claude.ai/artifact/G6pxZQu2cE2WmCHkvQwVGY (5 décembre 2026).
 ## En production
 - Commit de main, version en ligne, contenu, registre et pull requests : donnés à l'ouverture de chaque session par
   `node outils/tableau-de-bord.mjs`. Ce fichier ne recopie plus ces valeurs, qui se périmaient à chaque fusion.
-- En ligne : lot 1 ; lot 2 : 2.1 (quatre dimensions), 2.2 (sécurité non compensable), 2.3 (qualité des réussites,
-  6 décembre ; production vérifiée : 21/21). `competenceReferentiel` vide.
-- main protégée sur GitHub depuis le 6 décembre (règle « Protection de main », sans exception) : pull request
-  obligatoire, « Tests automatisés » verts, branche à jour avec main, ni suppression ni push forcé.
-- Déploiement GitHub Pages en échec passager (« try again later ») aux deux dernières fusions : relancer tout le
-  workflow sur main (`workflow_dispatch`), jamais le seul job (erreur « Multiple artifacts »).
+- En ligne : lot 1 ; lot 2 : 2.1, 2.2, 2.3 (qualité des réussites, production vérifiée : 21/21). Référentiel vide.
+- main protégée sur GitHub (règle « Protection de main », sans exception) : pull request, « Tests automatisés » verts,
+  branche à jour avec main, ni suppression ni push forcé. Déploiement Pages en échec passager (« try again later ») :
+  relancer tout le workflow sur main (`workflow_dispatch`), jamais le seul job (erreur « Multiple artifacts »).
 
 ## En attente de l'accord du porteur
-- Rien.
+- Branche `audit-2026-12-06` : rapport d'audit (`docs/audits/2026-12-06.md`), A2 (sous-agents), A3 (tableau de bord à
+  l'ouverture), A6 (`decisions.md` complet), B4 (garde-fou « validé », identifiants figés), D1 (phrases de sécurité du
+  socle et du sas), relecture sécurité (`docs/audits/2026-12-06-securite.md` : 3 critiques, 31 importantes, rien corrigé).
 
 ## Prochaine étape proposée (ne pas commencer sans accord)
-- 2.4 · journal d'erreurs et métacognition (confiance / résultat, lacunes) ; borné ici, en IndexedDB au lot 3.
-- Remarques mineures de Sourcery sur la 2.3, vérifiées dans le code (ses 6 alertes `innerHTML` : faux positifs) :
-  - socle : revenu par « Revoir le pilier », les 3 réponses du quiz comptent « avec aide » (erreur prudente) → 2.4 ;
-  - accueil : la réussite avec aide n'y est signalée qu'une fois les autres critères remplis (la fiche le dit) → 2.4 ;
-  - import d'une sauvegarde : un transfert y est accepté sans réussite ni mode pratique (`controler()`) → correctif ;
-  - deux onglets ouverts s'écrasent l'un l'autre (déjà le cas avant la 2.3) → lot 3.
+- Trier avec le porteur la relecture sécurité : d'abord les 3 critiques (accès aux postes HTA, neutre touché après une
+  mesure), puis la frontière « mauvais » / « danger » et la consignation ; chaque correction de contenu sur sa demande.
+- D2 (tranché par le porteur) : faux acquis après indices → une autre panne du module ou un écart de 24 h (Q3 changera).
+- Mentions « à vérifier » : une notice au début, une pastille discrète, un bouton « Signaler un doute ».
+- Puis 2.4 · journal d'erreurs et métacognition, avec les remarques de Sourcery sur la 2.3 (socle « Revoir le pilier »,
+  accueil « avec aide ») ; correctif à part : import d'une sauvegarde (`controler()`). Exemples guidés : plus tard.
 
 ## Feuille de route (directive de pilotage)
 - Lot 3 · persistance : interface de stockage, IndexedDB pour l'historique et le journal, onglets sans écrasement.
 - Lot 4 · moteur de dépannage pur (Node), scénario en 7 étapes : symptôme → risques → hypothèses → contrôles →
   résultats → interprétation → conclusion. Lot 5 · schémas en SVG (à cadrer).
-- Lot 6 · contenus relus et validés par un formateur, rattachés au référentiel. Lot 7 · finition (récompenser
-  autonomie et rétention, série par séance complète, tests plus rapides).
+- Lot 6 · pas de formateur avant longtemps : la sécurité vient de l'app elle-même (relectures, avertissements) ; rien ne
+  passe en « validé ». Lot 7 · finition (autonomie et rétention récompensées, série par séance, tests plus rapides).
 
 ## Décisions ouvertes (au porteur, sauf mention)
-- Exiger une mise en pratique différée pour maîtriser un module ? (recommandé : non pour l'instant)
-- Étape « Banc » du parcours : exiger une panne sans indice ? (recommandé : non, la maîtrise le demande déjà)
+- Relecture sécurité : corriger quoi, et comment (dont les remarques du relecteur sur les trois phrases de D1) ?
+- Erreur « mauvaise » qui expose à une pièce sous tension : la compter comme « danger » (sécurité non compensable) ?
+- Mise en pratique différée pour maîtriser un module ? (recommandé : non pour l'instant)
 - « Acquis » des dimensions : seulement les réussites sans aide ? (recommandé : oui, en 2.4 ou au lot 7)
 - XP et insignes pour l'autonomie, la rétention et le transfert (lot 7) ; annonce des insignes par `#annonce` (modifie Y3).
-- Formateur : valider `docs/decisions.md` (D1 : qualité des réussites) et les autres règles automatiques, relire les
-  242 contenus, remplir le référentiel.
