@@ -117,7 +117,8 @@ img/banc/               schémas du banc (depart-moteur.svg, etoile-triangle.svg
 img/reco/               visuels des questions (sym-*.svg = symboles, mat-*.svg = matériel)
 tests/                  tests automatisés (voir « Tests automatisés ») — hors de l'app, jamais mis en cache
 .github/workflows/      test.yml : tests puis déploiement sur GitHub Pages
-docs/                   rapports d'audit
+docs/                   rapports d'audit ; etat.md : où en est le projet (tenu à jour à chaque fin de session)
+CLAUDE.md, .claude/     consignes et outillage de Claude Code (skills, garde-fous) — hors de l'app, jamais publiés
 ```
 
 ## Tests automatisés
@@ -139,7 +140,7 @@ node tests/lancer.mjs
 ```
 
 On peut lancer une seule suite : `node tests/lancer.mjs unitaires` (quelques secondes, sans navigateur),
-`node tests/lancer.mjs non-regression`, `banc`, `parcours`, `isolement`, `guidage`, `insignes`, `lancement`, `ergonomie`, `statuts`, `fiabilite`, `migration`, `architecture`, `simulation` ou `service-worker`. Le code de sortie vaut 0 si tout passe, 1 sinon.
+`node tests/lancer.mjs non-regression`, `banc`, `parcours`, `isolement`, `guidage`, `insignes`, `lancement`, `ergonomie`, `statuts`, `fiabilite`, `migration`, `architecture`, `simulation`, `service-worker` ou `garde-fous` (sans navigateur). Le code de sortie vaut 0 si tout passe, 1 sinon.
 
 | Fichier | Contenu |
 |---|---|
@@ -165,6 +166,7 @@ On peut lancer une seule suite : `node tests/lancer.mjs unitaires` (quelques sec
 | `tests/dimensions.mjs` | Suite `dimensions` (lot 2 · 2.1). **D1** (Node, vraies données) : les 4 dimensions de la directive, les 178 éléments des modules classés (règle et classement explicite), état par dimension en lecture seule, validation des modules indépendante. **D2** : Carnet › Par dimension, mêmes nombres que le calcul, classement présenté comme automatique et à valider |
 | `tests/simulation.mjs` | **Y1** : mention « Simulation pédagogique — ne vaut pas autorisation d'intervenir » (texte exact, une note, jamais une alerte ni une fenêtre, précision sur l'habilitation). **Y2** : visible une fois sur le banc (4 circuits, banc libre, guide), les cas de panne et la mesure d'isolement, avec sa précision sur chaque rapport ; absente des 8 écrans sans simulation ; discrète (≤ 48 px, ne recouvre ni la console ni « ? Guide du banc ») ; insignes « Première panne diagnostiquée » et « Consignateur » ; Carnet. **Y3** : annonce d'un insigne lue dans l'ordre titre, nom, note, avec des pauses |
 | `tests/banc.mjs` | **I** : les pannes des 3 circuits du banc résolues au doigt dans l'interface : mesures, alertes de sécurité, pièce inutile, réarmement, rapport (avec risque et norme) ; chaque panne résolue en suivant seulement les indices, lectures en clair |
+| `tests/garde-fous.mjs` | Suite `garde-fous` (Node, sans navigateur) : les hooks de Claude Code (`.claude/hooks/garde-fous.mjs`). **G1** : décisions (modifier `js/circuit.js`, pousser vers main, supprimer ou vider un test, retirer des `t.ok(` ou une suite de `tests/lancer.mjs`, commiter l'un d'eux : refusé ; remettre `js/circuit.js` en état : permis ; fusionner une pull request, changer les garde-fous ou `creerTesteur` : confirmation ; lecture des commandes avec enveloppes, sous-shells, `cd`, variables et `xargs` ; filet d'après commande ; le travail courant passe). **G2** : le vrai script, lancé comme le fait Claude Code, sur un dépôt Git temporaire (avant et après les commandes). **G3** : branchement dans `.claude/settings.json` (PreToolUse et PostToolUse) |
 
 **Intégration continue.** GitHub relance toute la suite à chaque push sur `main` (Ubuntu 24.04, Node 22, Playwright 1.63.0 figés dans
 `.github/workflows/test.yml`, Chromium mis en cache) et bloque le déploiement en cas d'échec. Changer de version de Playwright :

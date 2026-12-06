@@ -11,6 +11,7 @@ import { creerTesteur, demarrerServeur, chargerPlaywright } from './outils.mjs';
 const SUITES = {
   'unitaires': { fichier: './unitaires.mjs', navigateur: false, titre: 'Tests unitaires (Node)' },
   'progression': { fichier: './progression.mjs', navigateur: false, titre: 'Progression par modules et gamification (Node)' },
+  'garde-fous': { fichier: './garde-fous.mjs', navigateur: false, titre: 'Garde-fous de Claude Code : js/circuit.js figé, rien sur main, aucun test supprimé (Node)' },
   'non-regression': { fichier: './non-regression.mjs', navigateur: true, titre: 'Non-régression (navigateur iPhone 13)' },
   'banc': { fichier: './banc.mjs', navigateur: true, titre: 'Parcours du banc de mesure (navigateur iPhone 13)' },
   'parcours': { fichier: './parcours.mjs', navigateur: true, titre: 'Premier lancement et parcours guidé (navigateur iPhone 13)' },
