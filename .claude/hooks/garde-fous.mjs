@@ -21,6 +21,8 @@
 // une validation est apparue dans les données ou les documents, code 2 : Claude est prévenu aussitôt, avec la commande
 // de remise en état.
 // Une erreur du garde-fou lui-même ne bloque rien (code 1, signalée). Vérifié par tests/garde-fous.mjs.
+// Sonde : « node outils/sonde-garde-fous.mjs » est toujours refusée ; ce refus prouve que les garde-fous sont branchés.
+// Une session ouverte hors du dépôt ne les charge pas : outils/activer-garde-fous.mjs (CLAUDE.md › Garde-fous).
 
 import fs from 'node:fs';
 import os from 'node:os';
@@ -674,9 +676,14 @@ function validationShell(seg, liste, ctx, tousMots, texte) {
   return null;
 }
 
+/** Sonde (outils/sonde-garde-fous.mjs) lancée par node : toujours refusée, ce refus prouve que le garde-fou est branché. */
+export const SONDE = /(?:^|[\s;&|(/])node\s+(?:-\S+\s+)*["']?(?:[^\s"';&|]*\/)?sonde-garde-fous\.mjs(?![\w.-])/;
+const RAISON_SONDE = 'actif. La sonde (outils/sonde-garde-fous.mjs) est refusée avant de s\'exécuter, comme prévu : ce refus est normal.';
+
 function deciderCommande(commande, ctx, profondeur = 0) {
   if (profondeur > 3) return null;
   const texte = normaliser(commande);
+  if (SONDE.test(texte)) return { decision: 'deny', raison: RAISON_SONDE };
   const script = circuitScript(texte);
   if (script) return { decision: 'deny', raison: script };
   const segs = segments(texte);

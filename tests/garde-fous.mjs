@@ -5,6 +5,8 @@
 //      travail courant passent.
 // G2 : le script réel, lancé comme un hook (entrée JSON, codes de sortie), sur un vrai dépôt git temporaire.
 // G3 : .claude/settings.json branche bien le garde-fou avant (PreToolUse) et après (PostToolUse) les bons outils.
+// G4 : jamais « validé » par Claude ; contenus existants à confirmer ; identifiants figés (audit du 6 décembre 2026).
+// G5 : garde-fous actifs même hors du dépôt : sonde toujours refusée, activation depuis le dossier de départ.
 
 import fs from 'node:fs';
 import os from 'node:os';
@@ -508,4 +510,69 @@ export default async function ({ t }) {
   } finally {
     fs.rmSync(depot, { recursive: true, force: true });
   }
+
+  // ---------------------------------------------------------------------------------------------------------------
+  t.section('G5. Garde-fous actifs même si la session s\'ouvre hors du dépôt (incident du 6 décembre 2026)');
+
+  const sondes = tableau(['node outils/sonde-garde-fous.mjs', 'cd /projet && node outils/sonde-garde-fous.mjs; echo $?',
+    'node "/projet/outils/sonde-garde-fous.mjs"', 'node ./outils/sonde-garde-fous.mjs 2>&1', '/usr/bin/node outils/sonde-garde-fous.mjs',
+    "bash -c 'node outils/sonde-garde-fous.mjs'", 'node --no-warnings outils/sonde-garde-fous.mjs'], 'deny');
+  const voisinsSonde = tableau(['git add outils/sonde-garde-fous.mjs', 'cat outils/sonde-garde-fous.mjs', 'npx eslint outils/sonde-garde-fous.mjs',
+    'node outils/activer-garde-fous.mjs /home/user', 'node outils/sonde-garde-fous.mjs.bak', 'git commit -m "sonde-garde-fous.mjs ajoutée"'], 'passe');
+  const raisonSonde = bash('node outils/sonde-garde-fous.mjs')?.raison ?? '';
+  t.ok(sondes.ok && voisinsSonde.ok && /actif/.test(raisonSonde) && /normal/.test(raisonSonde),
+    `sonde : lancée par node, toujours refusée (« actif… ce refus est normal ») sous 7 formes (cd, chemin absolu, ./, node absolu, bash -c, option) ; 6 commandes voisines passent (git add, cat, eslint, activation, autre fichier, message de commit)${ecarts(sondes, voisinsSonde)}`);
+
+  const SONDE_SCRIPT = path.join(RACINE, 'outils/sonde-garde-fous.mjs');
+  const sondeSeule = spawnSync(process.execPath, [SONDE_SCRIPT], { encoding: 'utf8' });
+  const sondeHook = spawnSync(process.execPath, [SCRIPT], { input: JSON.stringify({ hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: { command: 'node outils/sonde-garde-fous.mjs' }, cwd: RACINE }), encoding: 'utf8', env: { ...process.env, CLAUDE_PROJECT_DIR: RACINE } });
+  t.ok(sondeSeule.status === 1 && sondeSeule.stderr.includes('GARDE-FOUS INACTIFS') && sondeSeule.stderr.includes('activer-garde-fous.mjs') && sondeSeule.stderr.includes('prévenir le porteur')
+    && sondeHook.status === 2 && /La sonde .*est refusée/.test(sondeHook.stderr),
+    'sonde réelle : si rien ne l\'arrête, elle s\'exécute et dit « GARDE-FOUS INACTIFS », le remède et « prévenir le porteur » (code 1) ; le vrai hook la refuse (code 2)');
+
+  const A = await import(path.join(RACINE, 'outils/activer-garde-fous.mjs'));
+  const depart = fs.mkdtempSync(path.join(os.tmpdir(), 'depart-session-'));
+  try {
+    const fichier = path.join(depart, '.claude/settings.json');
+    const r1 = A.activer(depart, RACINE);
+    const reglages = JSON.parse(fs.readFileSync(fichier, 'utf8'));
+    const commandes = Object.values(reglages.hooks).flat().flatMap(e => e.hooks).map(h => h.command);
+    const attendu = `CLAUDE_PROJECT_DIR="${RACINE}" node "${RACINE}/.claude/hooks/garde-fous.mjs"`;
+    const pre = reglages.hooks.PreToolUse?.[0]; const post = reglages.hooks.PostToolUse?.[0];
+    t.ok(r1.etat === 'active' && r1.ajoutes === 3 && pre?.matcher === 'Bash|Edit|Write|MultiEdit|NotebookEdit' && pre.hooks[0].command === attendu
+      && post?.matcher === 'Bash' && post.hooks[0].command === attendu && reglages.hooks.SessionStart?.[0]?.hooks[0].command.includes(`${RACINE}/outils/tableau-de-bord.mjs`)
+      && commandes.every(c => !c.includes('$CLAUDE_PROJECT_DIR')),
+      'activation : les 3 hooks du dépôt (SessionStart, PreToolUse, PostToolUse) recopiés dans les réglages du dossier de départ, chemins absolus et CLAUDE_PROJECT_DIR fixé');
+
+    const avant = fs.readFileSync(fichier, 'utf8');
+    const r2 = A.activer(depart, RACINE);
+    fs.writeFileSync(fichier, JSON.stringify({ permissions: { allow: ['Bash(ls)'] }, hooks: { Stop: [{ hooks: [{ type: 'command', command: 'echo fin' }] }] } }));
+    const r3 = A.activer(depart, RACINE);
+    const fusion = JSON.parse(fs.readFileSync(fichier, 'utf8'));
+    fs.writeFileSync(fichier, '{ cassé');
+    let casse = ''; try { A.activer(depart, RACINE); } catch (e) { casse = e.message; }
+    const intact = fs.readFileSync(fichier, 'utf8') === '{ cassé';
+    const dansDepot = (() => { try { A.activer(path.join(RACINE, 'js'), RACINE); return 'accepté'; } catch (e) { return e.message; } })();
+    t.ok(r2.etat === 'deja-actif' && r2.ajoutes === 0 && fs.existsSync(fichier) && avant.length > 0
+      && r3.etat === 'active' && fusion.permissions?.allow?.[0] === 'Bash(ls)' && fusion.hooks.Stop?.[0]?.hooks[0].command === 'echo fin' && fusion.hooks.PreToolUse?.length === 1
+      && casse.includes('pas un JSON valide') && intact
+      && A.activer(RACINE, RACINE).etat === 'rien-a-faire' && dansDepot.includes('dans le dépôt'),
+      'activation : relancée, n\'ajoute rien ; garde les autres réglages (permissions, autres hooks) ; JSON cassé : refus sans rien écrire ; session ouverte dans le dépôt : rien à faire ; sous-dossier du dépôt : refus');
+
+    fs.rmSync(fichier);
+    A.activer(depart, RACINE);
+    const cmd = JSON.parse(fs.readFileSync(fichier, 'utf8')).hooks.PreToolUse[0].hooks[0].command;
+    const viaShell = entree => spawnSync('sh', ['-c', cmd], { cwd: depart, input: JSON.stringify({ hook_event_name: 'PreToolUse', cwd: depart, ...entree }), encoding: 'utf8', env: { ...process.env, CLAUDE_PROJECT_DIR: depart } });
+    const circuit = viaShell({ tool_name: 'Edit', tool_input: { file_path: path.join(RACINE, 'js/circuit.js'), old_string: 'a', new_string: 'b' } });
+    const sondeLoin = viaShell({ tool_name: 'Bash', tool_input: { command: `cd ${RACINE} && node outils/sonde-garde-fous.mjs` } });
+    const lecture = viaShell({ tool_name: 'Bash', tool_input: { command: `cat ${RACINE}/js/circuit.js` } });
+    t.ok(circuit.status === 2 && circuit.stderr.includes('js/circuit.js est figé') && sondeLoin.status === 2 && lecture.status === 0,
+      'activation, de bout en bout : la commande écrite, lancée depuis le dossier de départ (où Claude Code donne CLAUDE_PROJECT_DIR = ce dossier), garde bien le dépôt : js/circuit.js refusé, sonde refusée, lecture permise');
+  } finally {
+    fs.rmSync(depart, { recursive: true, force: true });
+  }
+
+  const consignes = fs.readFileSync(path.join(RACINE, 'CLAUDE.md'), 'utf8');
+  t.ok(consignes.includes('node outils/sonde-garde-fous.mjs') && consignes.includes('node outils/activer-garde-fous.mjs') && /dossier de départ/.test(consignes),
+    'CLAUDE.md : à l\'ouverture, la sonde doit être refusée ; sinon, activer les garde-fous depuis le dossier de départ');
 }

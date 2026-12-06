@@ -83,6 +83,14 @@ locales. En ligne : https://victorort-dev.github.io/Dojo-bts/ (dépôt `VictorOr
 
 ## Garde-fous automatiques (`.claude/settings.json` → `.claude/hooks/garde-fous.mjs`)
 
+- **D'abord, vérifier qu'ils sont actifs.** Claude Code ne lit `.claude/settings.json` que dans le dossier de départ de
+  la session : une session ouverte sans le dépôt (cloné en cours de route) n'a aucun garde-fou (incident du 6 décembre
+  2026). Signe : le tableau de bord ne s'est pas affiché à l'ouverture. Avant toute modification, lancer
+  `node outils/sonde-garde-fous.mjs` : le garde-fou doit la refuser. Si elle s'exécute (« GARDE-FOUS INACTIFS »),
+  lancer `node outils/activer-garde-fous.mjs <dossier de départ>` (hooks recopiés dans ses réglages, appliqués aussitôt),
+  relancer la sonde et prévenir le porteur. Le porteur, lui, ouvre chaque session avec le dépôt sélectionné.
+- En mode auto, une « demande de confirmation » ne remonte pas au porteur : le mode auto la tranche seul. Pour ces cas
+  (fusion, garde-fous, contenu existant), n'agir qu'avec son accord écrit dans la conversation.
 - Refusé avant d'agir : modifier `js/circuit.js` (y compris par fusion ou cherry-pick qui le changerait) ; `git push`
   vers main ; supprimer, vider ou sortir un fichier de `tests/` ; réduire le nombre de `t.ok(` d'une suite ou de suites
   dans `tests/lancer.mjs` ; écrire un statut `valide` ou une ligne qui déclare une validation (« Validé par : <nom> »,
