@@ -99,7 +99,7 @@ locales. En ligne : https://victorort-dev.github.io/Dojo-bts/ (dépôt `VictorOr
 ## Pièges connus
 
 - Tests de navigation par hash : attendre que le nouvel écran soit affiché avant de le lire, sinon le test lit encore
-  l'ancien DOM (exemple : `ouvrirFiche` de `tests/securite.mjs`, sur la branche `lot2-etape-2.3`).
+  l'ancien DOM (exemple : `ouvrirFiche` de `tests/securite.mjs`).
 - Les tirages aléatoires changent les nombres d'un journal de tests à l'autre : comparer les journaux normalisés
   (`.claude/skills/etape-lot/comparer.mjs`).
 - Cache GitHub Pages : 10 min. Juste après un déploiement, un téléphone peut mélanger ancien et nouveau JS. Pour une
