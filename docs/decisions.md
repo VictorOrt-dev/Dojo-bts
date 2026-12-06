@@ -5,6 +5,38 @@ les valider : une règle validée porte son nom et la date (AAAA-MM-JJ), comme l
 (`CLAUDE.md`, invariant 5). Un audit, un script ou une IA ne valide jamais. Pour changer une règle, le formateur note
 sa décision ici ; le changement de code suit, sur une branche, avec l'accord du porteur.
 
+Aucun formateur n'est prévu à court terme (le porteur, 2026-12-06) : les règles restent appliquées à titre provisoire.
+Une règle tranchée par le porteur le dit, mais elle n'est pas pour autant validée par un formateur. Toute nouvelle
+règle pédagogique s'ajoute ici, au même format (skill `bilan-etape`).
+
+## D0 · Seuils de validation et de révision (phases 1 et 3)
+
+**Statut : en place, conservés par l'invariant 4 de `CLAUDE.md` ; non validés par un formateur.** Seuils :
+`js/seuils.js` ; règles : `js/validation.js`, `js/progression.js` ; révision : `js/leitner.js`.
+
+- **Niveau** (reconnaissance, calculs) : tout le contenu du niveau vu au moins une fois, et au moins 80 % sur 2 séances
+  complètes du niveau (10 questions, tous domaines, hors révision), espacées d'au moins 24 h.
+- **Cas de panne** (niveau) : au moins la moitié des cas du niveau réussis sans faute, sur au moins 2 jours différents.
+- **Banc** (étape du parcours) : au moins 3 pannes différentes réparées sans alerte de sécurité, indices compris.
+- **Module** : tout son contenu de questions rapides vu ; au moins 80 % sur 2 séances du module espacées d'au moins
+  24 h (une séance compte dès 3 questions) ; une mise en pratique réussie sans aide s'il en a (D1, D4) ; aucune erreur
+  de sécurité en attente (D2). Un module maîtrisé repasse « à revoir » après 2 erreurs de révision.
+- **Révision espacée** : 5 boîtes, délais de 0, 1, 3, 7 et 15 jours ; une erreur renvoie en boîte 1 ; l'élément sort
+  de la révision après la boîte 5.
+- **Positionnement** : un niveau est atteint à 3 bonnes réponses sur 4, chaque mode par ses propres questions ; il fixe
+  le point de départ et ne valide aucun niveau.
+- **Examen d'entraînement** : « Très solide » dès 80 %, « Solide, à consolider » dès 60 %, sinon « À retravailler ».
+- **Migration des acquis v2 → v3** (option A) : choisie par le porteur le 2026-12-03.
+- **Questions au formateur** : 80 % et 2 séances espacées de 24 h suffisent-ils, y compris pour un module de 4 ou
+  5 questions qu'on finit par reconnaître par cœur (audit du 6 décembre, D3) ? Les délais de révision conviennent-ils
+  à un débutant ?
+
+### Validation
+
+- Validé par : — (nom du formateur)
+- Le : — (AAAA-MM-JJ)
+- Décision et remarques : —
+
 ## D1 · Qualité des réussites (lot 2 · étape 2.3)
 
 **Statut : en attente de validation par le formateur.** Proposée le 2026-12-05, fusionnée avec l'accord du porteur
@@ -24,6 +56,8 @@ le 2026-12-06. Règles : `js/reussites.js` ; enregistrement : `js/banc.js`, `js/
   « Réussi avec aide ».
 - **Questions au formateur** : un seul indice suffit-il pour parler d'aide, ou faut-il distinguer les niveaux
   d'indice ? La bonne réponse au quiz juste après la leçon est-elle bien une réussite « avec aide » ?
+- **Tranché par le porteur le 2026-12-06** : refaire la même panne juste après l'avoir réussie avec des indices ne doit
+  plus suffire pour la maîtrise. Voir D4.
 
 ### « 24 h plus tard » (réussite différée)
 
@@ -50,6 +84,69 @@ le 2026-12-06. Règles : `js/reussites.js` ; enregistrement : `js/banc.js`, `js/
 
 Les réussites enregistrées avant l'étape 2.3 comptent comme autonomes (l'aide n'était pas notée). Les réussites
 différées et les transferts ne sont comptés qu'à partir de l'étape 2.3.
+
+### Validation
+
+- Validé par : — (nom du formateur)
+- Le : — (AAAA-MM-JJ)
+- Décision et remarques : —
+
+## D2 · Sécurité non compensable (lot 2 · étape 2.2)
+
+**Statut : en place, conservée par l'invariant 4 ; non validée par un formateur.** Proposée le 2026-12-05. Règles :
+`js/securite.js` ; effet sur la maîtrise : `js/progression.js` ; tests : `tests/securite.mjs`.
+
+- **Erreur critique** : une mauvaise réponse à une question de reconnaissance du domaine « securite » (pas « Je ne
+  sais pas encore », ni une question passée à l'examen, ni le mini-quiz du socle) ; au moins un choix « danger » dans
+  un cas de panne ; au moins une alerte de sécurité au banc ou pendant une mesure d'isolement. Les calculs n'en
+  produisent jamais.
+- **Effacement** : seule une réussite de ce même exercice efface l'erreur ; une erreur ordinaire la garde.
+- **Effet** : tant qu'une erreur critique attend sur un exercice du module, les autres réussites ne la compensent pas.
+  Avant la maîtrise, elle l'empêche ; après, le module repasse « à revoir », sans retirer ni rang, ni insigne, ni XP.
+- **Questions au formateur** : la liste des erreurs critiques est-elle juste (une erreur de calcul sur le courant
+  dans le corps, par exemple, ne l'est pas) ? Une seule réussite suffit-elle pour effacer une erreur de sécurité, ou
+  faut-il une réussite différée ?
+
+### Validation
+
+- Validé par : — (nom du formateur)
+- Le : — (AAAA-MM-JJ)
+- Décision et remarques : —
+
+## D3 · Quatre dimensions de la compétence (lot 2 · étape 2.1)
+
+**Statut : en place ; classement automatique non validé par un formateur.** Règles : `js/dimensions.js` ; tests :
+`tests/dimensions.mjs`.
+
+- **Classement par règle** : reconnaissance → connaissances théoriques ; calculs → calculs et interprétation ; cas de
+  panne, banc et mesure d'isolement → diagnostic et raisonnement ; « sécurité et méthode » en plus pour les contenus
+  du domaine « securite ». Un champ `dimensions` dans les données remplacera la règle pour un contenu, une fois son
+  classement validé ; aucun contenu ne le porte.
+- **Suivi** (Carnet) : éléments vus, acquis (réussis au moins une fois, sans erreur à réviser), en révision.
+- **Effet** : aucun sur la maîtrise des modules, les rangs et les insignes.
+- **Questions au formateur** : le classement par type d'exercice est-il juste, ou certains contenus relèvent-ils
+  d'une autre dimension ? « Acquis » doit-il ne compter que les réussites sans aide (décision ouverte, `docs/etat.md`) ?
+
+### Validation
+
+- Validé par : — (nom du formateur)
+- Le : — (AAAA-MM-JJ)
+- Décision et remarques : —
+
+## D4 · Pas de maîtrise sur une panne refaite juste après les indices
+
+**Statut : tranchée par le porteur le 2026-12-06, pas encore appliquée (prochaine étape) ; non validée par un
+formateur.** Origine : audit du 6 décembre 2026 (`docs/audits/2026-12-06.md`, D2).
+
+- **Constat** : une panne réussie avec indices, refaite quelques minutes plus tard sans indice, compte aujourd'hui
+  comme une réussite sans aide et donne la maîtrise du module ; le test Q3 de `tests/reussites.mjs` le vérifie.
+- **Règle décidée** : pour la maîtrise d'un module, la mise en pratique réussie sans aide doit être une autre panne du
+  module, ou bien la même, réussie au moins 24 h après l'aide reçue.
+- **Interprétation proposée pour le codage** (à confirmer par le porteur à cette étape) : « une autre panne » = une
+  mise en pratique du module (cas, panne de banc, mesure) sur laquelle aucune aide n'a été reçue ; les 24 h se comptent
+  depuis la dernière tentative avec aide sur cette même panne.
+- **Test** : le porteur autorise la modification de l'assertion Q3 qui vérifie l'ancienne règle (2026-12-06).
+- **Question au formateur** : 24 h suffisent-elles, ou faut-il une autre panne dans tous les cas ?
 
 ### Validation
 
