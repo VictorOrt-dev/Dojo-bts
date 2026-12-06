@@ -235,6 +235,9 @@ export default async function ({ t, url: U, navigateur }) {
       `questions sécurité : mauvaise réponse (${q1.id}) → erreur critique ; « Je ne sais pas encore » (${q2.id}) → en révision, sans erreur critique`);
 
     // Examen blanc : questions sécurité ratées → critiques ; passées → non ; calculs → jamais.
+    // Deux questions sécurité portent déjà une erreur critique (posées plus haut dans ce test) : pour une question passée,
+    // on vérifie que l'examen ne change rien à son état d'avant l'examen.
+    const avantExamen = await statsDe(p);
     let examen = null;
     for (let essai = 0; essai < 6 && !examen; essai++) {
       await p.goto(U + '#/entrainement'); await p.goto(U + '#/entrainement/examen'); await p.click('#commencer-examen'); await p.waitForSelector('.chrono');
@@ -254,9 +257,10 @@ export default async function ({ t, url: U, navigateur }) {
     const rates = (examen ?? []).filter((q, i) => q.mode === 'reco' && plan[i] === 'faux');
     const passes = (examen ?? []).filter((q, i) => plan[i] === 'passer');
     const calculs = (examen ?? []).filter((q, i) => q.mode === 'calcul' && plan[i] === 'faux');
+    const dejaCritiques = passes.filter(q => critiqueDe(avantExamen, 'reco', q.id) !== undefined).map(q => q.id);
     t.ok(examen && rates.length >= 1 && passes.length >= 1 && rates.every(q => recent(critiqueDe(ex, 'reco', q.id)))
-      && passes.every(q => critiqueDe(ex, 'reco', q.id) === undefined || q.id === q1.id) && calculs.every(q => critiqueDe(ex, 'calcul', q.id) === undefined),
-      `examen blanc : ${rates.length} question(s) sécurité ratée(s) → erreur critique ; ${passes.length} passée(s) → non ; ${calculs.length} calcul(s) du domaine sécurité raté(s) → non`);
+      && passes.every(q => critiqueDe(ex, 'reco', q.id) === critiqueDe(avantExamen, 'reco', q.id)) && calculs.every(q => critiqueDe(ex, 'calcul', q.id) === undefined),
+      `examen blanc : ${rates.length} question(s) sécurité ratée(s) → erreur critique ; ${passes.length} passée(s) (${passes.map(q => q.id).join(', ')}) → état inchangé${dejaCritiques.length ? ` (déjà en erreur critique avant l'examen : ${dejaCritiques.join(', ')})` : ''} ; ${calculs.length} calcul(s) du domaine sécurité raté(s) → non`);
     t.ok(p.erreurs.length === 0, `aucune erreur dans la console${p.erreurs.length ? ` — ${p.erreurs.join(' | ')}` : ''}`);
     await contexte.close();
   }
@@ -277,22 +281,28 @@ export default async function ({ t, url: U, navigateur }) {
       const e = JSON.parse(localStorage.getItem('elec-learning:v1'));
       localStorage.setItem('elec-learning:v1', JSON.stringify({ ...e, version: 3, migrationModules: false, ...d }));
     }, prepare);
+    // D'une fiche à l'autre, seule l'adresse (#…) change : on attend la fiche du module demandé, pas seulement une fiche
+    // (l'ancienne reste affichée tant que la nouvelle n'est pas rendue).
+    const ouvrirFiche = async id => {
+      await p.goto(U + `#/entrainement/module?m=${id}`);
+      await p.waitForFunction(id => document.querySelector('.module-tete .surtitre')?.textContent.includes(`module ${id}`), id);
+    };
     await p.goto(U + '#/entrainement'); await p.waitForSelector('.prochaine');
     const carteP = await p.$eval('.prochaine', a => ({ type: a.dataset.type, href: a.getAttribute('href'), texte: a.textContent }));
     t.ok(carteP.type === 'a-revoir' && carteP.href === '#/entrainement/module?m=S01' && net(carteP.texte).includes('une erreur de sécurité attend'),
       `accueil : « Ta prochaine séance · à revoir » → fiche de S01 (« ${net(carteP.texte).slice(0, 120)}… »)`);
 
-    await p.goto(U + '#/entrainement/module?m=S01'); await p.waitForSelector('.module-tete');
+    await ouvrirFiche('S01');
     const fiche01 = { chip: net(await p.textContent('.module-etat .chip')), bloc: net(await p.textContent('.securite-attente')), liens: await p.$$eval('.securite-attente a', l => l.map(a => a.getAttribute('href'))), titre: await p.$eval('.securite-attente h3', h => h.id) };
     t.ok(fiche01.chip === 'À revoir' && fiche01.bloc.startsWith('1 erreur de sécurité à corriger') && fiche01.bloc.includes('le module reste maîtrisé, mais repasse « à revoir »')
       && fiche01.liens.join() === '#/entrainement/revision' && fiche01.titre === 'securite-attente-titre',
       `fiche S01 : « ${fiche01.chip} », « ${fiche01.bloc.slice(0, 160)}… », question à reprendre dans la révision`);
 
-    await p.goto(U + '#/entrainement/module?m=S03'); await p.waitForSelector('.module-tete');
+    await ouvrirFiche('S03');
     const fiche03 = { chip: net(await p.textContent('.module-etat .chip')), bloc: net(await p.textContent('.securite-attente')), liens: await p.$$eval('.securite-attente a', l => l.map(a => a.getAttribute('href'))), marque: await p.$$eval('.liste-pratique .etat-critique', l => l.length) };
     t.ok(fiche03.chip === 'En cours' && fiche03.bloc.includes('le module ne peut pas être maîtrisé') && fiche03.liens.join() === '#/entrainement/panne?c=consignation-contacteur' && fiche03.marque === 1,
       `fiche S03 : « ${fiche03.chip} », « ${fiche03.bloc.slice(0, 140)}… » ; le cas à refaire ; dans « Mise en pratique », ${fiche03.marque} exercice marqué « Erreur de sécurité »`);
-    await p.goto(U + '#/entrainement/module?m=S04'); await p.waitForSelector('.module-tete');
+    await ouvrirFiche('S04');
     const fiche04 = { bloc: net(await p.textContent('.securite-attente')), liens: await p.$$eval('.securite-attente a', l => l.map(a => a.getAttribute('href'))) };
     t.ok(fiche04.bloc.startsWith('1 erreur de sécurité à corriger') && fiche04.bloc.includes('Calcul à reprendre') && fiche04.liens.join() === '#/entrainement/revision',
       `fiche S04, erreur critique sur un calcul (sauvegarde modifiée à la main) : lien vers la révision, jamais un lien vide (${fiche04.liens.join(', ')})`);

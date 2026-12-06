@@ -660,7 +660,9 @@ function demarrer(vue, banc, panne, { tuto = false, libre = false, retour = null
     // Réussite = panne réparée sans alerte de sécurité, indices compris : c'est elle qui valide l'étape du parcours
     // et fait passer au niveau de panne suivant. Le « sans faute » (sans indice, dans les temps) reste le bonus XP.
     const reussie = etat.resolu && !etat.dangers.length;
-    noterReponse('banc', panne.id, reussie, { critique: estCritique('banc', { alertes: etat.dangers.length }) });
+    // Qualité (reussites.js) : avec indices, la réussite est « avec aide » ; la panne du guide n'est jamais une situation
+    // nouvelle (transfert), le guide l'a déjà montrée.
+    noterReponse('banc', panne.id, reussie, { critique: estCritique('banc', { alertes: etat.dangers.length }), assiste: etat.indices > 0, inedit: panne.id !== T.PANNE_TUTO });
     noterSession('banc', etat.resolu ? 1 : 0);
     const etapeBanc = progressionNiveau(stockage.lire(), 'banc');
     const message = !etat.resolu ? 'Intervention abandonnée.' : parfait ? 'Diagnostic de pro.' : etat.dangers.length ? 'Réparé, mais pas en sécurité.' : 'Panne réparée.';
@@ -682,7 +684,7 @@ function demarrer(vue, banc, panne, { tuto = false, libre = false, retour = null
       </ul>
       <p class="bilan-progression">${etapeBanc.valide && !etapeBanc.ancien ? 'Étape « Banc » du parcours validée.' : `Étape « Banc » du parcours : ${esc(etapeBanc.texte)}.`}</p>
       ${reussie && !parfait ? `<div class="lecon objectif-suivant"><p class="lecon-titre">Intervention validée</p><p>${etat.indices
-        ? `Réparée sans alerte de sécurité, avec ${etat.indices} indice${etat.indices > 1 ? 's' : ''} : l'intervention compte. Objectif suivant : la même panne sans indice, pour le bonus « sans faute » (+20 XP).`
+        ? `Réparée sans alerte de sécurité, avec ${etat.indices} indice${etat.indices > 1 ? 's' : ''} : l'étape du parcours compte, mais c'est une réussite avec aide. Pour la maîtrise du module, il faut une panne réparée sans indice. Objectif suivant : la même panne sans indice, pour le bonus « sans faute » (+20 XP).`
         : 'Réparée sans alerte de sécurité : l\'intervention compte. Pour le « sans faute » (+20 XP) : aucune pièce changée pour rien, dans les temps du technicien confirmé.'}</p></div>` : ''}
       ${etat.resolu && etat.dangers.length ? `<div class="diagnostic"><p class="lecon-titre">Pas encore validée</p><p>La panne est réparée, mais avec une alerte de sécurité : refais une intervention sans geste dangereux pour la valider.</p></div>` : ''}
       ${etat.dangers.length ? `<div class="alerte-securite"><p class="lecon-titre">Gestes dangereux</p><p>${etat.dangers.map(d => esc(d)).join(' · ')}</p></div>` : ''}
