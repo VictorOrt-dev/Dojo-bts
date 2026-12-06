@@ -18,7 +18,7 @@ locales. En ligne : https://victorort-dev.github.io/Dojo-bts/ (dépôt `VictorOr
 - `npm run verifier` : lint, types, audit, puis toute la suite (≈ 1 000 vérifications, ≈ 10 min avec Chromium).
   Long : le lancer en arrière-plan dans un journal, puis comparer à main (skill `etape-lot`).
 - `node tests/lancer.mjs <suite…>` : une ou plusieurs suites (liste dans `tests/lancer.mjs`). Sans navigateur :
-  `unitaires`, `progression`, `garde-fous` (quelques secondes).
+  `unitaires`, `progression`, `garde-fous`, `outillage`, `identifiants` (quelques secondes).
 - `npm run lint`, `npm run types` (tsc sur les modules de logique de `jsconfig.json`), `npm run audit` (réécrit
   `docs/audit-conformite.md`), `npm run serveur` (http://localhost:8000, service worker en mode « dev »).
 - Session cloud : Playwright et Chromium sont déjà installés, ne pas les réinstaller. Fichiers temporaires dans le
@@ -85,14 +85,16 @@ locales. En ligne : https://victorort-dev.github.io/Dojo-bts/ (dépôt `VictorOr
 
 - Refusé avant d'agir : modifier `js/circuit.js` (y compris par fusion ou cherry-pick qui le changerait) ; `git push`
   vers main ; supprimer, vider ou sortir un fichier de `tests/` ; réduire le nombre de `t.ok(` d'une suite ou de suites
-  dans `tests/lancer.mjs` ; commiter l'un de ces changements. Permis : remettre `js/circuit.js` en état
-  (`git restore --staged --worktree js/circuit.js`, ou `git checkout main -- js/circuit.js`).
+  dans `tests/lancer.mjs` ; écrire un statut `valide` ou une ligne qui déclare une validation (« Validé par : <nom> »,
+  « Statut : validé ») dans `data/`, `docs/` ou un autre `.json` / `.md` du projet (le mot seul passe : « non validé par
+  un formateur ») ; retirer un identifiant de `tests/ids-figes.json` ; commiter l'un de ces changements. Permis :
+  remettre `js/circuit.js` en état (`git restore --staged --worktree js/circuit.js`, ou `git checkout main -- js/circuit.js`).
 - Demande de confirmation : fusion d'une pull request ; modifier `.claude/settings*.json`, `.claude/hooks/garde-fous.mjs`
-  ou `creerTesteur()` de `tests/outils.mjs`. Chemin de fusion, après l'accord : pull request vers main, puis fusion
+  ou `creerTesteur()` de `tests/outils.mjs` ; modifier ou retirer une entrée existante de `data/*.json` (un ajout passe). Chemin de fusion, après l'accord : pull request vers main, puis fusion
   (la CI tourne aussi sur la pull request). En session cloud, `gh pr …` est refusé (GraphQL) : passer par l'API REST,
   commandes dans la skill `verifier-production`.
 - Filet après chaque commande shell : si `js/circuit.js` ou un test a changé malgré tout (certaines formes, comme
-  `cp /dev/null tests/….json`, ne sont vues qu'après coup), Claude est prévenu aussitôt.
+  `cp /dev/null tests/….json`, ne sont vues qu'après coup), ou si une validation est apparue, Claude est prévenu aussitôt.
 - Ne contourne jamais un refus, et ne désactive pas les hooks sans son accord. Les hooks lisent le shell de façon
   approchée : une assertion mise en commentaire passe au travers, mais la règle 1 s'applique quand même. Un script
   (node, python…) qui cite `js/circuit.js` et semble écrire est refusé, même s'il écrit ailleurs : l'écrire alors dans

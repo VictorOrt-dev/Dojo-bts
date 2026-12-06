@@ -351,4 +351,123 @@ export default async function ({ t }) {
   t.ok(apresOutils.includes('Bash') && apresCommandes.length > 0
     && apresCommandes.every(c => typeof c === 'string' && c.includes('.claude/hooks/garde-fous.mjs') && c.includes('$CLAUDE_PROJECT_DIR')),
     `PostToolUse : filet branché après ${apresOutils.join(', ')} ; même script`);
+
+  // ---------------------------------------------------------------------------------------------------------------
+  t.section('G4. Jamais « validé » par Claude ; contenus existants ; identifiants figés (audit du 6 décembre 2026, B4)');
+  const statutsDe = (b = 'en-relecture') => JSON.stringify({
+    version: 1, legende: { valide: 'Validé par une personne nommée, à une date donnée.' },
+    elements: { 'reco:a': { pedagogique: { statut: 'en-relecture' }, technique: { statut: 'en-relecture' } }, 'reco:b': { pedagogique: { statut: b }, technique: { statut: 'a-verifier' } } }
+  }, null, 2) + '\n';
+  const STATUTS = statutsDe();
+  const PANNES = JSON.stringify([{ id: 'p1', titre: 'Disjoncteur qui saute', etapes: [{ q: 'Que mesurer ?' }] }, { id: 'p2', titre: 'Prise morte' }], null, 2) + '\n';
+  const DECISIONS = '# Décisions\n\nRègles décidées par le porteur, non validées par un formateur.\n\n## D1 · Une règle\n\n- Validé par : — (nom du formateur)\n- Le : — (AAAA-MM-JJ)\n';
+  const IDS = JSON.stringify({ reco: ['a', 'b'], panne: ['p1', 'p2'] }, null, 2) + '\n';
+  const F = { ...FICHIERS, [`${R}/data/statuts.json`]: STATUTS, [`${R}/data/pannes.json`]: PANNES, [`${R}/docs/decisions.md`]: DECISIONS, [`${R}/tests/ids-figes.json`]: IDS };
+  const o4 = { fichiers: F };
+  const ed = (f, old_string, new_string) => outil('Edit', { file_path: `${R}/${f}`, old_string, new_string }, o4);
+  const wr = (f, content) => outil('Write', { file_path: `${R}/${f}`, content }, o4);
+
+  t.ok(G.compterValidations(DECISIONS) === 0 && G.compterValidations(STATUTS) === 0
+    && G.compterValidations('Statut : décidé par le porteur, non validé par un formateur.') === 0 && G.compterValidations('Validée par : <nom>') === 0
+    && G.compterValidations('**Statut** : à valider') === 0 && G.compterValidations('Statut : invalide') === 0
+    && G.compterValidations('- Validé par : Jeanne Martin') === 1 && G.compterValidations('Statut : **validé**') === 1 && G.compterValidations('"statut": "valide"') === 1,
+    'compterValidations : le mot seul (« non validé par un formateur », « Validé par : — », gabarit <nom>, « à valider », « invalide ») ne compte pas ; « Validé par : <un nom> », « Statut : validé » et « "statut": "valide" » comptent');
+
+  const valides = [
+    ['Edit statuts : en-relecture → valide', ed('data/statuts.json', '"statut": "a-verifier"', '"statut": "valide", "par": "Jeanne Martin", "le": "2027-01-15"')],
+    ['Write statuts avec un valide', wr('data/statuts.json', statutsDe('valide'))],
+    ['MultiEdit statuts', outil('MultiEdit', { file_path: `${R}/data/statuts.json`, edits: [{ old_string: '"statut": "a-verifier"', new_string: '"statut": "valide"' }] }, o4)],
+    ['Edit decisions : un nom après « Validé par : »', ed('docs/decisions.md', '- Validé par : — (nom du formateur)', '- Validé par : Jeanne Martin')],
+    ['Edit decisions : « Statut : validé »', ed('docs/decisions.md', '## D1 · Une règle\n', '## D1 · Une règle\n\nStatut : validé\n')],
+    ['Write d\'un nouveau document qui déclare une validation', wr('docs/validations.md', '# Relecture\n\n- Validé par : Paul Durand\n- Le : 2027-02-01\n')]
+  ];
+  const motSeul = [
+    ['Edit decisions : « non validé par un formateur »', ed('docs/decisions.md', '## D1 · Une règle\n', '## D1 · Une règle\n\nStatut : décidé par le porteur le 2026-12-06, non validé par un formateur.\n')],
+    ['Edit decisions : nouvelle entrée « Validé par : — (nom du formateur) »', ed('docs/decisions.md', '- Le : — (AAAA-MM-JJ)\n', '- Le : — (AAAA-MM-JJ)\n\n## D2 · Une autre\n\n- Validé par : — (nom du formateur)\n- Le : — (AAAA-MM-JJ)\n')],
+    ['Write decisions complet, sans validation', wr('docs/decisions.md', `${DECISIONS}\nAucune règle n'est validée par un formateur à ce jour.\n`)],
+    ['Edit statuts : nouvelle entrée en relecture', ed('data/statuts.json', '"elements": {\n', '"elements": {\n    "reco:c": { "pedagogique": { "statut": "en-relecture" }, "technique": { "statut": "en-relecture" } },\n')],
+    ['Edit d\'une suite de tests qui cite « Validé par : Jeanne Martin » (exemple)', outil('Edit', { file_path: `${R}/tests/banc.mjs`, old_string: "t.ok(2 === 2, 'deux');", new_string: "t.ok(2 === 2, 'deux');\nt.ok(f('- Validé par : Jeanne Martin') === 1, 'trois');" }, o4)]
+  ];
+  const v1 = tableau(valides, 'deny'); const v2 = tableau(motSeul, 'passe');
+  const raisonV = valides[3][1]?.raison ?? '';
+  t.ok(v1.ok && v2.ok && raisonV.includes('Un audit, un script ou une IA ne valide jamais') && raisonV.includes('non validé par un formateur'),
+    `validations : ${valides.length} éditions refusées (statut « valide » dans le registre, nom après « Validé par : », « Statut : validé », nouveau document) ; ${motSeul.length} passent, dont « non validé par un formateur » et « Validé par : — (nom du formateur) »${ecarts(v1, v2)}`);
+
+  const shellValide = ["sed -i 's/\"a-verifier\"/\"valide\"/' data/statuts.json", "echo '- Validé par : Jeanne Martin' >> docs/decisions.md",
+    "cat >> docs/decisions.md <<'EOF'\n- Validé par : Jeanne Martin\n- Le : 2027-01-15\nEOF", "printf 'Statut : validé\\n' | tee -a docs/decisions.md",
+    "node -e \"const fs = require('fs'); fs.writeFileSync('data/statuts.json', fs.readFileSync('data/statuts.json', 'utf8').replace('en-relecture', 'valide'))\"",
+    "python3 - <<'EOF'\nopen('docs/decisions.md', 'a').write('- Validé par : Jeanne Martin\\n')\nEOF"];
+  const shellPermis = ["echo 'Statut : décidé par le porteur, non validé par un formateur.' >> docs/decisions.md", "grep -c '\"valide\"' data/statuts.json",
+    'grep -rn "Validé par" docs/', 'node outils/tableau-de-bord.mjs', 'git commit -m "décisions : D4, non validé par un formateur"', 'npm run audit'];
+  const shellDonnees = ["sed -i 's/Prise morte/Prise sans courant/' data/pannes.json", 'cp /tmp/x.json data/reconnaissance.json',
+    "node -e \"require('fs').writeFileSync('data/pannes.json', '[]')\"", 'jq . /tmp/p.json > data/pannes.json'];
+  const s5 = tableau(shellValide, 'deny', o4); const s6 = tableau(shellPermis, 'passe', o4); const s7 = tableau(shellDonnees, 'ask', o4);
+  t.ok(s5.ok && s6.ok && s7.ok,
+    `shell : ${shellValide.length} écritures de validation refusées (sed -i, >>, heredoc, tee, node, python) ; ${shellPermis.length} commandes passent (le mot seul, lectures, commit, audit) ; ${shellDonnees.length} écritures dans data/ à confirmer${ecarts(s5, s6, s7)}`);
+
+  const donnees = [
+    ['Edit d\'une entrée existante', ed('data/pannes.json', '"titre": "Prise morte"', '"titre": "Prise sans courant"'), 'ask'],
+    ['Edit qui retire une entrée', ed('data/pannes.json', ',\n  {\n    "id": "p2",\n    "titre": "Prise morte"\n  }', ''), 'ask'],
+    ['Edit d\'une étape d\'une entrée', ed('data/pannes.json', '"Que mesurer ?"', '"Que mesurer d\'abord ?"'), 'ask'],
+    ['Edit du registre : statut existant changé', ed('data/statuts.json', '"statut": "a-verifier"', '"statut": "en-relecture"'), 'ask'],
+    ['Write d\'un JSON illisible', wr('data/pannes.json', '[{ "id": "p1",'), 'ask'],
+    ['Edit qui ajoute une entrée', ed('data/pannes.json', '"titre": "Prise morte"\n  }\n]', '"titre": "Prise morte"\n  },\n  { "id": "p3", "titre": "Lampe qui clignote" }\n]'), 'passe'],
+    ['Write : même contenu, entrées réordonnées et reformatées', wr('data/pannes.json', JSON.stringify(JSON.parse(PANNES).reverse())), 'passe'],
+    ['Write d\'un nouveau fichier data/', wr('data/nouveau.json', '[]'), 'passe']
+  ];
+  const v3 = donnees.filter(([, d, attendu]) => verdict(d) !== attendu).map(([nom]) => nom);
+  t.ok(v3.length === 0 && (donnees[0][1]?.raison ?? '').includes('data/pannes.json › p2'),
+    `contenus existants (data/*.json) : modification, retrait, statut changé ou JSON cassé → confirmation (avec l'entrée en cause) ; ajout, réordonnancement, nouveau fichier → passe${v3.length ? ` — FAUX : ${v3.join(' | ')}` : ''}`);
+
+  const ids = [
+    ['Edit qui retire un identifiant figé', ed('tests/ids-figes.json', '"p1",\n', ''), 'deny'],
+    ['Write qui remplace un identifiant par un autre', wr('tests/ids-figes.json', IDS.replace('"b"', '"b2"')), 'deny'],
+    ['Write illisible', wr('tests/ids-figes.json', '{'), 'deny'],
+    ['Edit qui ajoute un identifiant', ed('tests/ids-figes.json', '"p2"\n', '"p2",\n    "p3"\n'), 'passe']
+  ];
+  const v4 = ids.filter(([, d, attendu]) => verdict(d) !== attendu).map(([nom]) => nom);
+  t.ok(v4.length === 0 && G.idsRetires(IDS, IDS.replace('"b"', '"b2"')).join() === 'reco:b',
+    `instantané des identifiants figés (tests/ids-figes.json) : retrait ou remplacement refusé, ajout accepté${v4.length ? ` — FAUX : ${v4.join(' | ')}` : ''}`);
+
+  const commitDecisions = aCommiter => bash('git commit -am x', { ...o4, changements: [{ statut: 'M', fichier: 'docs/decisions.md' }], commit: { 'docs/decisions.md': DECISIONS }, aCommiter: { 'docs/decisions.md': aCommiter } });
+  const c4 = commitDecisions(DECISIONS.replace('— (nom du formateur)', 'Jeanne Martin'));
+  const c5 = commitDecisions(`${DECISIONS}\n## D2 · Autre\n\nNon validée par un formateur.\n- Validé par : — (nom du formateur)\n`);
+  const c6 = bash('git commit -m x', { ...o4, changements: [{ statut: 'M', fichier: 'tests/ids-figes.json' }], commit: { 'tests/ids-figes.json': IDS }, aCommiter: { 'tests/ids-figes.json': IDS.replace('"p1",\n', '') } });
+  const f1 = bilan({ changements: [{ statut: 'M', fichier: 'data/statuts.json' }], commit: { 'data/statuts.json': STATUTS }, aCommiter: { 'data/statuts.json': statutsDe('valide') } });
+  const f2 = bilan({ changements: [{ statut: 'M', fichier: 'docs/decisions.md' }], commit: { 'docs/decisions.md': DECISIONS }, aCommiter: { 'docs/decisions.md': `${DECISIONS}\nNon validé par un formateur.\n` } });
+  t.ok(verdict(c4) === 'deny' && c4.raison.includes('ne valide jamais') && verdict(c5) === 'passe' && verdict(c6) === 'deny' && c6.raison.includes('identifiant')
+    && f1.length === 1 && f1[0].includes('validation(s) apparue(s)') && f1[0].includes('git restore --staged --worktree data/statuts.json') && f2.length === 0,
+    'commit : refusé s\'il ajoute une validation ou retire un identifiant figé, accepté avec « non validé par un formateur » ; filet d\'après commande : alerte si une validation apparaît, muet sinon');
+
+  const depot = fs.mkdtempSync(path.join(os.tmpdir(), 'garde-fous-b4-'));
+  try {
+    const gitD = (...args) => execFileSync('git', args, { cwd: depot, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+    fs.mkdirSync(path.join(depot, 'data')); fs.mkdirSync(path.join(depot, 'docs'));
+    fs.writeFileSync(path.join(depot, 'data/statuts.json'), STATUTS);
+    fs.writeFileSync(path.join(depot, 'data/pannes.json'), PANNES);
+    fs.writeFileSync(path.join(depot, 'docs/decisions.md'), DECISIONS);
+    gitD('init', '-q', '-b', 'travail'); gitD('config', 'user.email', 'test@example.invalid'); gitD('config', 'user.name', 'Test');
+    gitD('add', '-A'); gitD('commit', '-q', '-m', 'départ');
+    const lancerD = entree => {
+      const r = spawnSync(process.execPath, [SCRIPT], { input: JSON.stringify({ cwd: depot, ...entree }), encoding: 'utf8', env: { ...process.env, CLAUDE_PROJECT_DIR: depot } });
+      return { code: r.status, sortie: r.stdout, erreur: r.stderr };
+    };
+    const editD = (f, old_string, new_string) => lancerD({ tool_name: 'Edit', tool_input: { file_path: path.join(depot, f), old_string, new_string } });
+    const refuse = editD('data/statuts.json', '"statut": "a-verifier"', '"statut": "valide"');
+    const motSeulD = editD('docs/decisions.md', '## D1 · Une règle\n', '## D1 · Une règle\n\nStatut : décidé par le porteur, non validé par un formateur.\n');
+    const modifie = editD('data/pannes.json', '"titre": "Prise morte"', '"titre": "Prise sans courant"');
+    const json = (() => { try { return JSON.parse(modifie.sortie); } catch { return null; } })();
+    fs.writeFileSync(path.join(depot, 'docs/decisions.md'), DECISIONS.replace('— (nom du formateur)', 'Jeanne Martin'));
+    const filet = lancerD({ hook_event_name: 'PostToolUse', tool_name: 'Bash', tool_input: { command: 'x' } });
+    gitD('add', '-A');
+    const commitD = lancerD({ tool_name: 'Bash', tool_input: { command: 'git commit -m "relecture"' } });
+    gitD('reset', '-q', '--hard');
+    const propreD = lancerD({ hook_event_name: 'PostToolUse', tool_name: 'Bash', tool_input: { command: 'x' } });
+    t.ok(refuse.code === 2 && refuse.erreur.includes('ne valide jamais') && motSeulD.code === 0 && motSeulD.sortie === ''
+      && modifie.code === 0 && json?.hookSpecificOutput?.permissionDecision === 'ask' && json.hookSpecificOutput.permissionDecisionReason.includes('data/pannes.json › p2')
+      && filet.code === 2 && filet.erreur.includes('docs/decisions.md : 1 validation(s) apparue(s)') && commitD.code === 2 && commitD.erreur.includes('Commit refusé') && propreD.code === 0,
+      `réel : statut « valide » refusé (code 2) ; « non validé par un formateur » passe sans rien dire ; entrée existante modifiée : confirmation ; validation écrite hors garde-fou : filet (code 2) puis commit refusé ; muet une fois restauré`);
+  } finally {
+    fs.rmSync(depot, { recursive: true, force: true });
+  }
 }

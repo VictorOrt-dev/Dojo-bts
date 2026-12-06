@@ -6,14 +6,20 @@
 //      dans la même commande) ; la fusion d'une pull request (gh pr merge) demande une confirmation explicite.
 //   3. Aucun test supprimé : ni fichier de tests/ effacé, déplacé hors de tests/ ou vidé, ni vérification t.ok(…)
 //      retirée d'une suite, ni suite retirée de tests/lancer.mjs, ni commit qui le ferait.
+//   4. Jamais « validé » par Claude (audit du 6 décembre 2026, B4) : refus d'écrire un statut « valide » dans le
+//      registre (data/statuts.json, ou tout fichier data/ ou docs/ en .json / .md), ou une ligne qui déclare un contenu
+//      ou une règle validés (« Validé par : <nom> », « Statut : validé »). Le mot seul reste permis : « non validé par un
+//      formateur », « Validé par : — (nom du formateur) ». Les identifiants figés (tests/ids-figes.json) ne se retirent pas.
 // En plus, modifier les garde-fous eux-mêmes (.claude/settings*.json, .claude/hooks/garde-fous.mjs) ou le compteur de
-// vérifications (creerTesteur de tests/outils.mjs) demande une confirmation.
+// vérifications (creerTesteur de tests/outils.mjs) demande une confirmation, de même que modifier ou retirer une entrée
+// existante d'un fichier data/*.json (un ajout passe librement).
 //
 // PreToolUse (avant Bash, Edit, Write, MultiEdit, NotebookEdit) : refus = code 2 et raison sur la sortie d'erreur
 // (transmise à Claude) ; confirmation = sortie JSON « permissionDecision: ask ». La lecture des commandes shell est
 // approchée (enveloppes, cd, git switch, variables usuelles, bash -c, heredocs) : d'où le filet PostToolUse.
-// PostToolUse (après Bash) : filet. Si js/circuit.js ou un test a changé malgré tout (glob, outil tiers, script), code 2 :
-// Claude est prévenu aussitôt, avec la commande de remise en état.
+// PostToolUse (après Bash) : filet. Si js/circuit.js ou un test a changé malgré tout (glob, outil tiers, script), ou si
+// une validation est apparue dans les données ou les documents, code 2 : Claude est prévenu aussitôt, avec la commande
+// de remise en état.
 // Une erreur du garde-fou lui-même ne bloque rien (code 1, signalée). Vérifié par tests/garde-fous.mjs.
 
 import fs from 'node:fs';
@@ -41,6 +47,100 @@ export const compterVerifications = texte => (String(texte ?? '').match(/\bt\.ok
 export const compterSuites = texte => (String(texte ?? '').match(/\bfichier:\s*['"]/g) ?? []).length;
 /** Texte de creerTesteur() dans tests/outils.mjs : c'est lui qui compte réussites et échecs. */
 const testeur = texte => String(texte ?? '').match(/export function creerTesteur\(\)[\s\S]*?\n\}/)?.[0] ?? '';
+
+// ---------- Validations (règle 4) et données ----------
+
+const STATUTS = 'data/statuts.json';
+const IDS_FIGES = 'tests/ids-figes.json';
+const NOM_HUMAIN = /\p{L}/u;
+
+/**
+ * Validations déclarées dans un texte : statut « valide » d'un registre JSON (« "statut": "valide" »), ou ligne qui
+ * déclare un contenu validé (« Validé par : <nom> », « Statut : validé »). Le mot seul ne compte pas : « non validé par
+ * un formateur », « à valider », « Validé par : — (nom du formateur) », « Validé par : <nom> » (gabarit) restent à 0.
+ */
+export function compterValidations(texte) {
+  const t = String(texte ?? '');
+  let n = (t.match(/"statut"\s*:\s*"valide"/g) ?? []).length;
+  for (const ligne of t.split('\n')) {
+    const par = ligne.match(/(?<!\b(?:non|pas|jamais)\s)\bvalid(?:e|é|ée|és|ées)\s+par\s*:\s*(.*)$/iu);
+    const nom = (par?.[1] ?? '').replace(/\(.*?\)|<.*?>/g, '').replace(/[*_`"',;.\][]/g, '').trim();
+    const statut = /\bstatut[*_`]*\s*:\s*[*_`]*\s*valid(?:e|é|ée)(?!\p{L})/iu.test(ligne);
+    if ((par && NOM_HUMAIN.test(nom)) || statut) n++;
+  }
+  return n;
+}
+
+/** Fichiers où une validation écrite aurait un effet : données et documents (pas tests/ ni .claude/, qui en citent pour exemple). */
+const portee = rel => rel !== null && /\.(json|md)$/.test(rel) && !/^(tests|\.claude|node_modules)\//.test(rel);
+/** Contenus pédagogiques et registre : un fichier data/*.json. */
+const donnee = rel => rel !== null && /^data\/[^/]+\.json$/.test(rel);
+/** Le texte porte-t-il le statut « valide » (le mot exact, pas « invalide » ni « valider ») ? */
+const motValide = texte => /(?<![\p{L}-])valide(?![\p{L}-])/u.test(String(texte ?? ''));
+
+const RAISON_DONNEES = 'modifier ou retirer un contenu pédagogique existant (data/*.json) : à confirmer seulement si le porteur l\'a demandé (CLAUDE.md › Invariant 7 ; identifiants figés). Un ajout passe sans confirmation.';
+const raisonValidation = quoi => `${quoi} : passer un contenu ou une règle en « validé » est réservé à une validation humaine, nom et date donnés par le formateur, qui l'écrit lui-même. Un audit, un script ou une IA ne valide jamais (CLAUDE.md › Invariant 5). Le mot seul reste permis (« non validé par un formateur », « Validé par : — »). ${RAPPEL_ACCORD}`;
+
+const estObjet = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+const aUnId = v => estObjet(v) && (typeof v.id === 'string' || typeof v.id === 'number');
+function egal(a, b) {
+  if (Array.isArray(a)) return Array.isArray(b) && a.length === b.length && a.every((x, i) => egal(x, b[i]));
+  if (estObjet(a)) return estObjet(b) && Object.keys(a).length === Object.keys(b).length && Object.keys(a).every(k => Object.hasOwn(b, k) && egal(a[k], b[k]));
+  return a === b;
+}
+
+/**
+ * Première entrée existante modifiée ou retirée entre deux états d'un fichier data/*.json ; null s'il n'y a que des
+ * ajouts. Une entrée (objet porteur d'un id dans une liste, valeur du registre « elements ») doit rester identique ; un
+ * conteneur (racine, objet sans id) garde ses clés et ses valeurs, et peut en recevoir de nouvelles.
+ */
+export function entreeModifiee(a, b, chemin = '') {
+  const ici = chemin || 'racine';
+  if (Array.isArray(a)) {
+    if (!Array.isArray(b)) return ici;
+    const restant = [...b];
+    for (const x of a) {
+      const i = aUnId(x) ? restant.findIndex(y => aUnId(y) && y.id === x.id) : restant.findIndex(y => egal(x, y));
+      if (i < 0) return aUnId(x) ? `${x.id} (retiré)` : `${ici} (élément retiré ou modifié)`;
+      const [y] = restant.splice(i, 1);
+      if (!egal(x, y)) return String(x.id);
+    }
+    return null;
+  }
+  if (estObjet(a)) {
+    if (!estObjet(b)) return ici;
+    for (const k of Object.keys(a)) {
+      const c = chemin ? `${chemin}.${k}` : k;
+      if (!Object.hasOwn(b, k)) return `${c} (retiré)`;
+      if (k === 'elements' && estObjet(a[k]) && estObjet(b[k])) {
+        const cle = Object.keys(a[k]).find(e => !Object.hasOwn(b[k], e) || !egal(a[k][e], b[k][e]));
+        if (cle) return Object.hasOwn(b[k], cle) ? cle : `${cle} (retiré)`;
+        continue;
+      }
+      const r = entreeModifiee(a[k], b[k], c);
+      if (r) return r;
+    }
+    return null;
+  }
+  return egal(a, b) ? null : ici;
+}
+
+/** Entrée modifiée entre deux textes JSON (null : ajouts seulement, ou ancien texte illisible : rien à protéger). */
+function donneeModifiee(avant, apres) {
+  let a;
+  try { a = JSON.parse(avant); } catch { return null; }
+  try { return entreeModifiee(a, JSON.parse(apres)); } catch { return 'JSON illisible après la modification'; }
+}
+
+/** Identifiants de l'instantané tests/ids-figes.json retirés (« catégorie:id ») ; ancien texte illisible : aucun. */
+export function idsRetires(avant, apres) {
+  let a; let b;
+  try { a = JSON.parse(avant); } catch { return []; }
+  try { b = JSON.parse(apres); } catch { return ['(instantané illisible)']; }
+  if (!estObjet(a)) return [];
+  return Object.entries(a).filter(([, v]) => Array.isArray(v))
+    .flatMap(([cat, ids]) => ids.filter(id => !(Array.isArray(b?.[cat]) && b[cat].includes(id))).map(id => `${cat}:${id}`));
+}
 
 // ---------- Chemins ----------
 
@@ -254,6 +354,10 @@ function testAffaibli(rel, avant, apres) {
   if (rel === LANCEUR && compterSuites(apres) < compterSuites(avant)) {
     return `${rel} : ${compterSuites(avant) - compterSuites(apres)} suite(s) retirée(s) de SUITES (${compterSuites(avant)} → ${compterSuites(apres)}) : elle(s) ne serai(en)t plus jamais lancée(s), CI comprise. ${RAPPEL_ACCORD}`;
   }
+  if (rel === IDS_FIGES) {
+    const retires = idsRetires(avant, apres);
+    if (retires.length) return `${rel} : ${retires.length} identifiant(s) figé(s) retiré(s) de l'instantané (${retires.slice(0, 4).join(', ')}${retires.length > 4 ? '…' : ''}). Un identifiant de contenu ne disparaît jamais (les sauvegardes en dépendent) : on ajoute, on ne retire pas. ${RAPPEL_ACCORD}`;
+  }
   if (!estSuiteDeTests(rel)) return null;
   const a = compterVerifications(avant); const b = compterVerifications(apres);
   if (b < a) {
@@ -281,15 +385,25 @@ function deciderEdition(entree, env) {
   const circuit = circuitEdite(rel);
   if (circuit) return { decision: 'deny', raison: circuit };
   if (REGLAGES.includes(rel)) return { decision: 'ask', raison: RAISON_REGLAGES };
-  if (rel === null || !/^tests\//.test(rel)) return null;
-  const avant = env.lire(path.join(env.racine, rel));
-  if (avant === null) return null; // nouveau fichier de test : rien à protéger
+  const tests = rel !== null && /^tests\//.test(rel);
+  if (!tests && !portee(rel)) return null;
   const outil = entree.tool_name;
+  const avant = env.lire(path.join(env.racine, rel));
+  if (avant === null) { // nouveau fichier : rien à protéger, sauf une validation écrite d'emblée
+    return outil === 'Write' && portee(rel) && compterValidations(ti.content) > 0
+      ? { decision: 'deny', raison: raisonValidation(`${rel} (nouveau fichier)`) } : null;
+  }
   const apres = outil === 'Write' ? ti.content ?? ''
     : outil === 'Edit' ? apresEdition(avant, [ti])
     : outil === 'MultiEdit' ? apresEdition(avant, Array.isArray(ti.edits) ? ti.edits : [])
     : null;
   if (apres === null) return null; // l'outil échouera de lui-même (texte introuvable)
+  if (portee(rel)) {
+    const a = compterValidations(avant); const b = compterValidations(apres);
+    if (b > a) return { decision: 'deny', raison: raisonValidation(`${rel} : ${b - a} validation(s) ajoutée(s)`) };
+    const modifiee = donnee(rel) ? donneeModifiee(avant, apres) : null;
+    return modifiee ? { decision: 'ask', raison: `${rel} › ${modifiee} : ${RAISON_DONNEES}` } : null;
+  }
   const affaibli = testAffaibli(rel, avant, apres);
   if (affaibli) return { decision: 'deny', raison: affaibli };
   if (rel === OUTILS_TESTS && testeur(apres) !== testeur(avant)) return { decision: 'ask', raison: RAISON_TESTEUR };
@@ -467,6 +581,10 @@ function commitProtege(liste, ctx) {
   if (env.differe(CIRCUIT)) return `Commit refusé : js/circuit.js est modifié par rapport au dernier commit. Il est figé ; remets-le en état (${REMISE}). ${RAPPEL_ACCORD}`;
   for (const { statut, fichier, ancien } of env.changements(tout)) {
     const avantRel = ancien ?? fichier;
+    if (statut !== 'D' && portee(fichier)) {
+      const n = compterValidations(env.versionACommiter(fichier, tout)) - compterValidations(env.versionCommit(avantRel));
+      if (n > 0) return `Commit refusé : ${raisonValidation(`${fichier} : ${n} validation(s) ajoutée(s)`)} Si c'est le formateur lui-même qui l'a écrite, c'est à lui de la commiter.`;
+    }
     if (!/^tests\//.test(avantRel)) continue;
     if (statut === 'D') return `Commit refusé : ${fichier} supprimé (s'il a été renommé par mv dans tests/, fais d'abord git add -A tests/). ${RAPPEL_ACCORD}`;
     if (!/^tests\//.test(fichier)) return `Commit refusé : ${avantRel} déplacé hors de tests/ (${fichier}). ${RAPPEL_ACCORD}`;
@@ -476,16 +594,53 @@ function commitProtege(liste, ctx) {
   return null;
 }
 
-/** Règle 1 (script en ligne ou en heredoc) : un interpréteur qui écrirait dans js/circuit.js. */
-function circuitScript(commande) {
-  const ECRIT = /writeFile|appendFile|createWriteStream|copyFile|\brename(Sync)?\s*\(|\bunlink(Sync)?\s*\(|\brmSync\s*\(|\btruncate(Sync)?\s*\(|\bopen\s*\([^)]*,\s*['"][wax+]|\bopen\s*\([^)]*['"]\+?>|write_text|write_bytes|shutil\.(copy|move)|os\.(remove|rename|replace|unlink)/;
+const ECRIT = /writeFile|appendFile|createWriteStream|copyFile|\brename(Sync)?\s*\(|\bunlink(Sync)?\s*\(|\brmSync\s*\(|\btruncate(Sync)?\s*\(|\bopen\s*\([^)]*,\s*['"][wax+]|\bopen\s*\([^)]*['"]\+?>|write_text|write_bytes|shutil\.(copy|move)|os\.(remove|rename|replace|unlink)/;
+
+/** Scripts d'interpréteur d'une commande : en ligne (node -e …, python -c …) ou en heredoc (python3 <<EOF … EOF). */
+function scripts(commande) {
   const commandeDe = ligne => path.basename(mots(segments(ligne).at(-1) ?? '')[0] ?? '');
-  const scripts = [
+  return [
     ...segments(commande).filter(s => INTERPRETES.has(path.basename(mots(s)[0] ?? ''))),
     ...heredocs(commande).filter(h => INTERPRETES.has(commandeDe(h.ligne))).map(h => h.corps)
   ];
-  return scripts.some(s => /circuit\.js/.test(s) && ECRIT.test(s))
+}
+
+/** Règle 1 (script en ligne ou en heredoc) : un interpréteur qui écrirait dans js/circuit.js. */
+function circuitScript(commande) {
+  return scripts(commande).some(s => /circuit\.js/.test(s) && ECRIT.test(s))
     ? `js/circuit.js est figé (solveur électrique du banc) : ce script semble y écrire. Si ce n'est pas le cas, écris le script dans un fichier avec Write, puis lance-le. ${RAPPEL_ACCORD}` : null;
+}
+
+/** Règle 4 (script) : un interpréteur qui écrirait une validation (registre ou document) ; données modifiées : à confirmer. */
+function validationScript(commande) {
+  const liste = scripts(commande).filter(s => ECRIT.test(s));
+  if (liste.some(s => (/statuts\.json/.test(s) && motValide(s)) || (/\.(md|json)\b/.test(s) && compterValidations(s) > 0))) {
+    return { decision: 'deny', raison: raisonValidation('ce script semble écrire une validation') };
+  }
+  return liste.some(s => /data\/[^\s'"]*\.json/.test(s)) ? { decision: 'ask', raison: `script qui écrit dans data/ : ${RAISON_DONNEES}` } : null;
+}
+
+/** Le mot désigne-t-il un fichier du projet pour lequel `test(rel)` est vrai (un motif glob : s'il en couvre un) ? */
+function toucheSi(mot, ctx, test, exemples) {
+  if (!mot || mot.startsWith('-')) return false;
+  const rel = relatif(ctx.env.racine, absolu(mot, ctx));
+  if (rel === null) return false;
+  if (!aGlob(rel)) return test(rel);
+  const re = globVersRegex(rel);
+  return exemples.some(e => re.test(e));
+}
+
+/**
+ * Règle 4 (shell) : une commande qui écrirait une validation. Écrire dans data/statuts.json (ou data/) une commande
+ * qui porte le mot « valide » ; écrire dans un fichier de données ou de document une ligne « Validé par : <nom> ».
+ * Le texte lu est la commande entière, heredocs compris (cat > f <<EOF … EOF). Lecture approchée : filet après coup.
+ */
+function validationShell(seg, liste, ctx, tousMots, texte) {
+  const registre = ecrit(seg, liste, ctx, (m, _r, nom) => (nom ? globVersRegex(m).test('statuts.json') : toucheSi(m, ctx, rel => rel === STATUTS, [STATUTS])), tousMots);
+  if (registre && motValide(texte)) return raisonValidation(`${STATUTS} (${registre}) : la commande porte le statut « valide »`);
+  const doc = ecrit(seg, liste, ctx, (m, _r, nom) => (nom ? /\.(md|json)$|\*$/.test(m) : toucheSi(m, ctx, portee, ['docs/decisions.md', STATUTS, 'README.md'])), tousMots);
+  if (doc && compterValidations(texte) > 0) return raisonValidation(`${doc} : la commande écrit une ligne qui déclare une validation`);
+  return null;
 }
 
 function deciderCommande(commande, ctx, profondeur = 0) {
@@ -498,6 +653,8 @@ function deciderCommande(commande, ctx, profondeur = 0) {
   const local = { ...ctx };
   let confirmer = null;
   const noter = r => { if (r?.decision === 'ask') confirmer ??= r; return r?.decision === 'deny' ? r : null; };
+  const parScript = noter(validationScript(texte));
+  if (parScript) return parScript;
   for (const seg of segs) {
     const liste = mots(seg);
     const cmd = path.basename(liste[0] ?? '');
@@ -514,8 +671,11 @@ function deciderCommande(commande, ctx, profondeur = 0) {
       const r = noter(deciderCommande(liste.slice(1).join(' '), local, profondeur + 1));
       if (r) return r;
     }
-    const refus = circuitShell(seg, liste, local, tousMots) ?? testsShell(seg, liste, local, tousMots) ?? commitProtege(liste, local);
+    const refus = circuitShell(seg, liste, local, tousMots) ?? testsShell(seg, liste, local, tousMots) ?? commitProtege(liste, local)
+      ?? validationShell(seg, liste, local, tousMots, texte);
     if (refus) return { decision: 'deny', raison: refus };
+    const donnees = ecrit(seg, liste, local, (m, r, nom) => (nom ? /\.json$|\*$/.test(m) : toucheSi(m, local, donnee, [STATUTS, 'data/pannes.json'])), tousMots);
+    if (donnees) noter({ decision: 'ask', raison: `${donnees} sur data/ : ${RAISON_DONNEES}` });
     const push = noter(pushVersMain(liste, local));
     if (push) return push;
     const fusion = fusionPR(seg, liste);
@@ -559,6 +719,10 @@ export function bilanApres(env) {
   const nouveaux = (env.nonSuivis?.() ?? []).filter(f => /^tests\//.test(f));
   for (const { statut, fichier, ancien } of env.changements(true)) {
     const avantRel = ancien ?? fichier;
+    if (statut !== 'D' && portee(fichier)) {
+      const n = compterValidations(env.versionACommiter(fichier, true)) - compterValidations(env.versionCommit(avantRel));
+      if (n > 0) alertes.push(`${fichier} : ${n} validation(s) apparue(s) (statut « valide » ou « Validé par : <nom> »). Une IA ne valide jamais : si tu l'as écrite, restaure le fichier (git restore --staged --worktree ${fichier}) ; si c'est le formateur lui-même, ne la commite pas à sa place.`);
+    }
     if (!/^tests\//.test(avantRel)) continue;
     if (statut === 'D') {
       const avant = env.versionCommit(fichier);
