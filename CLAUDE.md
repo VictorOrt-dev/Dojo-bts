@@ -13,6 +13,8 @@ locales. En ligne : https://victorort-dev.github.io/Dojo-bts/ (dépôt `VictorOr
 
 ## Commandes
 
+- `node outils/tableau-de-bord.mjs` : l'état réel (branche, main sur GitHub, version en ligne, contenu, registre,
+  pull requests), lu à la source. Lancé aussi à l'ouverture de chaque session (hook SessionStart).
 - `npm run verifier` : lint, types, audit, puis toute la suite (≈ 1 000 vérifications, ≈ 10 min avec Chromium).
   Long : le lancer en arrière-plan dans un journal, puis comparer à main (skill `etape-lot`).
 - `node tests/lancer.mjs <suite…>` : une ou plusieurs suites (liste dans `tests/lancer.mjs`). Sans navigateur :
@@ -111,3 +113,5 @@ locales. En ligne : https://victorort-dev.github.io/Dojo-bts/ (dépôt `VictorOr
 
 `/etape-lot` (mener une étape), `/bilan-etape` (bilan avant accord), `/verifier-production` (après une fusion),
 `/ajouter-contenu` (exercice ou mémo), `/clore-session` (fin de session, met à jour `docs/etat.md`).
+Sous-agents (`.claude/agents/`) : `avocat-debutant` (joue l'app comme un débutant complet et seul),
+`relecteur-technique` (liste les erreurs techniques probables, lecture seule, ne valide jamais rien).

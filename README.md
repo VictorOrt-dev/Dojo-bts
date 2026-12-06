@@ -91,7 +91,7 @@ js/positionnement.js    test de positionnement (12 questions : reconnaissance, c
 js/examen.js            Bilan · examen d'entraînement (15 questions et calculs chronométrés, calibrés sur le niveau, sans aide, bilan par compétence)
 js/couleurs.js          couleurs en toutes lettres (daltonisme) : légende BN / BU / GNYE… sous les images colorées
 js/rappel-sauvegarde.js rappel mensuel d'export de la sauvegarde (bandeau de l'accueil)
-js/lexique.js           lexique tactile : 35 termes définis en 20 mots au plus, mots touchables sur tous les écrans, page Lexique
+js/lexique.js           lexique tactile : 38 termes définis en 20 mots au plus, mots touchables sur tous les écrans, page Lexique
 js/normes.js            éditions des normes citées, ajoutées d'elles-mêmes à la ligne « Réf. »
 js/mise-a-jour.js       enregistrement du service worker, bandeau « Nouvelle version prête »
 js/domaines.js          les 5 domaines techniques, repères couleur, filtre (barreDomaines), puces
@@ -103,7 +103,7 @@ js/circuit.js           petit solveur électrique du banc (potentiels en alterna
 js/atelier.js           plaque signalétique + galvanomètre, bornier de progression, salutation
 js/xp.js                niveaux, barème, gain d'XP, statistiques par mode
 js/quiz.js              mode Reconnaissance (QCM sur image, par niveau et par domaine)
-js/calcul.js            mode Calculs flash (24 générateurs, 3 niveaux, 5 domaines, diagnostic d'erreur, clavier à l'écran)
+js/calcul.js            mode Calculs flash (37 générateurs, 3 niveaux, 5 domaines, diagnostic d'erreur, clavier à l'écran)
 js/difficulte.js        les 3 niveaux de difficulté + écran de choix niveau × domaine
 js/hasard.js            tirages aléatoires (entier, parmi, melanger)
 js/theme.js             thème Auto (défaut, suit le téléphone) / sombre / clair, mémorisé dans les préférences
@@ -271,8 +271,8 @@ Sobre, élégante, « haut de gamme technique » : noir profond, surfaces graphi
   523 courants admissibles, 525 chute de tension, 531 différentiels, 535 sélectivité, 542 prises de terre, 771 locaux
   d'habitation) ; la protection contre les chocs électriques (schémas TT, TN, IT, différentiel 30 mA) se cite dans
   l'IEC 60364-4-41:2005, § 411.x.
-- `node outils/audit.mjs` : **audit d'intégrité normatif et technique** de tout le contenu (136 éléments, environ
-  1 600 contrôles), écrit `docs/audit-conformite.md` et sort en erreur à la moindre anomalie. Il contrôle les normes et
+- `node outils/audit.mjs` : **audit d'intégrité normatif et technique** de tout le contenu (nombre d'éléments et de
+  contrôles à jour dans son rapport), écrit `docs/audit-conformite.md` et sort en erreur à la moindre anomalie. Il contrôle les normes et
   leurs éditions, 200 tirages de chaque calcul (valeur retrouvée dans le calcul posé, erreurs typiques distinctes), les
   seuils d'isolement (IEC 60364-6), la présence des blocs « Le risque, en vrai » et « Le piège en armoire », et la
   structure (une seule bonne démarche, embranchements, pannes réparables, démarches cohérentes avec le circuit).
@@ -291,15 +291,16 @@ sur l'écran de choix du niveau (Reconnaissance, Calculs) et sur la liste des Ca
 | `securite` | Sécurité & habilitations | consignation, VAT, risques électriques, NF C 18-510 | vert-jaune (PE) |
 | `hta` | Haute tension · postes | cellules HTA, protections de transformateur, sélectivité (niveau expert) | rouge (danger) |
 
-**Couverture actuelle** (éléments par niveau I / II / III ; un élément peut compter dans plusieurs domaines) :
+**Couverture au 6 décembre 2026** (éléments par niveau I / II / III ; un élément peut compter dans plusieurs domaines ;
+les comptes à jour sont donnés par `node outils/tableau-de-bord.mjs` et `docs/audit-conformite.md`) :
 
-| Domaine | Reconnaissance (46) | Calculs (24 générateurs) | Cas de panne (14) |
+| Domaine | Reconnaissance (86) | Calculs (37 générateurs) | Cas de panne (30) |
 |---|---|---|---|
-| TBT & CC | 7 / 5 / 3 | 2 / 1 / 1 | 1 / 1 / 1 |
-| Monophasé & BT | 4 / 3 / 2 | 3 / 2 / 2 | 1 / 2 / 1 |
-| Triphasé & puissance | 6 / 7 / 8 | 2 / 4 / 7 | 1 / 1 / 3 |
-| Sécurité & habilitations | 6 / 2 / 4 | 1 / 1 / 1 | 3 / 2 / 2 |
-| HTA · postes | 2 / 2 / 3 | 1 / 1 / 2 | 1 / 1 / 1 |
+| TBT & CC | 8 / 12 / 2 | 3 / 1 / 1 | 1 / 2 / 2 |
+| Monophasé & BT | 12 / 19 / 3 | 4 / 6 / 3 | 4 / 5 / 3 |
+| Triphasé & puissance | 6 / 11 / 7 | 1 / 10 / 9 | 2 / 3 / 6 |
+| Sécurité & habilitations | 9 / 17 / 6 | 1 / 6 / 1 | 5 / 7 / 6 |
+| HTA · postes | 1 / 3 / 3 | 1 / 2 / 2 | 1 / 1 / 2 |
 
 Aucune case vide : chaque domaine se travaille à chaque niveau, dans chaque mode.
 
@@ -643,7 +644,7 @@ La NF C 15-100 n'a plus d'édition figée : chaque référence porte « édition
 
 ## Fiches mémo (`js/memos.js`, `data/memos.json`)
 
-- 23 fiches de 30 secondes (100 mots au plus) : formule, schéma en texte ou règle critique. Chaque fiche porte ses
+- 26 fiches de 30 secondes (100 mots au plus) : formule, schéma en texte ou règle critique. Chaque fiche porte ses
   `cibles` (`reco`, `calcul`, `panne`, `isolement`) : **chaque** question, calcul, cas et mesure a sa fiche (vérifié par U7).
 - Texte en Markdown réduit, échappé avant mise en forme : paragraphes, listes `-`, `**gras**`, `` `code` ``, règle `>`,
   blocs ``` pour les formules et schémas.
@@ -743,7 +744,7 @@ Un entraînement en conditions d'épreuve, pas un examen du diplôme : ni note s
 
 ## Grands débutants (audit débutant, `docs/audit-debutant-2026-11.md`)
 
-- **Lexique tactile** (`js/lexique.js`) : 35 termes fondamentaux (tension, courant, phase, neutre, PE, LoZ, VAT,
+- **Lexique tactile** (`js/lexique.js`) : 38 termes fondamentaux (tension, courant, phase, neutre, PE, LoZ, VAT,
   consignation, TBT, BT, HTA, contacteur, relais thermique, sélectivité, schémas TT / TN / IT…), chacun défini en
   20 mots au plus. À chaque rendu de l'écran (`MutationObserver`), la **première occurrence visible** de chaque terme
   devient un mot souligné en pointillé (`button.terme`) ; le toucher ouvre une bulle (`<dialog>`) avec la définition

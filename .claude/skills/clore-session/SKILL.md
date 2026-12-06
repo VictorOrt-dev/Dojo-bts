@@ -26,13 +26,15 @@ git stash list
 
 Sur la branche de travail ; si la session n'en a pas (on est sur main), en créer une d'abord :
 `git switch -c etat-AAAA-MM-JJ`. Sections, dans cet ordre :
-1. **En production** : commit de main, version servie, nombre de vérifications.
+1. **En production** : ce qui est en ligne (lots, étapes), sans commit ni chiffres : ceux-là, c'est
+   `node outils/tableau-de-bord.mjs` qui les donne à l'ouverture de chaque session.
 2. **En attente de l'accord du porteur** : chaque branche poussée, ses commits et ses chiffres de tests.
 3. **Prochaine étape proposée**.
 4. **Feuille de route**.
 5. **Décisions ouvertes**.
 
-Écrire seulement ce qui est vérifié pendant la session (commandes ci-dessus, journaux de tests, `gh run list`), dater
+Écrire seulement ce qui est vérifié pendant la session (commandes ci-dessus, journaux de tests, `gh run list`,
+`node outils/tableau-de-bord.mjs`), n'y recopier aucun identifiant de commit (la suite `outillage` le refuse), dater
 le titre, retirer ce qui est réglé et garder le fichier sous 40 lignes (`wc -l docs/etat.md`). Commiter
 (`État du projet : …`) et pousser.
 

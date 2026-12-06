@@ -4,10 +4,10 @@ Mis à jour en fin de session (skill `clore-session`), 40 lignes au plus. Récap
 arrivant : https://claude.ai/artifact/G6pxZQu2cE2WmCHkvQwVGY (5 décembre 2026).
 
 ## En production
-- main = `1d8de75` (servi : `1d8de75b7652`), 1 014 vérifications, 0 échec, production vérifiée : 21/21. En ligne :
-  lot 1 ; lot 2 : 2.1 (quatre dimensions), 2.2 (sécurité non compensable), 2.3 (qualité des réussites, 6 décembre).
-- Contenu : 14 modules, 178 éléments (86 reco, 37 calculs, 30 cas, 17 pannes de banc, 8 isolement), 26 mémos,
-  4 bancs. Registre : 242 contenus, 0 validé, 30 en relecture, 212 à vérifier. `competenceReferentiel` vide.
+- Commit de main, version en ligne, contenu, registre et pull requests : donnés à l'ouverture de chaque session par
+  `node outils/tableau-de-bord.mjs`. Ce fichier ne recopie plus ces valeurs, qui se périmaient à chaque fusion.
+- En ligne : lot 1 ; lot 2 : 2.1 (quatre dimensions), 2.2 (sécurité non compensable), 2.3 (qualité des réussites,
+  6 décembre ; production vérifiée : 21/21). `competenceReferentiel` vide.
 - main protégée sur GitHub depuis le 6 décembre (règle « Protection de main », sans exception) : pull request
   obligatoire, « Tests automatisés » verts, branche à jour avec main, ni suppression ni push forcé.
 - Déploiement GitHub Pages en échec passager (« try again later ») aux deux dernières fusions : relancer tout le
