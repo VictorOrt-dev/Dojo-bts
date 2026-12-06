@@ -117,7 +117,8 @@ img/banc/               schémas du banc (depart-moteur.svg, etoile-triangle.svg
 img/reco/               visuels des questions (sym-*.svg = symboles, mat-*.svg = matériel)
 tests/                  tests automatisés (voir « Tests automatisés ») — hors de l'app, jamais mis en cache
 .github/workflows/      test.yml : tests puis déploiement sur GitHub Pages
-docs/                   rapports d'audit ; etat.md : où en est le projet (tenu à jour à chaque fin de session)
+docs/                   rapports d'audit ; etat.md : où en est le projet (tenu à jour à chaque fin de session) ;
+                        decisions.md : règles automatiques en attente de validation par le formateur
 CLAUDE.md, .claude/     consignes et outillage de Claude Code (skills, garde-fous) — hors de l'app, jamais publiés
 ```
 

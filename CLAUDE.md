@@ -8,7 +8,8 @@ locales. En ligne : https://victorort-dev.github.io/Dojo-bts/ (dépôt `VictorOr
 
 - Où en est le projet, ce qui attend un accord, les décisions ouvertes : @docs/etat.md
 - Référence complète (structure fichier par fichier, formats du contenu, conventions) : `README.md`
-- Plan pédagogique : `docs/modules-proposition.md` ; rapports d'audit : `docs/audit-*.md`
+- Plan pédagogique : `docs/modules-proposition.md` ; rapports d'audit : `docs/audit-*.md` ; règles automatiques en
+  attente de validation par le formateur : `docs/decisions.md` (toute nouvelle règle pédagogique s'y ajoute)
 
 ## Commandes
 
