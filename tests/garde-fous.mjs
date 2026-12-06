@@ -439,6 +439,38 @@ export default async function ({ t }) {
     && f1.length === 1 && f1[0].includes('validation(s) apparue(s)') && f1[0].includes('git restore --staged --worktree data/statuts.json') && f2.length === 0,
     'commit : refusé s\'il ajoute une validation ou retire un identifiant figé, accepté avec « non validé par un formateur » ; filet d\'après commande : alerte si une validation apparaît, muet sinon');
 
+  // Relecture du code (6 décembre 2026) : faux positifs sur la doc qui décrit la règle, faux négatifs simples.
+  const compte = x => G.compterValidations(x);
+  const declarations = ['- Validé le 2027-01-15 par Jeanne Martin', '**Statut : « validée » (Jeanne Martin, 2027-01-15).**',
+    '| reco:sym-bobine | validé | Jeanne Martin | 2027-01-15 |', '- **Validé par :** Jeanne Martin', 'D1 validée par Victor le 2027-02-01.'];
+  const descriptions = ['- Validé par : [nom du formateur]', '- Validé par : à remplir par le formateur', '- Validé par : aucun formateur à ce jour',
+    '- Validé par : Personne pour l\'instant', 'Refusé : une ligne « Validé par : <nom> » ou « Statut : validé » (le mot seul passe).',
+    'Ce contenu n\'est pas validé par Jeanne Martin.', 'Rien n\'est validé par Claude.', '| reco:sym-bobine | en relecture | — |', 'Statut : non validé'];
+  const docs = ['CLAUDE.md', 'README.md'].filter(f => compte(fs.readFileSync(path.join(RACINE, f), 'utf8')) > 0);
+  const d1 = declarations.filter(x => compte(x) !== 1); const d2 = descriptions.filter(x => compte(x) !== 0);
+  t.ok(d1.length === 0 && d2.length === 0 && docs.length === 0,
+    `compterValidations, cas relevés à la relecture : ${declarations.length} déclarations comptées (« Validé le … par », « Statut : « validée » », tableau, gras) ; ${descriptions.length} non comptées (gabarits, « Personne », citation qui décrit la règle, négation) ; CLAUDE.md et README.md, qui décrivent la règle, à 0${d1.length || d2.length || docs.length ? ` — FAUX : ${[...d1, ...d2, ...docs].join(' | ')}` : ''}`);
+
+  const BANC = JSON.stringify({ id: 'eclairage', titre: 'Éclairage', sources: { L: [0, 0] }, schemaTaille: [360, 420], pannes: [{ id: 'lampe-h2', titre: 'Lampe grillée' }] }, null, 2) + '\n';
+  const MEMOS = JSON.stringify([{ id: 'bases', titre: 'Bases', cibles: { reco: ['q1'] }, texte: 'Texte.' }], null, 2) + '\n';
+  const F5 = { ...F, [`${R}/data/banc-eclairage.json`]: BANC, [`${R}/data/memos.json`]: MEMOS };
+  const o5 = { fichiers: F5 };
+  const banc = f => outil('Write', { file_path: `${R}/data/banc-eclairage.json`, content: JSON.stringify(f(JSON.parse(BANC)), null, 2) }, o5);
+  const structures = [
+    ['banc : source ajoutée à un circuit existant', banc(b => ({ ...b, sources: { ...b.sources, L2: [1, 1] } })), 'ask'],
+    ['banc : champ ajouté à la racine du circuit', banc(b => ({ ...b, fantomes: {} })), 'ask'],
+    ['banc : valeurs réordonnées (schemaTaille)', banc(b => ({ ...b, schemaTaille: [420, 360] })), 'ask'],
+    ['registre : champ ajouté à une entrée existante', ed('data/statuts.json', '"technique": {\n        "statut": "a-verifier"', '"technique": {\n        "statut": "a-verifier", "note": "x"'), 'ask'],
+    ['question : champ ajouté à une entrée existante', ed('data/pannes.json', '"titre": "Prise morte"', '"titre": "Prise morte", "norme": "NF C 15-100"'), 'ask'],
+    ['banc : panne ajoutée', banc(b => ({ ...b, pannes: [...b.pannes, { id: 'neutre-boite', titre: 'Neutre coupé' }] })), 'passe'],
+    ['mémo : cible ajoutée en fin de liste (skill ajouter-contenu)', outil('Write', { file_path: `${R}/data/memos.json`, content: MEMOS.replace('"q1"', '"q1", "q2"') }, o5), 'passe']
+  ];
+  const v5 = structures.filter(([, dd, attendu]) => verdict(dd) !== attendu).map(([nom]) => nom);
+  const dossiers = tableau(['rm -rf data', 'git rm -r data', 'mv data /tmp/data'], 'ask', o4);
+  const idsShell = tableau(["sed -i '/\"p1\"/d' tests/ids-figes.json", 'cp /tmp/x.json tests/ids-figes.json', "node -e \"require('fs').writeFileSync('tests/ids-figes.json', '{}')\"", 'jq . /tmp/x > /tmp/y && mv /tmp/y tests/ids-figes.json'], 'deny', o4);
+  t.ok(v5.length === 0 && dossiers.ok && idsShell.ok,
+    `contenus existants : champ ajouté à une entrée (circuit du banc, registre, question) ou valeurs réordonnées → confirmation ; panne ajoutée, cible de mémo ajoutée en fin de liste → passe ; dossier data/ retiré (rm -r, git rm -r, mv) → confirmation ; tests/ids-figes.json écrit par le shell ou un script → refusé${v5.length ? ` — FAUX : ${v5.join(' | ')}` : ''}${ecarts(dossiers, idsShell)}`);
+
   const depot = fs.mkdtempSync(path.join(os.tmpdir(), 'garde-fous-b4-'));
   try {
     const gitD = (...args) => execFileSync('git', args, { cwd: depot, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
@@ -463,10 +495,16 @@ export default async function ({ t }) {
     const commitD = lancerD({ tool_name: 'Bash', tool_input: { command: 'git commit -m "relecture"' } });
     gitD('reset', '-q', '--hard');
     const propreD = lancerD({ hook_event_name: 'PostToolUse', tool_name: 'Bash', tool_input: { command: 'x' } });
+    fs.writeFileSync(path.join(depot, 'docs/decisions.md'), DECISIONS.replace('— (nom du formateur)', 'Jeanne Martin'));
+    const ajoutPuisCommit = lancerD({ tool_name: 'Bash', tool_input: { command: 'git add -A && git commit -m "relecture"' } });
+    const commitSeul = lancerD({ tool_name: 'Bash', tool_input: { command: 'git commit -m "relecture"' } });
+    gitD('checkout', '--', 'docs/decisions.md');
     t.ok(refuse.code === 2 && refuse.erreur.includes('ne valide jamais') && motSeulD.code === 0 && motSeulD.sortie === ''
       && modifie.code === 0 && json?.hookSpecificOutput?.permissionDecision === 'ask' && json.hookSpecificOutput.permissionDecisionReason.includes('data/pannes.json › p2')
       && filet.code === 2 && filet.erreur.includes('docs/decisions.md : 1 validation(s) apparue(s)') && commitD.code === 2 && commitD.erreur.includes('Commit refusé') && propreD.code === 0,
       `réel : statut « valide » refusé (code 2) ; « non validé par un formateur » passe sans rien dire ; entrée existante modifiée : confirmation ; validation écrite hors garde-fou : filet (code 2) puis commit refusé ; muet une fois restauré`);
+    t.ok(ajoutPuisCommit.code === 2 && ajoutPuisCommit.erreur.includes('Commit refusé') && commitSeul.code === 0,
+      `réel : « git add -A && git commit » dans la même commande refusé quand la copie de travail porte une validation (l'index n'est pas encore à jour) ; « git commit » sans rien d'indexé passe`);
   } finally {
     fs.rmSync(depot, { recursive: true, force: true });
   }

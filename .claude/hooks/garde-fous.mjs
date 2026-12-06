@@ -1,4 +1,4 @@
-// Garde-fous de Claude Code pour Elec learning (.claude/settings.json). Trois règles du projet (CLAUDE.md › Invariants),
+// Garde-fous de Claude Code pour Elec learning (.claude/settings.json). Quatre règles du projet (CLAUDE.md › Invariants),
 // appliquées quel que soit le mode de permission :
 //   1. js/circuit.js est figé : aucune modification (outils d'édition, commandes shell, commit, fusion qui l'inclurait).
 //      Le remettre en état (git restore / git checkout depuis HEAD ou main) reste permis.
@@ -52,27 +52,37 @@ const testeur = texte => String(texte ?? '').match(/export function creerTesteur
 
 const STATUTS = 'data/statuts.json';
 const IDS_FIGES = 'tests/ids-figes.json';
-const NOM_HUMAIN = /\p{L}/u;
+const PAS_UN_NOM = /^(personne|aucun|aucune|néant|rien|vide|nul|nulle|n\/a)(?!\p{L})/iu;
+/** Un nom de personne : une majuscule puis une lettre (pas un tiret, un gabarit <nom> ou [nom], « à remplir », « Personne »). */
+const estUnNom = texte => { const t = String(texte).replace(/^[\s*_`"'«»“”’]+/u, ''); return /^\p{Lu}\p{L}/u.test(t) && !PAS_UN_NOM.test(t); };
+/** Citation qui décrit la formule (« Validé par : <nom> », « Statut : validé ») : une description, pas une déclaration. */
+const CITATION = /«[^»]*»|"[^"]*"|`[^`]*`|“[^”]*”/gu;
+const DECRIT = /statut|valid\p{L}*\s+(?:le\s+\S+\s+)?par/iu;
 
 /**
- * Validations déclarées dans un texte : statut « valide » d'un registre JSON (« "statut": "valide" »), ou ligne qui
- * déclare un contenu validé (« Validé par : <nom> », « Statut : validé »). Le mot seul ne compte pas : « non validé par
- * un formateur », « à valider », « Validé par : — (nom du formateur) », « Validé par : <nom> » (gabarit) restent à 0.
+ * Validations déclarées dans un texte : statut « valide » d'un registre JSON (« "statut": "valide" ») ; ligne qui
+ * déclare un contenu validé : « Validé par : <nom> », « Validé le AAAA-MM-JJ par <nom> », « Statut : validé »
+ * (« validée », entre guillemets ou non), ligne de tableau avec une case « validé » et une date. Le mot seul ne compte
+ * pas : « non validé par un formateur », « à valider », « Validé par : — (nom du formateur) », un gabarit (<nom>,
+ * [nom du formateur], « à remplir »), ni une citation qui décrit la règle (« Statut : validé » entre guillemets).
  */
 export function compterValidations(texte) {
   const t = String(texte ?? '');
   let n = (t.match(/"statut"\s*:\s*"valide"/g) ?? []).length;
-  for (const ligne of t.split('\n')) {
-    const par = ligne.match(/(?<!\b(?:non|pas|jamais)\s)\bvalid(?:e|é|ée|és|ées)\s+par\s*:\s*(.*)$/iu);
-    const nom = (par?.[1] ?? '').replace(/\(.*?\)|<.*?>/g, '').replace(/[*_`"',;.\][]/g, '').trim();
-    const statut = /\bstatut[*_`]*\s*:\s*[*_`]*\s*valid(?:e|é|ée)(?!\p{L})/iu.test(ligne);
-    if ((par && NOM_HUMAIN.test(nom)) || statut) n++;
+  for (const brute of t.split('\n')) {
+    const ligne = brute.replace(CITATION, q => (DECRIT.test(q) ? ' ' : q));
+    const par = ligne.match(/(?<!\b(?:non|pas|jamais|n'est|n’est|sont)\s)\bvalid(?:e|é|ée|és|ées)(?:\s+le\s+[\d/.-]+)?\s+par\b\s*:?\s*(.*)$/iu);
+    const statut = /(?:^|[^\p{L}])statut[*_`]*\s*:\s*[*_`«"“\s]*valid(?:e|é|ée|és|ées)(?!\p{L})/iu.test(ligne);
+    const cases = /^\s*\|/.test(ligne) ? ligne.split('|').map(c => c.trim()) : [];
+    const tableau = cases.some(c => /^[*_]*valid(?:e|é|ée)[*_]*$/iu.test(c)) && cases.some(c => /\b\d{4}-\d{2}-\d{2}\b/.test(c));
+    if ((par && estUnNom(par[1])) || statut || tableau) n++;
   }
   return n;
 }
 
 /** Fichiers où une validation écrite aurait un effet : données et documents (pas tests/ ni .claude/, qui en citent pour exemple). */
-const portee = rel => rel !== null && /\.(json|md)$/.test(rel) && !/^(tests|\.claude|node_modules)\//.test(rel);
+// docs/audit-conformite.md est réécrit par l'audit à partir du registre : ce qu'il dit vient de data/statuts.json, déjà protégé.
+const portee = rel => rel !== null && /\.(json|md)$/.test(rel) && !/^(tests|\.claude|node_modules)\//.test(rel) && rel !== 'docs/audit-conformite.md';
 /** Contenus pédagogiques et registre : un fichier data/*.json. */
 const donnee = rel => rel !== null && /^data\/[^/]+\.json$/.test(rel);
 /** Le texte porte-t-il le statut « valide » (le mot exact, pas « invalide » ni « valider ») ? */
@@ -90,34 +100,44 @@ function egal(a, b) {
 }
 
 /**
- * Première entrée existante modifiée ou retirée entre deux états d'un fichier data/*.json ; null s'il n'y a que des
- * ajouts. Une entrée (objet porteur d'un id dans une liste, valeur du registre « elements ») doit rester identique ; un
- * conteneur (racine, objet sans id) garde ses clés et ses valeurs, et peut en recevoir de nouvelles.
+ * Première modification d'un contenu existant entre deux états d'un fichier data/*.json ; null s'il n'y a que des ajouts.
+ * Ajout permis : une entrée nouvelle (objet porteur d'un id dans une liste, clé nouvelle du registre « elements »), une
+ * valeur ajoutée à la fin d'une liste (les cibles d'une fiche mémo), une clé nouvelle d'un conteneur sans id (racine
+ * d'un fichier de liste ou du registre). Tout le reste est une modification : valeur changée, retirée ou réordonnée,
+ * champ ajouté à une entrée existante (un objet porteur d'un id, comme un circuit du banc, et tout ce qu'il contient).
  */
-export function entreeModifiee(a, b, chemin = '') {
+export function entreeModifiee(a, b, chemin = '', entree = false) {
   const ici = chemin || 'racine';
   if (Array.isArray(a)) {
     if (!Array.isArray(b)) return ici;
     const restant = [...b];
-    for (const x of a) {
-      const i = aUnId(x) ? restant.findIndex(y => aUnId(y) && y.id === x.id) : restant.findIndex(y => egal(x, y));
-      if (i < 0) return aUnId(x) ? `${x.id} (retiré)` : `${ici} (élément retiré ou modifié)`;
-      const [y] = restant.splice(i, 1);
-      if (!egal(x, y)) return String(x.id);
+    for (const [i, x] of a.entries()) {
+      if (aUnId(x)) {
+        const j = restant.findIndex(y => aUnId(y) && y.id === x.id);
+        if (j < 0) return `${x.id} (retiré)`;
+        const r = entreeModifiee(x, restant.splice(j, 1)[0], String(x.id), true);
+        if (r) return r;
+      } else if (!egal(x, b[i])) return `${ici} (valeur ${i + 1} changée, retirée ou déplacée)`;
     }
     return null;
   }
   if (estObjet(a)) {
     if (!estObjet(b)) return ici;
+    const strict = entree || aUnId(a);
+    const nouveau = strict ? Object.keys(b).find(k => !Object.hasOwn(a, k)) : undefined;
+    if (nouveau !== undefined) return `${ici} (champ ajouté : ${nouveau})`;
     for (const k of Object.keys(a)) {
       const c = chemin ? `${chemin}.${k}` : k;
       if (!Object.hasOwn(b, k)) return `${c} (retiré)`;
-      if (k === 'elements' && estObjet(a[k]) && estObjet(b[k])) {
-        const cle = Object.keys(a[k]).find(e => !Object.hasOwn(b[k], e) || !egal(a[k][e], b[k][e]));
-        if (cle) return Object.hasOwn(b[k], cle) ? cle : `${cle} (retiré)`;
+      if (k === 'elements' && !strict && estObjet(a[k]) && estObjet(b[k])) { // registre des statuts : chaque clé est une entrée
+        for (const cle of Object.keys(a[k])) {
+          if (!Object.hasOwn(b[k], cle)) return `${cle} (retiré)`;
+          const r = entreeModifiee(a[k][cle], b[k][cle], cle, true);
+          if (r) return r;
+        }
         continue;
       }
-      const r = entreeModifiee(a[k], b[k], c);
+      const r = entreeModifiee(a[k], b[k], c, strict);
       if (r) return r;
     }
     return null;
@@ -506,6 +526,8 @@ function testsShell(seg, liste, ctx, tousMots) {
     const dest = valeurOption(args, '-t', '--target-directory') ?? pos.at(-1);
     if (dest && touche(dest) && /\.mjs$/.test(dest) && gctx.env.lire(absolu(dest, gctx)) !== null) return refus(`${dest} écrasé par ${cmd}`);
   }
+  const ids = ecrit(seg, liste, gctx, (m, _r, nom) => (nom ? /ids-figes\.json$|\*$/.test(m) : toucheSi(m, gctx, rel => rel === IDS_FIGES, [IDS_FIGES])), tousMots);
+  if (ids) return `${IDS_FIGES} modifié par le shell (${ids} : « ${seg.slice(0, 80)} ») : utilise Edit ou Write, qui contrôlent qu'aucun identifiant figé n'est retiré. ${RAPPEL_ACCORD}`;
   return null;
 }
 
@@ -577,7 +599,9 @@ function commitProtege(liste, ctx) {
   const g = git(liste);
   if (g?.sous !== 'commit') return null;
   const env = ctx.env;
-  const tout = commitCopieDeTravail(g.args);
+  // Un git add placé plus tôt dans la même commande n'a pas encore tourné : l'index lu ici serait l'ancien. On juge
+  // alors la copie de travail, que ce git add va mettre dans le commit.
+  const tout = commitCopieDeTravail(g.args) || Boolean(ctx.ajoutAvant);
   if (env.differe(CIRCUIT)) return `Commit refusé : js/circuit.js est modifié par rapport au dernier commit. Il est figé ; remets-le en état (${REMISE}). ${RAPPEL_ACCORD}`;
   for (const { statut, fichier, ancien } of env.changements(tout)) {
     const avantRel = ancien ?? fichier;
@@ -617,14 +641,21 @@ function validationScript(commande) {
   if (liste.some(s => (/statuts\.json/.test(s) && motValide(s)) || (/\.(md|json)\b/.test(s) && compterValidations(s) > 0))) {
     return { decision: 'deny', raison: raisonValidation('ce script semble écrire une validation') };
   }
+  if (liste.some(s => /ids-figes\.json/.test(s))) {
+    return { decision: 'deny', raison: `ce script semble écrire ${IDS_FIGES} : utilise Edit ou Write, qui contrôlent qu'aucun identifiant figé n'est retiré. Si le script ne fait que le lire, écris-le dans un fichier avec Write, puis lance-le. ${RAPPEL_ACCORD}` };
+  }
   return liste.some(s => /data\/[^\s'"]*\.json/.test(s)) ? { decision: 'ask', raison: `script qui écrit dans data/ : ${RAISON_DONNEES}` } : null;
 }
 
-/** Le mot désigne-t-il un fichier du projet pour lequel `test(rel)` est vrai (un motif glob : s'il en couvre un) ? */
-function toucheSi(mot, ctx, test, exemples) {
+/**
+ * Le mot désigne-t-il un fichier du projet pour lequel `test(rel)` est vrai (un motif glob : s'il en couvre un) ? Avec
+ * `recursif` (rm -r, git rm -r, mv d'un dossier), aussi un dossier qui contient l'un des `exemples`.
+ */
+function toucheSi(mot, ctx, test, exemples, recursif = false) {
   if (!mot || mot.startsWith('-')) return false;
   const rel = relatif(ctx.env.racine, absolu(mot, ctx));
   if (rel === null) return false;
+  if (recursif && !aGlob(rel) && exemples.some(e => rel === '' || estAncetre(rel, e))) return true;
   if (!aGlob(rel)) return test(rel);
   const re = globVersRegex(rel);
   return exemples.some(e => re.test(e));
@@ -674,7 +705,7 @@ function deciderCommande(commande, ctx, profondeur = 0) {
     const refus = circuitShell(seg, liste, local, tousMots) ?? testsShell(seg, liste, local, tousMots) ?? commitProtege(liste, local)
       ?? validationShell(seg, liste, local, tousMots, texte);
     if (refus) return { decision: 'deny', raison: refus };
-    const donnees = ecrit(seg, liste, local, (m, r, nom) => (nom ? /\.json$|\*$/.test(m) : toucheSi(m, local, donnee, [STATUTS, 'data/pannes.json'])), tousMots);
+    const donnees = ecrit(seg, liste, local, (m, r, nom) => (nom ? /\.json$|\*$/.test(m) : toucheSi(m, local, donnee, [STATUTS, 'data/pannes.json'], r)), tousMots);
     if (donnees) noter({ decision: 'ask', raison: `${donnees} sur data/ : ${RAISON_DONNEES}` });
     const push = noter(pushVersMain(liste, local));
     if (push) return push;
@@ -684,6 +715,7 @@ function deciderCommande(commande, ctx, profondeur = 0) {
     if (reglages) noter({ decision: 'ask', raison: RAISON_REGLAGES });
     const g = git(liste);
     if (g && !g.dossier) { const b = brancheApres(g, local); if (b !== undefined) local.branche = b; }
+    if (g && ['add', 'stage', 'rm', 'mv'].includes(g.sous)) local.ajoutAvant = true;
   }
   for (const h of heredocs(texte)) {
     const cmd = path.basename(mots(segments(h.ligne).at(-1) ?? '')[0] ?? '');
@@ -721,7 +753,7 @@ export function bilanApres(env) {
     const avantRel = ancien ?? fichier;
     if (statut !== 'D' && portee(fichier)) {
       const n = compterValidations(env.versionACommiter(fichier, true)) - compterValidations(env.versionCommit(avantRel));
-      if (n > 0) alertes.push(`${fichier} : ${n} validation(s) apparue(s) (statut « valide » ou « Validé par : <nom> »). Une IA ne valide jamais : si tu l'as écrite, restaure le fichier (git restore --staged --worktree ${fichier}) ; si c'est le formateur lui-même, ne la commite pas à sa place.`);
+      if (n > 0) alertes.push(`${fichier} : ${n} validation(s) apparue(s) (statut « valide » ou « Validé par : <nom> »). Une IA ne valide jamais. Si c'est toi (ou un script lancé par toi) qui l'as écrite, restaure le fichier (git restore --staged --worktree ${fichier}). Si elle vient du formateur ou du porteur, écrite à la main, n'y touche pas, ne la commite pas à sa place, et signale-le au porteur.`);
     }
     if (!/^tests\//.test(avantRel)) continue;
     if (statut === 'D') {

@@ -97,8 +97,9 @@ locales. En ligne : https://victorort-dev.github.io/Dojo-bts/ (dépôt `VictorOr
   `cp /dev/null tests/….json`, ne sont vues qu'après coup), ou si une validation est apparue, Claude est prévenu aussitôt.
 - Ne contourne jamais un refus, et ne désactive pas les hooks sans son accord. Les hooks lisent le shell de façon
   approchée : une assertion mise en commentaire passe au travers, mais la règle 1 s'applique quand même. Un script
-  (node, python…) qui cite `js/circuit.js` et semble écrire est refusé, même s'il écrit ailleurs : l'écrire alors dans
-  un fichier avec Write, puis le lancer. Tests des hooks : `node tests/lancer.mjs garde-fous`.
+  (node, python…) qui semble écrire et cite `js/circuit.js`, `tests/ids-figes.json`, `data/statuts.json` avec le mot
+  `valide`, ou une ligne « Validé par : <nom> », est refusé, même s'il écrit ailleurs : l'écrire alors dans un fichier
+  avec Write, puis le lancer. Tests des hooks : `node tests/lancer.mjs garde-fous`.
 
 ## Pièges connus
 

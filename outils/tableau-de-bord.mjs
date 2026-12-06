@@ -14,8 +14,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { definirStatuts, compterStatuts } from '../js/statuts.js';
-import { MODULES } from '../js/modules-donnees.js';
+
+// Modules du projet chargés sans jamais faire échouer le tableau de bord (un fichier cassé : l'information manque).
+const charger = async m => { try { return await import(m); } catch { return {}; } };
+const { definirStatuts, compterStatuts } = await charger('../js/statuts.js');
+const { MODULES } = await charger('../js/modules-donnees.js');
+// Même lecture des validations que le garde-fou de Claude Code (règle 4), pour que les deux comptent pareil.
+const { compterValidations } = await charger('../.claude/hooks/garde-fous.mjs');
 
 export const RACINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DEPOT = 'VictorOrt-dev/Dojo-bts';
@@ -27,6 +32,7 @@ const MODES = [['reco', 'questions'], ['calcul', 'calculs'], ['panne', 'cas'], [
 
 /** Registre des statuts : nombre de contenus par mode, et par statut global (le moins avancé des deux dimensions). */
 export function compterRegistre(elements) {
+  if (!definirStatuts || !compterStatuts) throw new Error('js/statuts.js illisible');
   const cles = Object.keys(elements ?? {});
   definirStatuts(elements ?? {});
   const parMode = {};
@@ -35,16 +41,13 @@ export function compterRegistre(elements) {
 }
 
 /**
- * Règles de docs/decisions.md : chaque titre « ## D<n> · … », et celles dont la ligne « Validé par : » porte un nom
- * (un tiret, un vide ou un texte entre parenthèses ne comptent pas comme une validation).
+ * Règles de docs/decisions.md : chaque titre « ## D<n> · … », et celles qui déclarent une validation, lue comme le fait
+ * le garde-fou (compterValidations : « Validé par : <un nom> » ; un tiret, un gabarit ou « non validé par un formateur »
+ * ne comptent pas).
  */
 export function compterDecisions(texte) {
   const blocs = String(texte ?? '').split(/^## (?=D\d+\b)/m).slice(1);
-  const validees = blocs.filter(b => {
-    const m = b.match(/^- Validé par :(.*)$/m);
-    const nom = (m?.[1] ?? '').replace(/\(.*?\)/g, '').trim();
-    return nom !== '' && !/^[—–-]+$/.test(nom);
-  });
+  const validees = blocs.filter(b => compterValidations?.(b) > 0);
   return { total: blocs.length, validees: validees.length, ids: blocs.map(b => b.match(/^D\d+/)[0]) };
 }
 
@@ -108,9 +111,9 @@ export async function recueillir({ horsLigne = false, maintenant = Date.now() } 
     mainLocal: git(['rev-parse', 'origin/main'])
   };
   try { infos.registre = compterRegistre(JSON.parse(lireFichier('data/statuts.json')).elements); } catch { infos.registre = null; }
-  infos.modules = { nombre: MODULES.length, elements: MODULES.reduce((n, m) => n + ['reco', 'calcul', 'panne', 'banc', 'isolement'].reduce((s, mode) => s + m[mode].length, 0), 0) };
+  infos.modules = Array.isArray(MODULES) ? { nombre: MODULES.length, elements: MODULES.reduce((n, m) => n + ['reco', 'calcul', 'panne', 'banc', 'isolement'].reduce((s, mode) => s + (m[mode]?.length ?? 0), 0), 0) } : null;
   const decisions = lireFichier('docs/decisions.md');
-  infos.decisions = decisions === null ? null : compterDecisions(decisions);
+  infos.decisions = decisions === null || !compterValidations ? null : compterDecisions(decisions);
   const lanceur = lireFichier('tests/lancer.mjs');
   infos.suites = lanceur === null ? null : (lanceur.match(/\bfichier:\s*['"]/g) ?? []).length;
   if (!horsLigne) {

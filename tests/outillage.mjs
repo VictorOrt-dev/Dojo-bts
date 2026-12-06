@@ -56,10 +56,11 @@ export default async function ({ t }) {
   const d = TB.compterDecisions([
     '# Titre', '## D1 · Une règle', '- Validé par : — (nom du formateur)', '- Le : —',
     '## D2 · Une autre', 'Statut : décidé par le porteur, non validé par un formateur.', '- Validé par : Jeanne Martin', '- Le : 2027-01-15',
-    '## D3 · Sans ligne de validation', 'Texte.'
+    '## D3 · Sans ligne de validation', 'Texte.',
+    '## D4 · Gabarit', '- Validé par : [nom du formateur]', '## D5 · En gras', '- **Validé par :** Paul Durand'
   ].join('\n'));
-  t.ok(d.total === 3 && d.validees === 1 && d.ids.join(',') === 'D1,D2,D3',
-    'décisions : 3 règles comptées, une seule avec un nom après « Validé par : » (« — » et « non validé par un formateur » ne comptent pas)');
+  t.ok(d.total === 5 && d.validees === 2 && d.ids.join(',') === 'D1,D2,D3,D4,D5',
+    'décisions : 5 règles comptées, 2 avec un nom après « Validé par : » (en gras compris), lues comme par le garde-fou (« — », gabarit [nom du formateur] et « non validé par un formateur » ne comptent pas)');
   const vide = TB.lignes({ horsLigne: false }).join('\n');
   t.ok(vide.includes('Branche : inconnue') && vide.includes('main sur GitHub : inconnu') && vide.includes('Règles pédagogiques (docs/decisions.md) : inconnu'),
     'informations manquantes (ni git, ni réseau, ni fichiers) : « inconnu », sans erreur');
@@ -78,6 +79,7 @@ export default async function ({ t }) {
   t.ok(demarrage.some(h => h.type === 'command' && /outils\/tableau-de-bord\.mjs/.test(h.command) && !/--hors-ligne/.test(h.command)),
     'branché à l\'ouverture de chaque session (hook SessionStart de .claude/settings.json)');
   const etat = lire('docs/etat.md');
-  t.ok(!/\b[0-9a-f]{7,12}\b/.test(etat.replace(/https?:\/\/\S+/g, '')) && /tableau-de-bord/.test(etat),
+  const sha = /\b(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}\b/;
+  t.ok(!sha.test(etat.replace(/https?:\/\/\S+/g, '')) && /tableau-de-bord/.test(etat) && sha.test('main = 3c71d7e78ab3f0123456789abcdef0123456789a') && !sha.test('le 20261206'),
     'docs/etat.md : aucun identifiant de commit écrit à la main, renvoi au tableau de bord');
 }
