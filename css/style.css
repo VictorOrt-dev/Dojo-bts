@@ -1377,6 +1377,10 @@ html.sas-actif, html.sas-actif body { overflow: hidden; }
 .sas-choix .mode-profil { min-height: 96px; }
 .sas-choix .mode-profil.choisi { box-shadow: inset 0 0 0 2px var(--lien); }
 .sas-note { margin: 0; font-size: 13px; color: var(--texte-2); }
+/* Rappel « ne remplace ni une formation ni l'habilitation » (sas, fin du socle) et repère des 30 mA (socle, pilier 2). */
+.avertissement-habilitation { font-weight: 600; color: var(--texte-1); }
+.sas-avertissement { margin: 0; font-size: 14px; line-height: 1.4; }
+.socle-repere { display: block; margin-top: 8px; font-weight: 600; }
 
 /* Couleurs du profil sur l'accueil */
 :root[data-profil="debutant"] { --accent-profil: 255 170 60; }
