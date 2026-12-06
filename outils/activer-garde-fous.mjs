@@ -7,9 +7,11 @@
 // Contrôle ensuite : « node outils/sonde-garde-fous.mjs » doit être REFUSÉ par le garde-fou.
 //
 // Usage : node outils/activer-garde-fous.mjs <dossier de départ de la session>
-// N'écrit rien dans le dépôt ; garde les autres réglages du fichier ; relancé, il n'ajoute rien de plus.
+// N'écrit rien dans le dépôt ; garde les autres réglages du fichier ; relancé, il n'ajoute rien de plus. Refuse le
+// dossier personnel : ses réglages vaudraient pour tous les projets.
 
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -36,6 +38,7 @@ export function activer(depart, racine = RACINE) {
   const rel = path.relative(racine, dossier);
   if (rel === '') return { etat: 'rien-a-faire', ajoutes: 0 };
   if (!rel.startsWith('..') && !path.isAbsolute(rel)) throw new Error(`${dossier} est dans le dépôt : ses réglages seraient des fichiers du dépôt`);
+  if (dossier === path.resolve(os.homedir())) throw new Error(`${dossier} est le dossier personnel : ses réglages (~/.claude/settings.json) valent pour tous les projets ; ouvre plutôt la session avec le dépôt sélectionné`);
   const fichier = path.join(dossier, '.claude', 'settings.json');
   let reglages = {};
   if (fs.existsSync(fichier)) {

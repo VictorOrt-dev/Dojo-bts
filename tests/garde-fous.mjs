@@ -7,6 +7,8 @@
 // G3 : .claude/settings.json branche bien le garde-fou avant (PreToolUse) et après (PostToolUse) les bons outils.
 // G4 : jamais « validé » par Claude ; contenus existants à confirmer ; identifiants figés (audit du 6 décembre 2026).
 // G5 : garde-fous actifs même hors du dépôt : sonde toujours refusée, activation depuis le dossier de départ.
+// G6 : seconde relecture : validations dans un .json ou une citation nommée, noms (initiale, minuscules), ajouts dans
+//      une entrée existante, git add + commit rejoués sur une copie de l'index, fichiers non suivis, sonde citée.
 
 import fs from 'node:fs';
 import os from 'node:os';
@@ -575,4 +577,97 @@ export default async function ({ t }) {
   const consignes = fs.readFileSync(path.join(RACINE, 'CLAUDE.md'), 'utf8');
   t.ok(consignes.includes('node outils/sonde-garde-fous.mjs') && consignes.includes('node outils/activer-garde-fous.mjs') && /dossier de départ/.test(consignes),
     'CLAUDE.md : à l\'ouverture, la sonde doit être refusée ; sinon, activer les garde-fous depuis le dossier de départ');
+
+  // ---------------------------------------------------------------------------------------------------------------
+  t.section('G6. Seconde relecture du 6 décembre 2026 : régressions et refus à tort corrigés');
+
+  const compte6 = (x, f) => G.compterValidations(x, f);
+  const noms = ['- Validé par : M. Durand', '- Validé par : J. Martin', '- Validé par : jeanne martin', '**Validé par** : Jeanne Martin',
+    '« Validée par : Jeanne Martin, le 2027-01-15 »', 'Décision « validée par Jeanne Martin » le 2027-01-15.', 'Règle D1 validée par J. Martin le 2027-02-01.'];
+  const pasDesNoms = ['- Validé par : Nom du formateur', '- Validé par : Formateur (à désigner)', '- Validé par : le formateur', 'Le choix validé par défaut.', "Règle validée par l'audit.",
+    'Refusé : une ligne « Validé par : <nom> » ou « Statut : validé » (le mot seul passe).'];
+  const memoValide = JSON.stringify([{ id: 'm1', texte: 'Validé par : Jeanne Martin, le 2027-01-15.' }]);
+  const registreNote = JSON.stringify({ elements: { 'reco:q1': { note: 'Statut : validé' } } });
+  const n1 = noms.filter(x => compte6(x) !== 1); const n0 = pasDesNoms.filter(x => compte6(x) !== 0);
+  t.ok(n1.length === 0 && n0.length === 0 && compte6(memoValide, 'data/memos.json') === 1 && compte6(registreNote, 'data/statuts.json') === 1,
+    `compterValidations : initiale (« M. Durand »), minuscules dans un champ, citation qui porte un nom, texte d'un .json (tout y est entre guillemets) comptent ; gabarit « Nom du formateur », « le formateur », « par défaut », « l'audit », citation qui décrit la règle ne comptent pas${n1.length || n0.length ? ` — FAUX : ${[...n1, ...n0].join(' | ')}` : ''}`);
+
+  const memosAvant = JSON.stringify([{ id: 'bases', titre: 'Bases', cibles: { reco: ['q1'] }, texte: 'Texte.' }], null, 2) + '\n';
+  const RECO = JSON.stringify([{ id: 'q1', question: 'Quel appareil ?', faux: ['a', 'b', 'c'], domaines: ['securite'] }], null, 2) + '\n';
+  const CAS = JSON.stringify([{ id: 'c1', etapes: [{ situation: 'S', choix: [{ texte: 'T', verdict: 'bon' }] }] }], null, 2) + '\n';
+  const o6 = { fichiers: { ...F, [`${R}/data/memos.json`]: memosAvant, [`${R}/data/reconnaissance.json`]: RECO, [`${R}/data/pannes.json`]: CAS } };
+  const ecrire6 = (f, base, change) => outil('Write', { file_path: `${R}/data/${f}`, content: JSON.stringify(change(JSON.parse(base)), null, 2) }, o6);
+  const memoAvecValidation = ecrire6('memos.json', memosAvant, l => [...l, { id: 'neuf', titre: 'Neuf', texte: 'Validé par : Jeanne Martin, le 2027-01-15.' }]);
+  const memoAvecStatut = ecrire6('memos.json', memosAvant, l => [...l, { id: 'neuf', titre: 'Neuf', note: 'Statut : validé' }]);
+  const ajoutsDansEntree = tableau([
+    ['4e distracteur', ecrire6('reconnaissance.json', RECO, l => { l[0].faux.push('d'); return l; })],
+    ['domaine ajouté', ecrire6('reconnaissance.json', RECO, l => { l[0].domaines.push('mono-bt'); return l; })],
+    ['étape ajoutée à un cas', ecrire6('pannes.json', CAS, l => { l[0].etapes.push({ situation: 'S2', choix: [] }); return l; })],
+    ['choix ajouté à une étape', ecrire6('pannes.json', CAS, l => { l[0].etapes[0].choix.push({ texte: 'U', verdict: 'mauvais' }); return l; })]], 'ask');
+  const ajoutsPermis = tableau([
+    ['question nouvelle', ecrire6('reconnaissance.json', RECO, l => [...l, { id: 'q2', question: 'Et celui-ci ?', faux: ['x', 'y', 'z'] }])],
+    ['cible de mémo', ecrire6('memos.json', memosAvant, l => { l[0].cibles.reco.push('q2'); return l; })]], 'passe');
+  t.ok(verdict(memoAvecValidation) === 'deny' && memoAvecValidation.raison.includes('ne valide jamais') && verdict(memoAvecStatut) === 'deny' && ajoutsDansEntree.ok && ajoutsPermis.ok,
+    `données : mémo ajouté qui déclare « Validé par : Jeanne Martin » ou « Statut : validé » refusé (texte d'un .json, entre guillemets) ; dans une entrée existante, distracteur, domaine, étape ou choix ajouté en fin de liste → confirmation ; question nouvelle, cible de mémo → passe${ecarts(ajoutsDansEntree, ajoutsPermis)}`);
+
+  const sondeCitee = tableau(['git commit -m "Garde-fous : lancer node outils/sonde-garde-fous.mjs"',
+    "git commit -F - <<'FIN'\nVérifier avec node outils/sonde-garde-fous.mjs\nFIN", 'gh pr create --title "Sonde" --body "Contrôle : node outils/sonde-garde-fous.mjs"',
+    'echo "node outils/sonde-garde-fous.mjs" >> /tmp/notes.txt'], 'passe');
+  const sondeLancee = tableau(['FORCE_COLOR=0 node outils/sonde-garde-fous.mjs', "bash -c 'cd /projet && node outils/sonde-garde-fous.mjs'"], 'deny');
+  // Dossier personnel simulé (HOME) : même si le contrôle manquait, rien ne serait écrit dans les vrais réglages.
+  const maison = fs.mkdtempSync(path.join(os.tmpdir(), 'maison-'));
+  const vraieMaison = process.env.HOME;
+  let personnel = '';
+  try { process.env.HOME = maison; A.activer(maison, RACINE); } catch (e) { personnel = e.message; } finally {
+    if (vraieMaison === undefined) delete process.env.HOME; else process.env.HOME = vraieMaison;
+  }
+  const rienDansMaison = !fs.existsSync(path.join(maison, '.claude'));
+  fs.rmSync(maison, { recursive: true, force: true });
+  t.ok(sondeCitee.ok && sondeLancee.ok && personnel.includes('dossier personnel') && rienDansMaison,
+    `sonde citée dans un message de commit (aussi en heredoc), le corps d'une pull request ou un echo → passe ; lancée (après une variable, dans bash -c) → refusée ; activation depuis le dossier personnel (réglages de tous les projets) → refusée${ecarts(sondeCitee, sondeLancee)}`);
+
+  const depot6 = fs.mkdtempSync(path.join(os.tmpdir(), 'garde-fous-g6-'));
+  try {
+    const git6 = (...args) => execFileSync('git', args, { cwd: depot6, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+    for (const d of ['tests', 'js', 'docs', 'data']) fs.mkdirSync(path.join(depot6, d));
+    fs.writeFileSync(path.join(depot6, 'data/memos.json'), JSON.stringify([{ id: 'm1', texte: 'Texte.' }], null, 2) + '\n');
+    fs.writeFileSync(path.join(depot6, 'tests/a.mjs'), SUITE);
+    fs.writeFileSync(path.join(depot6, 'js/app.js'), '// app\n');
+    fs.writeFileSync(path.join(depot6, 'docs/decisions.md'), DECISIONS);
+    git6('init', '-q', '-b', 'travail'); git6('config', 'user.email', 'test@example.invalid'); git6('config', 'user.name', 'Test');
+    git6('add', '-A'); git6('commit', '-q', '-m', 'départ');
+    const lancer6 = entree => {
+      const r = spawnSync(process.execPath, [SCRIPT], { input: JSON.stringify({ cwd: depot6, ...entree }), encoding: 'utf8', env: { ...process.env, CLAUDE_PROJECT_DIR: depot6 } });
+      return { code: r.status, erreur: r.stderr };
+    };
+    const bash6 = command => lancer6({ tool_name: 'Bash', tool_input: { command } });
+    // 1. Fichier nouveau, non suivi, qui déclare une validation : le commit « git add -A && git commit » le prendrait.
+    fs.writeFileSync(path.join(depot6, 'docs/v.md'), '# Relecture\n\n- Validé par : Jeanne Martin\n- Le : 2027-01-15\n');
+    const nouveauCommit = bash6('git add -A && git commit -m "relecture"');
+    const nouveauFilet = lancer6({ hook_event_name: 'PostToolUse', tool_name: 'Bash', tool_input: { command: 'cp /tmp/v.md docs/v.md' } });
+    const indexIntact = git6('diff', '--cached', '--name-only') === '';
+    fs.rmSync(path.join(depot6, 'docs/v.md'));
+    // 2. Test renommé dans tests/ (permis), puis indexé et commité dans la même commande.
+    fs.renameSync(path.join(depot6, 'tests/a.mjs'), path.join(depot6, 'tests/b.mjs'));
+    const renomme = bash6('git add -A tests/ && git commit -m "renommage"');
+    fs.renameSync(path.join(depot6, 'tests/b.mjs'), path.join(depot6, 'tests/a.mjs'));
+    // 3. Validation écrite à la main par le formateur dans decisions.md, hors index ; on commite seulement js/app.js.
+    fs.writeFileSync(path.join(depot6, 'docs/decisions.md'), DECISIONS.replace('— (nom du formateur)', 'Jeanne Martin'));
+    fs.writeFileSync(path.join(depot6, 'js/app.js'), '// app modifiée\n');
+    const autreFichier = bash6('git add js/app.js && git commit -m "app"');
+    const toutPrendre = bash6('git add -A && git commit -m "tout"');
+    git6('checkout', '--', 'docs/decisions.md', 'js/app.js');
+    // 4. Un .json lu comme tel au commit et par le filet : « Statut : validé » entre guillemets y est une déclaration.
+    fs.writeFileSync(path.join(depot6, 'data/memos.json'), JSON.stringify([{ id: 'm1', texte: 'Texte.' }, { id: 'm2', note: 'Statut : validé' }], null, 2) + '\n');
+    const jsonFilet = lancer6({ hook_event_name: 'PostToolUse', tool_name: 'Bash', tool_input: { command: 'x' } });
+    const jsonCommit = bash6('git add -A && git commit -m "mémo"');
+    git6('checkout', '--', 'data/memos.json');
+    t.ok(jsonFilet.code === 2 && jsonFilet.erreur.includes('data/memos.json') && jsonCommit.code === 2 && jsonCommit.erreur.includes('data/memos.json'),
+      'réel : « Statut : validé » ajouté dans un .json (texte entre guillemets) → vu par le filet et commit refusé');
+    t.ok(nouveauCommit.code === 2 && nouveauCommit.erreur.includes('docs/v.md') && nouveauFilet.code === 2 && nouveauFilet.erreur.includes('nouveau fichier, pas encore suivi')
+      && indexIntact && renomme.code === 0 && autreFichier.code === 0 && toutPrendre.code === 2 && toutPrendre.erreur.includes('docs/decisions.md'),
+      'réel, git add puis commit dans la même commande (ajouts rejoués sur une copie de l\'index, l\'index réel intact) : fichier nouveau qui déclare une validation refusé, et vu par le filet ; test renommé dans tests/ → passe ; « git add js/app.js » quand decisions.md porte hors index une validation du formateur → passe ; « git add -A » qui la prendrait → refusé');
+  } finally {
+    fs.rmSync(depot6, { recursive: true, force: true });
+  }
 }

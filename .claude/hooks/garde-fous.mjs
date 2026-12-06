@@ -21,6 +21,8 @@
 // une validation est apparue dans les données ou les documents, code 2 : Claude est prévenu aussitôt, avec la commande
 // de remise en état.
 // Une erreur du garde-fou lui-même ne bloque rien (code 1, signalée). Vérifié par tests/garde-fous.mjs.
+// Commit précédé d'un git add dans la même commande : les ajouts sont rejoués sur une copie de l'index (GIT_INDEX_FILE),
+// pour juger exactement ce que le commit prendra ; l'index réel n'est pas touché.
 // Sonde : « node outils/sonde-garde-fous.mjs » est toujours refusée ; ce refus prouve que les garde-fous sont branchés.
 // Une session ouverte hors du dépôt ne les charge pas : outils/activer-garde-fous.mjs (CLAUDE.md › Garde-fous).
 
@@ -54,9 +56,22 @@ const testeur = texte => String(texte ?? '').match(/export function creerTesteur
 
 const STATUTS = 'data/statuts.json';
 const IDS_FIGES = 'tests/ids-figes.json';
-const PAS_UN_NOM = /^(personne|aucun|aucune|néant|rien|vide|nul|nulle|n\/a)(?!\p{L})/iu;
-/** Un nom de personne : une majuscule puis une lettre (pas un tiret, un gabarit <nom> ou [nom], « à remplir », « Personne »). */
-const estUnNom = texte => { const t = String(texte).replace(/^[\s*_`"'«»“”’]+/u, ''); return /^\p{Lu}\p{L}/u.test(t) && !PAS_UN_NOM.test(t); };
+/** Ce qui suit « par » sans être un nom : gabarit (« Nom du formateur », « Formateur (à désigner) »), mot vide, article (« le formateur », « l'audit »). */
+const PAS_UN_NOM = /^(?:personne|aucun|aucune|néant|rien|vide|nul|nulle|n\/a|nom|à|a|le|la|les|un|une|des|du|de|ce|cette|son|sa|ses|formateur|formatrice)(?![\p{L}.'’-])|^[ld]['’]/iu;
+/**
+ * Un nom de personne. Dans un champ (« Validé par : … », avec deux-points), tout ce qui commence par une lettre :
+ * « Jeanne Martin », « M. Durand », « jeanne martin ». Dans une phrase (sans deux-points), une majuscule puis une
+ * lettre, ou une initiale (« J. Martin ») : « validé par défaut » ne compte pas. Jamais un tiret, un gabarit (<nom>,
+ * [nom], « Nom du formateur »), « à remplir », « Personne ».
+ */
+const estUnNom = (texte, champ = false) => {
+  const t = String(texte).replace(/^[\s*_`"'«»“”’]+/u, '');
+  if (PAS_UN_NOM.test(t)) return false;
+  return champ ? /^\p{L}/u.test(t) : /^\p{Lu}(?:\p{L}|\.\s*\p{Lu})/u.test(t);
+};
+/** « validé par <nom> » : [entier, deux-points éventuel, suite de la ligne]. */
+const PAR = /(?<!\b(?:non|pas|jamais|n'est|n’est|sont)\s)\bvalid(?:e|é|ée|és|ées)(?:\s+le\s+[\d/.-]+)?\s+par\b[*_`\s]*(:?)\s*(.*)$/iu;
+const declarePar = ligne => { const p = ligne.match(PAR); return Boolean(p && estUnNom(p[2], p[1] === ':')); };
 /** Citation qui décrit la formule (« Validé par : <nom> », « Statut : validé ») : une description, pas une déclaration. */
 const CITATION = /«[^»]*»|"[^"]*"|`[^`]*`|“[^”]*”/gu;
 const DECRIT = /statut|valid\p{L}*\s+(?:le\s+\S+\s+)?par/iu;
@@ -67,17 +82,22 @@ const DECRIT = /statut|valid\p{L}*\s+(?:le\s+\S+\s+)?par/iu;
  * (« validée », entre guillemets ou non), ligne de tableau avec une case « validé » et une date. Le mot seul ne compte
  * pas : « non validé par un formateur », « à valider », « Validé par : — (nom du formateur) », un gabarit (<nom>,
  * [nom du formateur], « à remplir »), ni une citation qui décrit la règle (« Statut : validé » entre guillemets).
+ * Une citation qui porte un nom (« Validée par : Jeanne Martin ») compte. Dans un fichier .json, où tout texte est
+ * entre guillemets, aucune citation n'est mise de côté.
+ * @param {string} texte
+ * @param {string} [fichier] chemin du fichier lu, s'il est connu (un .json est lu sans mettre de citation de côté)
  */
-export function compterValidations(texte) {
+export function compterValidations(texte, fichier = '') {
   const t = String(texte ?? '');
+  const json = /\.json$/i.test(String(fichier));
   let n = (t.match(/"statut"\s*:\s*"valide"/g) ?? []).length;
   for (const brute of t.split('\n')) {
-    const ligne = brute.replace(CITATION, q => (DECRIT.test(q) ? ' ' : q));
-    const par = ligne.match(/(?<!\b(?:non|pas|jamais|n'est|n’est|sont)\s)\bvalid(?:e|é|ée|és|ées)(?:\s+le\s+[\d/.-]+)?\s+par\b\s*:?\s*(.*)$/iu);
+    const ligne = json ? brute : brute.replace(CITATION, q => (DECRIT.test(q) && !declarePar(q.slice(1, -1)) ? ' ' : q));
+    const par = declarePar(ligne);
     const statut = /(?:^|[^\p{L}])statut[*_`]*\s*:\s*[*_`«"“\s]*valid(?:e|é|ée|és|ées)(?!\p{L})/iu.test(ligne);
     const cases = /^\s*\|/.test(ligne) ? ligne.split('|').map(c => c.trim()) : [];
     const tableau = cases.some(c => /^[*_]*valid(?:e|é|ée)[*_]*$/iu.test(c)) && cases.some(c => /\b\d{4}-\d{2}-\d{2}\b/.test(c));
-    if ((par && estUnNom(par[1])) || statut || tableau) n++;
+    if (par || statut || tableau) n++;
   }
   return n;
 }
@@ -121,6 +141,10 @@ export function entreeModifiee(a, b, chemin = '', entree = false) {
         if (r) return r;
       } else if (!egal(x, b[i])) return `${ici} (valeur ${i + 1} changée, retirée ou déplacée)`;
     }
+    // Dans une entrée existante, une valeur ajoutée en fin de liste (distracteur, étape, domaine…) la modifie ; seules les
+    // cibles d'une fiche mémo s'allongent librement (un nouveau contenu s'y rattache). Une entrée nouvelle (objet porteur
+    // d'un id, comme une panne de banc) reste un ajout.
+    if (entree && !/\.cibles\.[^.]+$/.test(chemin) && b.some((y, i) => i >= a.length && !aUnId(y))) return `${ici} (valeur ajoutée à une entrée existante)`;
     return null;
   }
   if (estObjet(a)) {
@@ -412,7 +436,7 @@ function deciderEdition(entree, env) {
   const outil = entree.tool_name;
   const avant = env.lire(path.join(env.racine, rel));
   if (avant === null) { // nouveau fichier : rien à protéger, sauf une validation écrite d'emblée
-    return outil === 'Write' && portee(rel) && compterValidations(ti.content) > 0
+    return outil === 'Write' && portee(rel) && compterValidations(ti.content, rel) > 0
       ? { decision: 'deny', raison: raisonValidation(`${rel} (nouveau fichier)`) } : null;
   }
   const apres = outil === 'Write' ? ti.content ?? ''
@@ -421,7 +445,7 @@ function deciderEdition(entree, env) {
     : null;
   if (apres === null) return null; // l'outil échouera de lui-même (texte introuvable)
   if (portee(rel)) {
-    const a = compterValidations(avant); const b = compterValidations(apres);
+    const a = compterValidations(avant, rel); const b = compterValidations(apres, rel);
     if (b > a) return { decision: 'deny', raison: raisonValidation(`${rel} : ${b - a} validation(s) ajoutée(s)`) };
     const modifiee = donnee(rel) ? donneeModifiee(avant, apres) : null;
     return modifiee ? { decision: 'ask', raison: `${rel} › ${modifiee} : ${RAISON_DONNEES}` } : null;
@@ -601,20 +625,24 @@ function commitProtege(liste, ctx) {
   const g = git(liste);
   if (g?.sous !== 'commit') return null;
   const env = ctx.env;
-  // Un git add placé plus tôt dans la même commande n'a pas encore tourné : l'index lu ici serait l'ancien. On juge
-  // alors la copie de travail, que ce git add va mettre dans le commit.
-  const tout = commitCopieDeTravail(g.args) || Boolean(ctx.ajoutAvant);
+  // Un git add placé plus tôt dans la même commande n'a pas encore tourné : l'index lu ici serait l'ancien. On le rejoue
+  // sur une copie de l'index (simulerAjouts) ; si c'est impossible, on juge la copie de travail.
+  const copieDeTravail = commitCopieDeTravail(g.args);
+  const ajouts = ctx.ajouts ?? [];
+  const vue = !copieDeTravail && ajouts.length ? env.simulerAjouts?.(ajouts) ?? null : null;
+  const tout = copieDeTravail || (ajouts.length > 0 && !vue);
+  const aCommiter = fichier => (vue ? vue.versionACommiter(fichier) : env.versionACommiter(fichier, tout));
   if (env.differe(CIRCUIT)) return `Commit refusé : js/circuit.js est modifié par rapport au dernier commit. Il est figé ; remets-le en état (${REMISE}). ${RAPPEL_ACCORD}`;
-  for (const { statut, fichier, ancien } of env.changements(tout)) {
+  for (const { statut, fichier, ancien } of vue ? vue.changements : env.changements(tout)) {
     const avantRel = ancien ?? fichier;
     if (statut !== 'D' && portee(fichier)) {
-      const n = compterValidations(env.versionACommiter(fichier, tout)) - compterValidations(env.versionCommit(avantRel));
+      const n = compterValidations(aCommiter(fichier), fichier) - compterValidations(env.versionCommit(avantRel), avantRel);
       if (n > 0) return `Commit refusé : ${raisonValidation(`${fichier} : ${n} validation(s) ajoutée(s)`)} Si c'est le formateur lui-même qui l'a écrite, c'est à lui de la commiter.`;
     }
     if (!/^tests\//.test(avantRel)) continue;
     if (statut === 'D') return `Commit refusé : ${fichier} supprimé (s'il a été renommé par mv dans tests/, fais d'abord git add -A tests/). ${RAPPEL_ACCORD}`;
     if (!/^tests\//.test(fichier)) return `Commit refusé : ${avantRel} déplacé hors de tests/ (${fichier}). ${RAPPEL_ACCORD}`;
-    const affaibli = testAffaibli(avantRel, env.versionCommit(avantRel), env.versionACommiter(fichier, tout));
+    const affaibli = testAffaibli(avantRel, env.versionCommit(avantRel), aCommiter(fichier));
     if (affaibli) return `Commit refusé : ${affaibli}`;
   }
   return null;
@@ -677,13 +705,18 @@ function validationShell(seg, liste, ctx, tousMots, texte) {
 }
 
 /** Sonde (outils/sonde-garde-fous.mjs) lancée par node : toujours refusée, ce refus prouve que le garde-fou est branché. */
-export const SONDE = /(?:^|[\s;&|(/])node\s+(?:-\S+\s+)*["']?(?:[^\s"';&|]*\/)?sonde-garde-fous\.mjs(?![\w.-])/;
+/** Le segment lance-t-il la sonde ? node (après d'éventuelles variables VAR=…), ses options, puis le script. */
+export function lanceSonde(liste) {
+  const i = liste.findIndex(m => !/^[A-Za-z_]\w*=/.test(m));
+  if (i < 0 || path.basename(liste[i]) !== 'node') return false;
+  const script = liste.slice(i + 1).find(m => !m.startsWith('-'));
+  return script !== undefined && path.basename(script) === 'sonde-garde-fous.mjs';
+}
 const RAISON_SONDE = 'actif. La sonde (outils/sonde-garde-fous.mjs) est refusée avant de s\'exécuter, comme prévu : ce refus est normal.';
 
 function deciderCommande(commande, ctx, profondeur = 0) {
   if (profondeur > 3) return null;
   const texte = normaliser(commande);
-  if (SONDE.test(texte)) return { decision: 'deny', raison: RAISON_SONDE };
   const script = circuitScript(texte);
   if (script) return { decision: 'deny', raison: script };
   const segs = segments(texte);
@@ -695,6 +728,7 @@ function deciderCommande(commande, ctx, profondeur = 0) {
   if (parScript) return parScript;
   for (const seg of segs) {
     const liste = mots(seg);
+    if (lanceSonde(liste)) return { decision: 'deny', raison: RAISON_SONDE };
     const cmd = path.basename(liste[0] ?? '');
     if (cmd === 'cd' || cmd === 'pushd') {
       if (liste[1] !== '-') local.cwd = liste[1] ? absolu(liste[1], local) : os.homedir();
@@ -722,7 +756,7 @@ function deciderCommande(commande, ctx, profondeur = 0) {
     if (reglages) noter({ decision: 'ask', raison: RAISON_REGLAGES });
     const g = git(liste);
     if (g && !g.dossier) { const b = brancheApres(g, local); if (b !== undefined) local.branche = b; }
-    if (g && ['add', 'stage', 'rm', 'mv'].includes(g.sous)) local.ajoutAvant = true;
+    if (g && ['add', 'stage', 'rm', 'mv'].includes(g.sous)) local.ajouts = [...(local.ajouts ?? []), { sous: g.sous, args: g.args, dossier: g.dossier ? absolu(g.dossier, local) : local.cwd }];
   }
   for (const h of heredocs(texte)) {
     const cmd = path.basename(mots(segments(h.ligne).at(-1) ?? '')[0] ?? '');
@@ -759,7 +793,7 @@ export function bilanApres(env) {
   for (const { statut, fichier, ancien } of env.changements(true)) {
     const avantRel = ancien ?? fichier;
     if (statut !== 'D' && portee(fichier)) {
-      const n = compterValidations(env.versionACommiter(fichier, true)) - compterValidations(env.versionCommit(avantRel));
+      const n = compterValidations(env.versionACommiter(fichier, true), fichier) - compterValidations(env.versionCommit(avantRel), avantRel);
       if (n > 0) alertes.push(`${fichier} : ${n} validation(s) apparue(s) (statut « valide » ou « Validé par : <nom> »). Une IA ne valide jamais. Si c'est toi (ou un script lancé par toi) qui l'as écrite, restaure le fichier (git restore --staged --worktree ${fichier}). Si elle vient du formateur ou du porteur, écrite à la main, n'y touche pas, ne la commite pas à sa place, et signale-le au porteur.`);
     }
     if (!/^tests\//.test(avantRel)) continue;
@@ -772,6 +806,11 @@ export function bilanApres(env) {
     if (!/^tests\//.test(fichier)) { alertes.push(`${avantRel} a été déplacé hors de tests/ (${fichier}) : remets-le en place.`); continue; }
     const affaibli = testAffaibli(avantRel, env.versionCommit(avantRel), env.versionACommiter(fichier, true));
     if (affaibli) alertes.push(`${affaibli} Restaure le fichier (git restore --staged --worktree ${fichier}) ou rétablis les vérifications.`);
+  }
+  // Fichier nouveau, pas encore suivi par git (copié, téléchargé, écrit par un script) : git diff ne le voit pas.
+  for (const fichier of (env.nonSuivis?.('.') ?? []).filter(portee)) {
+    const n = compterValidations(env.lire(path.join(env.racine, fichier)) ?? '', fichier);
+    if (n > 0) alertes.push(`${fichier} (nouveau fichier, pas encore suivi) : ${n} validation(s) apparue(s) (statut « valide » ou « Validé par : <nom> »). Une IA ne valide jamais. Si c'est toi (ou un script lancé par toi) qui l'as écrite, retire-la avant tout git add. Si elle vient du formateur ou du porteur, n'y touche pas, ne la commite pas à sa place, et signale-le au porteur.`);
   }
   return alertes;
 }
@@ -797,9 +836,39 @@ export function environnementReel(racine) {
         return statut[0] === 'R' ? { statut: 'R', fichier: b, ancien: a } : { statut: statut[0], fichier: a };
       });
     },
-    nonSuivis: () => {
+    nonSuivis: (chemin = 'tests') => {
       if (!depot) return [];
-      try { return gitTexte(['ls-files', '-o', '--exclude-standard', '--', 'tests']).split('\n').filter(Boolean); } catch { return []; }
+      try { return gitTexte(['ls-files', '-o', '--exclude-standard', '--', chemin]).split('\n').filter(Boolean); } catch { return []; }
+    },
+    /**
+     * Ce que le commit prendra après les « git add » placés plus tôt dans la même commande : ils sont rejoués sur une
+     * copie de l'index (GIT_INDEX_FILE), sans toucher ni l'index réel ni la copie de travail. null si on ne peut pas le
+     * savoir (git rm ou git mv, ajout interactif, échec) : le commit est alors jugé sur la copie de travail.
+     */
+    simulerAjouts: ajouts => {
+      if (!depot || !ajouts.length) return null;
+      const interactif = a => a === '--patch' || a === '--interactive' || a === '--edit' || /^-[a-zA-Z]*[pie]/.test(a);
+      if (ajouts.some(a => !['add', 'stage'].includes(a.sous) || a.args.some(interactif))) return null;
+      const copie = path.join(os.tmpdir(), `garde-fous-index-${process.pid}-${Date.now()}`);
+      try {
+        const index = path.resolve(racine, gitTexte(['rev-parse', '--git-path', 'index']).trim());
+        if (fs.existsSync(index)) fs.copyFileSync(index, copie);
+        const options = dossier => ({ cwd: dossier, env: { ...process.env, GIT_INDEX_FILE: copie }, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+        for (const a of ajouts) execFileSync('git', ['add', ...a.args], options(a.dossier ?? racine));
+        const sortie = execFileSync('git', ['diff', '--cached', '--name-status', '--find-renames', 'HEAD'], options(racine));
+        const changements = sortie.split('\n').filter(Boolean).map(l => {
+          const [statut, a, b] = l.split('\t');
+          return statut[0] === 'R' ? { statut: 'R', fichier: b, ancien: a } : { statut: statut[0], fichier: a };
+        });
+        const contenus = new Map(changements.filter(c => c.statut !== 'D').map(c => {
+          try { return [c.fichier, execFileSync('git', ['show', `:${c.fichier}`], options(racine))]; } catch { return [c.fichier, '']; }
+        }));
+        return { changements, versionACommiter: fichier => contenus.get(fichier) ?? '' };
+      } catch {
+        return null;
+      } finally {
+        fs.rmSync(copie, { force: true });
+      }
     },
     versionCommit: fichier => { try { return gitTexte(['show', `HEAD:${fichier}`]); } catch { return ''; } },
     versionACommiter: (fichier, tout) => tout ? lire(path.join(racine, fichier)) ?? '' : (() => { try { return gitTexte(['show', `:${fichier}`]); } catch { return ''; } })(),
