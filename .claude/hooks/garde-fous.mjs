@@ -58,40 +58,49 @@ const STATUTS = 'data/statuts.json';
 const IDS_FIGES = 'tests/ids-figes.json';
 /** Ce qui suit « par » et dit qu'il n'y a pas (encore) de nom : « Personne », « à remplir », « en attente », « non renseigné »… */
 const PAS_UN_NOM = /^(?:personne|aucun|aucune|néant|rien|vide|nul|nulle|n\/a|nom|à|a|en|pas|non|sans|inconnu|inconnue|tbd)(?![\p{L}.'’-])/iu;
-/** Article ou déterminant qui peut précéder un nom : « la », « l' », « notre »… */
-const ARTICLE = /^(?:(?:le|la|les|un|une|des|du|de|ce|cette|son|sa|ses|notre|nos|votre|vos|leur|leurs)(?![\p{L}.'’-])|[ld]['’])\s*/iu;
-/** Titre en minuscules derrière un article (« tuteur », « enseignante », « formateurs »), ou « Formateur » en tête. */
-const TITRE = /^(?:[Ff]ormat(?:eur|rice)s?|\p{Ll}[\p{L}'’-]*)(?![\p{L}.'’-])[\s(«"“*_`,:—–[-]*/u;
-/** Titres de personne : derrière eux, un nom seul suffit dans une phrase (« validée par le formateur Dupont »). */
-const TITRE_PERSONNE = /(?:^|\s)(?:format(?:eur|rice)|tut(?:eur|rice)|enseignante?|professeure?|prof|relect(?:eur|rice)|experte?|correct(?:eur|rice))s?(?:\s|$)/iu;
-/** Nom de personne dans une phrase : initiale (« J. Martin »), civilité (« M. Durand »), prénom et nom (« Jean Dupont »). */
-const PERSONNE = /^(?:\p{Lu}\.\s*\p{Lu}|(?:M|Mme|Mlle|Dr)\.?\s+\p{Lu}|\p{Lu}\p{Ll}+(?:-\p{Lu}\p{Ll}+)?\s+\p{Lu})/u;
+/** Article ou déterminant qui peut précéder un nom : « la », « l' », « notre »… (en minuscules dans une phrase). */
+const MOTS_ARTICLE = String.raw`(?:(?:le|la|les|un|une|des|du|de|ce|cette|mon|ma|mes|ton|ta|tes|son|sa|ses|notre|nos|votre|vos|leur|leurs)(?![\p{L}.'’-])|[ld]['’])\s*`;
+const ARTICLE = new RegExp(`^${MOTS_ARTICLE}`, 'iu');
+const ARTICLE_MINUSCULE = new RegExp(`^${MOTS_ARTICLE}`, 'u');
+const APRES_TITRE = String.raw`(?![\p{L}'’-])[\s(«"“*_\x60,:—–[-]*`;
+/** Titre ou civilité d'une personne, en tête (toute casse) : « formatrice », « Tuteur », « professeur », « Dr », « M. ». */
+const TITRE_PERSONNE = new RegExp(String.raw`^(?:(?:format(?:eur|rice)|tut(?:eur|rice)|enseignante?|professeure?|prof|relect(?:eur|rice)|chef|responsable|docteur|monsieur|madame)s?${APRES_TITRE}|(?:Mme|Mlle|Dr|Pr|M)\.?\s+)`, 'iu');
+/** Autre mot en minuscules : dans un champ derrière un article (« Validé par : le délégué X »), ou derrière un titre de
+ * personne (« le formateur référent X », « le chef d'atelier X »). */
+const TITRE_CHAMP = new RegExp(String.raw`^\p{Ll}[\p{L}'’-]*${APRES_TITRE}`, 'u');
+/** Début d'un nom : majuscule puis lettre (« Jean », « DUPONT », « Le Gall »), ou initiale (« J. Martin »). */
+const MAJUSCULE = /^\p{Lu}(?:\p{L}|\.\s*\p{Lu})/u;
 /**
- * Un nom de personne. Les articles et les titres de tête sont sautés (« la formatrice Jeanne Martin », « le tuteur
- * (Jean Dupont) », « les formateurs — Jean Dupont » → le nom). Dans un champ (« Validé par : … », avec deux-points) :
- * sans article, tout ce qui commence par une lettre (« Jeanne Martin », « M. Durand », « jeanne martin ») ; après un
- * article, une majuscule (« Le Gall Yann »). Dans une phrase (sans deux-points) : sans article, une majuscule puis une
- * lettre, ou une initiale (« validé par défaut » ne compte pas) ; après un article, seulement derrière un titre et
- * avec un vrai nom de personne : « validée par le Consuel », « par la NF C 15-100 », « par l'APAVE » ne comptent pas.
+ * Un nom de personne. Articles, titres et civilités de tête sont sautés (« la formatrice Jeanne Martin », « le tuteur
+ * (Jean Dupont) », « les formateurs — Jean Dupont », « le Dr Martin » → le nom).
+ * Dans un champ (« Validé par : … », avec deux-points) : sans article ni titre, tout ce qui commence par une lettre
+ * (« Jeanne Martin », « M. Durand », « jeanne martin ») ; sinon une majuscule (« Le Gall Yann »).
+ * Dans une phrase (sans deux-points) : sans article, une majuscule (« validée par Victor », « par Le Gall » ; « validé par
+ * défaut » ne compte pas) ; après un article en minuscules, seulement derrière un titre de personne (« par le formateur
+ * DUPONT Jean », « par la Tutrice Jeanne Martin ») : « validée par le Consuel », « par la NF C 15-100 », « par
+ * l'organisme Bureau Veritas », « par le fabricant Schneider Electric » ne comptent pas.
  * Jamais un tiret, un gabarit (<nom>, [nom], « Nom du formateur », « Formateur (à désigner) »), « à remplir »,
  * « en attente », « le formateur » seul.
  */
 const estUnNom = (texte, champ = false) => {
   let t = String(texte).replace(/^[\s*_`"'«»“”’]+/u, '');
   let article = false;
-  let titres = '';
+  let titre = false;
+  let personne = false;
   for (let i = 0; i < 8 && t && !PAS_UN_NOM.test(t); i++) {
-    if (ARTICLE.test(t)) { t = t.replace(ARTICLE, ''); article = true; continue; }
-    const titre = (article || /^[Ff]ormat/.test(t)) ? t.match(TITRE) : null;
-    if (!titre) break;
-    titres += ` ${titre[0].trim()} `;
-    t = t.slice(titre[0].length);
+    const a = t.match(champ ? ARTICLE : ARTICLE_MINUSCULE);
+    if (a) { t = t.slice(a[0].length); article = true; continue; }
+    const p = t.match(TITRE_PERSONNE);
+    const m = p ?? ((champ && article) || personne ? t.match(TITRE_CHAMP) : null);
+    if (!m) break;
+    titre = true;
+    personne ||= Boolean(p);
+    t = t.slice(m[0].length);
   }
   if (!t || PAS_UN_NOM.test(t)) return false;
-  if (!article && !titres) return champ ? /^\p{L}/u.test(t) : /^\p{Lu}(?:\p{L}|\.\s*\p{Lu})/u.test(t);
-  if (champ) return /^\p{Lu}(?:\p{L}|\.\s*\p{Lu})/u.test(t);
-  if (!titres) return false;
-  return PERSONNE.test(t) || (TITRE_PERSONNE.test(titres) && /^\p{Lu}\p{Ll}/u.test(t));
+  if (!article && !titre) return champ ? /^\p{L}/u.test(t) : MAJUSCULE.test(t);
+  if (!champ && !titre) return false;
+  return MAJUSCULE.test(t);
 };
 /** « validé par <nom> » : [entier, deux-points éventuel, suite de la ligne]. */
 const PAR = /(?<!\b(?:non|pas|jamais|n'est|n’est|sont)\s)\bvalid(?:e|é|ée|és|ées)(?:\s+le\s+[\d/.-]+)?\s+par\b[*_`\s]*(:?)\s*(.*)$/iu;
@@ -139,7 +148,9 @@ const raisonValidation = quoi => `${quoi} : passer un contenu ou une règle en �
 
 const estObjet = v => v !== null && typeof v === 'object' && !Array.isArray(v);
 /** La valeur `v` figure-t-elle quelque part dans `x` (valeur, élément de liste ou champ, à toute profondeur) ? */
-const contient = (x, v) => egal(x, v) || (Array.isArray(x) ? x.some(e => contient(e, v)) : estObjet(x) && Object.values(x).some(e => contient(e, v)));
+/** Élément déjà connu d'un banc : identifiant d'un élément du circuit, ou valeur déjà réparée par un composant. */
+const elementConnu = (doc, v) => (Array.isArray(doc?.elements) && doc.elements.some(e => egal(e?.id, v)))
+  || (Array.isArray(doc?.composants) && doc.composants.some(c => Array.isArray(c?.repare) && c.repare.some(r => egal(r, v))));
 const aUnId = v => estObjet(v) && (typeof v.id === 'string' || typeof v.id === 'number');
 function egal(a, b) {
   if (Array.isArray(a)) return Array.isArray(b) && a.length === b.length && a.every((x, i) => egal(x, b[i]));
@@ -172,7 +183,7 @@ export function entreeModifiee(a, b, chemin = '', entree = false, avant = a) {
     // composant du banc répare (« repare », pour une nouvelle panne : seulement un élément absent de l'ancien fichier,
     // sinon des pannes existantes changent de solution). Une entrée nouvelle (objet porteur d'un id, comme une panne de
     // banc) reste un ajout.
-    const libre = /\.cibles\.[^.]+$/.test(chemin) || (/\.repare$/.test(chemin) && b.slice(a.length).every(y => !contient(avant, y)));
+    const libre = /\.cibles\.[^.]+$/.test(chemin) || (/\.repare$/.test(chemin) && b.slice(a.length).every(y => !elementConnu(avant, y)));
     if (entree && !libre && b.some((y, i) => i >= a.length && !aUnId(y))) return `${ici} (valeur ajoutée à une entrée existante)`;
     return null;
   }
@@ -269,7 +280,7 @@ const estSuiteDeTests = rel => rel !== null && /^tests\/.+\.mjs$/.test(rel);
 export function heredocs(commande) {
   const texte = String(commande ?? '');
   return [...texte.matchAll(/<<-?\s*(['"]?)([A-Za-z_][A-Za-z0-9_]*)\1([^\n]*)\n([\s\S]*?)\n[ \t]*\2[ \t]*(?=\n|$)/g)]
-    .map(m => ({ ligne: texte.slice(texte.lastIndexOf('\n', m.index) + 1, m.index), corps: m[4] }));
+    .map(m => ({ ligne: texte.slice(texte.lastIndexOf('\n', m.index) + 1, m.index), reste: m[3], corps: m[4] }));
 }
 
 /** Commande sans le corps de ses heredocs (<<'EOF' … EOF) : un message de commit n'est pas une commande. */
@@ -679,7 +690,7 @@ function commitProtege(liste, ctx) {
   const { reste, tout: optionTout } = sansOptionTout(g.args);
   const toutSeul = optionTout && !commitCopieDeTravail(reste);
   const ajouts = ctx.ajouts ?? [];
-  const simulable = ajouts.length > 0 && (!copieDeTravail || toutSeul);
+  const simulable = ajouts.length > 0 && !ctx.ajoutsCaches && (!copieDeTravail || toutSeul);
   const vue = simulable ? env.simulerAjouts?.(toutSeul ? [...ajouts, { sous: 'add', args: ['-u'], dossier: ctx.cwd }] : ajouts) ?? null : null;
   const ajoutIncertain = !vue && (ajouts.length > 0 || Boolean(ctx.ajoutsCaches));
   const tout = copieDeTravail || ajoutIncertain;
@@ -794,7 +805,13 @@ function deciderCommande(commande, ctx, profondeur = 0) {
   const parScript = noter(validationScript(texte));
   if (parScript) return parScript;
   // Heredocs lus par un shell (bash <<EOF … EOF) : un git add qui s'y cache rend incertain tout commit de la commande.
-  const shellsLus = heredocs(texte).filter(h => SHELLS.has(path.basename(mots(segments(h.ligne).at(-1) ?? '')[0] ?? '')));
+  // Lu par un shell : « bash <<EOF », ou envoyé à un shell par un tube (« cat <<EOF | bash »).
+  const luParUnShell = h => {
+    const parts = segments(`${h.ligne}<<X${h.reste}`);
+    const k = parts.findIndex(p => p.includes('<<X'));
+    return [parts[k], /^\s*\|(?!\|)/.test(h.reste) ? parts[k + 1] : undefined].some(p => p && SHELLS.has(path.basename(mots(p)[0] ?? '')));
+  };
+  const shellsLus = heredocs(texte).filter(luParUnShell);
   if (shellsLus.some(h => GIT_AJOUT.test(h.corps))) local.ajoutsCaches = true;
   for (const seg of segs) {
     const liste = mots(seg);
@@ -827,9 +844,9 @@ function deciderCommande(commande, ctx, profondeur = 0) {
     const g = git(liste);
     if (g && !g.dossier) { const b = brancheApres(g, local); if (b !== undefined) local.branche = b; }
     // git add caché (bash -c "git add -A", xargs git add, $(…)) : impossible à rejouer, le commit qui suit sera jugé large.
-    if (g && liste.xargs) local.ajoutsCaches = true;
+    if (g && liste.xargs) { if (['add', 'stage'].includes(g.sous)) local.ajoutsCaches = true; }
     else if (g && ['add', 'stage', 'rm', 'mv'].includes(g.sous)) local.ajouts = [...(local.ajouts ?? []), { sous: g.sous, args: g.args, dossier: g.dossier ? absolu(g.dossier, local) : local.cwd }];
-    else if (GIT_AJOUT.test(seg)) local.ajoutsCaches = true;
+    else if (!g && GIT_AJOUT.test(seg)) local.ajoutsCaches = true; // pas dans le message d'un git commit
   }
   for (const h of shellsLus) {
     const r = noter(deciderCommande(h.corps, ctx, profondeur + 1));

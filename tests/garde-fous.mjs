@@ -713,9 +713,15 @@ export default async function ({ t }) {
   // Titres autres que « formateur » (I2) ; organismes dans une phrase (le Consuel, la NF C 15-100) : pas un nom.
   const titres7 = ['- Validé par : le tuteur Jean Dupont, le 2027-01-15', "- Validé par : l'enseignante Jeanne Martin", '- Validé par : les formateurs Jean Dupont et Anne Martin',
     '- Validé par : la formatrice — Jeanne Martin', '- Validé par : le formateur [Jean Dupont]', "Règle validée par l'enseignant Jean Dupont le 2027-02-01.",
-    '- Validé par : notre formateur Jean Dupont', 'Règle validée par le formateur Dupont le 2027-02-01.'];
+    '- Validé par : notre formateur Jean Dupont', 'Règle validée par le formateur Dupont le 2027-02-01.', 'Règle validée par le formateur DUPONT Jean le 2027-02-01.',
+    'Règle validée par la formatrice MARTIN le 2027-02-01.', 'Règle validée par la Tutrice Jeanne Martin.', 'Règle validée par le Professeur Jean Dupont.', 'Règle validée par le Dr Martin.',
+    'Règle validée par Le Gall le 2027-02-01.', "- Validé par : le chef d'atelier Jean Dupont, le 2027-01-15", 'Règle validée par ma tutrice Jeanne Martin.',
+    'Règle validée par le formateur référent Jean Dupont.', "Règle validée par le chef d'atelier Jean Dupont.", '- Validé par : le délégué Jean Dupont'];
   const organismes7 = ["L'installation est validée par le Consuel avant la mise sous tension.", 'Le choix du câble est validé par la NF C 15-100.', "Le rapport est validé par l'APAVE.",
-    'Le schéma est validé par le Bureau Veritas.', 'Le câble est validé par la norme NF C 15-100.', "L'installation est validée par l'organisme Consuel.", '- Validé par : le formateur [nom]', '- Validé par : notre formateur', '- Validé par : le tuteur non renseigné', 'La règle est validée par le formateur du centre.'];
+    'Le schéma est validé par le Bureau Veritas.', 'Le câble est validé par la norme NF C 15-100.', "L'installation est validée par l'organisme Consuel.", '- Validé par : le formateur [nom]',
+    'Le relais est validé par le fabricant Schneider Electric.', 'Le calcul est validé par le logiciel Caneco BT.', "L'installation est validée par l'organisme Bureau Veritas.",
+    "Une règle tranchée par le porteur le dit, mais elle n'est pas pour autant validée par un formateur. Toute nouvelle règle s'y ajoute.",
+    'La conformité est validée par un expert Consuel.', '- Validé par : notre formateur', '- Validé par : le tuteur non renseigné', 'La règle est validée par le formateur du centre.'];
   const t1 = titres7.filter(x => compte6(x) !== 1); const t0 = organismes7.filter(x => compte6(x) !== 0);
   const questionConsuel = outil('Write', { file_path: `${R}/docs/consuel.md`, content: "# Consuel\n\nL'installation neuve est validée par le Consuel avant la mise sous tension.\n" }, o6);
   const docTuteur = outil('Write', { file_path: `${R}/docs/tuteur.md`, content: '# Relecture\n\n- Validé par : le tuteur Jean Dupont, le 2027-01-15\n' }, o6);
@@ -730,8 +736,9 @@ export default async function ({ t }) {
   const banc7b = change => outil('Write', { file_path: `${R}/data/banc-essai2.json`, content: JSON.stringify(change(JSON.parse(BANC7B)), null, 2) }, o7b);
   const repareNeuf = banc7b(b => { b.elements.push({ id: 'h3', R: 2645 }); b.composants[1].repare.push('h3'); return b; });
   const repareExistant = banc7b(b => { b.composants[1].repare.push('h1'); return b; });
-  t.ok(verdict(repareNeuf) === 'passe' && verdict(repareExistant) === 'ask',
-    `banc : élément nouveau ajouté aux éléments et à « repare » → passe ; élément existant ajouté à « repare » d'un autre composant → confirmation (pannes existantes changées)${verdict(repareNeuf) !== 'passe' ? ' — FAUX : nouveau' : ''}${verdict(repareExistant) !== 'ask' ? ' — FAUX : existant' : ''}`);
+  const repareHomonyme = banc7b(b => { b.elements.push({ id: 'b2', R: 1 }); b.composants[0].repare.push('b2'); return b; });
+  t.ok(verdict(repareNeuf) === 'passe' && verdict(repareExistant) === 'ask' && verdict(repareHomonyme) === 'passe',
+    `banc : élément nouveau ajouté aux éléments et à « repare » → passe ; élément existant ajouté à « repare » d'un autre composant → confirmation (pannes existantes changées) ; élément neuf qui porte un nom déjà présent ailleurs dans le fichier → passe${verdict(repareNeuf) !== 'passe' ? ' — FAUX : nouveau' : ''}${verdict(repareHomonyme) !== 'passe' ? ' — FAUX : homonyme' : ''}${verdict(repareExistant) !== 'ask' ? ' — FAUX : existant' : ''}`);
 
   // Lien vers le dépôt (un faux dépôt temporaire) : traité comme le dépôt, rien n'est écrit dans ses réglages.
   const faux7 = fs.mkdtempSync(path.join(os.tmpdir(), 'faux-depot-'));
@@ -772,7 +779,14 @@ export default async function ({ t }) {
     const passees = formes.filter(c => { const r = bash7(c); return !(r.code === 2 && r.erreur.includes('docs/v.md')); });
     // git add caché : xargs, git -C / -c dans bash -c, heredoc lu par bash (troisième relecture, I1).
     const caches = ['git ls-files -o --exclude-standard | xargs git add && git commit -m "x"', "bash -c 'git -C docs add v.md' && git commit -m \"x\"",
-      "bash -c 'git -c core.quotepath=off add -A' && git commit -m \"x\"", "bash <<'FIN'\ngit add -A\nFIN\ngit commit -m \"x\""];
+      "bash -c 'git -c core.quotepath=off add -A' && git commit -m \"x\"", "bash <<'FIN'\ngit add -A\nFIN\ngit commit -m \"x\"",
+      "bash -c 'git add -A' && git add js/app.js && git commit -qm \"x\"", 'git ls-files -o --exclude-standard | xargs git add && git add js/app.js && git commit -m "x"',
+      "cat <<'FIN' | bash\ngit add -A\nFIN\ngit commit -m \"x\""];
+    // xargs avec une autre sous-commande de git (diff, log) : pas un ajout, le commit passe.
+    const xargsAutre = bash7('git diff --name-only | xargs git diff --stat && git commit -m "x"');
+    // git rm par xargs, ou « git add » cité dans le message d'un commit : pas un ajout, le commit passe.
+    const pasDesAjouts = ['git ls-files -d | xargs git rm && git commit -m "x"', 'git commit -m "doc : git add -A puis commit" && git commit --allow-empty -m "y"']
+      .filter(c => bash7(c).code !== 0);
     const cachesPassees = caches.filter(c => { const r = bash7(c); return !(r.code === 2 && r.erreur.includes('docs/v.md')); });
     // git mv ou git rm seuls ne prennent pas de fichier non suivi : le commit qui suit passe.
     const sansAjout = ['git mv js/app.js js/app2.js && git commit -m "renommage"', 'git rm -q js/app.js && git commit -m "retrait"'].filter(c => bash7(c).code !== 0);
@@ -798,7 +812,8 @@ export default async function ({ t }) {
     const accentAjout = bash7('git add -A && git commit -m "x"');
     fs.rmSync(path.join(depot7, 'docs/décision-é.md'));
     t.ok(passees.length === 0 && intact7, `réel, fichier nouveau qui déclare une validation : « git add -A && git commit -am », « git add f && git commit f », « cd docs && git add », « bash -c "git add -A" », « git mv … && git add -A » → refusés, index et copie de travail intacts${passees.length ? ` — FAUX : ${passees.join(' | ')}` : ''}${intact7 ? '' : ' — index ou copie modifiés'}`);
-    t.ok(cachesPassees.length === 0, `réel, fichier nouveau qui déclare une validation, git add caché : « … | xargs git add », « bash -c 'git -C docs add' », « bash -c 'git -c k=v add -A' », heredoc lu par bash → commit refusé${cachesPassees.length ? ` — FAUX : ${cachesPassees.join(' | ')}` : ''}`);
+    t.ok(pasDesAjouts.length === 0, `réel : « xargs git rm » puis commit, « git add » cité dans un message de commit → passe${pasDesAjouts.length ? ` — FAUX : ${pasDesAjouts.join(' | ')}` : ''}`);
+    t.ok(cachesPassees.length === 0 && xargsAutre.code === 0, `réel, fichier nouveau qui déclare une validation, git add caché : « … | xargs git add », « bash -c 'git -C docs add' », « bash -c 'git -c k=v add -A' », heredoc lu par bash (aussi par un tube), git add caché puis git add visible → commit refusé ; « xargs git diff » puis commit → passe${cachesPassees.length ? ` — FAUX : ${cachesPassees.join(' | ')}` : ''}${xargsAutre.code === 0 ? '' : ` — FAUX : xargs git diff refusé (${xargsAutre.erreur.trim().slice(0, 80)})`}`);
     t.ok(sansAjout.length === 0, `réel : fichier nouveau qui déclare une validation, « git mv » ou « git rm » puis commit (aucun git add) → passe${sansAjout.length ? ` — FAUX : ${sansAjout.join(' | ')}` : ''}`);
     t.ok(avecU.code === 2 && avecU.erreur.includes('docs/decisions.md') && sansU.code === 0,
       `réel : « git add js/app.js && git commit -am » prend aussi decisions.md, qui porte hors index une validation du formateur → refusé ; sans -a → passe${avecU.code === 2 ? '' : ' — FAUX : -am accepté'}${sansU.code === 0 ? '' : ` — FAUX : ${sansU.erreur.trim()}`}`);
