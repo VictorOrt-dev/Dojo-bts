@@ -35,10 +35,11 @@ export function hooksDuDepot(racine) {
  */
 export function activer(depart, racine = RACINE) {
   const dossier = path.resolve(depart);
-  const rel = path.relative(racine, dossier);
+  // Chemins réels : un lien vers le dépôt ou vers le dossier personnel compte comme le dossier lui-même.
+  const reel = d => { try { return fs.realpathSync(d); } catch { return path.resolve(d); } };
+  const rel = path.relative(reel(racine), reel(dossier));
   if (rel === '') return { etat: 'rien-a-faire', ajoutes: 0 };
   if (!rel.startsWith('..') && !path.isAbsolute(rel)) throw new Error(`${dossier} est dans le dépôt : ses réglages seraient des fichiers du dépôt`);
-  const reel = d => { try { return fs.realpathSync(d); } catch { return path.resolve(d); } };
   if (reel(dossier) === reel(os.homedir())) throw new Error(`${dossier} est le dossier personnel : ses réglages (~/.claude/settings.json) valent pour tous les projets ; ouvre plutôt la session avec le dépôt sélectionné`);
   const fichier = path.join(dossier, '.claude', 'settings.json');
   let reglages = {};

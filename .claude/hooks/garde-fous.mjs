@@ -58,21 +58,40 @@ const STATUTS = 'data/statuts.json';
 const IDS_FIGES = 'tests/ids-figes.json';
 /** Ce qui suit « par » et dit qu'il n'y a pas (encore) de nom : « Personne », « à remplir », « en attente », « non renseigné »… */
 const PAS_UN_NOM = /^(?:personne|aucun|aucune|néant|rien|vide|nul|nulle|n\/a|nom|à|a|en|pas|non|sans|inconnu|inconnue|tbd)(?![\p{L}.'’-])/iu;
-/** Article ou titre qui peut précéder un nom : « la formatrice Jeanne Martin », « le formateur (Jean Dupont) », « l'audit ». */
-const DEVANT_UN_NOM = /^(?:(?:le|la|les|un|une|des|du|de|ce|cette|son|sa|ses|formateur|formatrice)(?![\p{L}.'’-])|[ld]['’])[\s(«"“*_`,:]*/iu;
+/** Article ou déterminant qui peut précéder un nom : « la », « l' », « notre »… */
+const ARTICLE = /^(?:(?:le|la|les|un|une|des|du|de|ce|cette|son|sa|ses|notre|nos|votre|vos|leur|leurs)(?![\p{L}.'’-])|[ld]['’])\s*/iu;
+/** Titre en minuscules derrière un article (« tuteur », « enseignante », « formateurs »), ou « Formateur » en tête. */
+const TITRE = /^(?:[Ff]ormat(?:eur|rice)s?|\p{Ll}[\p{L}'’-]*)(?![\p{L}.'’-])[\s(«"“*_`,:—–[-]*/u;
+/** Titres de personne : derrière eux, un nom seul suffit dans une phrase (« validée par le formateur Dupont »). */
+const TITRE_PERSONNE = /(?:^|\s)(?:format(?:eur|rice)|tut(?:eur|rice)|enseignante?|professeure?|prof|relect(?:eur|rice)|experte?|correct(?:eur|rice))s?(?:\s|$)/iu;
+/** Nom de personne dans une phrase : initiale (« J. Martin »), civilité (« M. Durand »), prénom et nom (« Jean Dupont »). */
+const PERSONNE = /^(?:\p{Lu}\.\s*\p{Lu}|(?:M|Mme|Mlle|Dr)\.?\s+\p{Lu}|\p{Lu}\p{Ll}+(?:-\p{Lu}\p{Ll}+)?\s+\p{Lu})/u;
 /**
- * Un nom de personne. Les articles et titres de tête sont sautés (« la formatrice Jeanne Martin » → « Jeanne Martin »),
- * et il faut alors une majuscule. Dans un champ (« Validé par : … », avec deux-points), sans article, tout ce qui
- * commence par une lettre : « Jeanne Martin », « M. Durand », « jeanne martin ». Dans une phrase (sans deux-points),
- * une majuscule puis une lettre, ou une initiale (« J. Martin ») : « validé par défaut » ne compte pas. Jamais un tiret,
- * un gabarit (<nom>, [nom], « Nom du formateur », « Formateur (à désigner) »), « à remplir », « le formateur » seul.
+ * Un nom de personne. Les articles et les titres de tête sont sautés (« la formatrice Jeanne Martin », « le tuteur
+ * (Jean Dupont) », « les formateurs — Jean Dupont » → le nom). Dans un champ (« Validé par : … », avec deux-points) :
+ * sans article, tout ce qui commence par une lettre (« Jeanne Martin », « M. Durand », « jeanne martin ») ; après un
+ * article, une majuscule (« Le Gall Yann »). Dans une phrase (sans deux-points) : sans article, une majuscule puis une
+ * lettre, ou une initiale (« validé par défaut » ne compte pas) ; après un article, seulement derrière un titre et
+ * avec un vrai nom de personne : « validée par le Consuel », « par la NF C 15-100 », « par l'APAVE » ne comptent pas.
+ * Jamais un tiret, un gabarit (<nom>, [nom], « Nom du formateur », « Formateur (à désigner) »), « à remplir »,
+ * « en attente », « le formateur » seul.
  */
 const estUnNom = (texte, champ = false) => {
   let t = String(texte).replace(/^[\s*_`"'«»“”’]+/u, '');
   let article = false;
-  for (let i = 0; i < 6 && !PAS_UN_NOM.test(t) && DEVANT_UN_NOM.test(t); i++) { t = t.replace(DEVANT_UN_NOM, ''); article = true; }
+  let titres = '';
+  for (let i = 0; i < 8 && t && !PAS_UN_NOM.test(t); i++) {
+    if (ARTICLE.test(t)) { t = t.replace(ARTICLE, ''); article = true; continue; }
+    const titre = (article || /^[Ff]ormat/.test(t)) ? t.match(TITRE) : null;
+    if (!titre) break;
+    titres += ` ${titre[0].trim()} `;
+    t = t.slice(titre[0].length);
+  }
   if (!t || PAS_UN_NOM.test(t)) return false;
-  return champ && !article ? /^\p{L}/u.test(t) : /^\p{Lu}(?:\p{L}|\.\s*\p{Lu})/u.test(t);
+  if (!article && !titres) return champ ? /^\p{L}/u.test(t) : /^\p{Lu}(?:\p{L}|\.\s*\p{Lu})/u.test(t);
+  if (champ) return /^\p{Lu}(?:\p{L}|\.\s*\p{Lu})/u.test(t);
+  if (!titres) return false;
+  return PERSONNE.test(t) || (TITRE_PERSONNE.test(titres) && /^\p{Lu}\p{Ll}/u.test(t));
 };
 /** « validé par <nom> » : [entier, deux-points éventuel, suite de la ligne]. */
 const PAR = /(?<!\b(?:non|pas|jamais|n'est|n’est|sont)\s)\bvalid(?:e|é|ée|és|ées)(?:\s+le\s+[\d/.-]+)?\s+par\b[*_`\s]*(:?)\s*(.*)$/iu;
@@ -119,6 +138,8 @@ const RAISON_DONNEES = 'modifier ou retirer un contenu pédagogique existant (da
 const raisonValidation = quoi => `${quoi} : passer un contenu ou une règle en « validé » est réservé à une validation humaine, nom et date donnés par le formateur, qui l'écrit lui-même. Un audit, un script ou une IA ne valide jamais (CLAUDE.md › Invariant 5). Le mot seul reste permis (« non validé par un formateur », « Validé par : — »). ${RAPPEL_ACCORD}`;
 
 const estObjet = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+/** La valeur `v` figure-t-elle quelque part dans `x` (valeur, élément de liste ou champ, à toute profondeur) ? */
+const contient = (x, v) => egal(x, v) || (Array.isArray(x) ? x.some(e => contient(e, v)) : estObjet(x) && Object.values(x).some(e => contient(e, v)));
 const aUnId = v => estObjet(v) && (typeof v.id === 'string' || typeof v.id === 'number');
 function egal(a, b) {
   if (Array.isArray(a)) return Array.isArray(b) && a.length === b.length && a.every((x, i) => egal(x, b[i]));
@@ -133,7 +154,7 @@ function egal(a, b) {
  * d'un fichier de liste ou du registre). Tout le reste est une modification : valeur changée, retirée ou réordonnée,
  * champ ajouté à une entrée existante (un objet porteur d'un id, comme un circuit du banc, et tout ce qu'il contient).
  */
-export function entreeModifiee(a, b, chemin = '', entree = false) {
+export function entreeModifiee(a, b, chemin = '', entree = false, avant = a) {
   const ici = chemin || 'racine';
   if (Array.isArray(a)) {
     if (!Array.isArray(b)) return ici;
@@ -142,15 +163,17 @@ export function entreeModifiee(a, b, chemin = '', entree = false) {
       if (aUnId(x)) {
         const j = restant.findIndex(y => aUnId(y) && y.id === x.id);
         if (j < 0) return `${x.id} (retiré)`;
-        const r = entreeModifiee(x, restant.splice(j, 1)[0], String(x.id), true);
+        const r = entreeModifiee(x, restant.splice(j, 1)[0], String(x.id), true, avant);
         if (r) return r;
       } else if (!egal(x, b[i])) return `${ici} (valeur ${i + 1} changée, retirée ou déplacée)`;
     }
     // Dans une entrée existante, une valeur ajoutée en fin de liste (distracteur, étape, domaine…) la modifie. Seules
     // s'allongent librement les listes où un nouveau contenu se rattache : cibles d'une fiche mémo, éléments qu'un
-    // composant du banc répare (« repare », pour une nouvelle panne). Une entrée nouvelle (objet porteur d'un id, comme
-    // une panne de banc) reste un ajout.
-    if (entree && !/\.cibles\.[^.]+$|\.repare$/.test(chemin) && b.some((y, i) => i >= a.length && !aUnId(y))) return `${ici} (valeur ajoutée à une entrée existante)`;
+    // composant du banc répare (« repare », pour une nouvelle panne : seulement un élément absent de l'ancien fichier,
+    // sinon des pannes existantes changent de solution). Une entrée nouvelle (objet porteur d'un id, comme une panne de
+    // banc) reste un ajout.
+    const libre = /\.cibles\.[^.]+$/.test(chemin) || (/\.repare$/.test(chemin) && b.slice(a.length).every(y => !contient(avant, y)));
+    if (entree && !libre && b.some((y, i) => i >= a.length && !aUnId(y))) return `${ici} (valeur ajoutée à une entrée existante)`;
     return null;
   }
   if (estObjet(a)) {
@@ -164,12 +187,12 @@ export function entreeModifiee(a, b, chemin = '', entree = false) {
       if (k === 'elements' && !strict && estObjet(a[k]) && estObjet(b[k])) { // registre des statuts : chaque clé est une entrée
         for (const cle of Object.keys(a[k])) {
           if (!Object.hasOwn(b[k], cle)) return `${cle} (retiré)`;
-          const r = entreeModifiee(a[k][cle], b[k][cle], cle, true);
+          const r = entreeModifiee(a[k][cle], b[k][cle], cle, true, avant);
           if (r) return r;
         }
         continue;
       }
-      const r = entreeModifiee(a[k], b[k], c, strict);
+      const r = entreeModifiee(a[k], b[k], c, strict, avant);
       if (r) return r;
     }
     return null;
@@ -662,9 +685,11 @@ function commitProtege(liste, ctx) {
   const tout = copieDeTravail || ajoutIncertain;
   const aCommiter = fichier => (vue ? vue.versionACommiter(fichier) : env.versionACommiter(fichier, tout));
   if (env.differe(CIRCUIT)) return `Commit refusé : js/circuit.js est modifié par rapport au dernier commit. Il est figé ; remets-le en état (${REMISE}). ${RAPPEL_ACCORD}`;
-  for (const fichier of ajoutIncertain ? (env.nonSuivis?.('.') ?? []).filter(portee) : []) {
+  // Seul un git add (visible ou caché) peut faire entrer un fichier non suivi : pas un git rm ni un git mv.
+  const ajoutDeNonSuivis = ajoutIncertain && (ajouts.some(a => ['add', 'stage'].includes(a.sous)) || Boolean(ctx.ajoutsCaches));
+  for (const fichier of ajoutDeNonSuivis ? (env.nonSuivis?.('.') ?? []).filter(portee) : []) {
     const n = compterValidations(env.lire(path.join(env.racine, fichier)) ?? '', fichier);
-    if (n > 0) return `Commit refusé : ${raisonValidation(`${fichier} (nouveau fichier, que le git add de la commande prendrait) : ${n} validation(s)`)} Si c'est le formateur lui-même qui l'a écrite, c'est à lui de la commiter.`;
+    if (n > 0) return `Commit refusé : ${raisonValidation(`${fichier} (nouveau fichier, qu'un git add de la commande pourrait prendre : ajouts impossibles à rejouer) : ${n} validation(s)`)} Si c'est le formateur lui-même qui l'a écrite, c'est à lui de la commiter.`;
   }
   for (const { statut, fichier, ancien } of vue ? vue.changements : env.changements(tout)) {
     const avantRel = ancien ?? fichier;
@@ -701,7 +726,7 @@ function circuitScript(commande) {
 /** Règle 4 (script) : un interpréteur qui écrirait une validation (registre ou document) ; données modifiées : à confirmer. */
 function validationScript(commande) {
   const liste = scripts(commande).filter(s => ECRIT.test(s));
-  if (liste.some(s => (/statuts\.json/.test(s) && motValide(s)) || (/\.(md|json)\b/.test(s) && compterValidations(s) > 0))) {
+  if (liste.some(s => (/statuts\.json/.test(s) && motValide(s)) || (/\.(md|json)\b/.test(s) && compterValidations(s, /\.json\b/.test(s) ? 'x.json' : '') > 0))) {
     return { decision: 'deny', raison: raisonValidation('ce script semble écrire une validation') };
   }
   if (liste.some(s => /ids-figes\.json/.test(s))) {
@@ -732,11 +757,11 @@ function toucheSi(mot, ctx, test, exemples, recursif = false) {
 function validationShell(seg, liste, ctx, tousMots, texte) {
   const registre = ecrit(seg, liste, ctx, (m, _r, nom) => (nom ? globVersRegex(m).test('statuts.json') : toucheSi(m, ctx, rel => rel === STATUTS, [STATUTS])), tousMots);
   if (registre && motValide(texte)) return raisonValidation(`${STATUTS} (${registre}) : la commande porte le statut « valide »`);
-  // Une cible .json (ou un motif) : son texte se lit comme un .json, où tout est entre guillemets (pas de citation).
+  // Une cible .json nommée : le texte se lit comme un .json, où tout est entre guillemets (pas de citation).
   let json = false;
   const doc = ecrit(seg, liste, ctx, (m, _r, nom) => {
     const oui = nom ? /\.(md|json)$|\*$/.test(m) : toucheSi(m, ctx, portee, ['docs/decisions.md', STATUTS, 'README.md']);
-    if (oui && /\.json$|\*/.test(m)) json = true;
+    if (oui && /\.json$/.test(m)) json = true;
     return oui;
   }, tousMots);
   if (doc && compterValidations(texte, json ? 'x.json' : '') > 0) return raisonValidation(`${doc} : la commande écrit une ligne qui déclare une validation`);
@@ -753,6 +778,9 @@ export function lanceSonde(liste) {
 }
 const RAISON_SONDE = 'actif. La sonde (outils/sonde-garde-fous.mjs) est refusée avant de s\'exécuter, comme prévu : ce refus est normal.';
 
+/** « git … add » ou « git … stage », options de git comprises (-C <dossier>, -c <clé=valeur>, --git-dir=…). */
+const GIT_AJOUT = /\bgit\s+(?:(?:-[Cc]\s+\S+|--(?:git-dir|work-tree|namespace)(?:=|\s+)\S+|-\S+)\s+)*(?:add|stage)\b/;
+
 function deciderCommande(commande, ctx, profondeur = 0) {
   if (profondeur > 3) return null;
   const texte = normaliser(commande);
@@ -765,6 +793,9 @@ function deciderCommande(commande, ctx, profondeur = 0) {
   const noter = r => { if (r?.decision === 'ask') confirmer ??= r; return r?.decision === 'deny' ? r : null; };
   const parScript = noter(validationScript(texte));
   if (parScript) return parScript;
+  // Heredocs lus par un shell (bash <<EOF … EOF) : un git add qui s'y cache rend incertain tout commit de la commande.
+  const shellsLus = heredocs(texte).filter(h => SHELLS.has(path.basename(mots(segments(h.ligne).at(-1) ?? '')[0] ?? '')));
+  if (shellsLus.some(h => GIT_AJOUT.test(h.corps))) local.ajoutsCaches = true;
   for (const seg of segs) {
     const liste = mots(seg);
     if (lanceSonde(liste)) return { decision: 'deny', raison: RAISON_SONDE };
@@ -795,13 +826,12 @@ function deciderCommande(commande, ctx, profondeur = 0) {
     if (reglages) noter({ decision: 'ask', raison: RAISON_REGLAGES });
     const g = git(liste);
     if (g && !g.dossier) { const b = brancheApres(g, local); if (b !== undefined) local.branche = b; }
-    if (g && ['add', 'stage', 'rm', 'mv'].includes(g.sous)) local.ajouts = [...(local.ajouts ?? []), { sous: g.sous, args: g.args, dossier: g.dossier ? absolu(g.dossier, local) : local.cwd }];
     // git add caché (bash -c "git add -A", xargs git add, $(…)) : impossible à rejouer, le commit qui suit sera jugé large.
-    else if (/\bgit\s+(?:-\S+\s+)*(?:add|stage)\b/.test(seg)) local.ajoutsCaches = true;
+    if (g && liste.xargs) local.ajoutsCaches = true;
+    else if (g && ['add', 'stage', 'rm', 'mv'].includes(g.sous)) local.ajouts = [...(local.ajouts ?? []), { sous: g.sous, args: g.args, dossier: g.dossier ? absolu(g.dossier, local) : local.cwd }];
+    else if (GIT_AJOUT.test(seg)) local.ajoutsCaches = true;
   }
-  for (const h of heredocs(texte)) {
-    const cmd = path.basename(mots(segments(h.ligne).at(-1) ?? '')[0] ?? '');
-    if (!SHELLS.has(cmd)) continue;
+  for (const h of shellsLus) {
     const r = noter(deciderCommande(h.corps, ctx, profondeur + 1));
     if (r) return r;
   }
