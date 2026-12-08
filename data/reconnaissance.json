@@ -1047,7 +1047,7 @@
     },
     "explication": "Dans un titre d'habilitation, la première lettre donne le domaine : B pour la basse et très basse tension, H pour la haute tension. Les manœuvres en HTA exigent une habilitation H avec l'attribut correspondant (HE Manœuvre, chargé de consignation HC…).",
     "reperage": "Le titre précise symbole, domaine et limites ; il est signé par l'employeur après formation et se recycle périodiquement.",
-    "role": "Un habilité B peut travailler dans la partie BT d'un poste ; les cellules HTA restent fermées pour lui.",
+    "role": "Un habilité B travaille sur la partie BT d'un poste, jamais sur les cellules HTA. Pour entrer dans un local qui contient de la HTA, il lui faut en plus au moins H0 (ou H0V), ou être surveillé par un habilité H.",
     "domaines": [
       "hta",
       "securite"

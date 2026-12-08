@@ -153,3 +153,24 @@ formateur.** Origine : audit du 6 décembre 2026 (`docs/audits/2026-12-06.md`, D
 - Validé par : — (nom du formateur)
 - Le : — (AAAA-MM-JJ)
 - Décision et remarques : —
+
+## D5 · Une réponse qui expose à une pièce sous tension compte comme « danger »
+
+**Statut : tranchée par le porteur le 2026-12-06, pas encore appliquée aux contenus ; non validée par un formateur.**
+Origine : relecture sécurité du 6 décembre 2026 (`docs/audits/2026-12-06-securite.md`, synthèse, point 5).
+
+- **Constat** : la frontière entre « mauvais » et « danger » n'était écrite nulle part. Plusieurs gestes qui exposent à
+  une pièce sous tension sont classés « mauvais », donc sans alerte de sécurité ni erreur critique (D2).
+- **Règle décidée** : un choix qui expose la personne à une pièce sous tension (toucher, ouvrir, intervenir sans
+  absence de tension vérifiée) est « danger » : sécurité non compensable, erreur critique au sens de D2.
+- **Contenus candidats** (relecture sécurité ; aucun n'est modifié par cette règle, chaque changement de verdict suit
+  sur la demande du porteur) : vat-procedure, telerupteur-couloir, consignation-contacteur, energie-residuelle-variateur,
+  tgbt-reenclenchement, hta-manoeuvre-serrures.
+- **Question au formateur** : la frontière est-elle juste ? Un geste qui expose à un risque d'arc sans contact (en HTA,
+  dans la zone de voisinage) relève-t-il aussi de « danger » ?
+
+### Validation
+
+- Validé par : — (nom du formateur)
+- Le : — (AAAA-MM-JJ)
+- Décision et remarques : —

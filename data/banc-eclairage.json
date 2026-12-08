@@ -496,7 +496,7 @@
       "reference": 45,
       "cause": "Le neutre des lampes s'est desserré dans la boîte de dérivation : il ne rejoint plus le tableau. Contact fermé, les bornes « neutre » des lampes sont portées à 230 V à travers les lampes.",
       "methode": "On allume : la phase arrive bien au retour lampes. Entre le neutre des lampes et la terre, on mesure 230 V au lieu de 0 : le neutre est coupé en aval. Hors tension, l'ohmmètre donne OL entre le neutre de la boîte et le tableau.",
-      "piege": "Un neutre coupé n'est pas un neutre sans tension : côté lampes, il est porté à 230 V à travers elles. On le traite comme une phase tant qu'on n'a pas mesuré.",
+      "piege": "Un neutre coupé n'est pas un neutre sans tension : côté lampes, il est porté à 230 V à travers elles. Le neutre est un conducteur actif : on ne le touche qu'après consignation et VAT, comme une phase ; une simple mesure au multimètre ne remplace pas la VAT.",
       "risque": "Le « picotement » au neutre est une électrisation sous 230 V. Toucher un neutre sans VAT, c'est parier sur une connexion qu'on n'a pas vue.",
       "norme": "NF C 18-510 (VAT sur tous les conducteurs actifs, neutre compris) · NF C 15-100",
       "pistes": [

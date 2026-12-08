@@ -19,7 +19,7 @@ export const courant = (U, R) => U / R;
 export const SOURCES = [
   { id: 'pile', nom: 'Pile', tension: 1.5, verdict: 'Sans danger au toucher.', niveau: 'ok' },
   { id: 'batterie', nom: 'Batterie de voiture', tension: 12, verdict: 'Très basse tension (TBT) : sans danger au toucher en milieu sec, mais un court-circuit brûle.', niveau: 'ok' },
-  { id: 'prise', nom: 'Prise de courant', tension: 230, verdict: 'Mortel. Couper et vérifier l\'absence de tension, c\'est un geste de pro habilité ; d\'ici là, aucun fil en 230 V.', niveau: 'danger' },
+  { id: 'prise', nom: 'Prise de courant', tension: 230, verdict: 'Mortel. Ne touche à aucun fil en 230 V : couper, consigner, vérifier l\'absence de tension, c\'est un geste de pro habilité. En urgence, coupe le courant au tableau.', niveau: 'danger' },
   { id: 'hta', nom: 'Ligne d\'un poste HTA', tension: 20000, verdict: 'L\'arc peut jaillir avant même le contact : on reste à distance, seul un habilité HTA approche.', niveau: 'danger' }
 ];
 
