@@ -9,6 +9,8 @@
 // G5 : garde-fous actifs même hors du dépôt : sonde toujours refusée, activation depuis le dossier de départ.
 // G6 : seconde relecture : validations dans un .json ou une citation nommée, noms (initiale, minuscules), ajouts dans
 //      une entrée existante, git add + commit rejoués sur une copie de l'index, fichiers non suivis, sonde citée.
+// G7 : troisième relecture : noms derrière un article, gabarits « en attente », .json écrit en shell, repare d'un banc,
+//      formes de commit qui prendraient un fichier nouveau (-am, cd, bash -c, git mv), chemins accentués, lien personnel.
 
 import fs from 'node:fs';
 import os from 'node:os';
@@ -669,5 +671,85 @@ export default async function ({ t }) {
       'réel, git add puis commit dans la même commande (ajouts rejoués sur une copie de l\'index, l\'index réel intact) : fichier nouveau qui déclare une validation refusé, et vu par le filet ; test renommé dans tests/ → passe ; « git add js/app.js » quand decisions.md porte hors index une validation du formateur → passe ; « git add -A » qui la prendrait → refusé');
   } finally {
     fs.rmSync(depot6, { recursive: true, force: true });
+  }
+
+  // ---------------------------------------------------------------------------------------------------------------
+  t.section('G7. Troisième relecture (7 décembre 2026) : défauts importants et refus à tort corrigés');
+
+  const noms7 = ['- Validé par : la formatrice Jeanne Martin, le 2027-01-15', '- Validé par : le formateur (Jean Dupont), le 2027-01-15',
+    'Règle validée par le formateur Jean Dupont le 2027-02-01.', '- Validé par : Le Gall Yann', '- Validé par : « Jeanne Martin »'];
+  const pasDesNoms7 = ['- Validé par : en attente du formateur', '- Validé par : pas encore', '- Validé par : non renseigné', '- Validé par : sans objet',
+    '- Validé par : inconnu', '- Validé par : la formatrice', '- Validé par : à désigner'];
+  const m1 = noms7.filter(x => compte6(x) !== 1); const m0 = pasDesNoms7.filter(x => compte6(x) !== 0);
+  t.ok(m1.length === 0 && m0.length === 0,
+    `compterValidations : un nom derrière « la formatrice », « le formateur (…) », ou qui commence par un article (« Le Gall ») compte ; « en attente », « pas encore », « non renseigné », « sans objet », « inconnu », « la formatrice » seule ne comptent pas${m1.length || m0.length ? ` — FAUX : ${[...m1, ...m0].join(' | ')}` : ''}`);
+
+  const shellJson = tableau(["cat > docs/notes.json <<'FIN'\n{ \"note\": \"Statut : validé\" }\nFIN", "printf '%s\\n' '{\"texte\": \"Validé par : Jeanne Martin, le 2027-01-15\"}' > data/memo-neuf.json"], 'deny');
+  const shellMd = tableau(["cat > docs/notes.md <<'FIN'\nLe mot seul passe : « non validé par un formateur ».\nFIN"], 'passe');
+  const BANC7 = JSON.stringify({ id: 'b1', composants: [{ id: 'lampe-h1', libelle: 'Lampe H1', duree: 5, repare: ['h1'] }] }, null, 2) + '\n';
+  const o7 = { fichiers: { ...F, [`${R}/data/banc-essai.json`]: BANC7 } };
+  const banc7 = change => outil('Write', { file_path: `${R}/data/banc-essai.json`, content: JSON.stringify(change(JSON.parse(BANC7)), null, 2) }, o7);
+  const repare = banc7(b => { b.composants[0].repare.push('n-h1'); return b; });
+  const libelle = banc7(b => { b.composants[0].libelle = 'Lampe H1 (E27)'; return b; });
+  t.ok(shellJson.ok && shellMd.ok && verdict(repare) === 'passe' && verdict(libelle) === 'ask',
+    `shell : « Statut : validé » ou « Validé par : <nom> » écrit entre guillemets dans un .json (heredoc, printf) → refusé ; le mot seul dans un .md → passe ; banc : élément ajouté à « repare » d'un composant → passe, libellé changé → confirmation${ecarts(shellJson, shellMd)}${verdict(repare) !== 'passe' ? ' — FAUX : repare' : ''}${verdict(libelle) !== 'ask' ? ' — FAUX : libellé' : ''}`);
+
+  // Lien vers le dossier personnel (simulé) : refusé comme le dossier lui-même, rien n'est écrit.
+  const maison7 = fs.mkdtempSync(path.join(os.tmpdir(), 'maison-'));
+  const lien7 = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'lien-')), 'maison');
+  fs.symlinkSync(maison7, lien7);
+  const vraieMaison7 = process.env.HOME;
+  let personnel7 = '';
+  try { process.env.HOME = maison7; A.activer(lien7, RACINE); } catch (e) { personnel7 = e.message; } finally {
+    if (vraieMaison7 === undefined) delete process.env.HOME; else process.env.HOME = vraieMaison7;
+  }
+  const rienDansMaison7 = !fs.existsSync(path.join(maison7, '.claude'));
+  fs.rmSync(maison7, { recursive: true, force: true }); fs.rmSync(path.dirname(lien7), { recursive: true, force: true });
+  t.ok(personnel7.includes('dossier personnel') && rienDansMaison7, 'activation par un lien vers le dossier personnel → refusée, rien n\'est écrit');
+
+  const depot7 = fs.mkdtempSync(path.join(os.tmpdir(), 'garde-fous-g7-'));
+  try {
+    const git7 = (...args) => execFileSync('git', args, { cwd: depot7, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+    for (const d of ['tests', 'js', 'docs', 'data']) fs.mkdirSync(path.join(depot7, d));
+    fs.writeFileSync(path.join(depot7, 'tests/a.mjs'), SUITE);
+    fs.writeFileSync(path.join(depot7, 'js/app.js'), '// app\n');
+    fs.writeFileSync(path.join(depot7, 'docs/decisions.md'), DECISIONS);
+    fs.writeFileSync(path.join(depot7, 'docs/relecture-validée.md'), '# Relecture\n\nÀ faire.\n');
+    git7('init', '-q', '-b', 'travail'); git7('config', 'user.email', 'test@example.invalid'); git7('config', 'user.name', 'Test');
+    git7('add', '-A'); git7('commit', '-q', '-m', 'départ');
+    const lancer7 = entree => {
+      const r = spawnSync(process.execPath, [SCRIPT], { input: JSON.stringify({ cwd: depot7, ...entree }), encoding: 'utf8', env: { ...process.env, CLAUDE_PROJECT_DIR: depot7 } });
+      return { code: r.status, erreur: r.stderr };
+    };
+    const bash7 = command => lancer7({ tool_name: 'Bash', tool_input: { command } });
+    const filet7 = () => lancer7({ hook_event_name: 'PostToolUse', tool_name: 'Bash', tool_input: { command: 'x' } });
+    const VALIDATION = '# Relecture\n\n- Validé par : Jeanne Martin\n- Le : 2027-01-15\n';
+    // 1. Fichier nouveau qui déclare une validation : toutes les formes de commit qui le prendraient sont refusées.
+    fs.writeFileSync(path.join(depot7, 'docs/v.md'), VALIDATION);
+    const formes = ['git add -A && git commit -am "x"', 'git add docs/v.md && git commit -m "x" docs/v.md', 'cd docs && git add v.md && cd .. && git commit -m "x"',
+      'bash -c "git add -A" && git commit -m "x"', 'git mv js/app.js js/app2.js && git add -A && git commit -m "x"'];
+    const passees = formes.filter(c => { const r = bash7(c); return !(r.code === 2 && r.erreur.includes('docs/v.md')); });
+    const intact7 = git7('diff', '--cached', '--name-only') === '' && git7('status', '--porcelain') === '?? docs/v.md\n';
+    fs.rmSync(path.join(depot7, 'docs/v.md'));
+    // 2. Test renommé (permis) puis « git add -A && git commit -am » : passe.
+    fs.renameSync(path.join(depot7, 'tests/a.mjs'), path.join(depot7, 'tests/b.mjs'));
+    const renomme7 = bash7('git add -A && git commit -am "renommage"');
+    fs.renameSync(path.join(depot7, 'tests/b.mjs'), path.join(depot7, 'tests/a.mjs'));
+    // 3. Chemins accentués (git les écrit entre guillemets en octal sans -z) : fichier suivi modifié, fichier nouveau.
+    fs.writeFileSync(path.join(depot7, 'docs/relecture-validée.md'), VALIDATION);
+    const accentCommit = bash7('git commit -am "relecture"');
+    const accentFilet = filet7();
+    git7('checkout', '--', 'docs/relecture-validée.md');
+    fs.writeFileSync(path.join(depot7, 'docs/décision-é.md'), VALIDATION);
+    const accentNouveau = filet7();
+    const accentAjout = bash7('git add -A && git commit -m "x"');
+    fs.rmSync(path.join(depot7, 'docs/décision-é.md'));
+    t.ok(passees.length === 0 && intact7, `réel, fichier nouveau qui déclare une validation : « git add -A && git commit -am », « git add f && git commit f », « cd docs && git add », « bash -c "git add -A" », « git mv … && git add -A » → refusés, index et copie de travail intacts${passees.length ? ` — FAUX : ${passees.join(' | ')}` : ''}${intact7 ? '' : ' — index ou copie modifiés'}`);
+    t.ok(renomme7.code === 0, `réel : test renommé dans tests/, puis « git add -A && git commit -am » → passe${renomme7.code === 0 ? '' : ` — FAUX : ${renomme7.erreur.trim()}`}`);
+    t.ok(accentCommit.code === 2 && accentCommit.erreur.includes('docs/relecture-validée.md') && accentFilet.code === 2 && accentFilet.erreur.includes('docs/relecture-validée.md')
+      && accentNouveau.code === 2 && accentNouveau.erreur.includes('docs/décision-é.md') && accentAjout.code === 2 && accentAjout.erreur.includes('docs/décision-é.md'),
+      'réel, chemins accentués (lus avec -z, sans guillemets ni octal) : fichier suivi qui déclare une validation → commit refusé et vu par le filet ; fichier nouveau → vu par le filet, « git add -A && git commit » refusé');
+  } finally {
+    fs.rmSync(depot7, { recursive: true, force: true });
   }
 }

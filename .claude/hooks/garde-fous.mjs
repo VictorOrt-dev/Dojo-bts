@@ -56,18 +56,23 @@ const testeur = texte => String(texte ?? '').match(/export function creerTesteur
 
 const STATUTS = 'data/statuts.json';
 const IDS_FIGES = 'tests/ids-figes.json';
-/** Ce qui suit « par » sans être un nom : gabarit (« Nom du formateur », « Formateur (à désigner) »), mot vide, article (« le formateur », « l'audit »). */
-const PAS_UN_NOM = /^(?:personne|aucun|aucune|néant|rien|vide|nul|nulle|n\/a|nom|à|a|le|la|les|un|une|des|du|de|ce|cette|son|sa|ses|formateur|formatrice)(?![\p{L}.'’-])|^[ld]['’]/iu;
+/** Ce qui suit « par » et dit qu'il n'y a pas (encore) de nom : « Personne », « à remplir », « en attente », « non renseigné »… */
+const PAS_UN_NOM = /^(?:personne|aucun|aucune|néant|rien|vide|nul|nulle|n\/a|nom|à|a|en|pas|non|sans|inconnu|inconnue|tbd)(?![\p{L}.'’-])/iu;
+/** Article ou titre qui peut précéder un nom : « la formatrice Jeanne Martin », « le formateur (Jean Dupont) », « l'audit ». */
+const DEVANT_UN_NOM = /^(?:(?:le|la|les|un|une|des|du|de|ce|cette|son|sa|ses|formateur|formatrice)(?![\p{L}.'’-])|[ld]['’])[\s(«"“*_`,:]*/iu;
 /**
- * Un nom de personne. Dans un champ (« Validé par : … », avec deux-points), tout ce qui commence par une lettre :
- * « Jeanne Martin », « M. Durand », « jeanne martin ». Dans une phrase (sans deux-points), une majuscule puis une
- * lettre, ou une initiale (« J. Martin ») : « validé par défaut » ne compte pas. Jamais un tiret, un gabarit (<nom>,
- * [nom], « Nom du formateur »), « à remplir », « Personne ».
+ * Un nom de personne. Les articles et titres de tête sont sautés (« la formatrice Jeanne Martin » → « Jeanne Martin »),
+ * et il faut alors une majuscule. Dans un champ (« Validé par : … », avec deux-points), sans article, tout ce qui
+ * commence par une lettre : « Jeanne Martin », « M. Durand », « jeanne martin ». Dans une phrase (sans deux-points),
+ * une majuscule puis une lettre, ou une initiale (« J. Martin ») : « validé par défaut » ne compte pas. Jamais un tiret,
+ * un gabarit (<nom>, [nom], « Nom du formateur », « Formateur (à désigner) »), « à remplir », « le formateur » seul.
  */
 const estUnNom = (texte, champ = false) => {
-  const t = String(texte).replace(/^[\s*_`"'«»“”’]+/u, '');
-  if (PAS_UN_NOM.test(t)) return false;
-  return champ ? /^\p{L}/u.test(t) : /^\p{Lu}(?:\p{L}|\.\s*\p{Lu})/u.test(t);
+  let t = String(texte).replace(/^[\s*_`"'«»“”’]+/u, '');
+  let article = false;
+  for (let i = 0; i < 6 && !PAS_UN_NOM.test(t) && DEVANT_UN_NOM.test(t); i++) { t = t.replace(DEVANT_UN_NOM, ''); article = true; }
+  if (!t || PAS_UN_NOM.test(t)) return false;
+  return champ && !article ? /^\p{L}/u.test(t) : /^\p{Lu}(?:\p{L}|\.\s*\p{Lu})/u.test(t);
 };
 /** « validé par <nom> » : [entier, deux-points éventuel, suite de la ligne]. */
 const PAR = /(?<!\b(?:non|pas|jamais|n'est|n’est|sont)\s)\bvalid(?:e|é|ée|és|ées)(?:\s+le\s+[\d/.-]+)?\s+par\b[*_`\s]*(:?)\s*(.*)$/iu;
@@ -141,10 +146,11 @@ export function entreeModifiee(a, b, chemin = '', entree = false) {
         if (r) return r;
       } else if (!egal(x, b[i])) return `${ici} (valeur ${i + 1} changée, retirée ou déplacée)`;
     }
-    // Dans une entrée existante, une valeur ajoutée en fin de liste (distracteur, étape, domaine…) la modifie ; seules les
-    // cibles d'une fiche mémo s'allongent librement (un nouveau contenu s'y rattache). Une entrée nouvelle (objet porteur
-    // d'un id, comme une panne de banc) reste un ajout.
-    if (entree && !/\.cibles\.[^.]+$/.test(chemin) && b.some((y, i) => i >= a.length && !aUnId(y))) return `${ici} (valeur ajoutée à une entrée existante)`;
+    // Dans une entrée existante, une valeur ajoutée en fin de liste (distracteur, étape, domaine…) la modifie. Seules
+    // s'allongent librement les listes où un nouveau contenu se rattache : cibles d'une fiche mémo, éléments qu'un
+    // composant du banc répare (« repare », pour une nouvelle panne). Une entrée nouvelle (objet porteur d'un id, comme
+    // une panne de banc) reste un ajout.
+    if (entree && !/\.cibles\.[^.]+$|\.repare$/.test(chemin) && b.some((y, i) => i >= a.length && !aUnId(y))) return `${ici} (valeur ajoutée à une entrée existante)`;
     return null;
   }
   if (estObjet(a)) {
@@ -620,19 +626,46 @@ function commitCopieDeTravail(args) {
   return false;
 }
 
+/** Options d'un commit sans -a / --all (« -am » devient « -m ») : { reste, tout: -a était là }. */
+function sansOptionTout(args) {
+  const reste = []; let tout = false;
+  for (let i = 0; i < args.length; i++) {
+    const a = args[i];
+    if (a === '--') { reste.push(...args.slice(i)); break; }
+    if (a === '--all') { tout = true; continue; }
+    if (/^-[a-zA-Z]+$/.test(a)) {
+      const lettres = a.slice(1); const k = lettres.search(/[mFCct]/); // option à valeur : la suite est sa valeur
+      const avant = k < 0 ? lettres : lettres.slice(0, k);
+      if (avant.includes('a')) { tout = true; const l = avant.replaceAll('a', '') + (k < 0 ? '' : lettres.slice(k)); if (l) reste.push(`-${l}`); continue; }
+    }
+    reste.push(a);
+  }
+  return { reste, tout };
+}
+
 /** Commit : il ne doit inclure ni js/circuit.js modifié, ni test supprimé, affaibli ou désinscrit. */
 function commitProtege(liste, ctx) {
   const g = git(liste);
   if (g?.sous !== 'commit') return null;
   const env = ctx.env;
   // Un git add placé plus tôt dans la même commande n'a pas encore tourné : l'index lu ici serait l'ancien. On le rejoue
-  // sur une copie de l'index (simulerAjouts) ; si c'est impossible, on juge la copie de travail.
+  // sur une copie de l'index (simulerAjouts), avec « git add -u » pour un commit -a. Si c'est impossible (git mv ou
+  // git rm, chemins nommés, git add caché dans bash -c ou xargs), on juge la copie de travail ET les fichiers non
+  // suivis, que ce git add a pu prendre.
   const copieDeTravail = commitCopieDeTravail(g.args);
+  const { reste, tout: optionTout } = sansOptionTout(g.args);
+  const toutSeul = optionTout && !commitCopieDeTravail(reste);
   const ajouts = ctx.ajouts ?? [];
-  const vue = !copieDeTravail && ajouts.length ? env.simulerAjouts?.(ajouts) ?? null : null;
-  const tout = copieDeTravail || (ajouts.length > 0 && !vue);
+  const simulable = ajouts.length > 0 && (!copieDeTravail || toutSeul);
+  const vue = simulable ? env.simulerAjouts?.(toutSeul ? [...ajouts, { sous: 'add', args: ['-u'], dossier: ctx.cwd }] : ajouts) ?? null : null;
+  const ajoutIncertain = !vue && (ajouts.length > 0 || Boolean(ctx.ajoutsCaches));
+  const tout = copieDeTravail || ajoutIncertain;
   const aCommiter = fichier => (vue ? vue.versionACommiter(fichier) : env.versionACommiter(fichier, tout));
   if (env.differe(CIRCUIT)) return `Commit refusé : js/circuit.js est modifié par rapport au dernier commit. Il est figé ; remets-le en état (${REMISE}). ${RAPPEL_ACCORD}`;
+  for (const fichier of ajoutIncertain ? (env.nonSuivis?.('.') ?? []).filter(portee) : []) {
+    const n = compterValidations(env.lire(path.join(env.racine, fichier)) ?? '', fichier);
+    if (n > 0) return `Commit refusé : ${raisonValidation(`${fichier} (nouveau fichier, que le git add de la commande prendrait) : ${n} validation(s)`)} Si c'est le formateur lui-même qui l'a écrite, c'est à lui de la commiter.`;
+  }
   for (const { statut, fichier, ancien } of vue ? vue.changements : env.changements(tout)) {
     const avantRel = ancien ?? fichier;
     if (statut !== 'D' && portee(fichier)) {
@@ -699,8 +732,14 @@ function toucheSi(mot, ctx, test, exemples, recursif = false) {
 function validationShell(seg, liste, ctx, tousMots, texte) {
   const registre = ecrit(seg, liste, ctx, (m, _r, nom) => (nom ? globVersRegex(m).test('statuts.json') : toucheSi(m, ctx, rel => rel === STATUTS, [STATUTS])), tousMots);
   if (registre && motValide(texte)) return raisonValidation(`${STATUTS} (${registre}) : la commande porte le statut « valide »`);
-  const doc = ecrit(seg, liste, ctx, (m, _r, nom) => (nom ? /\.(md|json)$|\*$/.test(m) : toucheSi(m, ctx, portee, ['docs/decisions.md', STATUTS, 'README.md'])), tousMots);
-  if (doc && compterValidations(texte) > 0) return raisonValidation(`${doc} : la commande écrit une ligne qui déclare une validation`);
+  // Une cible .json (ou un motif) : son texte se lit comme un .json, où tout est entre guillemets (pas de citation).
+  let json = false;
+  const doc = ecrit(seg, liste, ctx, (m, _r, nom) => {
+    const oui = nom ? /\.(md|json)$|\*$/.test(m) : toucheSi(m, ctx, portee, ['docs/decisions.md', STATUTS, 'README.md']);
+    if (oui && /\.json$|\*/.test(m)) json = true;
+    return oui;
+  }, tousMots);
+  if (doc && compterValidations(texte, json ? 'x.json' : '') > 0) return raisonValidation(`${doc} : la commande écrit une ligne qui déclare une validation`);
   return null;
 }
 
@@ -757,6 +796,8 @@ function deciderCommande(commande, ctx, profondeur = 0) {
     const g = git(liste);
     if (g && !g.dossier) { const b = brancheApres(g, local); if (b !== undefined) local.branche = b; }
     if (g && ['add', 'stage', 'rm', 'mv'].includes(g.sous)) local.ajouts = [...(local.ajouts ?? []), { sous: g.sous, args: g.args, dossier: g.dossier ? absolu(g.dossier, local) : local.cwd }];
+    // git add caché (bash -c "git add -A", xargs git add, $(…)) : impossible à rejouer, le commit qui suit sera jugé large.
+    else if (/\bgit\s+(?:-\S+\s+)*(?:add|stage)\b/.test(seg)) local.ajoutsCaches = true;
   }
   for (const h of heredocs(texte)) {
     const cmd = path.basename(mots(segments(h.ligne).at(-1) ?? '')[0] ?? '');
@@ -815,6 +856,20 @@ export function bilanApres(env) {
   return alertes;
 }
 
+/**
+ * Sortie de « git diff --name-status -z » : statut, chemin (et chemin d'arrivée d'un renommage), séparés par des zéros.
+ * Avec -z, un chemin accentué sort tel quel, sans guillemets ni octets échappés.
+ */
+export function lireNameStatus(sortie) {
+  const champs = String(sortie).split('\0');
+  const liste = [];
+  for (let i = 0; i < champs.length && champs[i];) {
+    const statut = champs[i];
+    if (statut[0] === 'R' || statut[0] === 'C') { liste.push({ statut: statut[0], fichier: champs[i + 2], ancien: champs[i + 1] }); i += 3; } else { liste.push({ statut: statut[0], fichier: champs[i + 1] }); i += 2; }
+  }
+  return liste;
+}
+
 /** Accès réels : fichiers du projet et dépôt git à la racine donnée. */
 export function environnementReel(racine) {
   const gitTexte = (args, dossier = racine) => execFileSync('git', args, { cwd: dossier, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
@@ -830,15 +885,11 @@ export function environnementReel(racine) {
     differe: fichier => depot && (different(['HEAD', '--', fichier]) || different(['--cached', 'HEAD', '--', fichier])),
     changements: tout => {
       if (!depot) return [];
-      const sortie = (() => { try { return gitTexte(['diff', ...(tout ? [] : ['--cached']), '--name-status', '--find-renames', 'HEAD']); } catch { return ''; } })();
-      return sortie.split('\n').filter(Boolean).map(l => {
-        const [statut, a, b] = l.split('\t');
-        return statut[0] === 'R' ? { statut: 'R', fichier: b, ancien: a } : { statut: statut[0], fichier: a };
-      });
+      try { return lireNameStatus(gitTexte(['diff', ...(tout ? [] : ['--cached']), '--name-status', '--find-renames', '-z', 'HEAD'])); } catch { return []; }
     },
     nonSuivis: (chemin = 'tests') => {
       if (!depot) return [];
-      try { return gitTexte(['ls-files', '-o', '--exclude-standard', '--', chemin]).split('\n').filter(Boolean); } catch { return []; }
+      try { return gitTexte(['ls-files', '-o', '--exclude-standard', '-z', '--', chemin]).split('\0').filter(Boolean); } catch { return []; }
     },
     /**
      * Ce que le commit prendra après les « git add » placés plus tôt dans la même commande : ils sont rejoués sur une
@@ -855,12 +906,10 @@ export function environnementReel(racine) {
         if (fs.existsSync(index)) fs.copyFileSync(index, copie);
         const options = dossier => ({ cwd: dossier, env: { ...process.env, GIT_INDEX_FILE: copie }, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
         for (const a of ajouts) execFileSync('git', ['add', ...a.args], options(a.dossier ?? racine));
-        const sortie = execFileSync('git', ['diff', '--cached', '--name-status', '--find-renames', 'HEAD'], options(racine));
-        const changements = sortie.split('\n').filter(Boolean).map(l => {
-          const [statut, a, b] = l.split('\t');
-          return statut[0] === 'R' ? { statut: 'R', fichier: b, ancien: a } : { statut: statut[0], fichier: a };
-        });
-        const contenus = new Map(changements.filter(c => c.statut !== 'D').map(c => {
+        const changements = lireNameStatus(execFileSync('git', ['diff', '--cached', '--name-status', '--find-renames', '-z', 'HEAD'], options(racine)));
+        // Seuls les fichiers que le commit contrôle sont lus (documents, données, tests) : rapide même sur 400 fichiers.
+        const controles = changements.filter(c => c.statut !== 'D' && (portee(c.fichier) || /^tests\//.test(c.fichier)));
+        const contenus = new Map(controles.map(c => {
           try { return [c.fichier, execFileSync('git', ['show', `:${c.fichier}`], options(racine))]; } catch { return [c.fichier, '']; }
         }));
         return { changements, versionACommiter: fichier => contenus.get(fichier) ?? '' };
