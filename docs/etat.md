@@ -11,14 +11,15 @@ arrivant : https://claude.ai/artifact/G6pxZQu2cE2WmCHkvQwVGY (5 décembre 2026).
   branche à jour avec main, ni suppression ni push forcé. Déploiement Pages en échec passager (« try again later ») :
   relancer tout le workflow sur main (`workflow_dispatch`), jamais le seul job (erreur « Multiple artifacts »).
 
-## En attente de l'accord du porteur
-- Branche `audit-2026-12-06` : rapport d'audit (`docs/audits/2026-12-06.md`), A2 (sous-agents), A3 (tableau de bord à
-  l'ouverture), A6 (`decisions.md` complet), B4 (garde-fou « validé », identifiants figés), D1 (phrases de sécurité du
-  socle et du sas), relecture sécurité (`docs/audits/2026-12-06-securite.md` : 3 critiques, 31 importantes, rien corrigé).
+## Garde-fou : gelé par le porteur le 2026-12-08, sauf défaut bloquant. 4 défauts mineurs connus
+- un alias git qui fait un add (`git -c alias.x=add x f`) n'est pas vu ; la sonde lancée dans `$(…)` non plus ;
+- « Validé par : la tutrice jeanne martin » (nom en minuscules derrière un titre, dans un champ) ne compte pas ;
+- `git commit -m x f` (chemins nommés) refusé à tort si un autre fichier porte hors index une validation du formateur.
 
 ## Prochaine étape proposée (ne pas commencer sans accord)
-- Trier avec le porteur la relecture sécurité : d'abord les 3 critiques (accès aux postes HTA, neutre touché après une
-  mesure), puis la frontière « mauvais » / « danger » et la consignation ; chaque correction de contenu sur sa demande.
+- Relecture sécurité (`docs/audits/2026-12-06-securite.md`), branche partie de main : les 3 critiques (textes acceptés
+  par le porteur), la phrase de la prise, la règle « danger » (D5) ; puis les 31 importantes par paquets de 10, chacun
+  soumis au porteur. Les textes restent « à vérifier ».
 - D2 (tranché par le porteur) : faux acquis après indices → une autre panne du module ou un écart de 24 h (Q3 changera).
 - Mentions « à vérifier » : une notice au début, une pastille discrète, un bouton « Signaler un doute ».
 - Puis 2.4 · journal d'erreurs et métacognition, avec les remarques de Sourcery sur la 2.3 (socle « Revoir le pilier »,
@@ -32,8 +33,7 @@ arrivant : https://claude.ai/artifact/G6pxZQu2cE2WmCHkvQwVGY (5 décembre 2026).
   passe en « validé ». Lot 7 · finition (autonomie et rétention récompensées, série par séance, tests plus rapides).
 
 ## Décisions ouvertes (au porteur, sauf mention)
-- Relecture sécurité : corriger quoi, et comment (dont les remarques du relecteur sur les trois phrases de D1) ?
-- Erreur « mauvaise » qui expose à une pièce sous tension : la compter comme « danger » (sécurité non compensable) ?
+- Les 31 erreurs importantes de la relecture sécurité : textes proposés par paquets de 10, à accepter un par un.
 - Mise en pratique différée pour maîtriser un module ? (recommandé : non pour l'instant)
 - « Acquis » des dimensions : seulement les réussites sans aide ? (recommandé : oui, en 2.4 ou au lot 7)
 - XP et insignes pour l'autonomie, la rétention et le transfert (lot 7) ; annonce des insignes par `#annonce` (modifie Y3).
