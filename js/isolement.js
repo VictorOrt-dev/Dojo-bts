@@ -5,6 +5,8 @@
 // révèlent le cas. Un enroulement de machine tournante a un `absorption` : la valeur à 15 s, 30 s et 10 min rapportée à
 // celle d'1 minute (le diélectrique se polarise, R monte). DAR = R1 min / R30 s ; IP = R10 min / R1 min (IEC 60034-27-4).
 // `ipRequis` : la conclusion n'est validée qu'avec un essai de 10 minutes sur une paire clé.
+// `liaisons` : paires reliées par un enroulement (moteur raccordé, alternateur couplé en étoile) : le mégohmmètre lit
+// quasiment 0, et ce n'est pas un défaut d'isolement (ni alerte, ni erreur de méthode).
 // La fonction lecture() est pure : tests/unitaires.mjs la vérifie sans navigateur.
 
 import { gagnerXP, noterReponse, noterSession, statsMode } from './xp.js';
@@ -58,6 +60,8 @@ export function lecture(s, { consigne, debranche, tension, a, b, duree = 60 }) {
     res.note = `L'électronique est restée raccordée : ${NOMS_ELECTRONIQUE[s.electronique]} a pris la tension d'essai (composants endommagés), et la mesure passe à travers elle : elle ne veut plus rien dire.`;
     return res;
   }
+  const liaison = s.liaisons?.[cle(a, b)];
+  if (liaison) return { valeur: 0, liaison: true, note: `Quasiment 0 : entre ${a} et ${b}, tu mesures à travers ${liaison}. Ce n'est pas un défaut d'isolement : on mesure chaque phase par rapport au PE (ou entre enroulements, barrettes retirées).` };
   if (tension > s.essaiConseille && s.tensionReseau <= 50) {
     res.methode = 'Tension d\'essai trop élevée pour un circuit TBT';
     res.note = `Un circuit ${s.tensionReseau} V s'essaie sous ${s.essaiConseille} V DC : ${tension} V peut claquer des composants restés raccordés (voyants, alimentations). `;
@@ -170,7 +174,7 @@ function jouer(vue, s, scenarios) {
           <div class="indice-${interpreterDAR(l.ip.dar).niveau}"><dt>DAR</dt><dd>${deuxDec(l.ip.dar)}</dd></div>
           <div class="indice-${interpreterIP(l.ip.ip).niveau}"><dt>IP</dt><dd>${deuxDec(l.ip.ip)}</dd></div>
         </dl>` : ''}
-        ${l?.note ? `<p class="note-mesure${l.danger || l.degat || l.methode || (l.valeur != null && l.valeur < s.seuil) ? ' alerte' : ''}">${esc(typo(l.note))}</p>` : ''}
+        ${l?.note ? `<p class="note-mesure${l.danger || l.degat || l.methode || (l.valeur != null && l.valeur < s.seuil && !l.liaison) ? ' alerte' : ''}">${esc(typo(l.note))}</p>` : ''}
       </section>
 
       ${etat.journal.length ? `<details class="approfondir journal" open><summary>Mesures relevées (${etat.journal.length})</summary>
@@ -201,7 +205,7 @@ function jouer(vue, s, scenarios) {
       if (r.methode && !etat.methode.includes(r.methode)) etat.methode.push(r.methode);
       if (r.valeur != null) {
         const duree = DUREES.find(d => d.s === etat.duree).nom.replace(' · IP', '');
-        etat.journal.push(`${etat.a} – ${etat.b} sous ${etat.tension} V DC, ${duree} : ${formater(r.valeur)}${r.ip ? ` (DAR ${deuxDec(r.ip.dar)}, IP ${deuxDec(r.ip.ip)})` : ''}${r.degat ? ' (électronique raccordée)' : ''}`);
+        etat.journal.push(`${etat.a} – ${etat.b} sous ${etat.tension} V DC, ${duree} : ${formater(r.valeur)}${r.ip ? ` (DAR ${deuxDec(r.ip.dar)}, IP ${deuxDec(r.ip.ip)})` : ''}${r.degat ? ' (électronique raccordée)' : ''}${r.liaison ? ' (à travers l\'enroulement)' : ''}`);
         if (!r.degat && !r.methode) etat.valides.add(cle(etat.a, etat.b));
         if (r.ip && !r.degat && !r.methode) etat.ip.add(cle(etat.a, etat.b));
       } else if (r.danger) etat.journal.push(`Essai sous tension refusé par la sécurité : ${r.danger.toLowerCase()}.`);
@@ -253,7 +257,7 @@ function jouer(vue, s, scenarios) {
       ${enSavoirPlus(`
         <div class="lecon"><p class="lecon-titre">Le remède</p><p>${esc(typo(s.conclusion.remede))}</p></div>
         <div class="piege-terrain"><p class="lecon-titre">Le piège en armoire</p><p>${esc(typo(s.conclusion.piege))}</p></div>
-        <div class="lecon"><p class="lecon-titre">Les bons réglages</p><p>${esc(typo(`Tension d'essai ${s.essaiConseille} V DC pour un circuit ${s.tensionReseau} V ; seuil ${formater(s.seuil)}, lu à 1 minute.${s.absorption ? ' Essai de 10 minutes sur l\'enroulement : IP ≥ 2 attendu (DAR ≥ 1,25).' : ''}${s.electronique ? ` Débrancher ${NOMS_ELECTRONIQUE[s.electronique]} avant l'essai.` : ''}`))}</p></div>
+        <div class="lecon"><p class="lecon-titre">Les bons réglages</p><p>${esc(typo(`Tension d'essai ${s.essaiConseille} V DC pour un circuit ${s.tensionReseau} V ; seuil ${formater(s.seuil)}, lu à 1 minute.${s.absorption ? ' Essai de 10 minutes sur l\'enroulement : IP ≥ 2 attendu (DAR ≥ 1,25).' : ''}${s.electronique ? ` Débrancher ${NOMS_ELECTRONIQUE[s.electronique]} avant l'essai.` : ''} Après l'essai, laisser l'appareil décharger le circuit avant de retirer les pointes.`))}</p></div>
         ${risqueComplet(s.conclusion.risque)}
         ${ligneNorme(s.conclusion.norme)}`, 'En savoir plus : remède, piège, réglages, norme')}
       <details class="approfondir journal"><summary>Ton journal (${etat.journal.length})</summary><ol>${etat.journal.map(j => `<li>${esc(j)}</li>`).join('')}</ol></details>

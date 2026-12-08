@@ -36,7 +36,13 @@ export default async function ({ t, url: U, navigateur }) {
   r = await mesurer('L1', 'PE');
   t.ok(r.v === '0,30' && r.note.includes('sous le seuil'), `consigné, variateur débranché, 500 V : L1-PE = ${r.v} MΩ, « sous le seuil » écrit en clair`);
   r = await mesurer('L1', 'L2');
-  t.ok(r.v === '210' && r.note.includes('au-dessus'), 'entre phases : 210 MΩ, au-dessus du seuil');
+  // Modifiée le 08/12/2026 (accord explicite du porteur, relecture sécurité, paquet 1, point 9) : avant, « 210 MΩ,
+  // au-dessus du seuil » entre deux phases d'un moteur raccordé, ce qui est faux (l'enroulement relie les phases).
+  // Le repli sur la valeur « sain » d'une paire sans valeur propre est repris en U21 (tests/unitaires.mjs).
+  const apresLiaison = await etat();
+  t.ok(r.v === '0,00' && r.note.includes('à travers les enroulements du moteur') && !r.note.includes('sous le seuil')
+    && !(await p.getAttribute('.note-mesure', 'class')).includes('alerte') && apresLiaison.methode === 0 && apresLiaison.dangers === 1,
+  'entre phases d\'un moteur raccordé : quasiment 0, mesuré à travers les enroulements, ni alerte ni erreur de méthode');
   r = await mesurer('L2', 'PE', 250);
   t.ok((await etat()).methode === 1 && r.note.includes('peu probante'), '250 V sur un circuit 400 V : erreur de méthode signalée');
   await mesurer('L2', 'PE'); await mesurer('L3', 'PE');
@@ -47,6 +53,8 @@ export default async function ({ t, url: U, navigateur }) {
   await p.click('.en-savoir-plus summary');
   const norme = await p.textContent('.norme');
   t.ok(await p.isVisible('.piege-terrain') && norme.includes('2016'), 'rapport : piège en armoire et norme datée' + (norme.includes('2016') ? '' : ` — ${norme}`));
+  t.ok((await p.textContent('.en-savoir-plus')).includes('Après l\'essai, laisser l\'appareil décharger le circuit avant de retirer les pointes'),
+    'rapport, « Les bons réglages » : décharger le circuit après l\'essai, avant de retirer les pointes');
 
   // Parcours sans faute, avec mesure clé N-PE
   await ouvrir('iso-neutre-terre');
@@ -58,7 +66,9 @@ export default async function ({ t, url: U, navigateur }) {
   await ouvrir('iso-neutre-terre');
   await p.click('[data-prep="consigne"]');
   r = await mesurer('N', 'PE');
-  t.ok(r.v === '0,02', 'N-PE : 0,02 MΩ');
+  // Modifiée le 08/12/2026 (accord explicite du porteur, relecture sécurité, paquet 1, point 8) : avant, 0,02 MΩ
+  // (20 kΩ, qui ne laissent pas passer de quoi faire déclencher un 30 mA). Même vérification, autre valeur attendue.
+  t.ok(r.v === '0,00', 'N-PE : contact franc, 0,00 MΩ');
   await p.click('.choix-btn:has-text("chercher le point")'); await p.waitForSelector('.bilan');
   t.ok((await p.textContent('.bilan')).includes('Mesure de pro') && (await p.textContent('.bilan')).includes('+50 XP'), 'mesure clé faite, bonne conclusion, sans faute : « Mesure de pro », +50 XP');
 
