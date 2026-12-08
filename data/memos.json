@@ -120,7 +120,7 @@
         "double-source"
       ]
     },
-    "texte": "1. **Séparer** : ouvrir l'organe de séparation (pas un contacteur, pas l'arrêt d'urgence)\n2. **Condamner** : cadenas personnel + pancarte\n3. **Identifier** : c'est bien ce circuit, et **toutes** ses sources (onduleur, secours…)\n4. **VAT** : détecteur bipolaire testé **avant et après**, sur tous les conducteurs, avec gants isolants et écran facial\n5. **MALT-CC** : en BT, seulement s'il y a risque de réalimentation ou d'induction ; en HTA, toujours\n\n> Arrêté n'est pas séparé. Cadenassé n'est pas consigné. Seule la VAT autorise à toucher."
+    "texte": "1. **Séparer** de **toutes** les sources (onduleur, secours…) : organes de séparation, pas un contacteur ni l'arrêt d'urgence\n2. **Condamner** chaque organe : cadenas personnel + pancarte\n3. **Identifier** : sur place, c'est bien l'ouvrage séparé\n4. **VAT** : détecteur bipolaire testé **avant et après**, sur tous les conducteurs, avec gants isolants et écran facial\n5. **MALT-CC** : en BT, seulement s'il y a risque de réalimentation ou d'induction ; en HTA, toujours\n\n> Arrêté n'est pas séparé. Cadenassé n'est pas consigné. On ne touche qu'après la VAT, et la MALT-CC si elle est requise."
   },
   {
     "id": "vat-cat",
@@ -145,7 +145,7 @@
         "reco-habilitation-b1v"
       ]
     },
-    "texte": "En alternatif :\n\n- **TBT** ≤ 50 V · **BTA** 50 à 500 V · **BTB** 500 à 1 000 V\n- **HTA** 1 à 50 kV · **HTB** > 50 kV\n\nHabilitation : **B** = BT et TBT, **H** = haute tension.\n\n- **0** : travaux non électriques · **1** : exécutant · **2** : chargé de travaux\n- **BR** : intervention BT générale · **BC / HC** : chargé de consignation · **BE / HE** : opérations spécifiques (mesure, manœuvre…)\n- **V** : voisinage\n\nEntrer dans un local qui contient de la HTA : au moins **H0**, même pour travailler sur la BT."
+    "texte": "En alternatif :\n\n- **TBT** ≤ 50 V · **BT** 50 à 1 000 V\n- **HTA** 1 à 50 kV · **HTB** > 50 kV\n\nEn continu : **TBT** ≤ 120 V · **BT** jusqu'à 1 500 V.\n\nHabilitation : **B** = BT et TBT, **H** = haute tension.\n\n- **0** : travaux non électriques · **1** : exécutant · **2** : chargé de travaux\n- **BR** : intervention BT générale · **BC / HC** : chargé de consignation · **BE / HE** : opérations spécifiques (mesure, manœuvre…)\n- **V** : voisinage\n\nEntrer dans un local qui contient de la HTA : au moins **H0**, même pour travailler sur la BT."
   },
   {
     "id": "effets-courant",

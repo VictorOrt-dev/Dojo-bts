@@ -1010,15 +1010,15 @@
     "nom": "HTA : plus de 1 kV, jusqu'à 50 kV",
     "faux": [
       "HTB : plus de 15 kV, jusqu'à 63 kV",
-      "BTB : plus de 500 V, jusqu'à 25 kV",
+      "BT : plus de 50 V, jusqu'à 25 kV",
       "HTA : plus de 25 kV, jusqu'à 100 kV"
     ],
     "pourquoiPas": {
       "HTB : plus de 15 kV, jusqu'à 63 kV": "Le domaine HTB commence au-delà de 50 kV en alternatif (63 kV, 225 kV, 400 kV) : réseaux de transport, pas une distribution en 20 kV.",
-      "BTB : plus de 500 V, jusqu'à 25 kV": "La BTB s'arrête à 1 000 V en alternatif. Au-delà, c'est la haute tension.",
+      "BT : plus de 50 V, jusqu'à 25 kV": "La BT s'arrête à 1 000 V en alternatif. Au-delà, c'est la haute tension.",
       "HTA : plus de 25 kV, jusqu'à 100 kV": "Les bornes sont fausses : la HTA va de 1 kV (exclu) à 50 kV (inclus) en alternatif."
     },
-    "explication": "Domaines de tension en alternatif : TBT jusqu'à 50 V, BTA de 50 à 500 V, BTB de 500 à 1 000 V, HTA de 1 à 50 kV, HTB au-delà de 50 kV. Le 20 kV de distribution est en HTA : habilitation H, distances et procédures propres.",
+    "explication": "Domaines de tension en alternatif : TBT jusqu'à 50 V, BT de 50 à 1 000 V, HTA de 1 à 50 kV, HTB au-delà de 50 kV (en continu : TBT jusqu'à 120 V, BT jusqu'à 1 500 V). Le 20 kV de distribution est en HTA : habilitation H, distances et procédures propres.",
     "reperage": "Le domaine se lit sur la plaque du transformateur et sur les cellules. Il fixe l'habilitation requise (B pour la BT, H pour la HT).",
     "role": "Le domaine de tension conditionne les distances de sécurité, l'habilitation, les EPI et le droit d'ouvrir une enveloppe.",
     "domaines": [
@@ -1258,7 +1258,7 @@
     },
     "explication": "Le détecteur de tension bipolaire est conçu pour une seule chose : indiquer sans ambiguïté la présence d'une tension, sans réglage possible. On le teste sur une source connue avant et après la vérification.",
     "reperage": "Deux poignées reliées par un cordon, indication par voyants ou afficheur, sans sélecteur de calibre.",
-    "role": "Dernière étape avant de toucher : VAT sur chaque conducteur actif, entre eux et par rapport à la terre.",
+    "role": "Avant de toucher : VAT sur chaque conducteur actif, entre eux et par rapport à la terre, puis mise à la terre et en court-circuit quand elle est requise.",
     "domaines": [
       "securite"
     ],
