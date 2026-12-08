@@ -91,7 +91,7 @@ js/positionnement.js    test de positionnement (12 questions : reconnaissance, c
 js/examen.js            Bilan · examen d'entraînement (15 questions et calculs chronométrés, calibrés sur le niveau, sans aide, bilan par compétence)
 js/couleurs.js          couleurs en toutes lettres (daltonisme) : légende BN / BU / GNYE… sous les images colorées
 js/rappel-sauvegarde.js rappel mensuel d'export de la sauvegarde (bandeau de l'accueil)
-js/lexique.js           lexique tactile : 35 termes définis en 20 mots au plus, mots touchables sur tous les écrans, page Lexique
+js/lexique.js           lexique tactile : 38 termes définis en 20 mots au plus, mots touchables sur tous les écrans, page Lexique
 js/normes.js            éditions des normes citées, ajoutées d'elles-mêmes à la ligne « Réf. »
 js/mise-a-jour.js       enregistrement du service worker, bandeau « Nouvelle version prête »
 js/domaines.js          les 5 domaines techniques, repères couleur, filtre (barreDomaines), puces
@@ -103,7 +103,7 @@ js/circuit.js           petit solveur électrique du banc (potentiels en alterna
 js/atelier.js           plaque signalétique + galvanomètre, bornier de progression, salutation
 js/xp.js                niveaux, barème, gain d'XP, statistiques par mode
 js/quiz.js              mode Reconnaissance (QCM sur image, par niveau et par domaine)
-js/calcul.js            mode Calculs flash (24 générateurs, 3 niveaux, 5 domaines, diagnostic d'erreur, clavier à l'écran)
+js/calcul.js            mode Calculs flash (37 générateurs, 3 niveaux, 5 domaines, diagnostic d'erreur, clavier à l'écran)
 js/difficulte.js        les 3 niveaux de difficulté + écran de choix niveau × domaine
 js/hasard.js            tirages aléatoires (entier, parmi, melanger)
 js/theme.js             thème Auto (défaut, suit le téléphone) / sombre / clair, mémorisé dans les préférences
@@ -141,7 +141,7 @@ node tests/lancer.mjs
 ```
 
 On peut lancer une seule suite : `node tests/lancer.mjs unitaires` (quelques secondes, sans navigateur),
-`node tests/lancer.mjs non-regression`, `banc`, `parcours`, `isolement`, `guidage`, `insignes`, `lancement`, `ergonomie`, `statuts`, `fiabilite`, `migration`, `architecture`, `simulation`, `service-worker` ou `garde-fous` (sans navigateur). Le code de sortie vaut 0 si tout passe, 1 sinon.
+`node tests/lancer.mjs non-regression`, `banc`, `parcours`, `isolement`, `guidage`, `insignes`, `lancement`, `ergonomie`, `statuts`, `fiabilite`, `migration`, `architecture`, `simulation`, `service-worker`, ou, sans navigateur, `garde-fous`, `outillage` et `identifiants`. Le code de sortie vaut 0 si tout passe, 1 sinon.
 
 | Fichier | Contenu |
 |---|---|
@@ -156,8 +156,8 @@ On peut lancer une seule suite : `node tests/lancer.mjs unitaires` (quelques sec
 | `tests/debutant.mjs` | **S** : lexique (mots touchables sans doublon ni bouton imbriqué, bulle, page, section du Carnet, banc), « Je ne sais pas encore » en reconnaissance et en calculs (réponse, fiche dépliée, pas d'XP perdu, révision), examen calibré (aucun niveau III pour un débutant, examen complet au choix, pas de lexique pendant l'épreuve), sigles de l'accueil en clair |
 | `tests/terrain.mjs` | **T** : couleurs écrites sous l'image du câble, rappel de sauvegarde (affichage, export, « Plus tard », une fois par mois, rien pour un nouvel utilisateur), banc libre (pas de chrono ni de rapport ni de statistiques, idées, retour), pointes posées en touchant le schéma des 3 circuits, nouvelles fiches et cas |
 | `tests/reprise.mjs` | **W** : séance quittée puis reprise (carte de l'accueil, bandeau), rien de compté pour le non-joué, calculs repris avec les mêmes valeurs, examen repris avec le chrono en pause (écran quitté, appli en arrière-plan), 13 questions non traitées hors révision, « Tout effacer » |
-| `tests/sas.mjs` | **V** : sans profil, 7 entrées verrouillées (sas plein écran, aucun écran rendu, en-tête / écran / onglets inertes), seulement 3 choix ≥ 44 px, Échap et onglets sans effet ; au toucher, profil enregistré tout de suite, repli, page demandée ouverte aux couleurs du profil, pastille ; rechargement sans sas ; « Tout effacer » le fait revenir ; avec profil, jamais de sas |
-| `tests/socle.mjs` | **O** : premier lancement en deux grands choix, socle joué au doigt (4 manipulations, valeurs affichées), mini-quiz (erreur sans pénalité, révision, score), accueil puis examen calibré, carte « socle » si quitté en route, Confirmé / Pro direct, retour du choix après « Tout effacer », « Entre les deux » |
+| `tests/sas.mjs` | **V** : sans profil, 7 entrées verrouillées (sas plein écran, aucun écran rendu, en-tête / écran / onglets inertes), seulement 3 choix ≥ 44 px, Échap et onglets sans effet ; au toucher, profil enregistré tout de suite, repli, page demandée ouverte aux couleurs du profil, pastille ; rechargement sans sas ; « Tout effacer » le fait revenir ; avec profil, jamais de sas. Audit D1 : « Elec learning ne remplace ni une formation ni l'habilitation électrique, obligatoire pour intervenir » au-dessus des 3 choix, dans le premier écran. |
+| `tests/socle.mjs` | **O** : premier lancement en deux grands choix, socle joué au doigt (4 manipulations, valeurs affichées), mini-quiz (erreur sans pénalité, révision, score), accueil puis examen calibré, carte « socle » si quitté en route, Confirmé / Pro direct, retour du choix après « Tout effacer », « Entre les deux ». Audit D1 : prise « geste de pro habilité ; d'ici là, aucun fil en 230 V », repère des 30 mA lampe allumée, fin du socle « ne remplace ni une formation ni l'habilitation électrique ». |
 | `tests/statuts.mjs` | **X1** : registre des statuts (242 contenus, deux dimensions, aucun « Validé » sans nom ni date), statut global, contrôle de l'audit. **X2** : statut visible dans les exercices, corrections, révision, examen, fiches, banc, catalogue |
 | `tests/fiabilite.mjs` | **F1** : maîtrise « provisoire » / « confirmée » (critères inchangés), rangs et insignes provisoires, l'audit n'attribue jamais « Validé », validation humaine traçable seulement, insignes Habitat, Industrie et Semaine de chantier. **F2** : affichage des deux états et évolution « À vérifier » → « Validé » sans perte de récompense. **F3** : passage de rang, 23 XP d'une notion découverte, « Niveau validé », les 7 modes de l'accueil, sigles en clair et lexique de l'accueil débutant, repères de série |
 | `tests/sauvegarde-migration.mjs` | Suite `migration`. **M1** (Node, faux stockage injecté dans `storage.demarrer`) : sauvegardes **réelles** (`tests/sauvegardes/`, écrites par les anciennes versions elles-mêmes) converties v1 → v3, v2 → v3, v1 → v2 → v3 et depuis l'ancien nom `dojo:v1`, avec XP, statistiques, insignes, erreurs à réviser, jours, profil et modules conservés ; instantané écrit en premier, identique octet pour octet ; instantané impossible (stockage plein, écriture coupée, relecture abîmée), migration interrompue puis reprise, conversion en erreur ou invalide, écriture abîmée (origine remise et vérifiée), stockage illisible ; corruption détectée (7 cas et un bit inversé à chaque position testée). **M2** (navigateur) : migration au lancement (modules convertis comme avant), copie affichée dans le Carnet, restauration manuelle avec confirmation explicite et liste des pertes, « Annuler », progression modifiée après la confirmation (restauration refusée, pertes recalculées sur la sauvegarde présente), copie corrompue refusée, stockage plein (bandeau « Progression protégée », rien d'écrit), « Tout effacer ». **M3** (Node) : écriture abîmée et remise en place impossible, puis lancements suivants (incident sans aucune écriture, confirmation, reprise), confirmation impossible, résumé et pertes sur des champs absents ou invalides, restauration refusée sans le jeton de la confirmation affichée, un seul point d'écriture dans le code source. **M4** (navigateur, espion sur chaque écriture) : la même panne de bout en bout jusqu'à la restauration ; pendant un arrêt protégé, séances, série en cours, cas de panne, insignes, profil, thème, export, import, « Tout effacer » et conversion des modules ne tentent aucune écriture |
@@ -167,7 +167,9 @@ On peut lancer une seule suite : `node tests/lancer.mjs unitaires` (quelques sec
 | `tests/dimensions.mjs` | Suite `dimensions` (lot 2 · 2.1). **D1** (Node, vraies données) : les 4 dimensions de la directive, les 178 éléments des modules classés (règle et classement explicite), état par dimension en lecture seule, validation des modules indépendante. **D2** : Carnet › Par dimension, mêmes nombres que le calcul, classement présenté comme automatique et à valider |
 | `tests/simulation.mjs` | **Y1** : mention « Simulation pédagogique — ne vaut pas autorisation d'intervenir » (texte exact, une note, jamais une alerte ni une fenêtre, précision sur l'habilitation). **Y2** : visible une fois sur le banc (4 circuits, banc libre, guide), les cas de panne et la mesure d'isolement, avec sa précision sur chaque rapport ; absente des 8 écrans sans simulation ; discrète (≤ 48 px, ne recouvre ni la console ni « ? Guide du banc ») ; insignes « Première panne diagnostiquée » et « Consignateur » ; Carnet. **Y3** : annonce d'un insigne lue dans l'ordre titre, nom, note, avec des pauses |
 | `tests/banc.mjs` | **I** : les pannes des 3 circuits du banc résolues au doigt dans l'interface : mesures, alertes de sécurité, pièce inutile, réarmement, rapport (avec risque et norme) ; chaque panne résolue en suivant seulement les indices, lectures en clair |
-| `tests/garde-fous.mjs` | Suite `garde-fous` (Node, sans navigateur) : les hooks de Claude Code (`.claude/hooks/garde-fous.mjs`). **G1** : décisions (modifier `js/circuit.js`, pousser vers main, supprimer ou vider un test, retirer des `t.ok(` ou une suite de `tests/lancer.mjs`, commiter l'un d'eux : refusé ; remettre `js/circuit.js` en état : permis ; fusionner une pull request, changer les garde-fous ou `creerTesteur` : confirmation ; lecture des commandes avec enveloppes, sous-shells, `cd`, variables et `xargs` ; filet d'après commande ; le travail courant passe). **G2** : le vrai script, lancé comme le fait Claude Code, sur un dépôt Git temporaire (avant et après les commandes). **G3** : branchement dans `.claude/settings.json` (PreToolUse et PostToolUse) |
+| `tests/garde-fous.mjs` | Suite `garde-fous` (Node, sans navigateur) : les hooks de Claude Code (`.claude/hooks/garde-fous.mjs`). **G1** : décisions (modifier `js/circuit.js`, pousser vers main, supprimer ou vider un test, retirer des `t.ok(` ou une suite de `tests/lancer.mjs`, commiter l'un d'eux : refusé ; remettre `js/circuit.js` en état : permis ; fusionner une pull request, changer les garde-fous ou `creerTesteur` : confirmation ; lecture des commandes avec enveloppes, sous-shells, `cd`, variables et `xargs` ; filet d'après commande ; le travail courant passe). **G2** : le vrai script, lancé comme le fait Claude Code, sur un dépôt Git temporaire (avant et après les commandes). **G3** : branchement dans `.claude/settings.json` (PreToolUse et PostToolUse). **G4** (audit du 6 décembre 2026) : jamais « validé » par Claude (statut `valide` ou ligne « Validé par : <nom> » refusés, le mot seul permis : « non validé par un formateur »), entrée existante de `data/*.json` modifiée : confirmation, identifiants figés jamais retirés (ni par Edit / Write, ni par le shell ou un script), « git add … && git commit » jugé sur ce qui serait commité (voir G6) ; décisions, shell, commit, filet et vrai script. **G5** (incident du 6 décembre 2026) : garde-fous actifs même si la session s'ouvre hors du dépôt : sonde `outils/sonde-garde-fous.mjs` toujours refusée (et qui dit « GARDE-FOUS INACTIFS » si elle s'exécute), activation `outils/activer-garde-fous.mjs <dossier de départ>` (hooks recopiés avec des chemins absolus, sans doublon, autres réglages gardés), vérifiée de bout en bout depuis un autre dossier. **G6** (seconde relecture) : validation déclarée dans le texte d'un `.json` ou dans une citation qui porte un nom, noms à initiale ou en minuscules dans un champ, valeur ajoutée en fin de liste dans une entrée existante (confirmation, sauf cibles d'un mémo), « git add … && git commit » jugé sur une copie de l'index où les ajouts sont rejoués (fichier nouveau refusé, renommage et autre fichier permis), filet qui voit les fichiers non suivis, sonde seulement quand node la lance, activation refusée depuis le dossier personnel. **G7** (troisième relecture et sa contre-relecture) : nom derrière un article, un titre ou une civilité (« la formatrice », « le tuteur », « le formateur référent », « le Dr », « notre formateur », « DUPONT Jean », « Le Gall ») compte, organisme dans une phrase (« validée par le Consuel », « par la NF C 15-100 », « par le fabricant Schneider Electric ») et « en attente », « non renseigné », « inconnu » ne comptent pas ; ligne écrite dans un `.json` par le shell ou un script ; dans `repare` d'un composant de banc, un élément nouveau passe, un élément existant demande confirmation ; commit `-am` (rejeu avec `git add -u`), `git add f && git commit f`, `cd`, `bash -c`, `git -C`, `xargs git add`, heredoc lu par `bash` (aussi par un tube), git add caché suivi d'un git add visible, `git mv` + `git add` : fichier nouveau qui déclare une validation refusé (`git mv`, `git rm`, `xargs git diff` ou « git add » cité dans un message de commit : passe) ; chemins accentués lus sans guillemets (`-z`) ; activation par un lien vers le dossier personnel refusée, par un lien vers le dépôt : rien à faire |
+| `tests/outillage.mjs` | Suite `outillage` (Node). **O1** : sous-agents `.claude/agents/` (`relecteur-technique` en lecture seule, ne valide jamais rien ; `avocat-debutant` ne modifie jamais le dépôt). **O2** : tableau de bord `outils/tableau-de-bord.mjs` (comptes recomptés, informations manquantes tolérées, lecture seule, hook SessionStart) et `docs/etat.md` sans identifiant de commit écrit à la main |
+| `tests/identifiants.mjs` | Suite `identifiants` (Node). Identifiants des contenus figés (invariant 2) : **I1** instantané `tests/ids-figes.json` (11 catégories : questions, calculs, cas, circuits et pannes du banc, isolement, mémos, modules, insignes, appareils, registre) ; **I2** chaque identifiant figé existe encore ; **I3** tout identifiant actuel est dans l'instantané, aucun doublon |
 
 **Intégration continue.** GitHub relance toute la suite à chaque push sur `main` (Ubuntu 24.04, Node 22, Playwright 1.63.0 figés dans
 `.github/workflows/test.yml`, Chromium mis en cache) et bloque le déploiement en cas d'échec. Changer de version de Playwright :
@@ -271,8 +273,8 @@ Sobre, élégante, « haut de gamme technique » : noir profond, surfaces graphi
   523 courants admissibles, 525 chute de tension, 531 différentiels, 535 sélectivité, 542 prises de terre, 771 locaux
   d'habitation) ; la protection contre les chocs électriques (schémas TT, TN, IT, différentiel 30 mA) se cite dans
   l'IEC 60364-4-41:2005, § 411.x.
-- `node outils/audit.mjs` : **audit d'intégrité normatif et technique** de tout le contenu (136 éléments, environ
-  1 600 contrôles), écrit `docs/audit-conformite.md` et sort en erreur à la moindre anomalie. Il contrôle les normes et
+- `node outils/audit.mjs` : **audit d'intégrité normatif et technique** de tout le contenu (nombre d'éléments et de
+  contrôles à jour dans son rapport), écrit `docs/audit-conformite.md` et sort en erreur à la moindre anomalie. Il contrôle les normes et
   leurs éditions, 200 tirages de chaque calcul (valeur retrouvée dans le calcul posé, erreurs typiques distinctes), les
   seuils d'isolement (IEC 60364-6), la présence des blocs « Le risque, en vrai » et « Le piège en armoire », et la
   structure (une seule bonne démarche, embranchements, pannes réparables, démarches cohérentes avec le circuit).
@@ -291,15 +293,16 @@ sur l'écran de choix du niveau (Reconnaissance, Calculs) et sur la liste des Ca
 | `securite` | Sécurité & habilitations | consignation, VAT, risques électriques, NF C 18-510 | vert-jaune (PE) |
 | `hta` | Haute tension · postes | cellules HTA, protections de transformateur, sélectivité (niveau expert) | rouge (danger) |
 
-**Couverture actuelle** (éléments par niveau I / II / III ; un élément peut compter dans plusieurs domaines) :
+**Couverture au 6 décembre 2026** (éléments par niveau I / II / III ; un élément peut compter dans plusieurs domaines ;
+les comptes à jour sont donnés par `node outils/tableau-de-bord.mjs` et `docs/audit-conformite.md`) :
 
-| Domaine | Reconnaissance (46) | Calculs (24 générateurs) | Cas de panne (14) |
+| Domaine | Reconnaissance (86) | Calculs (37 générateurs) | Cas de panne (30) |
 |---|---|---|---|
-| TBT & CC | 7 / 5 / 3 | 2 / 1 / 1 | 1 / 1 / 1 |
-| Monophasé & BT | 4 / 3 / 2 | 3 / 2 / 2 | 1 / 2 / 1 |
-| Triphasé & puissance | 6 / 7 / 8 | 2 / 4 / 7 | 1 / 1 / 3 |
-| Sécurité & habilitations | 6 / 2 / 4 | 1 / 1 / 1 | 3 / 2 / 2 |
-| HTA · postes | 2 / 2 / 3 | 1 / 1 / 2 | 1 / 1 / 1 |
+| TBT & CC | 8 / 12 / 2 | 3 / 1 / 1 | 1 / 2 / 2 |
+| Monophasé & BT | 12 / 19 / 3 | 4 / 6 / 3 | 4 / 5 / 3 |
+| Triphasé & puissance | 6 / 11 / 7 | 1 / 10 / 9 | 2 / 3 / 6 |
+| Sécurité & habilitations | 9 / 17 / 6 | 1 / 6 / 1 | 5 / 7 / 6 |
+| HTA · postes | 1 / 3 / 3 | 1 / 2 / 2 | 1 / 1 / 2 |
 
 Aucune case vide : chaque domaine se travaille à chaque niveau, dans chaque mode.
 
@@ -643,7 +646,7 @@ La NF C 15-100 n'a plus d'édition figée : chaque référence porte « édition
 
 ## Fiches mémo (`js/memos.js`, `data/memos.json`)
 
-- 23 fiches de 30 secondes (100 mots au plus) : formule, schéma en texte ou règle critique. Chaque fiche porte ses
+- 26 fiches de 30 secondes (100 mots au plus) : formule, schéma en texte ou règle critique. Chaque fiche porte ses
   `cibles` (`reco`, `calcul`, `panne`, `isolement`) : **chaque** question, calcul, cas et mesure a sa fiche (vérifié par U7).
 - Texte en Markdown réduit, échappé avant mise en forme : paragraphes, listes `-`, `**gras**`, `` `code` ``, règle `>`,
   blocs ``` pour les formules et schémas.
@@ -743,7 +746,7 @@ Un entraînement en conditions d'épreuve, pas un examen du diplôme : ni note s
 
 ## Grands débutants (audit débutant, `docs/audit-debutant-2026-11.md`)
 
-- **Lexique tactile** (`js/lexique.js`) : 35 termes fondamentaux (tension, courant, phase, neutre, PE, LoZ, VAT,
+- **Lexique tactile** (`js/lexique.js`) : 38 termes fondamentaux (tension, courant, phase, neutre, PE, LoZ, VAT,
   consignation, TBT, BT, HTA, contacteur, relais thermique, sélectivité, schémas TT / TN / IT…), chacun défini en
   20 mots au plus. À chaque rendu de l'écran (`MutationObserver`), la **première occurrence visible** de chaque terme
   devient un mot souligné en pointillé (`button.terme`) ; le toucher ouvre une bulle (`<dialog>`) avec la définition

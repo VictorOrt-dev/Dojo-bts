@@ -13,10 +13,12 @@ locales. En ligne : https://victorort-dev.github.io/Dojo-bts/ (dépôt `VictorOr
 
 ## Commandes
 
+- `node outils/tableau-de-bord.mjs` : l'état réel (branche, main sur GitHub, version en ligne, contenu, registre,
+  pull requests), lu à la source. Lancé aussi à l'ouverture de chaque session (hook SessionStart).
 - `npm run verifier` : lint, types, audit, puis toute la suite (≈ 1 000 vérifications, ≈ 10 min avec Chromium).
   Long : le lancer en arrière-plan dans un journal, puis comparer à main (skill `etape-lot`).
 - `node tests/lancer.mjs <suite…>` : une ou plusieurs suites (liste dans `tests/lancer.mjs`). Sans navigateur :
-  `unitaires`, `progression`, `garde-fous` (quelques secondes).
+  `unitaires`, `progression`, `garde-fous`, `outillage`, `identifiants` (quelques secondes).
 - `npm run lint`, `npm run types` (tsc sur les modules de logique de `jsconfig.json`), `npm run audit` (réécrit
   `docs/audit-conformite.md`), `npm run serveur` (http://localhost:8000, service worker en mode « dev »).
 - Session cloud : Playwright et Chromium sont déjà installés, ne pas les réinstaller. Fichiers temporaires dans le
@@ -81,20 +83,31 @@ locales. En ligne : https://victorort-dev.github.io/Dojo-bts/ (dépôt `VictorOr
 
 ## Garde-fous automatiques (`.claude/settings.json` → `.claude/hooks/garde-fous.mjs`)
 
+- **D'abord, vérifier qu'ils sont actifs.** Claude Code ne lit `.claude/settings.json` que dans le dossier de départ de
+  la session : une session ouverte sans le dépôt (cloné en cours de route) n'a aucun garde-fou (incident du 6 décembre
+  2026). Signe : le tableau de bord ne s'est pas affiché à l'ouverture. Avant toute modification, lancer
+  `node outils/sonde-garde-fous.mjs` : le garde-fou doit la refuser. Si elle s'exécute (« GARDE-FOUS INACTIFS »),
+  lancer `node outils/activer-garde-fous.mjs <dossier de départ>` (hooks recopiés dans ses réglages, appliqués aussitôt),
+  relancer la sonde et prévenir le porteur. Le porteur, lui, ouvre chaque session avec le dépôt sélectionné.
+- En mode auto, une « demande de confirmation » ne remonte pas au porteur : le mode auto la tranche seul. Pour ces cas
+  (fusion, garde-fous, contenu existant), n'agir qu'avec son accord écrit dans la conversation.
 - Refusé avant d'agir : modifier `js/circuit.js` (y compris par fusion ou cherry-pick qui le changerait) ; `git push`
   vers main ; supprimer, vider ou sortir un fichier de `tests/` ; réduire le nombre de `t.ok(` d'une suite ou de suites
-  dans `tests/lancer.mjs` ; commiter l'un de ces changements. Permis : remettre `js/circuit.js` en état
-  (`git restore --staged --worktree js/circuit.js`, ou `git checkout main -- js/circuit.js`).
+  dans `tests/lancer.mjs` ; écrire un statut `valide` ou une ligne qui déclare une validation (« Validé par : <nom> »,
+  « Statut : validé ») dans `data/`, `docs/` ou un autre `.json` / `.md` du projet (le mot seul passe : « non validé par
+  un formateur ») ; retirer un identifiant de `tests/ids-figes.json` ; commiter l'un de ces changements. Permis :
+  remettre `js/circuit.js` en état (`git restore --staged --worktree js/circuit.js`, ou `git checkout main -- js/circuit.js`).
 - Demande de confirmation : fusion d'une pull request ; modifier `.claude/settings*.json`, `.claude/hooks/garde-fous.mjs`
-  ou `creerTesteur()` de `tests/outils.mjs`. Chemin de fusion, après l'accord : pull request vers main, puis fusion
+  ou `creerTesteur()` de `tests/outils.mjs` ; modifier ou retirer une entrée existante de `data/*.json` (un ajout passe). Chemin de fusion, après l'accord : pull request vers main, puis fusion
   (la CI tourne aussi sur la pull request). En session cloud, `gh pr …` est refusé (GraphQL) : passer par l'API REST,
   commandes dans la skill `verifier-production`.
 - Filet après chaque commande shell : si `js/circuit.js` ou un test a changé malgré tout (certaines formes, comme
-  `cp /dev/null tests/….json`, ne sont vues qu'après coup), Claude est prévenu aussitôt.
+  `cp /dev/null tests/….json`, ne sont vues qu'après coup), ou si une validation est apparue, Claude est prévenu aussitôt.
 - Ne contourne jamais un refus, et ne désactive pas les hooks sans son accord. Les hooks lisent le shell de façon
   approchée : une assertion mise en commentaire passe au travers, mais la règle 1 s'applique quand même. Un script
-  (node, python…) qui cite `js/circuit.js` et semble écrire est refusé, même s'il écrit ailleurs : l'écrire alors dans
-  un fichier avec Write, puis le lancer. Tests des hooks : `node tests/lancer.mjs garde-fous`.
+  (node, python…) qui semble écrire et cite `js/circuit.js`, `tests/ids-figes.json`, `data/statuts.json` avec le mot
+  `valide`, ou une ligne « Validé par : <nom> », est refusé, même s'il écrit ailleurs : l'écrire alors dans un fichier
+  avec Write, puis le lancer. Tests des hooks : `node tests/lancer.mjs garde-fous`.
 
 ## Pièges connus
 
@@ -111,3 +124,5 @@ locales. En ligne : https://victorort-dev.github.io/Dojo-bts/ (dépôt `VictorOr
 
 `/etape-lot` (mener une étape), `/bilan-etape` (bilan avant accord), `/verifier-production` (après une fusion),
 `/ajouter-contenu` (exercice ou mémo), `/clore-session` (fin de session, met à jour `docs/etat.md`).
+Sous-agents (`.claude/agents/`) : `avocat-debutant` (joue l'app comme un débutant complet et seul),
+`relecteur-technique` (liste les erreurs techniques probables, lecture seule, ne valide jamais rien).

@@ -19,9 +19,13 @@ export const courant = (U, R) => U / R;
 export const SOURCES = [
   { id: 'pile', nom: 'Pile', tension: 1.5, verdict: 'Sans danger au toucher.', niveau: 'ok' },
   { id: 'batterie', nom: 'Batterie de voiture', tension: 12, verdict: 'Très basse tension (TBT) : sans danger au toucher en milieu sec, mais un court-circuit brûle.', niveau: 'ok' },
-  { id: 'prise', nom: 'Prise de courant', tension: 230, verdict: 'Mortel : on ne touche jamais sans couper et vérifier l\'absence de tension.', niveau: 'danger' },
+  { id: 'prise', nom: 'Prise de courant', tension: 230, verdict: 'Mortel. Couper et vérifier l\'absence de tension, c\'est un geste de pro habilité ; d\'ici là, aucun fil en 230 V.', niveau: 'danger' },
   { id: 'hta', nom: 'Ligne d\'un poste HTA', tension: 20000, verdict: 'L\'arc peut jaillir avant même le contact : on reste à distance, seul un habilité HTA approche.', niveau: 'danger' }
 ];
+
+// Pilier 2 : repère vital affiché quand la lampe (230 V, 880 Ω : 0,26 A) s'allume. Seuils de l'INRS pour le courant
+// alternatif : 30 mA, paralysie respiratoire possible ; au-delà (vers 75 mA), fibrillation du cœur. Audit du 6 décembre 2026, D1.
+export const REPERE_30_MA = 'Repère vital : dès 0,03 A (30 mA) à travers le corps, la respiration peut se bloquer ; un peu plus, et le cœur peut se mettre en fibrillation. Cette lampe en tire près de 9 fois plus.';
 
 // Pilier 4 : les trois conducteurs, couleurs en toutes lettres (daltonisme).
 export const CONDUCTEURS = [
@@ -116,7 +120,8 @@ export function renderSocle({ vue, definirTitre, params }) {
         </svg>
         <button type="button" class="btn principal" id="socle-interrupteur">${s.ferme ? 'Ouvrir l\'interrupteur' : 'Fermer l\'interrupteur'}</button>
         <p class="socle-verdict" role="status">Tension : <strong class="mono">230 V</strong> · Courant : <strong class="mono">${nb(I, 2)} A</strong> · Lampe ${s.ferme ? 'allumée' : 'éteinte'}.
-          ${s.ferme ? 'Circuit fermé : le courant circule.' : 'Circuit ouvert : la tension est là, mais rien ne circule.'}</p>
+          ${s.ferme ? 'Circuit fermé : le courant circule.' : 'Circuit ouvert : la tension est là, mais rien ne circule.'}
+          ${s.ferme ? `<span class="socle-repere">${esc(typo(REPERE_30_MA))}</span>` : ''}</p>
       </div>`;
     }
     if (p.id === 'resistance') {
@@ -213,6 +218,7 @@ export function renderSocle({ vue, definirTitre, params }) {
       </section>
       <ul class="stats socle-recap">${PILIERS.map(p => `<li><span>${p.numero}. ${esc(p.titre)}</span><span class="mono">${esc(p.unite)}</span></li>`).join('')}</ul>
       <p class="discret espace">Ta prochaine étape : reconnaître les appareils et les symboles, une séance à la fois. Un mot te bloque ? Touche-le : sa définition s'affiche.</p>
+      <p class="avertissement-habilitation">Elec learning ne remplace ni une formation ni l'habilitation électrique, obligatoire pour intervenir.</p>
       <div class="actions pousse-bas">
         <a class="btn principal" href="#/entrainement">Commencer mon parcours</a>
         <a class="btn" href="#/entrainement/socle?r=${Date.now()}">Revoir le socle</a>

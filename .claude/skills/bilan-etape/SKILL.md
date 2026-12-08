@@ -20,6 +20,9 @@ git diff main...HEAD -- js/circuit.js data/ js/modules-donnees.js js/seuils.js  
 ```
 
 - Vérifier que le commit poussé est bien celui qui a été testé (`git rev-parse HEAD` = commit du journal de tests).
+- Nouvelle règle pédagogique, ou règle modifiée (seuil, définition, ce qui compte pour la maîtrise) ? Elle a son
+  entrée dans `docs/decisions.md`, au format des autres (statut, règle, où, effet, questions au formateur, validation
+  laissée vide). Sinon, l'ajouter avant d'écrire le bilan, et la citer dans « Règles appliquées ».
 - Chiffres : bilan du journal de la suite complète et sortie de `comparer.mjs` (skill `etape-lot`) face à main.
 - Une assertion existante modifiée : citer l'ancienne et la nouvelle, la raison, et dire si de la couverture est perdue.
   Si elle n'a pas reçu d'accord, la présenter comme une DEMANDE d'accord, pas comme un fait accompli.

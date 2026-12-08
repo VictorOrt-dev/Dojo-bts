@@ -20,6 +20,9 @@ export default async function ({ t, url: U, navigateur }) {
     // Pilier 1 : sources de tension
     await p.click('[data-source="prise"]');
     t.ok(net(await p.textContent('.socle-verdict')).includes('230 V') && net(await p.textContent('.socle-verdict')).includes('Mortel'), 'pilier 1 : toucher « Prise de courant » → 230 V, mortel');
+    const prise = net(await p.textContent('.socle-verdict'));
+    t.ok(prise.includes('geste de pro habilité') && prise.includes('aucun fil en 230 V') && !/on ne touche jamais sans couper/.test(prise),
+      'pilier 1 (audit D1) : « couper et vérifier, c\'est un geste de pro habilité ; d\'ici là, aucun fil en 230 V », plus de marche à suivre pour un débutant');
     await p.click('[data-source="pile"]');
     t.ok(net(await p.textContent('.socle-verdict')).includes('1,5 V'), 'pilier 1 : la pile, 1,5 V, sans danger');
     await p.click('#socle-suivant');
@@ -29,6 +32,9 @@ export default async function ({ t, url: U, navigateur }) {
     const ferme = net(await p.textContent('.socle-verdict'));
     t.ok(ouvert.includes('Courant : 0 A') && ouvert.includes('230 V') && ferme.includes('0,26 A') && ferme.includes('allumée'),
       'pilier 2 : interrupteur ouvert, 230 V mais 0 A ; fermé, 0,26 A et lampe allumée');
+    t.ok(ferme.includes('0,03 A (30 mA)') && ferme.includes('respiration') && ferme.includes('fibrillation') && ferme.includes('près de 9 fois plus')
+      && Math.round(230 / 880 / 0.03) === 9 && !ouvert.includes('30 mA') && await p.locator('.socle-verdict .socle-repere').count() === 1,
+      'pilier 2 (audit D1) : lampe allumée → repère des 30 mA (respiration, fibrillation), « près de 9 fois plus » (0,26 A / 0,03 A recalculé) ; rien tant que le circuit est ouvert');
     await p.click('#socle-suivant');
     // Pilier 3 : loi d'Ohm
     await p.click('[data-u="230"]');
@@ -57,6 +63,9 @@ export default async function ({ t, url: U, navigateur }) {
     const e = await lire(p);
     t.ok(net(await p.textContent('.bilan-score')) === '2/3' && e.socle?.fait === true && e.socle.score === 2 && (e.xp ?? 0) === xp,
       'fin : 2/3, socle mémorisé (fait, score), aucune pénalité ni XP');
+    const avertSocle = p.locator('.avertissement-habilitation');
+    t.ok(await avertSocle.count() === 1 && await avertSocle.isVisible() && net(await avertSocle.textContent()) === 'Elec learning ne remplace ni une formation ni l\'habilitation électrique, obligatoire pour intervenir.',
+      'fin du socle (audit D1) : « Elec learning ne remplace ni une formation ni l\'habilitation électrique, obligatoire pour intervenir. »');
     t.ok(e.stats.reco.elements['reco-decouverte-courant']?.boite === 1, 'la notion ratée rejoint la révision espacée (boîte 1)');
     await p.click('a:has-text("Commencer mon parcours")'); await p.waitForSelector('.prochaine');
     t.ok(!(await p.$('.carte-socle')) && (await p.getAttribute('.prochaine', 'href')) === '#/entrainement/reco?m=S01', 'accueil standard : plus de carte « socle », prochaine séance : module S01');

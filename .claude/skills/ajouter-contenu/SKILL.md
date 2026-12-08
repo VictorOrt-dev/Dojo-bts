@@ -64,16 +64,19 @@ norme, le dire au porteur plutôt que d'inventer.
 - Fiche mémo : chaque question, calcul, cas et mesure doit être la cible d'une fiche (`cibles` d'un mémo existant, ou
   nouvelle fiche, qui reçoit alors son propre statut `memo:<id>`).
 - Hors ligne : toute nouvelle image ou tout nouveau fichier va dans `FICHIERS` de `sw.js`.
+- Identifiant figé : ajouter l'`id` dans la bonne catégorie de `tests/ids-figes.json` (et la clé `"<mode>:<id>"` dans
+  `registre`), sinon la suite `identifiants` échoue. On y ajoute, on n'en retire jamais (le garde-fou le refuse).
 
 ## 5. Vérifier
 
 ```bash
 npm run audit && npm run lint
-node tests/lancer.mjs unitaires non-regression statuts fiabilite dimensions debutant
+node tests/lancer.mjs unitaires identifiants non-regression statuts fiabilite dimensions debutant
 ```
 
 - Des tests comptent le contenu : 242 statuts, 30 en relecture, 212 à vérifier (`statuts`, `fiabilite`) ; 178
   éléments de modules (`dimensions`). Le README prévoit qu'un tel test se met à jour avec le contenu. Mettre alors la
   NOUVELLE VALEUR EXACTE, jamais une condition plus lâche (`>=`), et lister chaque compteur modifié dans le bilan.
 - Puis la suite complète (skill `etape-lot`, étape 5). Commiter `docs/audit-conformite.md`, que l'audit réécrit.
-- Mettre à jour les nombres cités dans le README (« Contenu en relecture », couverture) et dans `docs/etat.md`.
+- Mettre à jour les nombres cités dans le README (« Contenu en relecture », couverture). `docs/etat.md` ne recopie
+  plus de chiffres : le tableau de bord (`node outils/tableau-de-bord.mjs`) les lit à la source.
