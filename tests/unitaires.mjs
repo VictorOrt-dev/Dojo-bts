@@ -908,4 +908,31 @@ async function validationDurcie(t) {
   const long = controler({ version: 2, stats: { reco: { seances: Array.from({ length: 80 }, (_, i) => seance(i * 30)) } } });
   t.ok(long.anomalies.length === 0 && long.etat.stats.reco.seances.length === SEUILS.journal.seancesMax && long.etat.stats.reco.seances.at(-1).t === T0 + 79 * 30 * HEURE,
     `journal plafonné aux ${SEUILS.journal.seancesMax} dernières séances`);
+
+  t.section('U20. Relecture sécurité (6 décembre 2026) : textes critiques corrigés, acceptés par le porteur');
+  const lireData = f => JSON.parse(fs.readFileSync(path.join(RACINE, 'data', f), 'utf8'));
+  const b1v = lireData('reconnaissance.json').find(q => q.id === 'reco-habilitation-b1v');
+  t.ok(/jamais sur les cellules HTA/.test(b1v.role) && /au moins H0/.test(b1v.role) && /surveillé par un habilité H/.test(b1v.role) && !/peut travailler dans la partie BT/.test(b1v.role),
+    'reco-habilitation-b1v : un B travaille côté BT, jamais sur les cellules HTA ; entrer dans un local HTA demande au moins H0, ou la surveillance d\'un habilité H');
+  const poste = lireData('pannes.json').find(c => c.id === 'poste-general-bt');
+  const bon = poste.etapes[0].choix.find(c => c.verdict === 'bon');
+  const aucun = poste.etapes[0].choix.find(c => /aucun électricien BT/.test(c.texte));
+  t.ok(/habilité BR et H0/.test(poste.contexte) && /hors de leur zone de voisinage renforcé/.test(poste.contexte) && !/sans habilitation HTA/.test(poste.contexte)
+    && [poste.contexte, bon.explication, aucun.explication].every(x => /voisinage renforcé/.test(x) && /H0V/.test(x)) && /hors de cette zone/.test(bon.explication),
+    'poste-general-bt : BR et H0, accès au local mais pas à la zone de voisinage renforcé HTA (H0V) ; le TGBT doit être hors de cette zone ; plus de contradiction « sans habilitation HTA »');
+  const neutre = lireData('banc-eclairage.json').pannes.find(x => x.id === 'neutre-boite');
+  t.ok(/consignation et VAT/.test(neutre.piege) && /multimètre ne remplace pas la VAT/.test(neutre.piege) && !/tant qu'on n'a pas mesuré/.test(neutre.piege),
+    'neutre-boite : le neutre ne se touche qu\'après consignation et VAT ; une simple mesure au multimètre ne remplace pas la VAT');
+  const { SOURCES } = await import('../js/socle.js');
+  const prise = SOURCES.find(x => x.id === 'prise').verdict;
+  t.ok(prise.startsWith('Mortel. ') && /couper, consigner, vérifier l'absence de tension/.test(prise) && /En urgence, coupe le courant au tableau/.test(prise),
+    'socle, prise : « Mortel. » gardé ; consigner nommé entre couper et vérifier ; en urgence, couper le courant au tableau');
+  const decisions = fs.readFileSync(path.join(RACINE, 'docs/decisions.md'), 'utf8');
+  const d5 = decisions.slice(decisions.indexOf('## D5 ·'));
+  t.ok(decisions.includes('## D5 ·') && /tranchée par le porteur le 2026-12-06/.test(d5) && /pièce sous tension/.test(d5) && /vat-procedure/.test(d5) && /- Validé par : — \(nom du formateur\)/.test(d5),
+    'docs/decisions.md : règle D5 (réponse qui expose à une pièce sous tension = « danger »), tranchée par le porteur, contenus candidats listés, bloc de validation vide');
+  const registre = lireData('statuts.json').elements;
+  const corriges = ['reco:reco-habilitation-b1v', 'panne:poste-general-bt', 'banc:neutre-boite'];
+  t.ok(corriges.every(k => registre[k]?.pedagogique?.statut === 'a-verifier' && registre[k]?.technique?.statut === 'a-verifier'),
+    'textes corrigés : toujours « à vérifier » sur les deux dimensions au registre des statuts');
 }
