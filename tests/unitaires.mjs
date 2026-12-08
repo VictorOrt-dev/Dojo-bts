@@ -38,6 +38,7 @@ export default async function ({ t }) {
   await socleDesPiliers(t);
   await repriseDesSeries(t);
   await validationDurcie(t);
+  await paquetSecurite1(t);
 }
 
 // ---------- Solveur électrique : lectures attendues pour chaque panne ----------
@@ -935,4 +936,74 @@ async function validationDurcie(t) {
   const corriges = ['reco:reco-habilitation-b1v', 'panne:poste-general-bt', 'banc:neutre-boite'];
   t.ok(corriges.every(k => registre[k]?.pedagogique?.statut === 'a-verifier' && registre[k]?.technique?.statut === 'a-verifier'),
     'textes corrigés : toujours « à vérifier » sur les deux dimensions au registre des statuts');
+}
+
+// ---------- Relecture sécurité : paquet 1 des erreurs importantes (accepté par le porteur le 8 décembre 2026) ----------
+
+async function paquetSecurite1(t) {
+  t.section('U21. Relecture sécurité, paquet 1 (importantes 1 à 10) : textes et mesures d\'isolement corrigés');
+  const lireData = f => JSON.parse(fs.readFileSync(path.join(RACINE, 'data', f), 'utf8'));
+  const memos = lireData('memos.json'), reco = lireData('reconnaissance.json'), pannes = lireData('pannes.json'), iso = lireData('isolement.json');
+  const memo = id => memos.find(m => m.id === id).texte, question = id => reco.find(q => q.id === id), cas = id => pannes.find(c => c.id === id);
+  const scenario = id => iso.find(s => s.id === id);
+
+  const cons = memo('consignation');
+  t.ok(/Séparer\*\* de \*\*toutes\*\* les sources/.test(cons) && /Condamner\*\* chaque organe/.test(cons)
+    && /Identifier\*\* : sur place, c'est bien l'ouvrage séparé/.test(cons) && !/ses sources \(onduleur/.test(cons),
+  'fiche consignation : séparer de toutes les sources d\'abord, condamner chaque organe ; identifier = l\'ouvrage devant soi est celui qui a été séparé');
+  t.ok(!/Seule la VAT autorise à toucher/.test(cons) && /On ne touche qu'après la VAT, et la MALT-CC si elle est requise/.test(cons)
+    && !/^Dernière étape/.test(question('reco-vat-appareil').role) && /puis mise à la terre et en court-circuit quand elle est requise/.test(question('reco-vat-appareil').role),
+  'consignation : on ne touche qu\'après la VAT et la MALT-CC quand elle est requise (fiche et reco-vat-appareil)');
+
+  const dom = question('reco-domaine-hta'), fiche = memo('domaines-tension');
+  const texteDom = [dom.explication, dom.nom, ...dom.faux, ...Object.keys(dom.pourquoiPas), ...Object.values(dom.pourquoiPas)].join(' ');
+  t.ok(!/BT[AB]/.test(texteDom + fiche) && /en alternatif : TBT jusqu'à 50 V, BT de 50 à 1 000 V/.test(dom.explication) && /en continu : TBT jusqu'à 120 V, BT jusqu'à 1 500 V/.test(dom.explication)
+    && dom.faux.includes('BT : plus de 50 V, jusqu\'à 25 kV') && /\*\*BT\*\* 50 à 1 000 V/.test(fiche) && /En continu : \*\*TBT\*\* ≤ 120 V · \*\*BT\*\* jusqu'à 1 500 V/.test(fiche),
+  'domaines de tension : plus de BTA ni de BTB ; seuils donnés en alternatif, et en continu (TBT 120 V, BT 1 500 V), question et fiche');
+
+  const hta = cas('hta-manoeuvre-serrures'), bonE2 = hta.etapes[1].choix.find(c => c.verdict === 'bon');
+  const rem = hta.conclusion.remede;
+  t.ok(bonE2.texte === 'Faire la VAT, puis fermer le sectionneur de terre' && /La VAT précède toujours la mise à la terre/.test(bonE2.explication)
+    && /condamné/.test(bonE2.explication) && /identifiée/.test(bonE2.explication)
+    && rem.indexOf('vérifier l\'absence de tension') > -1 && rem.indexOf('vérifier l\'absence de tension') < rem.indexOf('fermer le sectionneur de terre') && /le condamner ; identifier la cellule/.test(rem),
+  'hta-manoeuvre-serrures : VAT avant la mise à la terre, au bon choix comme au remède ; condamnation et identification nommées');
+  t.ok(/Tu es habilité pour consigner et travailler en HTA et en BT \(HC, H2V ; BC, B2V\)/.test(hta.contexte), 'hta-manoeuvre-serrures : habilitation donnée dans le contexte');
+
+  const barrette = cas('barrette-terre').etapes[0].choix.find(c => c.verdict === 'bon').explication;
+  t.ok(!/surveillance/.test(barrette) && /on ouvre la barrette installation hors tension/.test(barrette), 'barrette-terre : barrette ouverte installation hors tension, sans « surveillance stricte »');
+
+  const dv = cas('differentiel-variateurs'), bonE3 = dv.etapes[2].choix.find(c => c.verdict === 'bon').explication;
+  t.ok(/la tête voit toujours la somme \(210 mA\)/.test(bonE3) && /Ra × IΔn ≤ 50 V/.test(bonE3) && /fuites continues des départs/.test(bonE3)
+    && /une tête choisie pour le cumul des fuites/.test(dv.conclusion.remede),
+  'differentiel-variateurs : la tête voit toujours la somme des fuites ; son seuil (avec Ra) et son type se choisissent à part');
+
+  globalThis.localStorage ??= { getItem: () => null, setItem: () => {}, removeItem: () => {} };
+  const I = await import('../js/isolement.js');
+  const mesure = (id, a, b, extra = {}) => I.lecture(scenario(id), { consigne: true, debranche: true, tension: 500, a, b, ...extra });
+  const nt = mesure('iso-neutre-terre', 'N', 'PE');
+  t.ok(nt.valeur === 0 && /sous le seuil/.test(nt.note) && /Quasiment 0 entre neutre et PE/.test(scenario('iso-neutre-terre').verdicts.find(v => v.bon).explication),
+    'iso-neutre-terre : contact N-PE franc (0 MΩ), seul capable de faire déclencher un 30 mA');
+
+  const ph = mesure('iso-moteur-variateur', 'L2', 'L1'), uv = mesure('iso-alternateur-humide', 'V', 'U', { duree: 600 });
+  t.ok(ph.valeur === 0 && ph.liaison && !ph.methode && !ph.danger && !ph.degat && /entre L2 et L1, tu mesures à travers les enroulements du moteur/.test(ph.note) && /Ce n'est pas un défaut d'isolement/.test(ph.note)
+    && uv.valeur === 0 && uv.liaison && !uv.ip && /enroulements de l'alternateur, reliés au point étoile/.test(uv.note),
+  'entre deux phases d\'un moteur raccordé ou d\'un alternateur couplé : quasiment 0, à travers l\'enroulement, ni erreur ni alerte');
+  t.ok(mesure('iso-moteur-variateur', 'L1', 'L2', { tension: 250 }).methode === undefined && mesure('iso-moteur-variateur', 'L1', 'L2', { debranche: false }).degat
+    && I.lecture(scenario('iso-moteur-variateur'), { consigne: false, tension: 500, a: 'L1', b: 'L2' }).danger,
+  'liaison : la sécurité et l\'électronique passent avant (sous tension : refus ; variateur raccordé : dégât)');
+  t.ok(mesure('iso-cable-vieillissant', 'L1', 'L2').valeur === 2.5 && !mesure('iso-cable-vieillissant', 'L1', 'L2').liaison && mesure('iso-moteur-vernis', 'U1', 'V1').valeur === 80
+    && mesure('iso-moteur-variateur', 'L1', 'PE').valeur === 0.3,
+  'repli sur la valeur « sain » pour une paire sans valeur propre (câble L1-L2 : 2,5 MΩ) ; moteur barrettes retirées : isolement entre enroulements mesuré (80 MΩ)');
+  t.ok(iso.every(s => !s.liaisons || Object.keys(s.liaisons).every(c => c.split('|').every(x => s.points.includes(x)) && c === c.split('|').sort().join('|') && !s.cles.includes(c)))
+    && iso.filter(s => s.liaisons).map(s => s.id).join() === 'iso-moteur-variateur,iso-alternateur-humide',
+  'liaisons décrites sur des points existants, clés triées, jamais une mesure clé ; seulement le moteur raccordé et l\'alternateur');
+
+  t.ok(['iso-cable-vieillissant', 'iso-moteur-vernis', 'iso-alternateur-humide'].every(id => /^Après chaque essai, laisser le mégohmmètre décharger (le câble|l'enroulement) avant de retirer les pointes, puis vérifier qu'il ne reste aucune tension\./.test(scenario(id).conclusion.remede)),
+    'câble de 600 m, moteur de 250 kW, alternateur : décharger après chaque essai, avant de retirer les pointes');
+
+  const registre = lireData('statuts.json').elements;
+  const touches = ['memo:consignation', 'memo:domaines-tension', 'reco:reco-vat-appareil', 'reco:reco-domaine-hta', 'panne:hta-manoeuvre-serrures', 'panne:barrette-terre',
+    'panne:differentiel-variateurs', 'isolement:iso-neutre-terre', 'isolement:iso-moteur-variateur', 'isolement:iso-alternateur-humide', 'isolement:iso-cable-vieillissant', 'isolement:iso-moteur-vernis'];
+  t.ok(touches.every(k => registre[k]?.pedagogique?.statut === 'a-verifier' && registre[k]?.technique?.statut === 'a-verifier'),
+    `les ${touches.length} contenus corrigés : toujours « à vérifier » sur les deux dimensions au registre des statuts`);
 }
