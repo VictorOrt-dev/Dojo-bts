@@ -296,7 +296,7 @@
       "securite"
     ],
     "titre": "Coupure générale : le disjoncteur BT du poste a déclenché",
-    "contexte": "Usine alimentée par un poste HTA/BT. Le TGBT est dans le même local que les cellules HTA. Tout l'atelier est arrêté ; le disjoncteur général BT, en sortie de transformateur, a déclenché. Tu es habilité BR, sans habilitation HTA.",
+    "contexte": "Usine alimentée par un poste HTA/BT. Le TGBT est dans le même local que les cellules HTA, hors de leur zone de voisinage renforcé. Tout l'atelier est arrêté ; le disjoncteur général BT, en sortie de transformateur, a déclenché. Tu es habilité BR et H0 : le H0 te donne accès au local, pas à la zone de voisinage renforcé des parties HTA, qui demande H0V. Aucune opération sur la HTA.",
     "etapes": [
       {
         "situation": "Le local du poste est fermé à clé ; la clé est au bureau de maintenance.",
@@ -305,12 +305,12 @@
           {
             "texte": "Oui, sur la partie BT, cellules HTA fermées",
             "verdict": "bon",
-            "explication": "Habilité BR pour la partie BT, et au moins H0 pour pénétrer dans un local qui contient de la HTA, avec l'autorisation d'accès : tu peux intervenir sur le TGBT. Les cellules HTA restent fermées : tu n'as ni à les ouvrir ni à les manœuvrer."
+            "explication": "Ton BR couvre la partie BT. Ton H0 te donne accès au local, avec l'autorisation d'accès, mais pas à la zone de voisinage renforcé des parties HTA, qui demande H0V. Le TGBT doit donc être hors de cette zone : c'est le cas ici, tu peux y intervenir. Les cellules HTA restent fermées : tu n'as ni à les ouvrir ni à les manœuvrer."
           },
           {
             "texte": "Non, aucun électricien BT n'entre dans un poste",
             "verdict": "mauvais",
-            "explication": "Le TGBT est souvent dans le poste : un habilité BT peut y intervenir, côté BT, avec l'autorisation d'accès. Ce qui lui est interdit, ce sont les cellules HTA."
+            "explication": "Le TGBT est souvent dans le poste : un habilité BT qui a aussi le H0 peut y intervenir, côté BT, avec l'autorisation d'accès, si le TGBT est hors de la zone de voisinage renforcé des parties HTA (il faut H0V pour y entrer). Ce qui lui est interdit, ce sont les cellules HTA."
           },
           {
             "texte": "Oui, et ouvrir la cellule HTA pour comprendre",
