@@ -19,8 +19,8 @@ arrivant : https://claude.ai/artifact/G6pxZQu2cE2WmCHkvQwVGY (5 décembre 2026).
 - `git commit -m x f` (chemins nommés) refusé à tort si un autre fichier porte hors index une validation du formateur.
 
 ## Prochaine étape proposée (ne pas commencer sans accord)
-- Relecture sécurité (`docs/audits/2026-12-06-securite.md`) : dernier lot des importantes (21 à 31, doutes tranchés
-  par le porteur) sur la branche securite-paquet3, en attente de « accord pour fusionner ». Restent les mineures.
+- Relecture sécurité (`docs/audits/2026-12-06-securite.md`) : les 31 importantes acceptées par le porteur. Mineures
+  (son choix) : une seule branche, le sans-ambiguïté appliqué ; seuls les doutes et changements de règle montrés.
 - D2 (tranché par le porteur) : faux acquis après indices → une autre panne du module ou un écart de 24 h (Q3 changera).
 - Mentions « à vérifier » : une notice au début, une pastille discrète, un bouton « Signaler un doute ».
 - Puis 2.4 · journal d'erreurs et métacognition, avec les remarques de Sourcery sur la 2.3 (socle « Revoir le pilier »,
@@ -29,12 +29,12 @@ arrivant : https://claude.ai/artifact/G6pxZQu2cE2WmCHkvQwVGY (5 décembre 2026).
 ## Feuille de route (directive de pilotage)
 - Lot 3 · persistance : interface de stockage, IndexedDB pour l'historique et le journal, onglets sans écrasement.
 - Lot 4 · moteur de dépannage pur (Node), scénario en 7 étapes : symptôme → risques → hypothèses → contrôles →
-  résultats → interprétation → conclusion. Lot 5 · schémas en SVG (à cadrer).
+  résultats → interprétation → conclusion. Y traiter : le banc relâche Marche sans le montrer (relecture, point 27).
+- Lot 5 · schémas en SVG (à cadrer).
 - Lot 6 · pas de formateur avant longtemps : la sécurité vient de l'app elle-même (relectures, avertissements) ; rien ne
   passe en « validé ». Lot 7 · finition (autonomie et rétention récompensées, série par séance, tests plus rapides).
 
 ## Décisions ouvertes (au porteur, sauf mention)
-- Erreurs mineures de la relecture sécurité : à traiter, et comment (paquets, ou avec les mentions « à vérifier ») ?
 - Mise en pratique différée pour maîtriser un module ? (recommandé : non pour l'instant)
 - « Acquis » des dimensions : seulement les réussites sans aide ? (recommandé : oui, en 2.4 ou au lot 7)
 - XP et insignes pour l'autonomie, la rétention et le transfert (lot 7) ; annonce des insignes par `#annonce` (modifie Y3).
