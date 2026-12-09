@@ -10,8 +10,8 @@ arrivant : https://claude.ai/artifact/G6pxZQu2cE2WmCHkvQwVGY (5 décembre 2026).
 - Relecture sécurité en ligne : 3 critiques et phrase de la prise (8 décembre), paquet 1 (PR #6) et paquet 2 avec D5
   appliquée à 12 choix (PR #7), le 9 décembre. Textes toujours « à vérifier ».
 - main protégée sur GitHub (règle « Protection de main », sans exception) : pull request, « Tests automatisés » verts,
-  branche à jour avec main, ni suppression ni push forcé. Déploiement Pages en échec passager (« try again later ») :
-  relancer tout le workflow sur main (`workflow_dispatch`), jamais le seul job (erreur « Multiple artifacts »).
+  branche à jour avec main, ni suppression ni push forcé. Échec passager de Pages : deux nouvelles tentatives automatiques ;
+  si les trois échouent, relancer tout le workflow sur main (`workflow_dispatch`), jamais le seul job (« Multiple artifacts »).
 
 ## Garde-fou : gelé par le porteur le 2026-12-08, sauf défaut bloquant. 4 défauts mineurs connus
 - un alias git qui fait un add (`git -c alias.x=add x f`) n'est pas vu ; la sonde lancée dans `$(…)` non plus ;

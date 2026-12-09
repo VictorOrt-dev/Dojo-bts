@@ -79,13 +79,13 @@ jobs:
     needs: tests
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 25   # trois tentatives de publication au plus (5 min chacune) et leurs attentes
     permissions:
       pages: write      # publier sur Pages
       id-token: write   # prouver l'origine du déploiement
     environment:
       name: github-pages
-      url: ${{ steps.publication.outputs.page_url }}
+      url: ${{ steps.publication.outputs.page_url || steps.publication-2.outputs.page_url || steps.publication-3.outputs.page_url }}
     steps:
       - name: Récupérer le code
         uses: actions/checkout@v7
@@ -125,6 +125,36 @@ jobs:
         with:
           path: _site
 
+      # Pages échoue parfois de façon passagère (« Fetching artifact metadata failed… re-run the deployment at a
+      # later time », 0 artefact trouvé juste après l'empaquetage). Deux nouvelles tentatives, après 1 puis 3 minutes,
+      # dans le même job : l'artefact n'est pas ré-empaqueté (relancer le seul job en créerait un second, d'où
+      # l'erreur « Multiple artifacts »). Le job n'échoue que si les trois tentatives échouent.
       - name: Publier
         id: publication
+        continue-on-error: true
         uses: actions/deploy-pages@v5
+        with:
+          timeout: 300000
+
+      - name: Attendre 1 minute avant une nouvelle tentative
+        if: steps.publication.outcome == 'failure'
+        run: sleep 60
+
+      - name: Publier (deuxième tentative)
+        id: publication-2
+        if: steps.publication.outcome == 'failure'
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+        with:
+          timeout: 300000
+
+      - name: Attendre 3 minutes avant la dernière tentative
+        if: steps.publication.outcome == 'failure' && steps.publication-2.outcome == 'failure'
+        run: sleep 180
+
+      - name: Publier (dernière tentative)
+        id: publication-3
+        if: steps.publication.outcome == 'failure' && steps.publication-2.outcome == 'failure'
+        uses: actions/deploy-pages@v5
+        with:
+          timeout: 300000
