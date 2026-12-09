@@ -326,7 +326,7 @@
       "reference": 22,
       "cause": "La lampe H2 est hors service : son filament (ou son driver LED) est coupé.",
       "methode": "On allume, on mesure aux bornes de la lampe : 230 V arrivent. La lampe reçoit la tension et ne s'allume pas : on la sort de sa douille pour la contrôler, puis on la remplace.",
-      "piege": "Mesurée en place, la lampe H2 affiche environ 2,6 kΩ au lieu de « OL » : c'est H1, en parallèle par la boîte de dérivation, que l'on mesure. Une lampe se contrôle sortie de sa douille.",
+      "piege": "Mesurée en place, la lampe H2 affiche environ 2,6 kΩ au lieu de « OL » : c'est H1, en parallèle par la boîte de dérivation, que l'on mesure. Une lampe se contrôle sortie de sa douille. Valeur simplifiée : à froid, un filament mesure environ dix fois moins ; une lampe LED ne se contrôle pas à l'ohmmètre.",
       "risque": "Changer une lampe « sous tension parce que c'est rapide » : douille sous 230 V, échelle, réflexe de recul. La chute est souvent plus grave que l'électrisation.",
       "norme": "NF C 15-100 · NF C 18-510",
       "pistes": [
