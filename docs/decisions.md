@@ -156,16 +156,27 @@ formateur.** Origine : audit du 6 décembre 2026 (`docs/audits/2026-12-06.md`, D
 
 ## D5 · Une réponse qui expose à une pièce sous tension compte comme « danger »
 
-**Statut : tranchée par le porteur le 2026-12-06, pas encore appliquée aux contenus ; non validée par un formateur.**
+**Statut : tranchée par le porteur le 2026-12-06, appliquée le 2026-12-09 aux choix listés ci-dessous ; non validée par un formateur.**
 Origine : relecture sécurité du 6 décembre 2026 (`docs/audits/2026-12-06-securite.md`, synthèse, point 5).
 
 - **Constat** : la frontière entre « mauvais » et « danger » n'était écrite nulle part. Plusieurs gestes qui exposent à
   une pièce sous tension sont classés « mauvais », donc sans alerte de sécurité ni erreur critique (D2).
 - **Règle décidée** : un choix qui expose la personne à une pièce sous tension (toucher, ouvrir, intervenir sans
   absence de tension vérifiée) est « danger » : sécurité non compensable, erreur critique au sens de D2.
-- **Contenus candidats** (relecture sécurité ; aucun n'est modifié par cette règle, chaque changement de verdict suit
-  sur la demande du porteur) : vat-procedure, telerupteur-couloir, consignation-contacteur, energie-residuelle-variateur,
-  tgbt-reenclenchement, hta-manoeuvre-serrures.
+- **Appliquée le 2026-12-09** (relecture sécurité, paquet 2, accepté par le porteur) : 12 choix passés de « mauvais » à
+  « danger », dans `data/pannes.json` :
+  - vat-procedure : étape 1 « Le disjoncteur du banc de test, en aval de ce départ » ; étape 2 « Vérifier entre phases
+    et neutre, sans tester le VAT avant » et « Vérifier au multimètre en V~, calibre 600 V, sur chaque pôle » ;
+  - telerupteur-couloir : étape 2 « Couper seulement le disjoncteur des lampes, sans VAT » ;
+  - consignation-contacteur : étape 1 « Oui, à condition de couper aussi le 24 V de commande » et « Oui, après un appui
+    sur l'arrêt d'urgence de la pompe » ; étape 3 « Mesurer en aval de KM2 » et « Mesurer L1-L2 : si 0 V, les trois
+    phases sont coupées » ;
+  - energie-residuelle-variateur : étape 1 « Oui, puisque la VAT en amont du variateur est bonne » ; étape 2 « Vérifier
+    l'absence de tension entre les phases d'entrée » ;
+  - tgbt-reenclenchement : étape 3 « Refermer d'abord pour vérifier que c'était bien ce point-là » ;
+  - hta-manoeuvre-serrures : étape 3 « Décharger les bornes avec une perche de terre, sans faire la VAT ».
+- **Effet** : choisir l'un de ces gestes déclenche l'alerte de sécurité et compte comme erreur critique (D2). Les
+  sauvegardes existantes ne changent pas.
 - **Question au formateur** : la frontière est-elle juste ? Un geste qui expose à un risque d'arc sans contact (en HTA,
   dans la zone de voisinage) relève-t-il aussi de « danger » ?
 
