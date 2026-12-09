@@ -682,7 +682,7 @@ export const GENERATEURS = [
             unite: 'Ω', reponse: RaMax, donnees: { type: 'ramax', IdnMA },
             solution: `Ra ≤ UL / IΔn = 50 / ${nb(IdnMA / 1000, 3)} = ${nb(RaMax, 1)} Ω`,
             explication: 'Condition de protection en TT : Ra × IΔn ≤ UL. Au seuil de déclenchement du différentiel, la carcasse ne doit pas dépasser 50 V (25 V en local mouillé). D\'où Ra ≤ UL / IΔn, avec IΔn en ampères.',
-            piege: 'Le 30 mA des prises protège même avec une terre médiocre, mais un différentiel de tête à 300 ou 500 mA exige une terre bien plus basse. Ra se mesure (telluromètre ou boucle de défaut), elle ne se suppose pas.',
+            piege: 'Avec un 30 mA, une terre médiocre suffit encore au calcul, mais on la veut toujours la plus basse possible ; un différentiel de tête à 300 ou 500 mA exige une terre bien plus basse. Ra se mesure (telluromètre ou boucle de défaut), elle ne se suppose pas.',
             erreurs: [
               { valeur: 25 / (IdnMA / 1000), message: '25 V, c\'est la limite des locaux mouillés. Ici, local sec : UL = 50 V.' },
               { valeur: 50 * IdnMA / 1000, message: 'Tu as multiplié : la condition Ra × IΔn ≤ UL donne Ra ≤ UL / IΔn.' }
@@ -762,7 +762,7 @@ export const GENERATEURS = [
         aide: 'Seuil = I mesuré / IΔn × 100',
         unite: '%', reponse: pct, donnees: { I, IdnMA },
         solution: `${I} / ${IdnMA} × 100 = ${nb(pct, 1)} %`,
-        explication: 'Un différentiel conforme ne déclenche pas sous 50 % de IΔn, et déclenche au plus tard à 100 % de IΔn. Un seuil entre 50 et 100 % est donc normal ; au-delà de 100 %, il faut le remplacer.',
+        explication: 'En courant alternatif sinusoïdal, un différentiel conforme ne déclenche pas sous 50 % de IΔn, et déclenche au plus tard à 100 % de IΔn (en courant redressé, la plage d\'un type A est plus large). Un seuil entre 50 et 100 % est donc normal ; au-delà de 100 %, il faut le remplacer.',
         piege: 'Le bouton « T » prouve seulement que le mécanisme bouge. Seul le contrôleur, branché sur une prise, mesure le seuil et le temps de déclenchement.',
         erreurs: [
           { valeur: IdnMA / I * 100, message: 'Rapport inversé : on divise le courant mesuré par IΔn, pas l\'inverse.' },

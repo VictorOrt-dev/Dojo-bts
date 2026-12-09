@@ -514,7 +514,7 @@
         },
         {
           "remplacer": "fu1",
-          "pourquoi": "C'est trouvé : remplace le fusible FU1."
+          "pourquoi": "C'est trouvé : remplace FU1, puis cherche ce qui l'a fait fondre avant de remettre en service."
         },
         {
           "deconsigner": true,
@@ -663,7 +663,7 @@
       ],
       "reference": 72,
       "cause": "Le conducteur X1 : 1 → S1 : 11 du câble du pupitre est coupé (câble écrasé dans le chemin de câbles).",
-      "methode": "230 V sur X1 : 1 dans l'armoire, rien de franc sur S1 : 11 au pupitre : la coupure est entre les deux, dans le câble. Le mode LoZ supprime la fausse lecture ; hors tension, la continuité X1 : 1 → S1 : 11 confirme (OL).",
+      "methode": "230 V sur X1 : 1 dans l'armoire, rien de franc sur S1 : 11 au pupitre : la coupure est entre les deux, dans le câble. Le mode LoZ supprime la fausse lecture ; hors tension, la continuité X1 : 1 → S1 : 11 confirme (OL). Sur le terrain, les deux points sont loin l'un de l'autre : rallonge de mesure, ou boucle sur un conducteur voisin ponté à l'autre bout.",
       "piege": "La tension fantôme : sur S1 : 11 ou KM1 : 13, un multimètre classique affiche environ 90 V au lieu de 0. On croit à une tension « faible » et on soupçonne le transformateur ou un contact résistif. Le mode LoZ (ou un VAT) tranche.",
       "risque": "Un câble écrasé a son isolant blessé : la coupure franche d'aujourd'hui peut devenir un court-circuit demain. Si le conducteur de Marche touche celui de l'alimentation en aval du bouton Arrêt, la pompe démarre toute seule.",
       "norme": "NF EN 60204-1 (§ 13)",
@@ -731,9 +731,9 @@
       "relaisDeclenche": true,
       "reference": 38,
       "cause": "La cartouche aM de la phase L2 est fondue : privé d'une phase, le moteur ne peut pas démarrer : il grogne, rotor bloqué, et le relais thermique déclenche.",
-      "methode": "Moteur qui grogne = manque de phase. En aval des fusibles, chaque phase par rapport à la terre : L1 et L3 à 230 V, L2 à 0. Entre phases, Q1 : 2 – Q1 : 4 affiche environ 230 V au lieu de 400 V. Hors tension, continuité du fusible L2 : OL. On change les trois cartouches et on réarme le relais.",
+      "methode": "Moteur qui grogne = manque de phase. En aval des fusibles, L1-L3 donne 400 V, mais Q1 : 2 – Q1 : 4 affiche environ 230 V et la lecture hésite : en LoZ, elle tombe à 0. C'est une tension fantôme : L2 est en l'air après son fusible. Hors tension, continuité du fusible L2 : OL. On change les trois cartouches et on réarme le relais.",
       "piege": "Relancer pour « voir » : chaque essai chauffe un moteur qui ne peut pas démarrer. Et après réparation, il faut réarmer le relais thermique, sinon rien ne redémarre.",
-      "risque": "Ne changer que la cartouche fondue : les deux autres ont vu le même courant de défaut et fondront au prochain démarrage. Et chaque relance en monophasé fait chauffer un moteur qui ne peut pas démarrer.",
+      "risque": "Ne changer que la cartouche fondue : les deux autres ont pu vieillir sous le même courant, d'où le remplacement des trois. Et chaque relance en monophasé fait chauffer un moteur qui ne peut pas démarrer.",
       "norme": "NF EN 60269 (fusibles aM)",
       "pistes": [
         {
@@ -770,7 +770,7 @@
         },
         {
           "remplacer": "fusibles",
-          "pourquoi": "Cartouche fondue : on change les trois, les deux autres ont vu le même défaut."
+          "pourquoi": "Cartouche fondue : on change les trois, les deux autres ont pu vieillir sous le même courant."
         },
         {
           "deconsigner": true,

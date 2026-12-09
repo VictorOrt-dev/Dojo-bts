@@ -626,7 +626,7 @@
     "domaines": [
       "securite"
     ],
-    "norme": "ISO 13850 · NF EN 60204-1 (§ 9.2.2)",
+    "norme": "ISO 13850 · NF EN 60204-1 (§ 9.2.2, catégories ; § 9.2.3.4.2, arrêt d'urgence)",
     "risque": "Un arrêt d'urgence en catégorie 2 (le moteur reste alimenté à l'arrêt) n'est pas admis : une défaillance du variateur ou de la commande et la machine repart. Une charge suspendue qui part en roue libre peut aussi tuer : d'où le choix réfléchi entre catégorie 0 et 1."
   },
   {
@@ -913,7 +913,7 @@
     },
     "explication": "Le tore (l'ellipse) entoure tous les conducteurs actifs, phase et neutre. En temps normal, le courant qui part revient : la somme est nulle. S'il manque quelques milliampères, c'est qu'ils fuient par la terre, peut-être à travers quelqu'un : le tore le détecte et le pointillé ouvre les contacts.",
     "reperage": "Repère usuel Q ou ID (interrupteur différentiel) ; en IEC 81346-2, classe F (protéger). Sensibilité IΔn et type (AC, A, F, B) lisibles sur l'appareil.",
-    "role": "Protège les personnes contre les contacts indirects (30 mA pour les prises et circuits terminaux) et l'installation contre les incendies dus aux fuites.",
+    "role": "Protège les personnes contre les contacts indirects et, en 30 mA (prises, circuits terminaux), en complément contre les contacts directs ; protège aussi l'installation contre les incendies dus aux fuites.",
     "domaines": [
       "mono-bt",
       "securite"
@@ -1132,7 +1132,7 @@
       "securite",
       "tri"
     ],
-    "norme": "IEC 60417-5019 · NF EN 60204-1 (§ 8.2)",
+    "norme": "IEC 60417 (symbole 5019) · NF EN 60204-1 (§ 8.2)",
     "risque": "PE oublié, desserré ou serré sur une surface peinte : au premier défaut d'isolement, la carcasse du moteur monte à la tension du réseau, et celui qui la touche ferme le circuit vers la terre."
   },
   {
@@ -1409,7 +1409,7 @@
     ],
     "pourquoiPas": {
       "Ramener le courant de retour": "Le retour du courant normal passe par le neutre (bleu clair), jamais par le vert-jaune.",
-      "Alimenter les appareils fixes": "La phase alimente les appareils. Le vert-jaune ne transporte du courant qu'en cas de défaut.",
+      "Alimenter les appareils fixes": "La phase alimente les appareils. Le vert-jaune n'alimente rien : il écoule les petites fuites et, en cas de défaut, le courant de défaut.",
       "Mesurer la consommation": "La consommation se lit au compteur. Le vert-jaune est un conducteur de sécurité, pas de mesure."
     },
     "explication": "Si une phase touche une carcasse métallique, le vert-jaune (PE) emmène le courant de défaut vers la terre : le différentiel le voit et coupe avant que quelqu'un ne touche l'appareil.",
@@ -1862,9 +1862,9 @@
       "Contacteur jour / nuit": "Le contacteur jour / nuit commande le chauffe-eau aux heures creuses ; il ne protège pas les personnes.",
       "Télérupteur d'éclairage": "Le télérupteur commande un éclairage par boutons-poussoirs ; il se place sur un circuit, pas en tête de rangée."
     },
-    "explication": "L'interrupteur différentiel 30 mA coupe dès qu'une partie du courant fuit vers la terre. Chaque rangée de disjoncteurs du logement est placée derrière un différentiel, reconnaissable à son bouton test.",
+    "explication": "L'interrupteur différentiel 30 mA coupe quand le courant qui fuit vers la terre dépasse son seuil (entre 15 et 30 mA). Chaque rangée de disjoncteurs du logement est placée derrière un différentiel, reconnaissable à son bouton test.",
     "reperage": "Bouton « T » (test) en façade ; sensibilité 30 mA et type (AC, A ou F) marqués sur l'appareil.",
-    "role": "Protège les personnes contre les contacts indirects sur les circuits de sa rangée ; les surintensités, ce sont les disjoncteurs.",
+    "role": "Protège les personnes sur les circuits de sa rangée : contacts indirects et, en complément, contacts directs ; les surintensités, ce sont les disjoncteurs.",
     "domaines": [
       "mono-bt",
       "securite"
@@ -2078,9 +2078,9 @@
     "pourquoiPas": {
       "La prise existante du garage": "Une prise ordinaire n'est pas faite pour 32 A pendant des heures : elle chauffe et peut fondre.",
       "Le circuit existant du lave-linge": "Le circuit du lave-linge est prévu pour 20 A et un seul appareil ; une borne appelle 32 A pendant toute la charge.",
-      "Une rallonge depuis la maison": "Une rallonge enroulée chauffe comme une bobine : sur une charge de plusieurs heures, l'isolant fond."
+      "Une rallonge depuis la maison": "Une rallonge enroulée chauffe : la chaleur des spires serrées ne s'évacue plus et, sur une charge de plusieurs heures, l'isolant fond."
     },
-    "explication": "Une borne de recharge a son circuit dédié depuis le tableau, avec un disjoncteur dimensionné pour sa puissance et une protection différentielle 30 mA qui détecte aussi les fuites en courant continu.",
+    "explication": "Une borne de recharge a son circuit dédié depuis le tableau, avec un disjoncteur dimensionné pour sa puissance et une protection différentielle 30 mA adaptée aux fuites en courant continu (type B, ou type A si la borne détecte elle-même le continu).",
     "reperage": "Circuit étiqueté « IRVE » au tableau ; puissance et protections demandées sur la notice de la borne.",
     "role": "Recharger un véhicule à pleine puissance pendant des heures sans surcharger le reste de l'installation.",
     "domaines": [
@@ -2213,7 +2213,7 @@
       "230 V alternatif"
     ],
     "pourquoiPas": {
-      "250 V continu": "250 V continu, c'est la tension d'essai des circuits en très basse tension.",
+      "250 V continu": "250 V continu, c'est la tension d'essai des circuits TBTS et TBTP (très basse tension de sécurité ou de protection).",
       "1 000 V continu": "1 000 V continu, c'est pour les circuits au-delà de 500 V : sur du 230 V, l'essai serait plus sévère que prévu et pourrait abîmer des composants.",
       "230 V alternatif": "Un mégohmmètre injecte une tension continue : en alternatif, on mesurerait aussi la capacité des câbles."
     },
@@ -2241,8 +2241,8 @@
       "Au moins 100 MΩ"
     ],
     "pourquoiPas": {
-      "Au moins 0,5 MΩ": "0,5 MΩ est le seuil des circuits en très basse tension, mesurés sous 250 V.",
-      "Au moins 10 kΩ": "10 kΩ, c'est un défaut franc : un tel circuit fait déclencher le différentiel.",
+      "Au moins 0,5 MΩ": "0,5 MΩ est le seuil des circuits TBTS et TBTP, mesurés sous 250 V.",
+      "Au moins 10 kΩ": "10 kΩ, c'est un isolement ruiné : environ 23 mA de fuite sous 230 V, de quoi faire déclencher un 30 mA.",
       "Au moins 100 MΩ": "100 MΩ est une très bonne valeur, pas un minimum."
     },
     "explication": "Pour un circuit jusqu'à 500 V mesuré sous 500 V continu, la résistance d'isolement doit atteindre au moins 1 MΩ. Une installation neuve donne souvent bien plus : une valeur proche du seuil se surveille.",

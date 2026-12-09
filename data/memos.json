@@ -133,7 +133,7 @@
         "reco-cat-fusibles"
       ]
     },
-    "texte": "La **catégorie** dit quelles surtensions l'appareil supporte :\n\n- **CAT II** : prises de courant\n- **CAT III** : tableaux de distribution, installation fixe\n- **CAT IV** : **origine** de l'installation (branchement, comptage, TGBT de tête)\n\nLa tension associée (« CAT IV 600 V ») se compare à la tension **par rapport à la terre** (230 V en 230/400 V).\n\nUn multimètre **n'est pas un VAT** : calibre, cordon, pile… il peut afficher 0 V sous tension. La borne **A** est protégée par un fusible à fort pouvoir de coupure : on le remplace **à l'identique**."
+    "texte": "La **catégorie** dit quelles surtensions l'appareil supporte :\n\n- **CAT II** : prises de courant\n- **CAT III** : tableaux de distribution, installation fixe\n- **CAT IV** : **origine** de l'installation (branchement, comptage, protection de tête)\n\nLa tension associée (« CAT IV 600 V ») se compare à la tension **par rapport à la terre** (230 V en 230/400 V).\n\nUn multimètre **n'est pas un VAT** : calibre, cordon, pile… il peut afficher 0 V sous tension. La borne **A** est protégée par un fusible à fort pouvoir de coupure : on le remplace **à l'identique**."
   },
   {
     "id": "domaines-tension",
@@ -163,7 +163,7 @@
         "differentiel-perceuse"
       ]
     },
-    "texte": "`I = U / R corps` : la résistance du corps chute avec la tension, l'eau, la surface de contact.\n\nOrdres de grandeur à 50 Hz (IEC 60479-1) :\n\n- **0,5 mA** : perception\n- **≈ 10 mA** : contraction, on ne lâche plus\n- **quelques dizaines de mA**, une fraction de seconde : **fibrillation**\n\nD'où le **différentiel 30 mA** sur les prises et circuits terminaux : il compare l'aller et le retour, et coupe s'il manque quelque chose.\n\n> Un 30 mA qui déclenche protège quelqu'un. On cherche la fuite, on ne touche jamais à la protection."
+    "texte": "`I = U / R corps` : la résistance du corps chute avec la tension, l'eau, la surface de contact.\n\nOrdres de grandeur à 50 Hz (IEC 60479-1) :\n\n- **0,5 mA** : perception\n- **≈ 10 mA** : contraction, on ne lâche plus\n- **fibrillation** : quelques dizaines de mA au-delà d'une seconde, sinon quelques centaines\n\nD'où le **différentiel 30 mA** sur les prises et circuits terminaux : il compare l'aller et le retour, et coupe si l'écart dépasse son seuil.\n\n> Un 30 mA qui déclenche protège quelqu'un. On cherche la fuite, on ne touche jamais à la protection."
   },
   {
     "id": "slt",
@@ -183,7 +183,7 @@
         "it-premier-defaut"
       ]
     },
-    "texte": "- **TT** : défaut = quelques ampères par la terre → **différentiel** obligatoire. Condition : `Ra × IΔn ≤ 50 V`\n- **TN** : défaut = **court-circuit** par le PE → le **magnétique** coupe (≤ 0,4 s en 230 V). Longueur max à respecter. En **TN-C**, pas de différentiel : le PEN traverserait le tore\n- **IT** : 1er défaut = **rien ne coupe**, le **CPI** alerte. Le 2e défaut, lui, coupe : on répare entre les deux\n\n```\nUc = Ra × Id     Id = U0 / (Ra + Rb)     (TT)\n```\n\nRéf. : IEC 60364-4-41, § 411."
+    "texte": "- **TT** : défaut = quelques ampères par la terre → **différentiel** obligatoire. Condition : `Ra × IΔn ≤ 50 V`\n- **TN** : défaut = **court-circuit** par le PE → la **protection** coupe : magnétique, fusible ou DDR (≤ 0,4 s en 230 V sur un circuit terminal ≤ 32 A, 5 s en distribution). Longueur max à respecter. En **TN-C**, pas de différentiel : le PEN traverserait le tore\n- **IT** : 1er défaut = **rien ne coupe**, le **CPI** alerte. Le 2e défaut, lui, coupe : on répare entre les deux\n\n```\nUc = Ra × Id     Id = U0 / (Ra + Rb)     (TT)\n```\n\nRéf. : IEC 60364-4-41, § 411."
   },
   {
     "id": "differentiels",
@@ -423,7 +423,7 @@
         "iso-moteur-vernis"
       ]
     },
-    "texte": "**Hors tension**, électronique **débranchée**, puis chaque conducteur actif contre le PE. Lecture à **1 minute**.\n\nTension d'essai et seuil (IEC 60364-6) :\n\n- TBT (≤ 50 V) : **250 V DC**, ≥ **0,5 MΩ**\n- jusqu'à 500 V : **500 V DC**, ≥ **1 MΩ**\n- au-delà : **1 000 V DC**, ≥ **1 MΩ**\n\nEnroulement de machine : essai de **10 min**. `IP = R10 min / R1 min` : < 2 douteux (humidité, vernis vieilli), ≥ 2 bon.\n\nCâble long : R baisse, `R = R(km) / L(km)`.\n\n> Une valeur ne dit rien seule : seuil, durée, **température**, historique."
+    "texte": "**Hors tension**, électronique **débranchée**, puis chaque conducteur actif contre le PE. Lecture à **1 minute**.\n\nTension d'essai et seuil (IEC 60364-6) :\n\n- TBTS, TBTP : **250 V DC**, ≥ **0,5 MΩ** (TBTF : comme la BT)\n- jusqu'à 500 V : **500 V DC**, ≥ **1 MΩ**\n- au-delà : **1 000 V DC**, ≥ **1 MΩ**\n\nEnroulement de machine : essai de **10 min**. `IP = R10 min / R1 min` : < 2 douteux (humidité, vernis vieilli), ≥ 2 bon.\n\nCâble long : R baisse, `R = R(km) / L(km)`.\n\n> Une valeur ne dit rien seule : seuil, durée, **température**, historique."
   },
   {
     "id": "variateurs",
@@ -478,6 +478,6 @@
         "reco-ddr-essai"
       ]
     },
-    "texte": "**Continuité du PE** : circuit consigné, contrôleur 200 mA, de la barrette de terre à chaque prise. `R ≈ ρ × L / S` ; **OL** = PE coupé.\n\n**Différentiel** : le bouton T ne suffit pas. Au contrôleur :\n\n- ne coupe **pas** sous **50 %** de IΔn\n- coupe **au plus tard** à **100 %** de IΔn\n\n**Terre (schéma TT)** : au telluromètre. Condition : `Ra × IΔn ≤ 50 V` (25 V en local mouillé).\n\n> On note chaque valeur : c'est la comparaison d'une année sur l'autre qui révèle la dérive."
+    "texte": "**Continuité du PE** : circuit consigné, contrôleur 200 mA, de la barrette de terre à chaque prise. `R ≈ ρ × L / S` ; **OL** = PE coupé.\n\n**Différentiel** : le bouton T ne suffit pas. Au contrôleur :\n\n- ne coupe **pas** sous **50 %** de IΔn\n- coupe **au plus tard** à **100 %** de IΔn\n\n**Terre (schéma TT)** : au telluromètre. Condition : `Ra × IΔn ≤ 50 V` (moins dans certains emplacements spéciaux).\n\n> On note chaque valeur : c'est la comparaison d'une année sur l'autre qui révèle la dérive."
   }
 ]

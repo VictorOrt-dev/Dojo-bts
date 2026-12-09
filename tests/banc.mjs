@@ -247,6 +247,14 @@ export default async function ({ t, url: U, navigateur }) {
   t.ok(await p.isVisible('.reco-domaines') && await p.isVisible('.piege-terrain') && await p.isVisible('.norme') && (await p.textContent('.en-savoir-plus')).includes('démarche d\'un pro'),
     'rapport : « En savoir plus » donne la démarche d\'un pro, le piège et la référence normative');
   t.ok(await p.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), 'pas de débordement horizontal (largeur de l\'écran, pas innerWidth qui s\'élargit avec le débordement)');
+  // Remarque de Sourcery (PR #8) : l'avertissement se vérifie tel qu'il s'affiche, pas seulement dans le source.
+  t.section('I. Banc · mode d\'emploi : la mesure sous tension sur le terrain');
+  await ouvrir('fusible-l2');
+  await p.evaluate(() => { document.querySelector('.mode-emploi').open = true; });
+  const emploi = (await p.textContent('.mode-emploi')).replace(/\s+/g, ' ');
+  t.ok(await p.isVisible('.mode-emploi .etapes-banc') && emploi.includes('geste de pro habilité (mesurage)') && emploi.includes('gants isolants et écran facial')
+    && emploi.includes('CAT III dans un tableau de distribution ; en tête d\'installation, CAT IV seulement'),
+  'mode d\'emploi affiché : mesure sous tension = geste de pro habilité, EPI, CAT III en distribution et CAT IV seul en tête d\'installation');
   t.ok(errs.length === 0, 'console : ' + (errs.length ? errs.join(' | ') : 'aucune erreur'));
   await contexte.close();
 }
