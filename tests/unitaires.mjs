@@ -1103,4 +1103,15 @@ async function paquetSecurite3(t) {
   const touches = ['banc:tempo-hs', 'banc:basculement-colle', 'banc:radiateur-isolement', 'banc:fusible-l2'];
   t.ok(touches.every(k => registre[k] && ['a-verifier', 'en-relecture'].includes(registre[k].pedagogique?.statut) && registre[k].pedagogique.statut === registre[k].technique?.statut),
     'les pannes de banc corrigées gardent leur statut (« à vérifier » ou « en relecture »), jamais « validé »');
+  // Doutes tranchés par le porteur le 2026-12-09 : A et B (option 1), C (remarque de Sourcery sur la somme des fuites).
+  t.ok(/près de 9 fois plus\. Ce n'est pas ce que consomme l'appareil qui compte : sous 230 V, le corps peut laisser passer plus de 30 mA, quel que soit l'appareil branché\.$/.test(S.REPERE_30_MA),
+    'repère des 30 mA : la comparaison avec la lampe reste, et le courant dans le corps ne dépend pas de l\'appareil branché');
+  const h2 = JSON.parse(fs.readFileSync(path.join(RACINE, 'data/banc-eclairage.json'), 'utf8')).pannes.find(p => p.id === 'lampe-h2');
+  t.ok(/environ 2,6 kΩ/.test(h2.piege) && /Valeur simplifiée : à froid, un filament mesure environ dix fois moins ; une lampe LED ne se contrôle pas à l'ohmmètre\./.test(h2.piege),
+    'lampe-h2 : les 2,6 kΩ du banc sont dits simplifiés (filament à froid dix fois moins, LED pas à l\'ohmmètre)');
+  const dv = JSON.parse(fs.readFileSync(path.join(RACINE, 'data/pannes.json'), 'utf8')).find(c => c.id === 'differentiel-variateurs');
+  t.ok(/≈ 210 mA mesurés en tête/.test(dv.etapes[1].situation) && !/soit ≈ 210 mA au total/.test(dv.etapes[1].situation)
+    && /la somme \(210 mA\), celle que tu as mesurée/.test(dv.etapes[2].choix.find(c => c.verdict === 'bon').explication)
+    && ['banc:lampe-h2', 'panne:differentiel-variateurs'].every(k => registre[k].pedagogique.statut === 'a-verifier' && registre[k].technique.statut === 'a-verifier'),
+  'differentiel-variateurs : 210 mA est un total mesuré en tête, pas l\'addition des fuites ; lampe-h2 et ce cas restent « à vérifier »');
 }
