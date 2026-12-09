@@ -1157,7 +1157,7 @@ async function paquetSecuriteMineures(t) {
   'bancs : deux poussoirs, lecture fantôme de L2, cartouches qui ont pu vieillir, cause cherchée, continuité éloignée, neutre situé, neutre absent de la boîte');
   const rad = b('data/banc-tableau-logement.json', 'radiateur-isolement');
   t.ok(/la NF C 15-100 en exige plusieurs/.test(rad.piege) && /la carcasse monte vers 230 V/.test(rad.risque) && b('data/banc-etoile-triangle.json', 'enroulement-desequilibre').norme === 'IEC 60034-1'
-    && !/VAT vérifié/.test(texte('js/banc-profils.js')) && (texte('js/banc-profils.js').match(/absence de tension vérifiée au VAT/g) ?? []).length === 3,
+    && !/VAT vérifié/.test(texte('js/banc-profils.js')) && (texte('js/banc-profils.js').match(/absence de tension vérifiée au VAT/g) ?? []).length === 4,
   'radiateur (un seul différentiel = simplification, vrai danger du shunt), norme de l\'enroulement, consignation des bancs : « absence de tension vérifiée au VAT »');
   const calcul = texte('js/calcul.js'), socle = await import('../js/socle.js');
   t.ok(/on la veut toujours la plus basse possible/.test(calcul) && /En courant alternatif sinusoïdal, un différentiel conforme/.test(calcul)
