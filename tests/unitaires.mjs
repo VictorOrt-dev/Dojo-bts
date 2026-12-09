@@ -42,6 +42,7 @@ export default async function ({ t }) {
   await paquetSecurite2(t);
   await paquetSecurite3(t);
   await paquetSecuriteMineures(t);
+  await decisionsMineures(t);
 }
 
 // ---------- Solveur électrique : lectures attendues pour chaque panne ----------
@@ -1172,4 +1173,55 @@ async function paquetSecuriteMineures(t) {
     'isolement:iso-neutre-terre', 'isolement:iso-cable-vieillissant', 'banc:bobine-kl', 'banc:fu1-fondu', 'banc:cable-s3', 'banc:cable-pupitre', 'banc:neutre-boite', 'banc:interrupteur-hs',
     'banc:enroulement-desequilibre', 'calcul:contact-tt', 'calcul:test-ddr'];
   t.ok(touches.every(k => ['a-verifier', 'en-relecture'].includes(statut(k))), `les ${touches.length} contenus corrigés restent « à vérifier » ou « en relecture », jamais « validé »`);
+}
+
+// U25 · décisions du porteur du 2026-12-09 sur les points soumis après les erreurs mineures : verdicts et D5 élargie,
+// tension d'essai d'isolement, calculs, habilitation, sources « à vérifier ».
+async function decisionsMineures(t) {
+  t.section('U25. Relecture sécurité, décisions du porteur sur les erreurs mineures');
+  const lire = f => JSON.parse(fs.readFileSync(path.join(RACINE, f), 'utf8'));
+  const texte = f => fs.readFileSync(path.join(RACINE, f), 'utf8');
+  const pannes = lire('data/pannes.json');
+  const verdict = (id, etape, debut) => pannes.find(c => c.id === id).etapes[etape - 1].choix.find(ch => ch.texte.startsWith(debut));
+  t.ok(verdict('pompe-thermique-rearme', 4, 'Monter le réglage du relais de 20 %').verdict === 'danger' && verdict('moteur-grogne', 1, 'Monter le réglage du relais thermique').verdict === 'danger'
+    && verdict('it-premier-defaut', 3, 'Rien : avec un seul défaut').verdict === 'danger' && verdict('it-premier-defaut', 1, 'D\'accord : en IT').verdict === 'danger',
+  'verdicts : surrégler le relais est « danger » dans les deux cas ; « sûre indéfiniment » en IT est « danger » comme en E1');
+  const lavage = verdict('isolement-moteur-lavage', 3, 'Remplacer le moteur par celui du magasin');
+  t.ok(verdict('telerupteur-couloir', 3, 'Le garder et le surveiller').verdict === 'mauvais' && lavage.verdict === 'mauvais'
+    && /isolement, continuité du PE, sens de rotation \(NF EN 60204-1, § 18\)/.test(lavage.explication) && verdict('neutre-partage-ddr', 3, 'Regrouper les deux circuits').verdict === 'mauvais',
+  'verdicts : garder un télérupteur qui a chauffé, poser un moteur sans contrôle → « mauvais » ; neutre-partage-ddr inchangé');
+  const decisions = texte('docs/decisions.md'), d5 = decisions.slice(decisions.indexOf('## D5 ·'), decisions.indexOf('## D5 ·') + 4000);
+  t.ok(/ou surrègle une protection, compte comme « danger »/.test(d5) && /Élargie par le porteur le 2026-12-09/.test(d5) && /pompe-thermique-rearme : étape 4/.test(d5)
+    && /it-premier-defaut : étape 3/.test(d5) && /Et le surréglage d'une protection/.test(d5) && /- Validé par : — \(nom du formateur\)/.test(d5),
+  'docs/decisions.md : D5 élargie au surréglage d\'une protection, choix listés, question au formateur, validation toujours vide');
+  const { lecture } = await import('../js/isolement.js');
+  const iso = lire('data/isolement.json'), clou = iso.find(s => s.id === 'iso-eclairage-clou'), cmd = iso.find(s => s.id === 'iso-commande-24v');
+  const fort = lecture(clou, { consigne: true, debranche: true, tension: 1000, a: 'L', b: 'N' }), juste = lecture(clou, { consigne: true, debranche: true, tension: 500, a: 'L', b: 'N' });
+  const sousTension = lecture(clou, { consigne: false, tension: 1000, a: 'L', b: 'PE' }), tbt = lecture(cmd, { consigne: true, debranche: true, tension: 1000, a: '+24 V', b: 'PE' });
+  t.ok(fort.methode === 'Tension d\'essai trop forte' && /s'essaie sous 500 V DC : sous 1000 V/.test(fort.note) && juste.methode === undefined
+    && /injecte ses 1000 V DC/.test(sousTension.note) && !/500 V/.test(sousTension.note) && tbt.methode === 'Tension d\'essai trop élevée pour un circuit TBT',
+  'isolement : 1 000 V sur un circuit 230 V = « Tension d\'essai trop forte » ; 500 V sans remarque ; tension choisie citée sous tension ; TBT inchangé');
+  const { GENERATEURS } = await import('../js/calcul.js');
+  const tirages = (id, n = 200) => Array.from({ length: n }, () => GENERATEURS.find(g => g.id === id).creer());
+  const corps = tirages('courant-corps');
+  t.ok(corps.every(e => e.donnees.U === 400 ? /^Contact main-main entre deux phases : 400 V entre les mains/.test(e.enonce) && !/main-pieds/.test(e.enonce)
+    : e.donnees.U === 50 ? /^Local mouillé, pieds dans l'eau : contact main-pieds/.test(e.enonce) : /^Contact main-pieds avec une pièce sous 230 V/.test(e.enonce))
+    && [50, 230, 400].every(U => corps.some(e => e.donnees.U === U)),
+  'courant-corps : 400 V = contact main-main entre deux phases ; 50 V placé en local mouillé ; 230 V main-pieds');
+  const cont = tirages('continuite-pe');
+  t.ok(cont.every(e => Math.abs(e.reponse - 0.018 * e.donnees.L / e.donnees.S) < 1e-12 && /0,018/.test(e.aide) && /mesure faite à froid/.test(e.explication) && /gardent 0,0225/.test(e.explication)
+    && e.erreurs.some(x => Math.abs(x.valeur - 0.0225 * e.donnees.L / e.donnees.S) < 1e-12 && /cuivre chaud/.test(x.message)))
+    && ['lmax-tn', 'chute-tension'].filter(id => GENERATEURS.some(g => g.id === id)).every(id => tirages(id, 20).every(e => /0,0225/.test(e.aide ?? ''))),
+  'continuite-pe : mesure à froid, ρ = 0,018, l\'écart avec 0,0225 expliqué et diagnostiqué ; les calculs de défaut gardent 0,0225');
+  const PHRASE = 'Elec learning ne remplace ni une formation ni l\'habilitation électrique, obligatoire pour intervenir, délivrée par l\'employeur pour des opérations précises.';
+  t.ok(texte('js/socle.js').includes(PHRASE) && texte('js/bienvenue.js').includes(PHRASE), 'habilitation : « …obligatoire pour intervenir, délivrée par l\'employeur pour des opérations précises. » au socle et au sas');
+  const { annoterNorme, notesNorme } = await import('../js/normes.js');
+  const reco = lire('data/reconnaissance.json'), ddr = reco.find(q => q.id === 'sym-differentiel').norme, isoAtt = GENERATEURS.find(g => g.id === 'isolement-attendu').norme;
+  t.ok(/NF EN 61009-1:2012/.test(annoterNorme(ddr)) && notesNorme(ddr).some(n => /61009-1.*à vérifier/.test(n)) && /IEEE 43:2013/.test(annoterNorme(isoAtt)) && notesNorme(isoAtt).some(n => /IEEE 43.*à vérifier/.test(n))
+    && !/61008 \/ 61009/.test(ddr),
+  'sources : NF EN 61009-1 et IEEE 43 citées avec leur édition, chacune « à vérifier »');
+  const registre = lire('data/statuts.json').elements;
+  const touches = ['panne:pompe-thermique-rearme', 'panne:it-premier-defaut', 'panne:telerupteur-couloir', 'panne:isolement-moteur-lavage', 'calcul:courant-corps', 'calcul:continuite-pe',
+    'calcul:isolement-attendu', 'reco:sym-differentiel'].concat(iso.map(s => `isolement:${s.id}`));
+  t.ok(touches.every(k => registre[k] && registre[k].pedagogique.statut === 'a-verifier' && registre[k].technique.statut === 'a-verifier'), `les ${touches.length} contenus touchés restent « à vérifier »`);
 }
