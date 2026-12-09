@@ -656,7 +656,7 @@
         },
         {
           "consigner": true,
-          "pourquoi": "KT est alimenté mais ne commute pas : il est en cause. Consigne avant de le changer."
+          "pourquoi": "KT est alimenté mais ne commute pas : il est en cause. Fais relâcher Marche et attends l'arrêt du moteur, puis consigne avant de le changer."
         },
         {
           "remplacer": "temporisateur",
@@ -781,7 +781,7 @@
         },
         {
           "consigner": true,
-          "pourquoi": "Le verrouillage de KM3 reste ouvert alors que KM3 n'est plus commandé : KM3 serait-il collé ? Consigne pour le contrôler."
+          "pourquoi": "Le verrouillage de KM3 reste ouvert alors que KM3 n'est plus commandé : KM3 serait-il collé ? Fais relâcher Marche et attends l'arrêt du moteur, puis consigne pour le contrôler."
         },
         {
           "mesure": [

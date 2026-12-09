@@ -999,7 +999,7 @@
         ]
       },
       {
-        "situation": "Résultats : chaque départ variateur présente environ 70 mA de fuite permanente, soit ≈ 210 mA au total. Des pointes apparaissent à la mise sous tension des variateurs.",
+        "situation": "Résultats : chaque départ variateur présente environ 70 mA de fuite permanente, et ≈ 210 mA mesurés en tête. Des pointes apparaissent à la mise sous tension des variateurs.",
         "question": "Que conclus-tu ?",
         "choix": [
           {
@@ -1026,7 +1026,7 @@
           {
             "texte": "Un différentiel de type B par variateur, sélectif en tête",
             "verdict": "bon",
-            "explication": "Chaque différentiel ne voit plus que la fuite de son variateur, et le type B détecte aussi les fuites continues qu'un variateur triphasé peut produire (à confirmer dans sa notice). Mais la tête voit toujours la somme (210 mA) : la retarder (type S) évite qu'elle saute avant le départ en défaut, sans régler ce cumul. Son seuil se choisit donc à part, avec Ra mesurée (Ra × IΔn ≤ 50 V), et son type doit supporter les fuites continues des départs."
+            "explication": "Chaque différentiel ne voit plus que la fuite de son variateur, et le type B détecte aussi les fuites continues qu'un variateur triphasé peut produire (à confirmer dans sa notice). Mais la tête voit toujours la somme (210 mA), celle que tu as mesurée : la retarder (type S) évite qu'elle saute avant le départ en défaut, sans régler ce cumul. Son seuil se choisit donc à part, avec Ra mesurée (Ra × IΔn ≤ 50 V), et son type doit supporter les fuites continues des départs."
           },
           {
             "texte": "Un différentiel de type AC par variateur, sélectif en tête",

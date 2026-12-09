@@ -40,6 +40,7 @@ export default async function ({ t }) {
   await validationDurcie(t);
   await paquetSecurite1(t);
   await paquetSecurite2(t);
+  await paquetSecurite3(t);
 }
 
 // ---------- Solveur électrique : lectures attendues pour chaque panne ----------
@@ -1067,4 +1068,50 @@ async function paquetSecurite2(t) {
     'panne:vat-procedure', 'panne:telerupteur-couloir', 'panne:consignation-contacteur', 'panne:verif-continuite-pe', 'panne:hta-dgpt2'];
   t.ok(touches.every(k => registre[k]?.pedagogique?.statut === 'a-verifier' && registre[k]?.technique?.statut === 'a-verifier'),
     `les ${touches.length} contenus corrigés : toujours « à vérifier » sur les deux dimensions au registre des statuts`);
+}
+
+// ---------- Relecture sécurité : dernier lot des erreurs importantes (points sans ambiguïté, 9 décembre 2026) ----------
+
+async function paquetSecurite3(t) {
+  t.section('U23. Relecture sécurité, dernier lot (importantes 21 à 31) : socle, banc, points sans ambiguïté');
+  const S = await import('../js/socle.js');
+  const neutre = S.CONDUCTEURS.find(c => c.id === 'neutre').danger, quiz = S.QUIZ.find(q => q.id === 'q-conducteurs').explication;
+  t.ok(/on ne le touche qu'après consignation et VAT/.test(neutre) && !/sans vérifier/.test(neutre + quiz)
+    && /coupé, il peut porter 230 V/.test(quiz) && /la couleur ne prouve rien : aucun conducteur ne se touche sans consignation et VAT/.test(quiz),
+  'socle, neutre et quiz des conducteurs : « vérifier » précisé (consignation et VAT) ; la couleur ne prouve rien, le neutre coupé peut porter 230 V');
+  const pilier = id => S.PILIERS.find(p => p.id === id);
+  t.ok(/seule une VAT \(détecteur bipolaire, après consignation\) prouve l'absence de tension/.test(pilier('conducteurs').texte) && !/au détecteur le prouve/.test(pilier('conducteurs').texte)
+    && /seule une VAT, geste de pro habilité, prouve l'absence de tension/.test(pilier('conducteurs').retenir) && !/on confirme toujours/.test(pilier('conducteurs').retenir),
+  'socle, pilier des conducteurs : VAT nommée (détecteur bipolaire, après consignation), geste de pro habilité');
+  t.ok(/au multimètre en V : sur une pile\. Sur le secteur, c'est un geste de pro habilité/.test(pilier('tension').retenir),
+    'socle, pilier de la tension : la mesure au multimètre sur une pile ; le secteur reste un geste de pro habilité');
+  const banc = fs.readFileSync(path.join(RACINE, 'js/banc.js'), 'utf8');
+  t.ok(/Sur le terrain, c'est un geste de pro habilité \(mesurage\), avec un multimètre de catégorie adaptée \(CAT III, CAT IV en tête d'installation\), gants isolants et écran facial/.test(banc),
+    'banc, mode d\'emploi : la mesure sous tension rappelle habilitation, catégorie de l\'appareil et EPI');
+  const lireBanc = f => JSON.parse(fs.readFileSync(path.join(RACINE, 'data', f), 'utf8')).pannes;
+  const et = lireBanc('banc-etoile-triangle.json');
+  t.ok(['tempo-hs', 'basculement-colle'].every(id => /^.*Fais relâcher Marche et attends l'arrêt du moteur, puis consigne/.test(et.find(p => p.id === id).pistes.find(x => x.consigner).pourquoi)),
+    'étoile-triangle (tempo-hs, basculement-colle) : arrêter le moteur avant de consigner, plus d\'ouverture en charge');
+  const rad = lireBanc('banc-tableau-logement.json').find(p => p.id === 'radiateur-isolement');
+  t.ok(/ne se prouve qu'au mégohmmètre \(500 V DC, au moins 1 MΩ\)/.test(rad.methode) && /en parallèle : toutes affichent la même valeur/.test(rad.methode) && /débranche les appareils un à un en remesurant/.test(rad.methode)
+    && /Le défaut est en aval \(ici dans un appareil branché\)/.test(rad.piege) && !/un bon isolement donne OL/.test(rad.pistes.find(x => x.mesure).pourquoi),
+  'radiateur-isolement : un bon isolement se prouve au mégohmmètre ; prises en parallèle, débrancher un à un et remesurer');
+  const fus = lireBanc('banc-depart-moteur.json').find(p => p.id === 'fusible-l2');
+  t.ok(/le moteur ne peut pas démarrer : il grogne, rotor bloqué/.test(fus.cause) && !/démarre en monophasé/.test(fus.cause),
+    'fusible-l2 : privé d\'une phase, le moteur triphasé ne démarre pas (il grogne, rotor bloqué)');
+  const registre = JSON.parse(fs.readFileSync(path.join(RACINE, 'data/statuts.json'), 'utf8')).elements;
+  const touches = ['banc:tempo-hs', 'banc:basculement-colle', 'banc:radiateur-isolement', 'banc:fusible-l2'];
+  t.ok(touches.every(k => registre[k] && ['a-verifier', 'en-relecture'].includes(registre[k].pedagogique?.statut) && registre[k].pedagogique.statut === registre[k].technique?.statut),
+    'les pannes de banc corrigées gardent leur statut (« à vérifier » ou « en relecture »), jamais « validé »');
+  // Doutes tranchés par le porteur le 2026-12-09 : A et B (option 1), C (remarque de Sourcery sur la somme des fuites).
+  t.ok(/près de 9 fois plus\. Ce n'est pas ce que consomme l'appareil qui compte : sous 230 V, le corps peut laisser passer plus de 30 mA, quel que soit l'appareil branché\.$/.test(S.REPERE_30_MA),
+    'repère des 30 mA : la comparaison avec la lampe reste, et le courant dans le corps ne dépend pas de l\'appareil branché');
+  const h2 = JSON.parse(fs.readFileSync(path.join(RACINE, 'data/banc-eclairage.json'), 'utf8')).pannes.find(p => p.id === 'lampe-h2');
+  t.ok(/environ 2,6 kΩ/.test(h2.piege) && /Valeur simplifiée : à froid, un filament mesure environ dix fois moins ; une lampe LED ne se contrôle pas à l'ohmmètre\./.test(h2.piege),
+    'lampe-h2 : les 2,6 kΩ du banc sont dits simplifiés (filament à froid dix fois moins, LED pas à l\'ohmmètre)');
+  const dv = JSON.parse(fs.readFileSync(path.join(RACINE, 'data/pannes.json'), 'utf8')).find(c => c.id === 'differentiel-variateurs');
+  t.ok(/≈ 210 mA mesurés en tête/.test(dv.etapes[1].situation) && !/soit ≈ 210 mA au total/.test(dv.etapes[1].situation)
+    && /la somme \(210 mA\), celle que tu as mesurée/.test(dv.etapes[2].choix.find(c => c.verdict === 'bon').explication)
+    && ['banc:lampe-h2', 'panne:differentiel-variateurs'].every(k => registre[k].pedagogique.statut === 'a-verifier' && registre[k].technique.statut === 'a-verifier'),
+  'differentiel-variateurs : 210 mA est un total mesuré en tête, pas l\'addition des fuites ; lampe-h2 et ce cas restent « à vérifier »');
 }
