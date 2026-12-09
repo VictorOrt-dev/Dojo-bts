@@ -3,12 +3,14 @@
 // O2 : tableau de bord (outils/tableau-de-bord.mjs) : comptes justes, informations manquantes tolérées, lecture seule,
 //      branché à l'ouverture de session.
 // O3 : lanceur parallèle (tests/lancer-parallele.mjs, point B1) : toutes les suites et rien qu'elles, journal dans
-//      l'ordre habituel, échec et plantage d'une suite comptés, même journal que la série selon comparer.mjs.
+//      l'ordre habituel, échec et plantage d'une suite comptés, marche sous Node 18, même journal que la série selon
+//      comparer.mjs.
 
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
+import { pathToFileURL } from 'node:url';
 import { RACINE } from './outils.mjs';
 
 const lire = f => fs.readFileSync(path.join(RACINE, f), 'utf8');
@@ -155,6 +157,15 @@ export default async function ({ t }) {
       && fs.readFileSync(trace, 'utf8') === '+rapide\n-rapide\n+lente\n-lente\n'
       && /\n4 vérifications réussies, 0 échec \(\d+ s\)\.\nTOUS LES TESTS PASSENT\n$/.test(texteSerie),
       'faux lanceur, un seul processus : jamais deux suites à la fois, la plus longue lancée d\'abord mais imprimée à sa place, bilan au format de tests/lancer.mjs, code 0');
+
+    // Node 18, prérequis du README : ni Promise.withResolvers (Node 22) ni os.availableParallelism (Node 18.14). On les
+    // retire avant de lancer le vrai lanceur, sans --jobs (nombre de cœurs pris par défaut).
+    const sansApiRecentes = path.join(dossier, 'comme-node-18.mjs');
+    fs.writeFileSync(sansApiRecentes, "import os from 'node:os';\ndelete Promise.withResolvers;\ndelete os.availableParallelism;\n");
+    const node18 = spawnSync(process.execPath, ['--import', pathToFileURL(sansApiRecentes).href, path.join(RACINE, 'tests/lancer-parallele.mjs'), 'identifiants'], { cwd: RACINE, encoding: 'utf8', timeout: 120_000 });
+    t.ok(node18.status === 0 && /\nTOUS LES TESTS PASSENT\n$/.test(node18.stdout) && /processus au plus/.test(node18.stdout),
+      'sans Promise.withResolvers ni os.availableParallelism (absentes de Node 18, prérequis du README) : le lanceur parallèle marche, nombre de cœurs compris'
+      + (node18.status === 0 ? '' : ` — code ${node18.status} : ${(node18.stderr.match(/\w*Error: .*/) ?? [node18.stderr.trim().split('\n').at(-1)])[0]}`));
 
     // Vraies suites : même journal en parallèle qu'en série, selon le comparateur de la skill etape-lot.
     const suites = ['identifiants', 'progression'];

@@ -61,6 +61,10 @@ export function lireSortie(sortie, code) {
 
 const enfants = new Set();
 
+// Node 18 et plus (prérequis du README) : ni Promise.withResolvers (Node 22), ni os.availableParallelism avant 18.14.
+const coeurs = () => os.availableParallelism?.() ?? os.cpus().length;
+const differee = () => { let resolve; const promise = new Promise(r => { resolve = r; }); return { promise, resolve }; };
+
 /** Lance « node <lanceur> <nom> » et attend sa fin : sorties standard et d'erreur séparées, code, signal, durée. */
 function lancerSuite(nom, lanceur) {
   return new Promise(resolve => {
@@ -85,10 +89,10 @@ function lancerSuite(nom, lanceur) {
  * que lui et ceux d'avant sont finis), et enfin le bilan au format de tests/lancer.mjs.
  * @returns {Promise<number>} code de sortie : 0 si tout passe, 1 sinon
  */
-export async function executer(liste, { jobs = os.availableParallelism(), lanceur = LANCEUR, longues = LES_PLUS_LONGUES, ecrire = s => process.stdout.write(s) } = {}) {
+export async function executer(liste, { jobs = coeurs(), lanceur = LANCEUR, longues = LES_PLUS_LONGUES, ecrire = s => process.stdout.write(s) } = {}) {
   const debut = Date.now();
   const noms = [...new Set(liste)];
-  const attente = new Map(noms.map(n => [n, Promise.withResolvers()]));
+  const attente = new Map(noms.map(n => [n, differee()]));
   const file = ordreDeLancement(noms, longues);
   const ouvrier = async () => {
     for (let nom = file.shift(); nom !== undefined; nom = file.shift()) attente.get(nom).resolve(await lancerSuite(nom, lanceur));
@@ -134,7 +138,7 @@ if (process.argv[1] && reel(process.argv[1]) === reel(fileURLToPath(import.meta.
   const args = process.argv.slice(2);
   const options = args.filter(a => a.startsWith('--'));
   const demandees = args.filter(a => !a.startsWith('--'));
-  const jobs = options.length === 1 && /^--jobs=[1-9]\d*$/.test(options[0]) ? Number(options[0].slice(7)) : options.length ? NaN : os.availableParallelism();
+  const jobs = options.length === 1 && /^--jobs=[1-9]\d*$/.test(options[0]) ? Number(options[0].slice(7)) : options.length ? NaN : coeurs();
   if (Number.isNaN(jobs)) {
     console.error(`Option inconnue : ${options.join(' ')}. Seule option : --jobs=<nombre de processus>.`);
     process.exit(2);
