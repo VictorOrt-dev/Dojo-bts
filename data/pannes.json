@@ -579,7 +579,7 @@
       "securite"
     ],
     "titre": "Décharge électrique en changeant une ampoule, interrupteur éteint",
-    "contexte": "Bureau d'atelier, circuit d'éclairage 230 V protégé par un disjoncteur 10 A et un différentiel 30 mA. Un collègue a ressenti une décharge en changeant une ampoule, l'interrupteur étant éteint. Il va bien. Tu dois trouver pourquoi.",
+    "contexte": "Bureau d'atelier, circuit d'éclairage 230 V protégé par un disjoncteur 10 A et un différentiel 30 mA. Un collègue a ressenti une décharge en changeant une ampoule, l'interrupteur étant éteint. Il va bien. Tu es habilité BR ; tu dois trouver pourquoi.",
     "etapes": [
       {
         "situation": "Le luminaire est un plafonnier à douille E27 ; l'interrupteur simple est près de la porte.",
@@ -614,7 +614,7 @@
           {
             "texte": "Au VAT, interrupteur ouvert : plot de douille et terre",
             "verdict": "bon",
-            "explication": "Avec ton VAT et tes EPI (gants isolants, écran facial), interrupteur ouvert : présence de tension entre le plot central de la douille et la terre. Interrupteur fermé, même mesure côté neutre. Le résultat désigne le conducteur commuté."
+            "explication": "Avec ton VAT et tes EPI (gants isolants, écran facial), interrupteur ouvert : tension entre le plot central de la douille et la terre, puis entre le culot et la terre. Si la douille reste sous tension interrupteur ouvert, l'interrupteur coupe le neutre au lieu de la phase."
           },
           {
             "texte": "Au multimètre sur Ω, circuit laissé sous tension",
@@ -1216,7 +1216,7 @@
           {
             "texte": "Diode en inverse sur la bobine, cathode au +, carte neuve",
             "verdict": "bon",
-            "explication": "La diode se monte en inverse : cathode (la bague) côté +, sur A1, anode côté 0 V, sur A2. Elle est bloquée en marche normale et absorbe la surtension à la coupure. Ensuite seulement, carte neuve, essai, et contrôle du temps de retombée du relais : la diode le rallonge."
+            "explication": "Presse consignée (le vérin peut bouger), la diode se monte en inverse : cathode (la bague) côté +, sur A1, anode côté 0 V, sur A2. Elle est bloquée en marche normale et absorbe la surtension à la coupure. Ensuite seulement, carte neuve, essai, et contrôle du temps de retombée du relais : la diode le rallonge."
           },
           {
             "texte": "Diode cathode au 0 V : le sens n'a pas d'importance",
@@ -1288,7 +1288,7 @@
           {
             "texte": "Tensions phase-neutre et phase-PE sur les trois phases",
             "verdict": "bon",
-            "explication": "Avec tes EPI, au VAT ou au multimètre : phase-neutre très inégales (par exemple 290, 170, 235 V) alors que phase-PE restent proches de 230 V, et une tension nette entre neutre et PE. Le point neutre « flotte » : il est déconnecté de la source."
+            "explication": "Habilité BR, avec tes EPI et un multimètre CAT IV (un VAT n'affiche pas ces valeurs) : phase-neutre très inégales (par exemple 290, 170, 235 V) alors que phase-PE restent proches de 230 V, et une tension nette entre neutre et PE. Le point neutre « flotte » : il est déconnecté de la source."
           },
           {
             "texte": "Mesurer le courant dans le neutre, avec la pince ampèremétrique",
@@ -1656,12 +1656,12 @@
           {
             "texte": "Temporiser le court retard du général, contrôlé aux tables",
             "verdict": "bon",
-            "explication": "Un tsd de quelques dizaines de millisecondes laisse le temps au départ de couper seul. Les tables confirment la sélectivité, la tenue des câbles est vérifiée."
+            "explication": "Un tsd de 0,1 à 0,2 s laisse le temps au départ de couper seul, si le seuil instantané du général dépasse aussi les 3 kA du défaut. Les tables confirment la sélectivité, la tenue des câbles est vérifiée."
           },
           {
             "texte": "Monter l'Ir du général au maximum pour le retarder",
             "verdict": "mauvais",
-            "explication": "Ir règle la protection contre les surcharges : il ne change rien au déclenchement sur court-circuit."
+            "explication": "Ir règle la protection contre les surcharges. Sur bien des déclencheurs, Isd est un multiple de Ir : monter Ir déplace Isd, sans rien temporiser."
           },
           {
             "texte": "Monter l'Isd du général au maximum, sans consulter les tables",
@@ -2502,7 +2502,7 @@
       "securite"
     ],
     "titre": "Court-circuit au TGBT : refermer pour voir ?",
-    "contexte": "TGBT d'une usine : le disjoncteur du départ « atelier soudure » (160 A) a déclenché. Son indicateur montre un déclenchement magnétique : un court-circuit. L'atelier est à l'arrêt, le responsable te presse.",
+    "contexte": "TGBT d'une usine (schéma TN-S) : le disjoncteur du départ « atelier soudure » (160 A) a déclenché. Son indicateur montre un déclenchement magnétique : un court-circuit. L'atelier est à l'arrêt, le responsable te presse.",
     "etapes": [
       {
         "id": "depart",
@@ -2760,7 +2760,7 @@
         "question": "Que fais-tu ?",
         "choix": [
           {
-            "texte": "Le remplacer : il coupe au-delà de son calibre 30 mA",
+            "texte": "Le remplacer : il coupe au-delà de sa sensibilité 30 mA",
             "verdict": "bon",
             "explication": "Au-delà de 100 % de IΔn, il ne garantit plus la protection des personnes : on le remplace, on refait le test, on note les valeurs."
           },

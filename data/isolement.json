@@ -55,7 +55,7 @@
       "mono-bt"
     ],
     "titre": "Le différentiel saute depuis la pose des étagères",
-    "contexte": "Bureau : depuis qu'on a fixé des étagères au mur, le différentiel de l'éclairage déclenche dès qu'on allume. Circuit 230 V : phase, neutre, PE. Les lampes LED sont démontées.",
+    "contexte": "Bureau : depuis qu'on a fixé des étagères au mur, le différentiel de l'éclairage déclenche dès qu'on allume. Circuit 230 V : phase, neutre, PE. Les lampes LED sont démontées, l'interrupteur est laissé fermé pour mesurer aussi le retour lampe.",
     "points": [
       "L",
       "N",
@@ -90,8 +90,8 @@
       }
     ],
     "conclusion": {
-      "cause": "Une vis de fixation d'étagère a percé le câble encastré : la phase touche le conducteur de protection.",
-      "remede": "Localiser le point de perçage, remplacer le tronçon de câble (pas de ruban sur un câble percé dans le mur), remesurer l'isolement, essayer le différentiel.",
+      "cause": "Une vis de fixation d'étagère a percé le câble encastré : le retour lampe, sous tension dès qu'on allume, touche le conducteur de protection.",
+      "remede": "Localiser le point de perçage, remplacer le câble entre deux boîtes accessibles (ni ruban ni jonction encastrée sur un câble percé dans le mur), remesurer l'isolement, essayer le différentiel.",
       "piege": "Ne mesurer qu'entre phase et neutre : on trouve un isolement normal, alors que le défaut est entre phase et terre.",
       "risque": "Une vis métallique en contact avec la phase met l'étagère sous tension si le PE est mal raccordé : électrisation au premier contact.",
       "norme": "IEC 60364-6 · NF C 15-100 · IEC 61557-2"
@@ -165,7 +165,7 @@
       "securite"
     ],
     "titre": "Circuit de commande 24 V : défauts à la masse intermittents",
-    "contexte": "Machine d'emballage : le circuit de commande 24 V DC (très basse tension de sécurité) provoque des défauts aléatoires. Points accessibles : +24 V, 0 V, PE. Les cartes d'entrées de l'automate sont raccordées.",
+    "contexte": "Machine d'emballage : le circuit de commande 24 V DC (TBTP : son 0 V est relié au PE, liaison ouverte pour l'essai) provoque des défauts aléatoires. Points accessibles : +24 V, 0 V, PE. Les cartes d'entrées de l'automate sont raccordées.",
     "points": [
       "+24 V",
       "0 V",
@@ -187,7 +187,7 @@
       {
         "texte": "Défaut d'isolement du +24 V vers la masse",
         "bon": true,
-        "explication": "0,08 MΩ entre +24 V et PE, sous le seuil de 0,5 MΩ d'un circuit TBTS : un conducteur du +24 V frotte sur la masse quelque part."
+        "explication": "0,08 MΩ entre +24 V et PE, sous le seuil de 0,5 MΩ d'un circuit TBTS ou TBTP : un conducteur du +24 V frotte sur la masse quelque part."
       },
       {
         "texte": "Rien d'anormal : en 24 V, l'isolement ne compte pas",
@@ -203,9 +203,9 @@
     "conclusion": {
       "cause": "Un conducteur du +24 V, blessé contre une tôle, frotte sur la masse : 0,08 MΩ.",
       "remede": "Suivre les conducteurs du +24 V, réparer et protéger le fil blessé (passe-fil, goulotte), remesurer, puis rebrancher l'automate.",
-      "piege": "Mesurer un circuit 24 V sous 500 ou 1 000 V DC, cartes raccordées : on détruit les entrées de l'automate. En TBTS, l'essai se fait sous 250 V, électronique débranchée.",
+      "piege": "Mesurer un circuit 24 V sous 500 ou 1 000 V DC, cartes raccordées : on détruit les entrées de l'automate. En TBTS ou TBTP, l'essai se fait sous 250 V, électronique débranchée et liaison 0 V-PE ouverte.",
       "risque": "Deux défauts d'isolement sur un circuit de commande peuvent shunter un bouton Marche ou une sécurité : démarrage intempestif, happement.",
-      "norme": "IEC 60364-6 (TBTS : 250 V, 0,5 MΩ) · NF EN 60204-1 (§ 9.4.3)"
+      "norme": "IEC 60364-6 (TBTS, TBTP : 250 V, 0,5 MΩ) · NF EN 60204-1 (§ 9.4.3)"
     }
   },
   {
@@ -216,7 +216,7 @@
       "securite"
     ],
     "titre": "Le différentiel déclenche, la phase est pourtant bien isolée",
-    "contexte": "Logement de fonction, schéma TT : le différentiel 30 mA du circuit cuisine déclenche dès qu'on allume la hotte. Électricien précédent : « phase-terre, 400 MΩ, le câble est bon ». Points : L, N, PE.",
+    "contexte": "Logement de fonction, schéma TT : le différentiel 30 mA du circuit cuisine déclenche dès qu'on allume la hotte. Électricien précédent : « phase-terre, 400 MΩ, le câble est bon ». Hotte débranchée. Points : L, N, PE.",
     "points": [
       "L",
       "N",
@@ -265,7 +265,7 @@
       "tri"
     ],
     "titre": "Câble de 600 m entre deux bâtiments : conforme, mais…",
-    "contexte": "Maintenance préventive annuelle d'un câble souterrain 400 V de 600 m entre deux bâtiments. Il y a deux ans, à température comparable : 40 MΩ sur chaque phase. Points : L1, L2, L3, N, PE.",
+    "contexte": "Maintenance préventive annuelle d'un câble souterrain 400 V de 600 m entre deux bâtiments. Il y a deux ans, à température comparable : 40 MΩ sur chaque phase. Câble consigné aux deux bouts, débranché côté bâtiment distant. Points : L1, L2, L3, N, PE.",
     "points": [
       "L1",
       "L2",

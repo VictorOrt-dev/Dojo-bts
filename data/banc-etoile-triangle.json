@@ -692,7 +692,7 @@
       "methode": "À la pince, en triangle : une phase nettement plus basse que les deux autres. Hors tension, couplage ouvert (KM2 et KM3 au repos), on mesure chaque enroulement : V1-V2 sort du lot. Moteur à rebobiner ou à échanger.",
       "piege": "Accuser le réseau ou le relais : un déséquilibre qui reste sur la même borne du moteur, quelles que soient les phases, vient du moteur. Et on compare les enroulements entre eux, pas à une valeur absolue.",
       "risque": "Des spires en court-circuit s'échauffent localement : l'isolant se carbonise, le défaut gagne la masse. Relancer en boucle après chaque déclenchement, c'est aller au claquage, parfois au départ de feu.",
-      "norme": "IEC 60034-1 · IEC 60034-26 (déséquilibre)",
+      "norme": "IEC 60034-1",
       "pistes": [
         {
           "pince": 0,
