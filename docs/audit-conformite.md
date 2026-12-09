@@ -2,7 +2,7 @@
 
 *Généré par `node outils/audit.mjs` (aussi exécuté par la CI à chaque envoi) : ne pas modifier à la main.*
 
-**226 éléments, 4194 contrôles automatiques, 0 anomalie.**
+**226 éléments, 4193 contrôles automatiques, 0 anomalie.**
 
 | Famille | Éléments | Contrôles | Anomalies |
 |---|---|---|---|
@@ -11,7 +11,7 @@
 | Cas de panne | 30 | 505 | 0 |
 | Banc · Départ moteur direct | 5 | 101 | 0 |
 | Banc · Éclairage de couloir par télérupteur | 5 | 101 | 0 |
-| Banc · Démarrage étoile-triangle | 4 | 79 | 0 |
+| Banc · Démarrage étoile-triangle | 4 | 78 | 0 |
 | Banc · Tableau d'un logement | 3 | 59 | 0 |
 | Mesure d'isolement | 8 | 103 | 0 |
 | Couleurs | 7 | 14 | 0 |
@@ -122,7 +122,7 @@ Seuil (js/seuils.js) : 8 questions rapides (reconnaissance + calculs) par module
 | Reconnaissance | `reco-no-bornes` | II | IEC 60947-1:2020 (repérage des bornes) | 9 | ✔ |
 | Reconnaissance | `reco-nf-bornes` | II | IEC 60947-1:2020 (repérage des bornes) | 9 | ✔ |
 | Reconnaissance | `reco-reglage-molette` | II | IEC 60947-4-1:2018 | 9 | ✔ |
-| Reconnaissance | `reco-au-categorie` | III | ISO 13850:2015 · NF EN 60204-1:2018 (§ 9.2.2) | 11 | ✔ |
+| Reconnaissance | `reco-au-categorie` | III | ISO 13850:2015 · NF EN 60204-1:2018 (§ 9.2.2, catégories ; § 9.2.3.4.2, arrêt d'urgence) | 11 | ✔ |
 | Reconnaissance | `reco-moteur-81346` | III | IEC 81346-2:2019 | 9 | ✔ |
 | Reconnaissance | `reco-contacteur-protection` | III | IEC 60947-4-1:2018 (classes de déclenchement) · IEC 60269 (série) (fusibles aM) | 10 | ✔ |
 | Reconnaissance | `reco-sectionneur-charge` | III | IEC 60947-3:2020 · NF C 18-510:2012+A1:2020 | 10 | ✔ |
@@ -141,7 +141,7 @@ Seuil (js/seuils.js) : 8 questions rapides (reconnaissance + calculs) par module
 | Reconnaissance | `reco-habilitation-b1v` | II | NF C 18-510:2012+A1:2020 (symboles d'habilitation) | 9 | ✔ |
 | Reconnaissance | `reco-dgpt2` | II | NF C 13-100:2015 · NF EN 50216 (série) | 10 | ✔ |
 | Reconnaissance | `reco-fusible-percuteur` | II | IEC 62271-105:2021 (combinés interrupteur-fusibles) | 9 | ✔ |
-| Reconnaissance | `sym-terre-protection` | I | IEC 60417-5019 · NF EN 60204-1:2018 (§ 8.2) | 10 | ✔ |
+| Reconnaissance | `sym-terre-protection` | I | IEC 60417 (base en ligne) (symbole 5019) · NF EN 60204-1:2018 (§ 8.2) | 10 | ✔ |
 | Reconnaissance | `reco-epi-vat` | II | NF C 18-510:2012+A1:2020 · NF EN 60903:2003 (gants isolants) | 11 | ✔ |
 | Reconnaissance | `reco-prises-25` | II | NF C 15-100 (édition à vérifier) (partie 7-771, circuits de prises) | 10 | ✔ |
 | Reconnaissance | `reco-sens-rotation` | I | IEC 60034-8:2007 (repérage des bornes et sens de rotation) | 9 | ✔ |
@@ -264,7 +264,7 @@ Seuil (js/seuils.js) : 8 questions rapides (reconnaissance + calculs) par module
 | Banc · Éclairage de couloir par télérupteur | `contact-kl` | III | IEC 60669-2-2:2006 · NF C 15-100 (édition à vérifier) | 21 | ✔ |
 | Banc · Démarrage étoile-triangle | `maintien-coupe` | I | NF EN 60204-1:2018 (§ 7.5, redémarrage après coupure) | 16 | ✔ |
 | Banc · Démarrage étoile-triangle | `tempo-hs` | II | IEC 60947-4-1:2018 (démarreurs étoile-triangle) · IEC 60947-5-1:2016 | 20 | ✔ |
-| Banc · Démarrage étoile-triangle | `enroulement-desequilibre` | II | IEC 60034-1:2022 · IEC 60034-26:2006 (déséquilibre) | 21 | ✔ |
+| Banc · Démarrage étoile-triangle | `enroulement-desequilibre` | II | IEC 60034-1:2022 | 20 | ✔ |
 | Banc · Démarrage étoile-triangle | `basculement-colle` | III | IEC 60947-4-1:2018 (contacts miroirs, annexe F) · NF EN 60204-1:2018 (§ 9.3.4, verrouillages) | 22 | ✔ |
 | Banc · Tableau d'un logement | `interrupteur-hs` | I | NF C 15-100 (édition à vérifier) · NF C 18-510:2012+A1:2020 | 19 | ✔ |
 | Banc · Tableau d'un logement | `neutre-prise` | II | NF C 15-100 (édition à vérifier) · NF C 18-510:2012+A1:2020 | 21 | ✔ |
@@ -272,7 +272,7 @@ Seuil (js/seuils.js) : 8 questions rapides (reconnaissance + calculs) par module
 | Mesure d'isolement | `iso-prises-neuves` | I | IEC 60364-6:2016 (vérification initiale) · NF C 15-100 (édition à vérifier) · IEC 61557-2:2019 | 13 | ✔ |
 | Mesure d'isolement | `iso-eclairage-clou` | I | IEC 60364-6:2016 · NF C 15-100 (édition à vérifier) · IEC 61557-2:2019 | 13 | ✔ |
 | Mesure d'isolement | `iso-moteur-variateur` | II | IEC 60364-6:2016 · IEC 61557-2:2019 · NF C 18-510:2012+A1:2020 | 13 | ✔ |
-| Mesure d'isolement | `iso-commande-24v` | II | IEC 60364-6:2016 (TBTS : 250 V, 0,5 MΩ) · NF EN 60204-1:2018 (§ 9.4.3) | 12 | ✔ |
+| Mesure d'isolement | `iso-commande-24v` | II | IEC 60364-6:2016 (TBTS, TBTP : 250 V, 0,5 MΩ) · NF EN 60204-1:2018 (§ 9.4.3) | 12 | ✔ |
 | Mesure d'isolement | `iso-neutre-terre` | III | IEC 60364-6:2016 · IEC 60364-4-41:2005 (§ 411.5, schéma TT) | 12 | ✔ |
 | Mesure d'isolement | `iso-cable-vieillissant` | III | IEC 60364-6:2016 · IEC 61557-2:2019 | 12 | ✔ |
 | Mesure d'isolement | `iso-alternateur-humide` | II | IEC 60034-27-4:2018 · IEC 60364-6:2016 | 14 | ✔ |

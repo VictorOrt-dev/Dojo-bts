@@ -41,6 +41,7 @@ export default async function ({ t }) {
   await paquetSecurite1(t);
   await paquetSecurite2(t);
   await paquetSecurite3(t);
+  await paquetSecuriteMineures(t);
 }
 
 // ---------- Solveur électrique : lectures attendues pour chaque panne ----------
@@ -1114,4 +1115,61 @@ async function paquetSecurite3(t) {
     && /la somme \(210 mA\), celle que tu as mesurée/.test(dv.etapes[2].choix.find(c => c.verdict === 'bon').explication)
     && ['banc:lampe-h2', 'panne:differentiel-variateurs'].every(k => registre[k].pedagogique.statut === 'a-verifier' && registre[k].technique.statut === 'a-verifier'),
   'differentiel-variateurs : 210 mA est un total mesuré en tête, pas l\'addition des fuites ; lampe-h2 et ce cas restent « à vérifier »');
+}
+
+// U24 · erreurs mineures de la relecture sécurité, points sans ambiguïté (porteur, 2026-12-09), et remarques de
+// Sourcery sur la PR #8 (statuts vérifiés un par un).
+async function paquetSecuriteMineures(t) {
+  t.section('U24. Relecture sécurité, erreurs mineures : points sans ambiguïté');
+  const lire = f => JSON.parse(fs.readFileSync(path.join(RACINE, f), 'utf8'));
+  const texte = f => fs.readFileSync(path.join(RACINE, f), 'utf8');
+  const reco = lire('data/reconnaissance.json'), r = id => reco.find(q => q.id === id);
+  t.ok(r('sym-terre-protection').norme.startsWith('IEC 60417 (symbole 5019)') && /écoule les petites fuites/.test(r('reco-decouverte-terre').pourquoiPas['Alimenter les appareils fixes'])
+    && /en complément contre les contacts directs/.test(r('sym-differentiel').role) && /contacts indirects et, en complément, contacts directs/.test(r('reco-tableau-differentiel').role)
+    && /dépasse son seuil \(entre 15 et 30 mA\)/.test(r('reco-tableau-differentiel').explication) && !/dès qu'une partie du courant fuit/.test(r('reco-tableau-differentiel').explication),
+  'reconnaissance : référence IEC 60417 lisible, le PE écoule les fuites, 30 mA aussi contre les contacts directs, seuil entre 15 et 30 mA');
+  t.ok(/environ 23 mA de fuite sous 230 V/.test(r('reco-isolement-seuil').pourquoiPas['Au moins 10 kΩ']) && /TBTS et TBTP/.test(r('reco-isolement-seuil').pourquoiPas['Au moins 0,5 MΩ'])
+    && /circuits TBTS et TBTP/.test(r('reco-isolement-tension').pourquoiPas['250 V continu']) && !/comme une bobine/.test(r('reco-irve-circuit').pourquoiPas['Une rallonge depuis la maison'])
+    && /type B, ou type A si la borne détecte elle-même le continu/.test(r('reco-irve-circuit').explication) && /§ 9\.2\.3\.4\.2, arrêt d'urgence/.test(r('reco-au-categorie').norme),
+  'reconnaissance : 10 kΩ ≈ 23 mA, 250 V / 0,5 MΩ pour TBTS et TBTP, rallonge sans « bobine », IRVE type B ou A + détection, § de l\'arrêt d\'urgence');
+  const memos = lire('data/memos.json'), m = id => memos.find(x => x.id === id).texte;
+  t.ok(/magnétique, fusible ou DDR \(≤ 0,4 s en 230 V sur un circuit terminal ≤ 32 A, 5 s en distribution\)/.test(m('slt')) && /coupe si l'écart dépasse son seuil/.test(m('effets-courant'))
+    && /\*\*fibrillation\*\* : quelques dizaines de mA au-delà d'une seconde, sinon quelques centaines/.test(m('effets-courant')) && /TBTS, TBTP : \*\*250 V DC\*\*/.test(m('isolement'))
+    && /comptage, protection de tête\)/.test(m('vat-cat')) && !/25 V en local mouillé/.test(m('verifications-installation')),
+  'fiches : 0,4 s / 5 s et toute protection, seuil du 30 mA, fibrillation selon la durée, TBTS-TBTP, CAT IV en tête, 25 V retiré');
+  const pannes = lire('data/pannes.json'), c = id => pannes.find(x => x.id === id), tout = id => JSON.stringify(c(id));
+  t.ok(/Tu es habilité BR/.test(c('retour-lampe-neutre').contexte) && /l'interrupteur coupe le neutre au lieu de la phase/.test(tout('retour-lampe-neutre'))
+    && /multimètre CAT IV \(un VAT n'affiche pas ces valeurs\)/.test(tout('neutre-tgbt')) && /\(schéma TN-S\)/.test(c('tgbt-reenclenchement').contexte)
+    && /Un tsd de 0,1 à 0,2 s/.test(tout('selectivite-tgbt')) && /Isd est un multiple de Ir/.test(tout('selectivite-tgbt')) && /Presse consignée \(le vérin peut bouger\)/.test(tout('sorties-grillees'))
+    && /au-delà de sa sensibilité 30 mA/.test(tout('verif-differentiel')) && !/son calibre 30 mA/.test(tout('verif-differentiel')),
+  'cas de panne : habilitation et protocole clairs, VAT ≠ multimètre, schéma TN-S, crans tsd, presse consignée, « sensibilité » pour IΔn');
+  const iso = lire('data/isolement.json'), s = id => JSON.stringify(iso.find(x => x.id === id));
+  t.ok(/interrupteur est laissé fermé/.test(s('iso-eclairage-clou')) && /ni ruban ni jonction encastrée/.test(s('iso-eclairage-clou'))
+    && /TBTP : son 0 V est relié au PE, liaison ouverte pour l'essai/.test(s('iso-commande-24v')) && /Hotte débranchée/.test(s('iso-neutre-terre'))
+    && /consigné aux deux bouts, débranché côté bâtiment distant/.test(s('iso-cable-vieillissant')),
+  'isolement : retour lampe vu interrupteur fermé, TBTP et liaison 0 V-PE ouverte, hotte débranchée, câble consigné aux deux bouts');
+  const banc = f => lire(f).pannes, b = (f, id) => banc(f).find(x => x.id === id), json = (f, id) => JSON.stringify(b(f, id));
+  t.ok(/ils sont deux en parallèle/.test(b('data/banc-eclairage.json', 'bobine-kl').piege) && /en LoZ, elle tombe à 0/.test(b('data/banc-depart-moteur.json', 'fusible-l2').methode)
+    && /ont pu vieillir sous le même courant/.test(b('data/banc-depart-moteur.json', 'fusible-l2').risque) && /cherche ce qui l'a fait fondre/.test(json('data/banc-depart-moteur.json', 'fu1-fondu'))
+    && ['cable-s3', 'neutre-boite'].every(id => /rallonge de mesure, ou boucle/.test(b('data/banc-eclairage.json', id).methode)) && /rallonge de mesure, ou boucle/.test(b('data/banc-depart-moteur.json', 'cable-pupitre').methode)
+    && /coupé entre les lampes et le tableau/.test(b('data/banc-eclairage.json', 'neutre-boite').methode) && /souvent absent de la boîte d'un interrupteur simple/.test(b('data/banc-tableau-logement.json', 'interrupteur-hs').methode),
+  'bancs : deux poussoirs, lecture fantôme de L2, cartouches qui ont pu vieillir, cause cherchée, continuité éloignée, neutre situé, neutre absent de la boîte');
+  const rad = b('data/banc-tableau-logement.json', 'radiateur-isolement');
+  t.ok(/la NF C 15-100 en exige plusieurs/.test(rad.piege) && /la carcasse monte vers 230 V/.test(rad.risque) && b('data/banc-etoile-triangle.json', 'enroulement-desequilibre').norme === 'IEC 60034-1'
+    && !/VAT vérifié/.test(texte('js/banc-profils.js')) && (texte('js/banc-profils.js').match(/absence de tension vérifiée au VAT/g) ?? []).length === 3,
+  'radiateur (un seul différentiel = simplification, vrai danger du shunt), norme de l\'enroulement, consignation des bancs : « absence de tension vérifiée au VAT »');
+  const calcul = texte('js/calcul.js'), socle = await import('../js/socle.js');
+  t.ok(/on la veut toujours la plus basse possible/.test(calcul) && /En courant alternatif sinusoïdal, un différentiel conforme/.test(calcul)
+    && /0,03 A \(30 mA\) alternatif à travers le corps/.test(socle.REPERE_30_MA) && /vers 75 mA, si le passage dure/.test(socle.REPERE_30_MA) && !/un peu plus, et le cœur/.test(socle.REPERE_30_MA)
+    && /n'écoule que de petits courants de fuite/.test(socle.CONDUCTEURS.find(x => x.id === 'terre').danger) && !/ne porte rien/.test(JSON.stringify(socle.CONDUCTEURS) + JSON.stringify(socle.QUIZ)),
+  'calculs (terre la plus basse possible, essai en sinusoïdal) et socle (30 mA alternatif, fibrillation vers 75 mA si ça dure, le PE écoule des fuites)');
+  const registre = lire('data/statuts.json').elements, statut = k => registre[k] && registre[k].pedagogique?.statut === registre[k].technique?.statut ? registre[k].pedagogique.statut : null;
+  t.ok(['banc:tempo-hs', 'banc:basculement-colle', 'banc:fusible-l2'].every(k => statut(k) === 'a-verifier') && statut('banc:radiateur-isolement') === 'en-relecture',
+    'statuts un par un (remarque de Sourcery) : tempo-hs, basculement-colle, fusible-l2 « à vérifier » ; radiateur-isolement « en relecture »');
+  const touches = ['reco:sym-terre-protection', 'reco:reco-decouverte-terre', 'reco:sym-differentiel', 'reco:reco-tableau-differentiel', 'reco:reco-isolement-seuil', 'reco:reco-isolement-tension',
+    'reco:reco-irve-circuit', 'reco:reco-au-categorie', 'memo:slt', 'memo:effets-courant', 'memo:isolement', 'memo:vat-cat', 'memo:verifications-installation', 'panne:retour-lampe-neutre',
+    'panne:neutre-tgbt', 'panne:tgbt-reenclenchement', 'panne:selectivite-tgbt', 'panne:sorties-grillees', 'panne:verif-differentiel', 'isolement:iso-eclairage-clou', 'isolement:iso-commande-24v',
+    'isolement:iso-neutre-terre', 'isolement:iso-cable-vieillissant', 'banc:bobine-kl', 'banc:fu1-fondu', 'banc:cable-s3', 'banc:cable-pupitre', 'banc:neutre-boite', 'banc:interrupteur-hs',
+    'banc:enroulement-desequilibre', 'calcul:contact-tt', 'calcul:test-ddr'];
+  t.ok(touches.every(k => ['a-verifier', 'en-relecture'].includes(statut(k))), `les ${touches.length} contenus corrigés restent « à vérifier » ou « en relecture », jamais « validé »`);
 }

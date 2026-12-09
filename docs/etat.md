@@ -7,8 +7,8 @@ arrivant : https://claude.ai/artifact/G6pxZQu2cE2WmCHkvQwVGY (5 décembre 2026).
 - Commit de main, version en ligne, contenu, registre et pull requests : donnés à l'ouverture de chaque session par
   `node outils/tableau-de-bord.mjs`. Ce fichier ne recopie plus ces valeurs, qui se périmaient à chaque fusion.
 - En ligne : lot 1 ; lot 2 : 2.1, 2.2, 2.3 (qualité des réussites, production vérifiée : 21/21). Référentiel vide.
-- Relecture sécurité en ligne : 3 critiques et phrase de la prise (8 décembre), paquet 1 (PR #6) et paquet 2 avec D5
-  appliquée à 12 choix (PR #7), le 9 décembre. Textes toujours « à vérifier ».
+- Relecture sécurité en ligne : 3 critiques et phrase de la prise (8 décembre) ; les 31 importantes, dont D5 appliquée
+  à 12 choix (PR #6, #7, #8), le 9 décembre. Textes toujours « à vérifier ».
 - main protégée sur GitHub (règle « Protection de main », sans exception) : pull request, « Tests automatisés » verts,
   branche à jour avec main, ni suppression ni push forcé. Échec passager de Pages : deux nouvelles tentatives automatiques ;
   si les trois échouent, relancer tout le workflow sur main (`workflow_dispatch`), jamais le seul job (« Multiple artifacts »).
@@ -19,8 +19,8 @@ arrivant : https://claude.ai/artifact/G6pxZQu2cE2WmCHkvQwVGY (5 décembre 2026).
 - `git commit -m x f` (chemins nommés) refusé à tort si un autre fichier porte hors index une validation du formateur.
 
 ## Prochaine étape proposée (ne pas commencer sans accord)
-- Relecture sécurité (`docs/audits/2026-12-06-securite.md`) : les 31 importantes acceptées par le porteur. Mineures
-  (son choix) : une seule branche, le sans-ambiguïté appliqué ; seuls les doutes et changements de règle montrés.
+- Relecture sécurité (`docs/audits/2026-12-06-securite.md`) : erreurs mineures sur la branche securite-mineures
+  (sans-ambiguïté appliqué), en attente de « accord pour fusionner » ; doutes et changements de règle soumis.
 - D2 (tranché par le porteur) : faux acquis après indices → une autre panne du module ou un écart de 24 h (Q3 changera).
 - Mentions « à vérifier » : une notice au début, une pastille discrète, un bouton « Signaler un doute ».
 - Puis 2.4 · journal d'erreurs et métacognition, avec les remarques de Sourcery sur la 2.3 (socle « Revoir le pilier »,
