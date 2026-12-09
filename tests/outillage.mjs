@@ -2,10 +2,13 @@
 // O1 : sous-agents versionnés dans .claude/agents/ ; relecteur-technique en lecture seule, qui ne valide jamais rien.
 // O2 : tableau de bord (outils/tableau-de-bord.mjs) : comptes justes, informations manquantes tolérées, lecture seule,
 //      branché à l'ouverture de session.
+// O3 : lanceur parallèle (tests/lancer-parallele.mjs, point B1) : toutes les suites et rien qu'elles, journal dans
+//      l'ordre habituel, échec et plantage d'une suite comptés, même journal que la série selon comparer.mjs.
 
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { RACINE } from './outils.mjs';
 
 const lire = f => fs.readFileSync(path.join(RACINE, f), 'utf8');
@@ -82,4 +85,89 @@ export default async function ({ t }) {
   const sha = /\b(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}\b/;
   t.ok(!sha.test(etat.replace(/https?:\/\/\S+/g, '')) && /tableau-de-bord/.test(etat) && sha.test('main = 3c71d7e78ab3f0123456789abcdef0123456789a') && !sha.test('le 20261206'),
     'docs/etat.md : aucun identifiant de commit écrit à la main, renvoi au tableau de bord');
+
+  t.section('O3. Lanceur parallèle (tests/lancer-parallele.mjs, audit du 6 décembre 2026, B1)');
+  const P = await import('./lancer-parallele.mjs');
+  // Suites déclarées, relues ici dans le texte de tests/lancer.mjs (entrées « fichier: './…' », comme le garde-fou).
+  const texteLanceur = lire('tests/lancer.mjs');
+  const declarees = [...texteLanceur.matchAll(/^\s*'([\w-]+)': \{ fichier: '\.\/[\w-]+\.mjs'/gm)].map(m => m[1]);
+  const liste = P.listeDesSuites();
+  t.ok(declarees.length > 0 && declarees.length === (texteLanceur.match(/fichier: '\.\//g) ?? []).length && liste.join() === declarees.join(),
+    `liste des suites lue dans tests/lancer.mjs (--liste) : les ${liste.length} suites déclarées, dans l'ordre du journal`);
+  const ordre = P.ordreDeLancement(liste);
+  t.ok(ordre.length === liste.length && new Set(ordre).size === liste.length && liste.every(n => ordre.includes(n))
+    && P.LES_PLUS_LONGUES.length > 0 && P.LES_PLUS_LONGUES.every((n, i) => ordre[i] === n && liste.includes(n)),
+    `ordre de lancement : chaque suite une fois et une seule, les plus longues d'abord (${P.LES_PLUS_LONGUES.join(', ')}), toutes déclarées`);
+
+  // Bilan d'une suite (format de tests/lancer.mjs) : retenu seulement s'il est cohérent avec le journal et le code.
+  const sortieOk = '\n━━━ A ━━━\n  ✔ un\n  ✔ deux\n\n2 vérifications réussies, 0 échec (1 s).\nTOUS LES TESTS PASSENT\n';
+  const sortieKo = '\n━━━ B ━━━\n  ✔ un\n  ✘ deux\n\n1 vérification réussie, 1 échec (1 s).\n\nÉCHECS :\n  ✘ deux\n';
+  const a = P.lireSortie(sortieOk, 0);
+  const b = P.lireSortie(sortieKo, 1);
+  const coupee = P.lireSortie('\n━━━ C ━━━\n  ✔ un\n', 1);
+  const codeFaux = P.lireSortie(sortieOk, 1);
+  const journalCourt = P.lireSortie(sortieOk.replace('  ✔ deux\n', ''), 0);
+  const echecTu = P.lireSortie(sortieKo, 0);
+  t.ok(a.complet && a.reussis === 2 && a.echecs.length === 0 && a.journal === '\n━━━ A ━━━\n  ✔ un\n  ✔ deux'
+    && b.complet && b.reussis === 1 && b.echecs.join() === 'deux' && !b.journal.includes('ÉCHECS') && !b.journal.includes('réussie')
+    && !coupee.bilan && !coupee.complet && coupee.reussis === 1 && codeFaux.bilan && !codeFaux.complet && !journalCourt.complet && !echecTu.complet,
+    'bilan d\'une suite : journal sans le bilan, échecs relevés ; arrêt sans bilan, code de sortie contraire au bilan, bilan qui annonce plus que le journal : suite interrompue');
+
+  // Déroulé complet avec un faux lanceur, qui note dans une trace le début (+) et la fin (-) de chaque suite : une suite
+  // lente listée en premier, deux suites « rdv » qui attendent chacune que l'autre ait démarré (possible seulement si elles
+  // tournent en même temps), une en échec, une qui plante sans bilan.
+  const dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'lanceur-parallele-'));
+  try {
+    const faux = path.join(dossier, 'faux-lanceur.mjs');
+    const trace = path.join(dossier, 'trace.txt');
+    fs.writeFileSync(faux, [
+      "import fs from 'node:fs';",
+      `const trace = ${JSON.stringify(trace)};`,
+      'const nom = process.argv[2];',
+      "const vus = () => (fs.existsSync(trace) ? fs.readFileSync(trace, 'utf8').split('\\n') : []);",
+      "const finir = code => { fs.appendFileSync(trace, `-${nom}\\n`); process.exit(code); };",
+      "fs.appendFileSync(trace, `+${nom}\\n`);",
+      "console.log(`\\n━━━ ${nom} ━━━`);",
+      "if (nom === 'lente') await new Promise(r => setTimeout(r, 400));",
+      "if (nom.startsWith('rdv-')) {",
+      "  const autre = nom === 'rdv-a' ? '+rdv-b' : '+rdv-a';",
+      '  for (const fin = Date.now() + 10_000; !vus().includes(autre) && Date.now() < fin;) await new Promise(r => setTimeout(r, 20));',
+      "  if (!vus().includes(autre)) { console.error(`${nom} : ${autre.slice(1)} n'a pas démarré`); finir(4); }",
+      '}',
+      "console.log('  ✔ un ' + nom);",
+      "if (nom === 'plante') { console.error('Error: boom'); finir(3); }",
+      "if (nom === 'echoue') { console.log('  ✘ deux ' + nom); console.log('\\n1 vérification réussie, 1 échec (0 s).\\n\\nÉCHECS :\\n  ✘ deux echoue'); finir(1); }",
+      "console.log('  ✔ deux ' + nom); console.log('\\n2 vérifications réussies, 0 échec (0 s).'); console.log('TOUS LES TESTS PASSENT');",
+      'finir(0);'
+    ].join('\n'));
+    let texte = '';
+    const code = await P.executer(['lente', 'rdv-a', 'rdv-b', 'echoue', 'plante'], { jobs: 4, lanceur: faux, longues: [], ecrire: s => { texte += s; } });
+    const titres = [...texte.matchAll(/━━━ ([\w-]+) ━━━/g)].map(m => m[1]).join();
+    const blocPlante = texte.slice(texte.indexOf('━━━ plante'), texte.indexOf('Durée de chaque suite'));
+    t.ok(code === 1 && titres === 'lente,rdv-a,rdv-b,echoue,plante' && texte.includes('\n8 vérifications réussies, 2 échecs (')
+      && /ÉCHECS :\n {2}✘ deux echoue\n {2}✘ plante interrompue : processus arrêté sans bilan \(code 3\)\n$/.test(texte)
+      && blocPlante.includes('Error: boom') && blocPlante.includes('  ✘ plante interrompue') && !texte.includes('TOUS LES TESTS PASSENT'),
+      'faux lanceur, 4 processus : deux suites tournent bien en même temps, journal dans l\'ordre demandé (la suite lente d\'abord), échec et plantage sans bilan comptés, sortie d\'erreur gardée, code 1');
+    fs.rmSync(trace);
+    let texteSerie = '';
+    const codeSerie = await P.executer(['lente', 'rapide'], { jobs: 1, lanceur: faux, longues: ['rapide'], ecrire: s => { texteSerie += s; } });
+    t.ok(codeSerie === 0 && [...texteSerie.matchAll(/━━━ (\w+) ━━━/g)].map(m => m[1]).join() === 'lente,rapide'
+      && fs.readFileSync(trace, 'utf8') === '+rapide\n-rapide\n+lente\n-lente\n'
+      && /\n4 vérifications réussies, 0 échec \(\d+ s\)\.\nTOUS LES TESTS PASSENT\n$/.test(texteSerie),
+      'faux lanceur, un seul processus : jamais deux suites à la fois, la plus longue lancée d\'abord mais imprimée à sa place, bilan au format de tests/lancer.mjs, code 0');
+
+    // Vraies suites : même journal en parallèle qu'en série, selon le comparateur de la skill etape-lot.
+    const suites = ['identifiants', 'progression'];
+    const serie = spawnSync(process.execPath, [path.join(RACINE, 'tests/lancer.mjs'), ...suites], { cwd: RACINE, encoding: 'utf8', timeout: 120_000 });
+    const parallele = spawnSync(process.execPath, [path.join(RACINE, 'tests/lancer-parallele.mjs'), '--jobs=2', ...suites], { cwd: RACINE, encoding: 'utf8', timeout: 120_000 });
+    fs.writeFileSync(path.join(dossier, 'serie.log'), serie.stdout);
+    fs.writeFileSync(path.join(dossier, 'parallele.log'), parallele.stdout);
+    const comparaison = spawnSync(process.execPath, [path.join(RACINE, '.claude/skills/etape-lot/comparer.mjs'), path.join(dossier, 'serie.log'), path.join(dossier, 'parallele.log')], { encoding: 'utf8' });
+    const titresDe = s => [...s.matchAll(/^━━━ .* ━━━$/gm)].map(m => m[0]).join('\n');
+    t.ok(serie.status === 0 && parallele.status === 0 && comparaison.status === 0 && /\(0 nouvelles, 0 disparues/.test(comparaison.stdout)
+      && titresDe(parallele.stdout) === titresDe(serie.stdout) && titresDe(serie.stdout).split('\n').length === suites.length,
+      `${suites.join(' + ')} : même journal en parallèle qu'en série (comparer.mjs : ${(comparaison.stdout.match(/Écart.*/) ?? ['?'])[0]})`);
+  } finally {
+    fs.rmSync(dossier, { recursive: true, force: true });
+  }
 }

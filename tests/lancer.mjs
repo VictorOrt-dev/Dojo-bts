@@ -12,7 +12,7 @@ const SUITES = {
   'unitaires': { fichier: './unitaires.mjs', navigateur: false, titre: 'Tests unitaires (Node)' },
   'progression': { fichier: './progression.mjs', navigateur: false, titre: 'Progression par modules et gamification (Node)' },
   'garde-fous': { fichier: './garde-fous.mjs', navigateur: false, titre: 'Garde-fous de Claude Code : js/circuit.js figé, rien sur main, aucun test supprimé (Node)' },
-  'outillage': { fichier: './outillage.mjs', navigateur: false, titre: 'Outillage de Claude Code : sous-agents, tableau de bord (Node)' },
+  'outillage': { fichier: './outillage.mjs', navigateur: false, titre: 'Outillage de Claude Code : sous-agents, tableau de bord, lanceur parallèle (Node)' },
   'identifiants': { fichier: './identifiants.mjs', navigateur: false, titre: 'Identifiants des contenus figés : instantané tests/ids-figes.json (Node)' },
   'non-regression': { fichier: './non-regression.mjs', navigateur: true, titre: 'Non-régression (navigateur iPhone 13)' },
   'banc': { fichier: './banc.mjs', navigateur: true, titre: 'Parcours du banc de mesure (navigateur iPhone 13)' },
@@ -40,6 +40,11 @@ const SUITES = {
 };
 
 const demandees = process.argv.slice(2);
+// Liste des suites, dans l'ordre du journal, pour tests/lancer-parallele.mjs : rien n'est lancé.
+if (demandees.length === 1 && demandees[0] === '--liste') {
+  console.log(JSON.stringify(Object.keys(SUITES)));
+  process.exit(0);
+}
 const inconnues = demandees.filter(n => !SUITES[n]);
 if (inconnues.length) {
   console.error(`Suite inconnue : ${inconnues.join(', ')}. Suites disponibles : ${Object.keys(SUITES).join(', ')}.`);
