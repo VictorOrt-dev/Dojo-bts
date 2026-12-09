@@ -918,7 +918,7 @@
       "mono-bt",
       "securite"
     ],
-    "norme": "IEC 60364-4-41 (§ 411.3.3) · NF EN 61008 / 61009",
+    "norme": "IEC 60364-4-41 (§ 411.3.3) · NF EN 61008 · NF EN 61009-1",
     "risque": "Un DDR jamais testé peut rester collé le jour du défaut : on appuie sur le bouton test régulièrement. Et le shunter ou le remplacer par un modèle moins sensible pour « faire tenir » supprime la seule protection contre l'électrocution sur un outil portatif."
   },
   {

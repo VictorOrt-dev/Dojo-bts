@@ -72,6 +72,10 @@ export const EDITIONS = [
   { code: 'NF EN 60898-1', edition: '2019' },
   { code: 'NF EN 60903', edition: '2003' },
   { code: 'NF EN 61008', edition: '2012' },
+  { code: 'NF EN 61009-1', edition: '2012', aVerifier: true,
+    note: 'NF EN 61009-1 (disjoncteurs différentiels) : édition à vérifier.' },
+  { code: 'IEEE 43', edition: '2013', aVerifier: true,
+    note: 'IEEE 43 : source de la règle « divisé par 2 tous les 10 °C » et édition à vérifier.' },
   { code: 'NF EN 61558', edition: 'série', libre: true },
   { code: 'NF EN 50216', edition: 'série', libre: true }
 ];
