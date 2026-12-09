@@ -190,12 +190,12 @@
           },
           {
             "texte": "Oui, à condition de couper aussi le 24 V de commande",
-            "verdict": "mauvais",
+            "verdict": "danger",
             "explication": "Couper la commande empêche KM2 de coller, mais ses bornes amont restent à 400 V tant que Q2 est fermé. Ce sont justement ces bornes que tu vas démonter."
           },
           {
             "texte": "Oui, après un appui sur l'arrêt d'urgence de la pompe",
-            "verdict": "mauvais",
+            "verdict": "danger",
             "explication": "L'arrêt d'urgence coupe la commande, parfois la puissance par un contacteur, mais jamais l'amont de KM2. Ce n'est pas un moyen de consignation."
           }
         ]
@@ -237,12 +237,12 @@
           },
           {
             "texte": "Mesurer L1-L2 : si 0 V, les trois phases sont coupées",
-            "verdict": "mauvais",
+            "verdict": "danger",
             "explication": "Un pôle de Q2 peut être resté fermé (contact soudé, liaison mécanique cassée) : 0 V entre L1 et L2 n'exclut pas L3 sous tension. Toutes les combinaisons, entre phases et entre chaque phase et la terre."
           },
           {
             "texte": "Mesurer en aval de KM2, c'est plus facile d'accès",
-            "verdict": "mauvais",
+            "verdict": "danger",
             "explication": "En aval d'un contacteur ouvert, tu liras 0 V même si l'amont est sous tension. C'est l'amont de KM2 que tu vas démonter : c'est là que se fait la vérification."
           },
           {
@@ -1058,7 +1058,7 @@
       "securite"
     ],
     "titre": "Poste HTA/BT : le transformateur a déclenché sur son DGPT2",
-    "contexte": "Usine alimentée par un poste HTA/BT : 20 kV / 400 V, transformateur immergé de 630 kVA protégé par un relais DGPT2. Coupure générale à 6 h 10. Dans le poste, la cellule de protection du transformateur est ouverte et un voyant du DGPT2 est allumé. Tu es habilité BR, sans habilitation HTA.",
+    "contexte": "Usine alimentée par un poste HTA/BT : 20 kV / 400 V, transformateur immergé de 630 kVA protégé par un relais DGPT2. Coupure générale à 6 h 10. Dans le poste, la cellule de protection du transformateur est ouverte et un voyant du DGPT2 est allumé. Tu es habilité BR et H0 : le H0 te donne accès au local, pas à la zone de voisinage renforcé des parties HTA, qui demande H0V. Aucune manœuvre HTA.",
     "etapes": [
       {
         "situation": "Le directeur de production te demande de « relancer le courant » au plus vite.",
@@ -1067,12 +1067,12 @@
           {
             "texte": "Prévenir le chargé d'exploitation HTA, ne rien manœuvrer",
             "verdict": "bon",
-            "explication": "Les manœuvres en HTA (cellules, sectionneurs de terre) sont réservées aux personnes habilitées en haute tension pour ces opérations. Habilité BR, ton rôle est de constater, de sécuriser l'accès au poste et de prévenir."
+            "explication": "Les manœuvres en HTA (cellules, sectionneurs de terre) sont réservées aux personnes habilitées en haute tension pour ces opérations. Habilité BR et H0, ton rôle est de constater, de sécuriser l'accès au poste et de prévenir."
           },
           {
             "texte": "Réenclencher la cellule HTA pour relancer l'usine",
             "verdict": "danger",
-            "explication": "Le DGPT2 a détecté un problème dans le transformateur. Réenclencher sur un défaut interne peut faire éclater la cuve (huile et arc). Et sans habilitation HTA, tu n'as pas à manœuvrer une cellule."
+            "explication": "Le DGPT2 a détecté un problème dans le transformateur. Réenclencher sur un défaut interne peut faire éclater la cuve (huile et arc). Et ton H0 ne permet aucune manœuvre : tu n'as pas à manœuvrer une cellule."
           },
           {
             "texte": "Réarmer le DGPT2 et attendre un nouveau déclenchement",
@@ -1082,12 +1082,12 @@
           {
             "texte": "Ouvrir la porte de la cellule et inspecter le transformateur",
             "verdict": "danger",
-            "explication": "En 20 kV, l'arc s'amorce à distance, sans contact. Ouvrir une cellule sans consignation ni habilitation, c'est entrer dans la zone de danger. Les verrouillages sont là pour ça : on ne les contourne jamais."
+            "explication": "En 20 kV, l'arc s'amorce à distance, sans contact. Ouvrir une cellule sans consignation ni l'habilitation requise, c'est entrer dans la zone de danger. Les verrouillages sont là pour ça : on ne les contourne jamais."
           }
         ]
       },
       {
-        "situation": "Le technicien HTA habilité est sur place. Il consigne la cellule (séparation, condamnation, VAT, mise à la terre et en court-circuit). Vous lisez ensemble le DGPT2 : le voyant « gaz » est allumé et du gaz est visible dans la fenêtre du relais.",
+        "situation": "Le technicien HTA habilité est sur place. Il consigne la cellule (séparation, condamnation, identification, VAT, mise à la terre et en court-circuit). Vous lisez ensemble le DGPT2 : le voyant « gaz » est allumé et du gaz est visible dans la fenêtre du relais.",
         "question": "Que vous dit ce déclenchement ?",
         "choix": [
           {
@@ -1369,7 +1369,7 @@
           },
           {
             "texte": "Le disjoncteur du banc de test, en aval de ce départ",
-            "verdict": "mauvais",
+            "verdict": "danger",
             "explication": "Consigner en aval ne coupe rien en amont : le peigne et les bornes du haut restent sous tension."
           }
         ]
@@ -1385,7 +1385,7 @@
           },
           {
             "texte": "Vérifier entre phases et neutre, sans tester le VAT avant",
-            "verdict": "mauvais",
+            "verdict": "danger",
             "explication": "Un VAT à la pile vide ou au cordon coupé n'indique rien, même sous tension. On le teste avant et après."
           },
           {
@@ -1395,7 +1395,7 @@
           },
           {
             "texte": "Vérifier au multimètre en V~, calibre 600 V, sur chaque pôle",
-            "verdict": "mauvais",
+            "verdict": "danger",
             "explication": "Un multimètre n'est pas un VAT : mauvais calibre, cordon débranché, pile faible… il peut afficher 0 V sous tension."
           }
         ]
@@ -1748,7 +1748,7 @@
           },
           {
             "texte": "Décharger les bornes avec une perche de terre, sans faire la VAT",
-            "verdict": "mauvais",
+            "verdict": "danger",
             "explication": "La VAT précède toujours la mise à la terre : elle évite de court-circuiter un conducteur encore sous tension."
           }
         ]
@@ -1809,7 +1809,7 @@
           },
           {
             "texte": "Couper seulement le disjoncteur des lampes, sans VAT",
-            "verdict": "mauvais",
+            "verdict": "danger",
             "explication": "La commande peut venir d'un autre circuit. Sans VAT au poussoir, rien ne prouve qu'il est hors tension."
           }
         ]
@@ -2192,7 +2192,7 @@
           {
             "texte": "Non : attendre le temps de décharge indiqué",
             "verdict": "bon",
-            "explication": "Les condensateurs du bus continu restent chargés après la coupure. Le constructeur indique un temps d'attente : on le respecte."
+            "explication": "Les condensateurs du bus continu restent chargés après la coupure. Le constructeur indique un temps d'attente : on le respecte, puis on fait la VAT."
           },
           {
             "texte": "Oui : l'afficheur est éteint, donc tout est déchargé",
@@ -2201,7 +2201,7 @@
           },
           {
             "texte": "Oui, puisque la VAT en amont du variateur est bonne",
-            "verdict": "mauvais",
+            "verdict": "danger",
             "explication": "La VAT en amont prouve que le réseau est coupé, pas que l'énergie stockée dans le variateur a disparu."
           }
         ]
@@ -2211,13 +2211,13 @@
         "question": "Avant de toucher la carte ?",
         "choix": [
           {
-            "texte": "Mesurer entre DC+ et DC− : la tension doit être quasi nulle",
+            "texte": "Faire la VAT entre DC+ et DC−, avec un VAT pour le continu",
             "verdict": "bon",
-            "explication": "C'est la vérification de l'énergie résiduelle : on mesure le bus continu, en V continu, avec un appareil de catégorie adaptée."
+            "explication": "C'est la vérification de l'énergie résiduelle : sur le bus continu (vers 540 V en service), avec un VAT conçu pour le continu, testé avant et après. Un multimètre n'est pas un VAT."
           },
           {
             "texte": "Vérifier l'absence de tension entre les phases d'entrée",
-            "verdict": "mauvais",
+            "verdict": "danger",
             "explication": "L'entrée est consignée : elle est à zéro. L'énergie résiduelle est sur le bus continu, pas sur l'entrée."
           },
           {
@@ -2228,18 +2228,18 @@
         ]
       },
       {
-        "situation": "Entre DC+ et DC− : 380 V, après 15 minutes.",
+        "situation": "Le VAT indique environ 380 V entre DC+ et DC−, après les 15 minutes indiquées. En service, ce bus est vers 540 V : il se décharge, mais bien trop lentement.",
         "question": "Ce que ça signifie ?",
         "choix": [
           {
-            "texte": "Décharge HS : ne rien toucher, décharger avec l'outil prévu",
+            "texte": "Trop lente : ne rien toucher, décharger avec l'outil prévu",
             "verdict": "bon",
-            "explication": "Les résistances de décharge ne font plus leur travail. On décharge le bus par une résistance isolée prévue à cet effet, puis on vérifie 0 V."
+            "explication": "Les résistances de décharge ne font plus leur travail. On ne touche à rien : on décharge le bus par une résistance isolée prévue à cet effet, puis on refait la VAT. Sans cet outil, on attend de nouveau le temps de décharge indiqué sur le variateur, puis on refait la VAT, jusqu'à l'absence de tension."
           },
           {
-            "texte": "Le multimètre est réglé en V~ : la mesure DC est fausse",
+            "texte": "Le VAT a dû mal lire : refaire la mesure dans cinq minutes",
             "verdict": "mauvais",
-            "explication": "Rien ne l'indique. Dans le doute, on refait la mesure en V continu, mais on ne touche à rien."
+            "explication": "Un VAT testé avant et après ne se trompe pas : 380 V, c'est le bus qui se décharge trop lentement. Attendre encore ne remplace pas la décharge par l'outil prévu, et on ne touche à rien."
           },
           {
             "texte": "Normal pour un 30 kW : on peut travailler avec des gants",
@@ -2251,7 +2251,7 @@
     ],
     "conclusion": {
       "cause": "Les résistances de décharge du bus continu sont défaillantes, sans doute en lien avec le défaut de surtension : après 15 minutes, les condensateurs gardent 380 V.",
-      "remede": "Décharger le bus continu avec une résistance de décharge isolée prévue à cet effet, vérifier 0 V, puis intervenir. Signaler la défaillance au constructeur ou remplacer le variateur.",
+      "remede": "Attendre le temps de décharge indiqué sur le variateur, puis refaire la VAT entre DC+ et DC−. Si la tension reste (décharge trop lente), décharger le bus avec une résistance isolée prévue à cet effet, refaire la VAT, puis intervenir. Signaler la défaillance au constructeur ou remplacer le variateur.",
       "lecon": "Après consignation, une énergie peut rester stockée : on attend le temps indiqué, puis on le vérifie par une mesure entre DC+ et DC−.",
       "piege": "L'afficheur éteint ne prouve rien : il s'éteint bien avant que le bus continu soit déchargé.",
       "risque": "Un bus continu de plusieurs centaines de volts derrière des condensateurs de plusieurs milliers de µF : le contact peut tuer, et un court-circuit au tournevis projette du métal fondu.",
@@ -2575,7 +2575,7 @@
           },
           {
             "texte": "Refermer d'abord pour vérifier que c'était bien ce point-là",
-            "verdict": "mauvais",
+            "verdict": "danger",
             "explication": "La mesure d'isolement après réparation le prouve sans risque. Refermer sur un câble pas encore réparé, c'est un nouvel arc."
           }
         ]
@@ -2677,9 +2677,9 @@
         "question": "Que fais-tu avant la remise en service ?",
         "choix": [
           {
-            "texte": "Noter les valeurs, puis tester le différentiel du circuit",
+            "texte": "Noter, mesurer l'isolement, puis essayer le différentiel",
             "verdict": "bon",
-            "explication": "On garde une trace des valeurs mesurées pour les comparer plus tard, puis on vérifie que le différentiel déclenche bien au bon seuil."
+            "explication": "On note les valeurs pour les comparer plus tard. Avant toute mise sous tension, on mesure l'isolement (circuit consigné, 500 V DC, au moins 1 MΩ) ; ensuite seulement, sous tension, on vérifie que le différentiel déclenche au bon seuil."
           },
           {
             "texte": "Rien de plus : une bonne continuité garantit tout le reste",
@@ -2696,7 +2696,7 @@
     ],
     "conclusion": {
       "cause": "Une connexion du conducteur de protection oubliée ou desserrée vers la dernière prise : le circuit marche, mais la dernière prise n'est plus reliée à la terre.",
-      "remede": "Mesurer la continuité du PE prise par prise, circuit consigné, au contrôleur d'installation ; reprendre toute connexion qui donne OL ou plusieurs ohms ; noter les valeurs.",
+      "remede": "Mesurer la continuité du PE prise par prise, circuit consigné, au contrôleur d'installation ; reprendre toute connexion qui donne OL ou plusieurs ohms ; noter les valeurs ; mesurer l'isolement avant la mise sous tension, puis essayer le différentiel.",
       "lecon": "Un circuit qui fonctionne ne prouve rien sur sa terre : seule la mesure de continuité, prise par prise, le prouve.",
       "piege": "La dernière prise est souvent la seule à ne pas être contrôlée « parce que les autres sont bonnes » : c'est justement celle du bout de la chaîne qui saute.",
       "risque": "Un PE coupé est invisible : au premier défaut d'un appareil branché sur cette prise, la carcasse reste sous 230 V et c'est la personne qui la touche qui fait la liaison à la terre.",
