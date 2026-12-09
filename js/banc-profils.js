@@ -26,7 +26,7 @@ export const PROFILS = {
     organe: 'Q0',
     consigner: 'Consigner l\'installation (AGCP + VAT)',
     deconsigner: 'Déconsigner (refermer l\'AGCP)',
-    consigneTexte: 'Installation consignée : AGCP Q0 ouvert et cadenassé, absence de tension vérifiée. L\'arrivée du distributeur (amont de Q0) reste sous tension.',
+    consigneTexte: 'Installation consignée : AGCP Q0 ouvert et cadenassé, absence de tension vérifiée au VAT. L\'arrivée du distributeur (amont de Q0) reste sous tension.',
     essaiLibelle: 'Essai : allumer le séjour',
     collegue: ['L\'occupant laisse le séjour allumé', 'L\'occupant éteint le séjour'],
     collegueJournal: ['L\'occupant laisse l\'interrupteur du séjour basculé', 'L\'occupant éteint le séjour'],

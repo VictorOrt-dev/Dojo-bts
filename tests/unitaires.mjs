@@ -1220,8 +1220,13 @@ async function decisionsMineures(t) {
   t.ok(/NF EN 61009-1:2012/.test(annoterNorme(ddr)) && notesNorme(ddr).some(n => /61009-1.*à vérifier/.test(n)) && /IEEE 43:2013/.test(annoterNorme(isoAtt)) && notesNorme(isoAtt).some(n => /IEEE 43.*à vérifier/.test(n))
     && !/61008 \/ 61009/.test(ddr),
   'sources : NF EN 61009-1 et IEEE 43 citées avec leur édition, chacune « à vérifier »');
+  const { PROFILS } = await import('../js/banc-profils.js');
+  t.ok(/entre IΔn \/ 2 et IΔn en courant alternatif : entre 15 et 30 mA pour un 30 mA \(un type A essayé en continu pulsé a une plage plus large\)/.test(reco.find(q => q.id === 'reco-ddr-essai').explication)
+    && Object.values(PROFILS).every(p => /absence de tension vérifiée au VAT/.test(p.consigneTexte)),
+  'remarques de Sourcery (PR #10) : plage 15-30 mA dite en alternatif ; les 4 bancs nomment le VAT dans la consignation');
   const registre = lire('data/statuts.json').elements;
   const touches = ['panne:pompe-thermique-rearme', 'panne:it-premier-defaut', 'panne:telerupteur-couloir', 'panne:isolement-moteur-lavage', 'calcul:courant-corps', 'calcul:continuite-pe',
     'calcul:isolement-attendu', 'reco:sym-differentiel'].concat(iso.map(s => `isolement:${s.id}`));
   t.ok(touches.every(k => registre[k] && registre[k].pedagogique.statut === 'a-verifier' && registre[k].technique.statut === 'a-verifier'), `les ${touches.length} contenus touchés restent « à vérifier »`);
+  t.ok(['pedagogique', 'technique'].every(v => registre['reco:reco-ddr-essai'][v].statut === 'en-relecture'), 'reco-ddr-essai reste « en relecture », jamais « validé »');
 }
