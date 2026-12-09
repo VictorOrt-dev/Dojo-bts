@@ -1,4 +1,4 @@
-# État du projet : mis à jour le 2026-12-06
+# État du projet : mis à jour le 2026-12-08
 
 Mis à jour en fin de session (skill `clore-session`), 40 lignes au plus. Récapitulatif détaillé pour un nouvel
 arrivant : https://claude.ai/artifact/G6pxZQu2cE2WmCHkvQwVGY (5 décembre 2026).
@@ -7,6 +7,7 @@ arrivant : https://claude.ai/artifact/G6pxZQu2cE2WmCHkvQwVGY (5 décembre 2026).
 - Commit de main, version en ligne, contenu, registre et pull requests : donnés à l'ouverture de chaque session par
   `node outils/tableau-de-bord.mjs`. Ce fichier ne recopie plus ces valeurs, qui se périmaient à chaque fusion.
 - En ligne : lot 1 ; lot 2 : 2.1, 2.2, 2.3 (qualité des réussites, production vérifiée : 21/21). Référentiel vide.
+- Relecture sécurité : 3 critiques, phrase de la prise, D5 (écrite, non appliquée) en ligne le 8 décembre (15/15).
 - main protégée sur GitHub (règle « Protection de main », sans exception) : pull request, « Tests automatisés » verts,
   branche à jour avec main, ni suppression ni push forcé. Déploiement Pages en échec passager (« try again later ») :
   relancer tout le workflow sur main (`workflow_dispatch`), jamais le seul job (erreur « Multiple artifacts »).
@@ -17,9 +18,9 @@ arrivant : https://claude.ai/artifact/G6pxZQu2cE2WmCHkvQwVGY (5 décembre 2026).
 - `git commit -m x f` (chemins nommés) refusé à tort si un autre fichier porte hors index une validation du formateur.
 
 ## Prochaine étape proposée (ne pas commencer sans accord)
-- Relecture sécurité (`docs/audits/2026-12-06-securite.md`), branche partie de main : les 3 critiques (textes acceptés
-  par le porteur), la phrase de la prise, la règle « danger » (D5) ; puis les 31 importantes par paquets de 10, chacun
-  soumis au porteur. Les textes restent « à vérifier ».
+- Relecture sécurité (`docs/audits/2026-12-06-securite.md`) : paquet 1 des 31 importantes (1 à 10) sur la branche
+  securite-paquet1, en attente de « accord pour fusionner ». Paquet 2 (11 à 20, D5 appliquée, et hta-dgpt2) proposé ;
+  puis paquets 3 (21 à 30) et 4 (31). Les textes restent « à vérifier ».
 - D2 (tranché par le porteur) : faux acquis après indices → une autre panne du module ou un écart de 24 h (Q3 changera).
 - Mentions « à vérifier » : une notice au début, une pastille discrète, un bouton « Signaler un doute ».
 - Puis 2.4 · journal d'erreurs et métacognition, avec les remarques de Sourcery sur la 2.3 (socle « Revoir le pilier »,
@@ -33,7 +34,7 @@ arrivant : https://claude.ai/artifact/G6pxZQu2cE2WmCHkvQwVGY (5 décembre 2026).
   passe en « validé ». Lot 7 · finition (autonomie et rétention récompensées, série par séance, tests plus rapides).
 
 ## Décisions ouvertes (au porteur, sauf mention)
-- Les 31 erreurs importantes de la relecture sécurité : textes proposés par paquets de 10, à accepter un par un.
+- Paquet 2 de la relecture sécurité : chaque point à accepter (dont le seuil d'isolement d'une machine, option A ou B).
 - Mise en pratique différée pour maîtriser un module ? (recommandé : non pour l'instant)
 - « Acquis » des dimensions : seulement les réussites sans aide ? (recommandé : oui, en 2.4 ou au lot 7)
 - XP et insignes pour l'autonomie, la rétention et le transfert (lot 7) ; annonce des insignes par `#annonce` (modifie Y3).

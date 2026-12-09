@@ -686,7 +686,7 @@
           {
             "texte": "L'ouvrir, installation hors tension, pour isoler la terre",
             "verdict": "bon",
-            "explication": "Barrette ouverte, le telluromètre ne mesure que la prise de terre, sans les chemins parallèles du bâtiment. Mais pendant ce temps, plus aucune masse n'est reliée à la terre : on travaille installation hors tension, ou sous surveillance stricte, le temps de la mesure."
+            "explication": "Barrette ouverte, le telluromètre ne mesure que la prise de terre, sans les chemins parallèles du bâtiment. Mais pendant ce temps, plus aucune masse n'est reliée à la terre : on ouvre la barrette installation hors tension, le temps de la mesure."
           },
           {
             "texte": "La laisser fermée, la mesure reste parfaitement juste",
@@ -1026,7 +1026,7 @@
           {
             "texte": "Un différentiel de type B par variateur, sélectif en tête",
             "verdict": "bon",
-            "explication": "Chaque différentiel ne voit plus que la fuite de son départ, et le type B détecte aussi les fuites continues qu'un variateur triphasé peut produire (à confirmer dans sa notice). La sélectivité (tête retardée, type S) évite que tout l'atelier saute."
+            "explication": "Chaque différentiel ne voit plus que la fuite de son variateur, et le type B détecte aussi les fuites continues qu'un variateur triphasé peut produire (à confirmer dans sa notice). Mais la tête voit toujours la somme (210 mA) : la retarder (type S) évite qu'elle saute avant le départ en défaut, sans régler ce cumul. Son seuil se choisit donc à part, avec Ra mesurée (Ra × IΔn ≤ 50 V), et son type doit supporter les fuites continues des départs."
           },
           {
             "texte": "Un différentiel de type AC par variateur, sélectif en tête",
@@ -1043,7 +1043,7 @@
     ],
     "conclusion": {
       "cause": "Cumul des courants de fuite fonctionnels des filtres CEM de trois variateurs sur un seul différentiel de tête.",
-      "remede": "Un différentiel de type adapté par départ variateur, différentiel de tête retardé pour la sélectivité, vérification de la prise de terre (Ra) et essai de chaque dispositif.",
+      "remede": "Un différentiel de type adapté par départ variateur ; une tête choisie pour le cumul des fuites (seuil compatible avec Ra mesurée, retard pour la sélectivité, type compatible avec les fuites continues en aval) ; essai de chaque dispositif.",
       "lecon": "Un différentiel qui déclenche « sans raison » mesure toujours quelque chose : on mesure avant de changer. On ne touche jamais au PE ni à la sensibilité pour « faire tenir ».",
       "piege": "Chercher un défaut d'isolement qui n'existe pas : les fuites des filtres CEM sont normales, c'est leur cumul sur un seul différentiel qui le fait déclencher.",
       "risque": "Remplacer le 300 mA par un modèle moins sensible, ou débrancher un PE pour « faire tenir », supprime la protection contre les contacts indirects : en TT, une masse en défaut reste alors sous tension sans que rien ne coupe.",
@@ -1688,7 +1688,7 @@
       "securite"
     ],
     "titre": "Poste HTA : mettre le transformateur hors tension par les serrures",
-    "contexte": "Poste de livraison HTA/BT : cellule interrupteur-fusibles qui protège le transformateur, verrouillage par serrures interverrouillées (une clé prisonnière passe d'un appareil à l'autre). Tu dois intervenir dans la case du transformateur, ordre de manœuvre en main.",
+    "contexte": "Poste de livraison HTA/BT : cellule interrupteur-fusibles qui protège le transformateur, verrouillage par serrures interverrouillées (une clé prisonnière passe d'un appareil à l'autre). Tu dois intervenir dans la case du transformateur, ordre de manœuvre en main. Tu es habilité pour consigner et travailler en HTA et en BT (HC, H2V ; BC, B2V).",
     "etapes": [
       {
         "situation": "Tout est en service, le transformateur alimente l'usine.",
@@ -1716,9 +1716,9 @@
         "question": "Ensuite ?",
         "choix": [
           {
-            "texte": "Fermer le sectionneur de terre, ce qui libère la clé de porte",
+            "texte": "Faire la VAT, puis fermer le sectionneur de terre",
             "verdict": "bon",
-            "explication": "La mise à la terre du côté HTA précède l'accès : la clé de porte n'est libérée qu'une fois le sectionneur de terre fermé."
+            "explication": "Interrupteur ouvert et condamné, cellule identifiée : on vérifie l'absence de tension avec le dispositif prévu pour la cellule, puis on ferme le sectionneur de terre. La VAT précède toujours la mise à la terre. La clé de porte n'est libérée qu'une fois la terre fermée."
           },
           {
             "texte": "Forcer la serrure grippée : l'interrupteur HTA est déjà ouvert",
@@ -1756,7 +1756,7 @@
     ],
     "conclusion": {
       "cause": "Intervention programmée : l'enjeu est l'ordre des manœuvres et le respect des serrures d'interverrouillage.",
-      "remede": "Ouvrir la BT, ouvrir l'interrupteur HTA, fermer le sectionneur de terre (libère la clé de porte), VAT côté HTA et BT, mise à la terre et en court-circuit côté BT, attestation de consignation. À la fin, ordre inverse.",
+      "remede": "Ouvrir la BT ; ouvrir l'interrupteur HTA et le condamner ; identifier la cellule ; vérifier l'absence de tension, puis fermer le sectionneur de terre (il libère la clé de porte) ; aux bornes du transformateur, VAT côté HTA et BT, puis mise à la terre et en court-circuit côté BT ; attestation de consignation. À la fin, ordre inverse.",
       "lecon": "Les serrures imposent l'ordre sûr : une clé qui ne tourne pas signale une manœuvre oubliée, jamais une serrure à forcer.",
       "piege": "La terre fermée par la cellule protège le côté HTA, pas le côté BT : un groupe électrogène ou un retour par la BT peut réalimenter le transformateur, qui remonte alors la tension en HTA.",
       "risque": "En HTA, l'amorçage se fait sans contact, à quelques centimètres. Forcer une serrure ou ouvrir une case non mise à la terre, c'est l'arc électrique, des brûlures graves et souvent la mort.",
