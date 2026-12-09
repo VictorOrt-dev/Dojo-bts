@@ -989,9 +989,13 @@ async function paquetSecurite1(t) {
   t.ok(ph.valeur === 0 && ph.liaison && !ph.methode && !ph.danger && !ph.degat && /entre L2 et L1, tu mesures à travers les enroulements du moteur/.test(ph.note) && /Ce n'est pas un défaut d'isolement/.test(ph.note)
     && uv.valeur === 0 && uv.liaison && !uv.ip && /enroulements de l'alternateur, reliés au point étoile/.test(uv.note),
   'entre deux phases d\'un moteur raccordé ou d\'un alternateur couplé : quasiment 0, à travers l\'enroulement, ni erreur ni alerte');
-  t.ok(mesure('iso-moteur-variateur', 'L1', 'L2', { tension: 250 }).methode === undefined && mesure('iso-moteur-variateur', 'L1', 'L2', { debranche: false }).degat
+  // Modifiée le 09/12/2026 (demande d'accord au porteur, remarque de Sourcery sur la pull request #6) : avant, une paire
+  // reliée par un enroulement échappait au contrôle de la tension d'essai (methode === undefined sous 250 V).
+  const sous250 = mesure('iso-moteur-variateur', 'L1', 'L2', { tension: 250 });
+  t.ok(sous250.methode === 'Tension d\'essai trop faible' && sous250.liaison && sous250.valeur === 0 && /peu probante/.test(sous250.note) && /à travers les enroulements/.test(sous250.note)
+    && mesure('iso-moteur-variateur', 'L1', 'L2', { debranche: false }).degat
     && I.lecture(scenario('iso-moteur-variateur'), { consigne: false, tension: 500, a: 'L1', b: 'L2' }).danger,
-  'liaison : la sécurité et l\'électronique passent avant (sous tension : refus ; variateur raccordé : dégât)');
+  'liaison : la sécurité, l\'électronique et la tension d\'essai passent avant (sous tension : refus ; variateur raccordé : dégât ; 250 V : erreur de méthode)');
   t.ok(mesure('iso-cable-vieillissant', 'L1', 'L2').valeur === 2.5 && !mesure('iso-cable-vieillissant', 'L1', 'L2').liaison && mesure('iso-moteur-vernis', 'U1', 'V1').valeur === 80
     && mesure('iso-moteur-variateur', 'L1', 'PE').valeur === 0.3,
   'repli sur la valeur « sain » pour une paire sans valeur propre (câble L1-L2 : 2,5 MΩ) ; moteur barrettes retirées : isolement entre enroulements mesuré (80 MΩ)');
