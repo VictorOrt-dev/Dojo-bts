@@ -26,7 +26,8 @@ git switch main && git pull --ff-only && git switch -c lot<N>-etape-<x.y>
 ```
 
 Journal de référence de main, s'il n'en existe pas déjà un dans le scratchpad pour ce commit de main. La suite dure
-environ 10 minutes : la lancer en arrière-plan, puis attendre avec Monitor (`until grep -q "^FIN" $L; do sleep 5; done`).
+environ 3 minutes (en parallèle ; 10 en série) : la lancer en arrière-plan, puis attendre avec Monitor
+(`until grep -q "^FIN" $L; do sleep 5; done`).
 
 ```bash
 L=<scratchpad>/verif-main-$(git rev-parse --short HEAD).log; npm run verifier > $L 2>&1; echo "FIN $?" >> $L
