@@ -730,7 +730,7 @@
       ],
       "relaisDeclenche": true,
       "reference": 38,
-      "cause": "La cartouche aM de la phase L2 est fondue : le moteur démarre en monophasé, le relais thermique déclenche.",
+      "cause": "La cartouche aM de la phase L2 est fondue : privé d'une phase, le moteur ne peut pas démarrer : il grogne, rotor bloqué, et le relais thermique déclenche.",
       "methode": "Moteur qui grogne = manque de phase. En aval des fusibles, chaque phase par rapport à la terre : L1 et L3 à 230 V, L2 à 0. Entre phases, Q1 : 2 – Q1 : 4 affiche environ 230 V au lieu de 400 V. Hors tension, continuité du fusible L2 : OL. On change les trois cartouches et on réarme le relais.",
       "piege": "Relancer pour « voir » : chaque essai chauffe un moteur qui ne peut pas démarrer. Et après réparation, il faut réarmer le relais thermique, sinon rien ne redémarre.",
       "risque": "Ne changer que la cartouche fondue : les deux autres ont vu le même courant de défaut et fondront au prochain démarrage. Et chaque relance en monophasé fait chauffer un moteur qui ne peut pas démarrer.",

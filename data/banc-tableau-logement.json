@@ -471,8 +471,8 @@
       "relaisDeclenche": true,
       "reference": 40,
       "cause": "Le radiateur d'appoint de la chambre a un défaut d'isolement : environ 2,3 kΩ entre sa phase et sa carcasse reliée à la terre, soit une fuite d'une centaine de milliampères.",
-      "methode": "Le différentiel redéclenche aussitôt réarmé : un défaut est présent en aval. On consigne, puis on mesure l'isolement entre phase et terre aux prises : quelques kΩ au lieu de OL sur la prise du radiateur. On le débranche, on le remplace, puis le différentiel tient.",
-      "piege": "Réarmer encore et encore « pour voir » : le différentiel fait son travail. Le défaut est dans un appareil branché, pas dans le différentiel ; le remplacer ne changerait rien.",
+      "methode": "Le différentiel redéclenche aussitôt réarmé : un défaut est présent en aval. On consigne, puis on mesure entre phase et terre à une prise : quelques kΩ au lieu de OL. Les prises du circuit sont en parallèle : toutes affichent la même valeur. On débranche les appareils un à un en remesurant : la valeur remonte à OL quand on débranche le radiateur. On le remplace, puis le différentiel tient. Un défaut franc de quelques kΩ se voit à l'ohmmètre ; un bon isolement, lui, ne se prouve qu'au mégohmmètre (500 V DC, au moins 1 MΩ).",
+      "piege": "Réarmer encore et encore « pour voir » : le différentiel fait son travail. Le défaut est en aval (ici dans un appareil branché), pas dans le différentiel ; le remplacer ne changerait rien.",
       "risque": "Shunter le différentiel pour remettre le courant : la carcasse du radiateur reste sous tension, et la prochaine personne qui la touche sert de chemin vers la terre.",
       "norme": "NF C 15-100 · IEC 61008-1 · NF C 18-510",
       "pistes": [
@@ -490,11 +490,11 @@
             "pp",
             "pt"
           ],
-          "pourquoi": "Entre la phase de la prise et la terre, un bon isolement donne OL. Que lis-tu ?"
+          "pourquoi": "Entre la phase de la prise et la terre, à l'ohmmètre : un défaut franc se voit déjà (un bon isolement, lui, se prouve au mégohmmètre). Que lis-tu ?"
         },
         {
           "remplacer": "radiateur",
-          "pourquoi": "Quelques kΩ entre phase et terre : le courant fuit par le radiateur branché. Débranche-le et remplace-le."
+          "pourquoi": "Quelques kΩ entre phase et terre, la même valeur à toutes les prises (elles sont en parallèle) : sur le terrain, on débranche les appareils un à un en remesurant. Ici, c'est le radiateur : remplace-le."
         },
         {
           "deconsigner": true,

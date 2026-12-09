@@ -368,7 +368,7 @@ function demarrer(vue, banc, panne, { tuto = false, libre = false, retour = null
       <details class="approfondir mode-emploi volet-banc" name="volets-banc"><summary>Comment ça marche ?</summary>
         <ol class="etapes-banc">
           <li><strong>Ouvre l'appareil de mesure</strong> : la barre en bas de l'écran. Touche-la pour le déplier ou le replier.</li>
-          <li><strong>Mesure sous tension</strong> (onglet Multimètre) : choisis deux points, touche « Mesurer ». On suit le courant depuis la source : là où la tension disparaît, la panne est juste avant.</li>
+          <li><strong>Mesure sous tension</strong> (onglet Multimètre) : choisis deux points, touche « Mesurer ». On suit le courant depuis la source : là où la tension disparaît, la panne est juste avant. Sur le terrain, c'est un geste de pro habilité (mesurage), avec un multimètre de catégorie adaptée (CAT III, CAT IV en tête d'installation), gants isolants et écran facial.</li>
           <li><strong>Consigne</strong> (onglet Actions) avant de mesurer en Ω ou de démonter quoi que ce soit.</li>
           <li><strong>Confirme</strong> à l'ohmmètre ou en contrôlant le fusible, puis <strong>remplace</strong> la pièce.</li>
           <li><strong>Déconsigne et fais un essai</strong> : ${esc(P.reussite)}. Le rapport compte ton temps, tes alertes sécurité et les pièces changées pour rien.</li>

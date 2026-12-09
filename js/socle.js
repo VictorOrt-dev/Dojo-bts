@@ -30,7 +30,7 @@ export const REPERE_30_MA = 'Repère vital : dès 0,03 A (30 mA) à travers le c
 // Pilier 4 : les trois conducteurs, couleurs en toutes lettres (daltonisme).
 export const CONDUCTEURS = [
   { id: 'phase', nom: 'Phase', couleurs: 'Marron (BN), noir (BK) ou gris (GY)', role: 'Elle amène la tension : 230 V par rapport à la terre.', danger: 'Dangereuse au toucher, toujours.', classe: 'phase' },
-  { id: 'neutre', nom: 'Neutre', couleurs: 'Bleu clair (BU)', role: 'Il ramène le courant vers la source.', danger: 'Proche de 0 V en temps normal, mais un neutre coupé peut monter à 230 V : jamais touché sans vérifier.', classe: 'neutre' },
+  { id: 'neutre', nom: 'Neutre', couleurs: 'Bleu clair (BU)', role: 'Il ramène le courant vers la source.', danger: 'Proche de 0 V en temps normal, mais un neutre coupé peut monter à 230 V : comme la phase, on ne le touche qu\'après consignation et VAT.', classe: 'neutre' },
   { id: 'terre', nom: 'Terre (PE)', couleurs: 'Vert-jaune (GNYE)', role: 'Il relie les carcasses métalliques à la terre et emmène un courant de défaut.', danger: 'Il ne porte rien en temps normal. Coupé, il ne protège plus personne.', classe: 'terre' }
 ];
 
@@ -38,7 +38,7 @@ export const PILIERS = [
   {
     id: 'tension', numero: 1, titre: 'La tension', unite: 'en volts (V)', image: 'la « pression », la hauteur d\'eau d\'un château d\'eau',
     texte: 'La tension est la différence de « pression » électrique entre deux points. Plus elle est haute, plus elle pousse fort. Elle existe même quand rien ne fonctionne : une prise a ses 230 V, appareil branché ou non.',
-    retenir: 'La tension attend. On la mesure entre deux points, au multimètre en V.'
+    retenir: 'La tension attend. On la mesure entre deux points, au multimètre en V : sur une pile. Sur le secteur, c\'est un geste de pro habilité.'
   },
   {
     id: 'courant', numero: 2, titre: 'Le courant', unite: 'en ampères (A)', image: 'le débit, l\'eau qui coule quand on ouvre le robinet',
@@ -52,8 +52,8 @@ export const PILIERS = [
   },
   {
     id: 'conducteurs', numero: 4, titre: 'Phase, neutre et terre', unite: 'trois conducteurs, trois rôles', image: 'l\'aller, le retour, et la sortie de secours',
-    texte: 'Dans un câble, chaque conducteur a son rôle et sa couleur. La phase amène la tension, le neutre ramène le courant, la terre protège en évacuant un défaut. La couleur oriente ; seule une vérification au détecteur le prouve.',
-    retenir: 'La phase est dangereuse. On repère à la couleur, on confirme toujours par une VAT.'
+    texte: 'Dans un câble, chaque conducteur a son rôle et sa couleur. La phase amène la tension, le neutre ramène le courant, la terre protège en évacuant un défaut. La couleur oriente, elle ne prouve rien : seule une VAT (détecteur bipolaire, après consignation) prouve l\'absence de tension.',
+    retenir: 'La phase est dangereuse. La couleur oriente ; seule une VAT, geste de pro habilité, prouve l\'absence de tension.'
   }
 ];
 
@@ -78,7 +78,7 @@ export const QUIZ = [
     question: 'Quel conducteur est dangereux au toucher en temps normal ?',
     choix: ['La phase : marron, noir ou gris', 'Le neutre, toujours bleu clair', 'La terre, toujours vert-jaune'],
     bonne: 0,
-    explication: 'La phase porte 230 V par rapport à la terre. Le neutre est proche de 0 V en temps normal (mais jamais touché sans vérifier) ; la terre ne porte rien hors défaut.'
+    explication: 'La phase porte 230 V par rapport à la terre. Le neutre est proche de 0 V en temps normal, mais coupé, il peut porter 230 V ; la terre ne porte rien hors défaut. Et la couleur ne prouve rien : aucun conducteur ne se touche sans consignation et VAT.'
   }
 ];
 
