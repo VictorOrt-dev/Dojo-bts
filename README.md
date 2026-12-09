@@ -52,6 +52,9 @@ d'abord ; **le site n'est publié que si toutes les vérifications passent**. Un
 4. Sur iPhone : ouvrir l'URL dans Safari › Partager › « Sur l'écran d'accueil ».
 
 Pour relancer à la main (ex. après avoir changé le réglage Pages) : onglet Actions › « Tests et déploiement » › Run workflow.
+Un échec passager de Pages à la publication (« Fetching artifact metadata failed… ») est retenté automatiquement, deux fois
+(après 1 puis 3 minutes), dans le même job. Si les trois tentatives échouent, relancer tout le workflow (Run workflow), jamais
+le seul job de déploiement : il ré-empaquetterait le site et échouerait sur « Multiple artifacts ».
 
 ## Structure
 
