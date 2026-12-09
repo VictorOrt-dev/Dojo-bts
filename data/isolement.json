@@ -350,7 +350,7 @@
       {
         "texte": "Ne pas démarrer en charge : sécher l'alternateur, puis refaire l'IP",
         "bon": true,
-        "explication": "3,2 MΩ passe le seuil, mais un IP de 1,04 montre que le courant de fuite en surface domine : bobinage humide ou encrassé. On sèche (résistances de réchauffage, étuvage), on nettoie, et l'IP doit remonter au-dessus de 2."
+        "explication": "3,2 MΩ passe le seuil d'une installation (1 MΩ), mais un enroulement de machine peut demander davantage (notice, IEC 60034-27-4). Surtout, un IP de 1,04 montre que le courant de fuite en surface domine : bobinage humide ou encrassé. On sèche (résistances de réchauffage, étuvage), on nettoie, et l'IP doit remonter au-dessus de 2."
       },
       {
         "texte": "Conforme : 3,2 MΩ, au-dessus de 1 MΩ, on démarre",

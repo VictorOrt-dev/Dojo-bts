@@ -39,6 +39,7 @@ export default async function ({ t }) {
   await repriseDesSeries(t);
   await validationDurcie(t);
   await paquetSecurite1(t);
+  await paquetSecurite2(t);
 }
 
 // ---------- Solveur électrique : lectures attendues pour chaque panne ----------
@@ -988,9 +989,13 @@ async function paquetSecurite1(t) {
   t.ok(ph.valeur === 0 && ph.liaison && !ph.methode && !ph.danger && !ph.degat && /entre L2 et L1, tu mesures à travers les enroulements du moteur/.test(ph.note) && /Ce n'est pas un défaut d'isolement/.test(ph.note)
     && uv.valeur === 0 && uv.liaison && !uv.ip && /enroulements de l'alternateur, reliés au point étoile/.test(uv.note),
   'entre deux phases d\'un moteur raccordé ou d\'un alternateur couplé : quasiment 0, à travers l\'enroulement, ni erreur ni alerte');
-  t.ok(mesure('iso-moteur-variateur', 'L1', 'L2', { tension: 250 }).methode === undefined && mesure('iso-moteur-variateur', 'L1', 'L2', { debranche: false }).degat
+  // Modifiée le 09/12/2026 (demande d'accord au porteur, remarque de Sourcery sur la pull request #6) : avant, une paire
+  // reliée par un enroulement échappait au contrôle de la tension d'essai (methode === undefined sous 250 V).
+  const sous250 = mesure('iso-moteur-variateur', 'L1', 'L2', { tension: 250 });
+  t.ok(sous250.methode === 'Tension d\'essai trop faible' && sous250.liaison && sous250.valeur === 0 && /peu probante/.test(sous250.note) && /à travers les enroulements/.test(sous250.note)
+    && mesure('iso-moteur-variateur', 'L1', 'L2', { debranche: false }).degat
     && I.lecture(scenario('iso-moteur-variateur'), { consigne: false, tension: 500, a: 'L1', b: 'L2' }).danger,
-  'liaison : la sécurité et l\'électronique passent avant (sous tension : refus ; variateur raccordé : dégât)');
+  'liaison : la sécurité, l\'électronique et la tension d\'essai passent avant (sous tension : refus ; variateur raccordé : dégât ; 250 V : erreur de méthode)');
   t.ok(mesure('iso-cable-vieillissant', 'L1', 'L2').valeur === 2.5 && !mesure('iso-cable-vieillissant', 'L1', 'L2').liaison && mesure('iso-moteur-vernis', 'U1', 'V1').valeur === 80
     && mesure('iso-moteur-variateur', 'L1', 'PE').valeur === 0.3,
   'repli sur la valeur « sain » pour une paire sans valeur propre (câble L1-L2 : 2,5 MΩ) ; moteur barrettes retirées : isolement entre enroulements mesuré (80 MΩ)');
@@ -1004,6 +1009,62 @@ async function paquetSecurite1(t) {
   const registre = lireData('statuts.json').elements;
   const touches = ['memo:consignation', 'memo:domaines-tension', 'reco:reco-vat-appareil', 'reco:reco-domaine-hta', 'panne:hta-manoeuvre-serrures', 'panne:barrette-terre',
     'panne:differentiel-variateurs', 'isolement:iso-neutre-terre', 'isolement:iso-moteur-variateur', 'isolement:iso-alternateur-humide', 'isolement:iso-cable-vieillissant', 'isolement:iso-moteur-vernis'];
+  t.ok(touches.every(k => registre[k]?.pedagogique?.statut === 'a-verifier' && registre[k]?.technique?.statut === 'a-verifier'),
+    `les ${touches.length} contenus corrigés : toujours « à vérifier » sur les deux dimensions au registre des statuts`);
+}
+
+// ---------- Relecture sécurité : paquet 2 des erreurs importantes (accepté par le porteur le 9 décembre 2026) ----------
+
+async function paquetSecurite2(t) {
+  t.section('U22. Relecture sécurité, paquet 2 (importantes 11 à 20 et hta-dgpt2) : règle D5 appliquée, VAT du bus continu');
+  const lireData = f => JSON.parse(fs.readFileSync(path.join(RACINE, 'data', f), 'utf8'));
+  const pannes = lireData('pannes.json'), memos = lireData('memos.json'), iso = lireData('isolement.json');
+  const cas = id => pannes.find(c => c.id === id);
+  const choix = (id, e, debut) => cas(id).etapes[e].choix.find(c => c.texte.startsWith(debut));
+
+  t.ok(/passe le seuil d'une installation \(1 MΩ\), mais un enroulement de machine peut demander davantage \(notice, IEC 60034-27-4\)/.test(iso.find(s => s.id === 'iso-alternateur-humide').verdicts.find(v => v.bon).explication)
+    && iso.find(s => s.id === 'iso-alternateur-humide').seuil === 1,
+  'iso-alternateur-humide (option A) : 1 MΩ est le seuil d\'une installation, un enroulement de machine peut demander davantage ; seuil inchangé');
+
+  const erv = cas('energie-residuelle-variateur');
+  const bonE2 = erv.etapes[1].choix.find(c => c.verdict === 'bon'), e3 = erv.etapes[2], bonE3 = e3.choix.find(c => c.verdict === 'bon');
+  const texteErv = JSON.stringify(erv);
+  t.ok(bonE2.texte === 'Faire la VAT entre DC+ et DC−, avec un VAT pour le continu' && /Un multimètre n'est pas un VAT/.test(bonE2.explication) && !/multimètre est réglé|vérifier 0 V/.test(texteErv),
+    'energie-residuelle-variateur : le bus continu se vérifie au VAT pour le continu, plus au multimètre');
+  t.ok(/environ 380 V/.test(e3.situation) && /vers 540 V/.test(e3.situation) && /se décharge, mais bien trop lentement/.test(e3.situation)
+    && /attend de nouveau le temps de décharge indiqué sur le variateur, puis on refait la VAT/.test(bonE3.explication)
+    && /^Attendre le temps de décharge indiqué sur le variateur, puis refaire la VAT/.test(erv.conclusion.remede),
+  'energie-residuelle-variateur : 380 V = décharge en cours mais trop lente (bus vers 540 V) ; attendre le temps indiqué sur le variateur, puis refaire la VAT');
+  t.ok(/attendre le temps de décharge indiqué, puis \*\*faire la VAT\*\* entre DC\+ et DC−/.test(memos.find(m => m.id === 'variateurs').texte) && !/mesurer DC\+ \/ DC−/.test(memos.find(m => m.id === 'variateurs').texte),
+    'fiche variateurs : VAT entre DC+ et DC− après le temps de décharge, plus « mesurer »');
+
+  const d5 = [['energie-residuelle-variateur', 0, 'Oui, puisque la VAT en amont'], ['energie-residuelle-variateur', 1, 'Vérifier l\'absence de tension entre les phases d\'entrée'],
+    ['tgbt-reenclenchement', 2, 'Refermer d\'abord'], ['hta-manoeuvre-serrures', 2, 'Décharger les bornes avec une perche'],
+    ['vat-procedure', 0, 'Le disjoncteur du banc de test'], ['vat-procedure', 1, 'Vérifier entre phases et neutre, sans tester'], ['vat-procedure', 1, 'Vérifier au multimètre en V~'],
+    ['telerupteur-couloir', 1, 'Couper seulement le disjoncteur des lampes'], ['consignation-contacteur', 0, 'Oui, à condition de couper aussi le 24 V'],
+    ['consignation-contacteur', 0, 'Oui, après un appui sur l\'arrêt d\'urgence'], ['consignation-contacteur', 2, 'Mesurer en aval de KM2'], ['consignation-contacteur', 2, 'Mesurer L1-L2 : si 0 V']];
+  const pasDanger = d5.filter(([id, e, debut]) => choix(id, e, debut)?.verdict !== 'danger');
+  t.ok(pasDanger.length === 0, `règle D5 appliquée : les ${d5.length} gestes qui exposent à une pièce sous tension sont « danger »` + (pasDanger.length ? ' — ' + pasDanger.map(x => x.join(' ')).join(' | ') : ''));
+
+  const decisions = fs.readFileSync(path.join(RACINE, 'docs/decisions.md'), 'utf8');
+  const regle = decisions.slice(decisions.indexOf('## D5 ·'));
+  t.ok(/tranchée par le porteur le 2026-12-06, appliquée le 2026-12-09 aux choix listés/.test(regle) && !/pas encore appliquée/.test(regle)
+    && d5.every(([id]) => regle.includes(id)) && /Mesurer L1-L2 : si 0 V/.test(regle) && /- Validé par : — \(nom du formateur\)/.test(regle),
+  'docs/decisions.md : D5 « appliquée le 2026-12-09 », les 12 choix listés, bloc de validation toujours vide');
+
+  const vc = cas('verif-continuite-pe'), bon19 = vc.etapes[2].choix.find(c => c.verdict === 'bon');
+  t.ok(bon19.texte === 'Noter, mesurer l\'isolement, puis essayer le différentiel' && /Avant toute mise sous tension, on mesure l'isolement/.test(bon19.explication)
+    && /mesurer l'isolement avant la mise sous tension, puis essayer le différentiel/.test(vc.conclusion.remede),
+  'verif-continuite-pe : isolement mesuré avant la mise sous tension, puis essai du différentiel');
+
+  const dg = cas('hta-dgpt2');
+  t.ok(/habilité BR et H0/.test(dg.contexte) && /zone de voisinage renforcé/.test(dg.contexte) && /H0V/.test(dg.contexte) && !/sans habilitation HTA/.test(JSON.stringify(dg))
+    && /Habilité BR et H0, ton rôle/.test(dg.etapes[0].choix.find(c => c.verdict === 'bon').explication) && /condamnation, identification, VAT/.test(dg.etapes[1].situation),
+  'hta-dgpt2 : BR et H0, accès au local mais pas à la zone de voisinage renforcé (H0V) ; identification dans la consignation HTA');
+
+  const registre = lireData('statuts.json').elements;
+  const touches = ['isolement:iso-alternateur-humide', 'panne:energie-residuelle-variateur', 'memo:variateurs', 'panne:tgbt-reenclenchement', 'panne:hta-manoeuvre-serrures',
+    'panne:vat-procedure', 'panne:telerupteur-couloir', 'panne:consignation-contacteur', 'panne:verif-continuite-pe', 'panne:hta-dgpt2'];
   t.ok(touches.every(k => registre[k]?.pedagogique?.statut === 'a-verifier' && registre[k]?.technique?.statut === 'a-verifier'),
     `les ${touches.length} contenus corrigés : toujours « à vérifier » sur les deux dimensions au registre des statuts`);
 }

@@ -47,7 +47,8 @@ export function interpreterDAR(dar) {
 
 export const cle = (a, b) => [a, b].sort().join('|');
 
-// Résultat d'un essai : { valeur (MΩ) | null, danger?, degat?, methode?, ip?: { r30, r60, r600, dar, ip }, note }.
+// Résultat d'un essai : { valeur (MΩ) | null, danger?, degat?, methode?, liaison?, ip?: { r30, r60, r600, dar, ip }, note }.
+// liaison : true quand la paire est reliée par un enroulement (`liaisons`) : le 0 lu n'est pas un défaut d'isolement.
 // duree : 15, 60 (par défaut) ou 600 secondes.
 export function lecture(s, { consigne, debranche, tension, a, b, duree = 60 }) {
   if (a === b) return { valeur: null, note: 'Choisis deux points différents.' };
@@ -60,8 +61,6 @@ export function lecture(s, { consigne, debranche, tension, a, b, duree = 60 }) {
     res.note = `L'électronique est restée raccordée : ${NOMS_ELECTRONIQUE[s.electronique]} a pris la tension d'essai (composants endommagés), et la mesure passe à travers elle : elle ne veut plus rien dire.`;
     return res;
   }
-  const liaison = s.liaisons?.[cle(a, b)];
-  if (liaison) return { valeur: 0, liaison: true, note: `Quasiment 0 : entre ${a} et ${b}, tu mesures à travers ${liaison}. Ce n'est pas un défaut d'isolement : on mesure chaque phase par rapport au PE (ou entre enroulements, barrettes retirées).` };
   if (tension > s.essaiConseille && s.tensionReseau <= 50) {
     res.methode = 'Tension d\'essai trop élevée pour un circuit TBT';
     res.note = `Un circuit ${s.tensionReseau} V s'essaie sous ${s.essaiConseille} V DC : ${tension} V peut claquer des composants restés raccordés (voyants, alimentations). `;
@@ -69,6 +68,8 @@ export function lecture(s, { consigne, debranche, tension, a, b, duree = 60 }) {
     res.methode = 'Tension d\'essai trop faible';
     res.note = `Sous ${tension} V, un isolant fragilisé peut tenir alors qu'il claquerait sous la tension conseillée (${s.essaiConseille} V DC) : mesure peu probante. `;
   }
+  const liaison = s.liaisons?.[cle(a, b)];
+  if (liaison) return { ...res, valeur: 0, liaison: true, note: `${res.note}Quasiment 0 : entre ${a} et ${b}, tu mesures à travers ${liaison}. Ce n'est pas un défaut d'isolement : on mesure chaque phase par rapport au PE (ou entre enroulements, barrettes retirées).` };
   const abs = s.absorption;
   if (duree === 15 && abs) {
     res.valeur = arrondi(brute * abs['15']);

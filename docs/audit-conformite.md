@@ -2,7 +2,7 @@
 
 *Généré par `node outils/audit.mjs` (aussi exécuté par la CI à chaque envoi) : ne pas modifier à la main.*
 
-**226 éléments, 4193 contrôles automatiques, 0 anomalie.**
+**226 éléments, 4194 contrôles automatiques, 0 anomalie.**
 
 | Famille | Éléments | Contrôles | Anomalies |
 |---|---|---|---|
@@ -15,7 +15,7 @@
 | Banc · Tableau d'un logement | 3 | 59 | 0 |
 | Mesure d'isolement | 8 | 103 | 0 |
 | Couleurs | 7 | 14 | 0 |
-| Lexique | 39 | 1149 | 0 |
+| Lexique | 39 | 1150 | 0 |
 | Modules | 1 | 385 | 0 |
 | Statuts | 1 | 503 | 0 |
 
@@ -322,6 +322,6 @@ Seuil (js/seuils.js) : 8 questions rapides (reconnaissance + calculs) par module
 | Lexique | `pv` | — |  | 3 | ✔ |
 | Lexique | `onduleur` | — |  | 3 | ✔ |
 | Lexique | `surcharge` | — |  | 3 | ✔ |
-| Lexique | `couverture-niveau-I` | I |  | 1035 | ✔ |
+| Lexique | `couverture-niveau-I` | I |  | 1036 | ✔ |
 | Modules | `rattachement-et-structure` |  |  | 385 | ✔ |
 | Statuts | `registre-des-statuts` |  |  | 503 | ✔ |

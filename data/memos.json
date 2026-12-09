@@ -441,7 +441,7 @@
         "reco-variateur-ddr"
       ]
     },
-    "texte": "Variateur 400 V : bus continu vers **540 à 565 V**, derrière des milliers de µF.\n\n```\nW = ½ × C × U²       décharge quasi complète ≈ 5 × R × C\n```\n\n- **Afficheur éteint ≠ bus déchargé** : attendre le temps indiqué, puis **mesurer DC+ / DC−**\n- Défaut **surtension** à l'arrêt : le moteur freine **en générateur** → rampe plus longue ou résistance de freinage\n- Jamais de tournevis entre DC+ et DC− : arc et métal fondu"
+    "texte": "Variateur 400 V : bus continu vers **540 à 565 V**, derrière des milliers de µF.\n\n```\nW = ½ × C × U²       décharge quasi complète ≈ 5 × R × C\n```\n\n- **Afficheur éteint ≠ bus déchargé** : attendre le temps de décharge indiqué, puis **faire la VAT** entre DC+ et DC− (VAT pour le continu)\n- Défaut **surtension** à l'arrêt : le moteur freine **en générateur** → rampe plus longue ou résistance de freinage\n- Jamais de tournevis entre DC+ et DC− : arc et métal fondu"
   },
   {
     "id": "irve-pv",
