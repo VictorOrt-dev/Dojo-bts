@@ -180,7 +180,10 @@ Origine : relecture sécurité du 6 décembre 2026 (`docs/audits/2026-12-06-secu
   thermique pour laisser démarrer » (moteur-grogne). Appliquée le même jour, dans `data/pannes.json` :
   - pompe-thermique-rearme : étape 4 « Monter le réglage du relais de 20 % pour qu'il tienne » ;
   - et, par cohérence avec un choix déjà « danger » du même cas, it-premier-defaut : étape 3 « Rien : avec un seul
-    défaut, l'installation est sûre indéfiniment » (même croyance que l'étape 1).
+    défaut, l'installation est sûre indéfiniment » (même croyance que l'étape 1) ;
+  - ajoutés par le porteur le 2026-12-10 (remarques de Sourcery sur la PR #11), même règle pour une protection HTA et
+    celle d'un variateur : hta-enclenchement : étape 3 « Régler au jugé à 10 In, ça devrait passer » ;
+    variateur-surtension : étape 2 « Désactiver la détection de surtension du bus ».
 - **Effet** : choisir l'un de ces gestes déclenche l'alerte de sécurité et compte comme erreur critique (D2). Les
   sauvegardes existantes ne changent pas.
 - **Question au formateur** : la frontière est-elle juste ? Un geste qui expose à un risque d'arc sans contact (en HTA,

@@ -1194,6 +1194,12 @@ async function decisionsMineures(t) {
   t.ok(/ou surrègle une protection, compte comme « danger »/.test(d5) && /Élargie par le porteur le 2026-12-09/.test(d5) && /pompe-thermique-rearme : étape 4/.test(d5)
     && /it-premier-defaut : étape 3/.test(d5) && /Et le surréglage d'une protection/.test(d5) && /- Validé par : — \(nom du formateur\)/.test(d5),
   'docs/decisions.md : D5 élargie au surréglage d\'une protection, choix listés, question au formateur, validation toujours vide');
+  const regleD5 = decisions.slice(decisions.indexOf('## D5 ·'), decisions.indexOf('### Validation', decisions.indexOf('## D5 ·')));
+  const statutsD5 = lire('data/statuts.json').elements;
+  t.ok(verdict('hta-enclenchement', 3, 'Régler au jugé à 10 In').verdict === 'danger' && verdict('variateur-surtension', 2, 'Désactiver la détection de surtension du bus').verdict === 'danger'
+    && /hta-enclenchement : étape 3 « Régler au jugé à 10 In/.test(regleD5) && /variateur-surtension : étape 2 « Désactiver la détection de surtension du bus »/.test(regleD5)
+    && ['panne:hta-enclenchement', 'panne:variateur-surtension'].every(k => ['pedagogique', 'technique'].every(v => statutsD5[k][v].statut === 'a-verifier')),
+  'D5 élargie (remarques de Sourcery, PR #11) : régler une protection HTA au jugé et désactiver la détection de surtension d\'un variateur sont « danger », listés dans D5, toujours « à vérifier »');
   const { lecture } = await import('../js/isolement.js');
   const iso = lire('data/isolement.json'), clou = iso.find(s => s.id === 'iso-eclairage-clou'), cmd = iso.find(s => s.id === 'iso-commande-24v');
   const fort = lecture(clou, { consigne: true, debranche: true, tension: 1000, a: 'L', b: 'N' }), juste = lecture(clou, { consigne: true, debranche: true, tension: 500, a: 'L', b: 'N' });
@@ -1208,6 +1214,11 @@ async function decisionsMineures(t) {
     : e.donnees.U === 50 ? /^Local mouillé, pieds dans l'eau : contact main-pieds/.test(e.enonce) : /^Contact main-pieds avec une pièce sous 230 V/.test(e.enonce))
     && [50, 230, 400].every(U => corps.some(e => e.donnees.U === U)),
   'courant-corps : 400 V = contact main-main entre deux phases ; 50 V placé en local mouillé ; 230 V main-pieds');
+  const mouille = corps.filter(e => e.donnees.U === 50);
+  t.ok(mouille.length > 0 && mouille.every(e => [1000, 1500, 2000].includes(e.donnees.R) && /Peau mouillée, pas de chaussures : résistance du corps seul/.test(e.enonce)
+      && !/corps et chaussures/.test(e.enonce) && e.reponse >= 25 && e.reponse <= 50)
+    && [1000, 1500, 2000].every(R => mouille.some(e => e.donnees.R === R)) && corps.filter(e => e.donnees.U === 230).every(e => /corps et chaussures/.test(e.enonce)),
+  'courant-corps à 50 V en local mouillé (remarque de Sourcery, PR #11) : corps mouillé sans chaussures, 1 000 à 2 000 Ω (IEC 60479-1), soit 25 à 50 mA ; 230 V garde « corps et chaussures »');
   const cont = tirages('continuite-pe');
   t.ok(cont.every(e => Math.abs(e.reponse - 0.018 * e.donnees.L / e.donnees.S) < 1e-12 && /0,018/.test(e.aide) && /mesure faite à froid/.test(e.explication) && /gardent 0,0225/.test(e.explication)
     && e.erreurs.some(x => Math.abs(x.valeur - 0.0225 * e.donnees.L / e.donnees.S) < 1e-12 && /cuivre chaud/.test(x.message)))

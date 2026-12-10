@@ -314,12 +314,16 @@ export const GENERATEURS = [
     risque: "À 230 V, quelques centaines de milliampères peuvent traverser le corps : fibrillation cardiaque, brûlures internes, chute de hauteur. La TBT n'est pas « sans risque » : en local mouillé, la tension limite tombe à 25 V, et à 12 V là où le corps est immergé.",
     creer() {
       const U = parmi([50, 230, 400]);
-      const R = parmi([1000, 2000, 5000]);
+      // 50 V en local mouillé, pieds dans l'eau : peau mouillée, sans chaussures, seule la résistance du corps compte,
+      // de l'ordre de 1 000 à 2 000 Ω (IEC 60479-1, impédance du corps en milieu mouillé).
+      const R = U === 50 ? parmi([1000, 1500, 2000]) : parmi([1000, 2000, 5000]);
       const I = U / R * 1000;
       return {
         enonce: U === 400
           ? `Contact main-main entre deux phases : ${U} V entre les mains. Résistance totale du corps, d'une main à l'autre : ${nb(R, 0)} Ω. Courant qui traverse le corps, en mA ?`
-          : `${U === 50 ? 'Local mouillé, pieds dans l\'eau : contact' : 'Contact'} main-pieds avec une pièce sous ${U} V. Résistance totale (corps et chaussures) : ${nb(R, 0)} Ω. Courant qui traverse le corps, en mA ?`,
+          : U === 50
+            ? `Local mouillé, pieds dans l'eau : contact main-pieds avec une pièce sous ${U} V. Peau mouillée, pas de chaussures : résistance du corps seul, ${nb(R, 0)} Ω. Courant qui traverse le corps, en mA ?`
+            : `Contact main-pieds avec une pièce sous ${U} V. Résistance totale (corps et chaussures) : ${nb(R, 0)} Ω. Courant qui traverse le corps, en mA ?`,
         unite: 'mA', reponse: I, donnees: { U, R },
         solution: `I = U / R = ${U} / ${nb(R, 0)} = ${nb(U / R, 3)} A = ${nb(I, 1)} mA`,
         explication: 'Loi d\'Ohm appliquée au corps : I = U / R. Ordres de grandeur en 50 Hz (IEC 60479-1) : 0,5 mA, seuil de perception ; une dizaine de mA, contraction musculaire, on ne peut plus lâcher ; au-delà de quelques dizaines de mA pendant une fraction de seconde, risque de fibrillation cardiaque. D\'où les 30 mA des différentiels de protection des personnes.',

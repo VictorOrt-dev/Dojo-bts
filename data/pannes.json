@@ -849,7 +849,7 @@
           },
           {
             "texte": "Régler au jugé à 10 In, ça devrait passer",
-            "verdict": "mauvais",
+            "verdict": "danger",
             "explication": "Au jugé, on casse la sélectivité avec le distributeur et on ignore la retenue d'harmonique 2. Le bon réglage est écrit dans le plan de protection."
           }
         ]
@@ -910,7 +910,7 @@
           },
           {
             "texte": "Désactiver la détection de surtension du bus",
-            "verdict": "mauvais",
+            "verdict": "danger",
             "explication": "Cette protection évite la destruction des condensateurs et des semi-conducteurs du bus. La neutraliser, c'est risquer la casse du variateur."
           }
         ]
