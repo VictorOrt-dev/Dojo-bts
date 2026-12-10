@@ -184,17 +184,22 @@ export default async function ({ t }) {
 
   t.section('O4. Intégration continue (.github/workflows/test.yml, audit du 6 décembre 2026, B3)');
   const ci = lire('.github/workflows/test.yml');
-  // Le job des tests garde le nom du contrôle requis par la protection de main ; le déploiement attend qu'il passe et ne
-  // part que de main.
-  t.ok(/^ {2}tests:\n {4}name: Tests automatisés\n/m.test(ci) && /^ {2}deploiement:\n(?: {4}.*\n)*? {4}needs: tests\n/m.test(ci)
-      && /^ {4}if: github\.event_name != 'pull_request' && github\.ref == 'refs\/heads\/main'$/m.test(ci),
-    'CI : job « Tests automatisés » (contrôle requis par la protection de main), déploiement seulement après lui et depuis main');
-  // Un seul lancement des tests, sans liste de suites : toutes les suites déclarées dans tests/lancer.mjs tournent.
-  const lancements = ci.split('\n').filter(l => !/^\s*#/.test(l) && /tests\/lancer/.test(l)).map(l => l.trim());
-  t.ok(lancements.length === 1 && /^run: node tests\/lancer(-parallele)?\.mjs$/.test(lancements[0]),
-    `CI : un seul lancement des tests, sans liste de suites, donc toutes les suites déclarées (${lancements.join(' | ') || 'aucun'})`);
+  // Chaque réglage est cherché dans le bloc de son job (« ␣␣nom: » sous « jobs: », jusqu'au job suivant), pas dans tout
+  // le fichier : une ligne déplacée dans un autre job ne compte pas (remarque de Sourcery sur la PR #15).
+  const jobs = Object.fromEntries([...(ci.split(/^jobs:\n/m)[1] ?? '').matchAll(/^ {2}([\w-]+):\n((?:(?: {4}.*)?\n)*)/gm)].map(m => [m[1], m[2]]));
+  // Le job des tests garde le nom du contrôle requis par la protection de main et tourne sans condition, à chaque push sur
+  // main comme sur chaque pull request ; le déploiement attend qu'il passe et ne part que de main.
+  t.ok(Object.keys(jobs).join() === 'tests,deploiement' && /^on:\n {2}push:\n {4}branches: \[main\]\n {2}pull_request:\n {4}branches: \[main\]\n/m.test(ci)
+      && /^ {4}name: Tests automatisés\n/.test(jobs.tests) && !/^ {4}(if|needs):/m.test(jobs.tests)
+      && /^ {4}needs: tests$/m.test(jobs.deploiement) && /^ {4}if: github\.event_name != 'pull_request' && github\.ref == 'refs\/heads\/main'$/m.test(jobs.deploiement),
+    `CI : job « Tests automatisés » (contrôle requis par la protection de main) sans condition, à chaque push sur main et pull request ; déploiement seulement après lui et depuis main (jobs : ${Object.keys(jobs).join(', ')})`);
+  // Un seul lancement des tests, dans le job des tests, sans liste de suites : toutes les suites déclarées tournent.
+  const lancementsDe = texte => texte.split('\n').filter(l => !/^\s*#/.test(l) && /tests\/lancer/.test(l)).map(l => l.trim());
+  const lancements = lancementsDe(ci), dansTests = lancementsDe(jobs.tests ?? '');
+  t.ok(lancements.length === 1 && dansTests.length === 1 && /^run: node tests\/lancer(-parallele)?\.mjs$/.test(dansTests[0]),
+    `CI : un seul lancement des tests, dans le job des tests, sans liste de suites, donc toutes les suites déclarées (${lancements.join(' | ') || 'aucun'})`);
   // B3 : ce lancement passe par le lanceur parallèle (O3 : mêmes vérifications qu'en série, échec ou plantage d'une suite
   // comptés), sans --jobs : autant de processus que de cœurs du runner.
-  t.ok(lancements.length === 1 && lancements[0] === 'run: node tests/lancer-parallele.mjs',
+  t.ok(lancements.length === 1 && dansTests[0] === 'run: node tests/lancer-parallele.mjs',
     'CI (B3) : suites lancées en parallèle par tests/lancer-parallele.mjs, sans --jobs (un processus par cœur du runner)');
 }

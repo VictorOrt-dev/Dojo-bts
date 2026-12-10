@@ -34,7 +34,7 @@ npm run types        # vérification de types (checkJs) des modules de logique p
 npm run audit        # audit d'intégrité du contenu → docs/audit-conformite.md (couverture module × mode, contenu en relecture)
 npm test             # toutes les suites, en série (Node + navigateur Playwright, ≈ 10 min)
 npm run test:parallele  # les mêmes suites en parallèle, un processus par suite, comme la CI (≈ 3 min sur 4 cœurs)
-npm run verifier     # lint, types, audit, puis les suites en parallèle, comme la CI
+npm run verifier     # lint, types, audit, puis les suites en parallèle (la CI fait de même, sans l'audit)
 npm run verifier:serie  # lint, types, audit, puis les suites en série
 ```
 
