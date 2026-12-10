@@ -17,8 +17,8 @@ locales. En ligne : https://victorort-dev.github.io/Dojo-bts/ (dépôt `VictorOr
   pull requests), lu à la source. Lancé aussi à l'ouverture de chaque session (hook SessionStart).
 - `npm run verifier` : lint, types, audit, puis toute la suite en parallèle (`tests/lancer-parallele.mjs` : un
   processus par suite, ≈ 1 100 vérifications, ≈ 3 min sur 4 cœurs, la limite étant la suite `banc`). Le lancer en
-  arrière-plan dans un journal, puis comparer à main (skill `etape-lot`). En série, comme la CI :
-  `npm run verifier:serie` (≈ 10 min).
+  arrière-plan dans un journal, puis comparer à main (skill `etape-lot`). La CI lance les suites de la même façon
+  (B3). En série : `npm run verifier:serie` (≈ 10 min).
 - `node tests/lancer.mjs <suite…>` : une ou plusieurs suites (liste dans `tests/lancer.mjs`). Sans navigateur :
   `unitaires`, `progression`, `garde-fous`, `outillage`, `identifiants` (quelques secondes).
 - `npm run lint`, `npm run types` (tsc sur les modules de logique de `jsconfig.json`), `npm run audit` (réécrit

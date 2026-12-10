@@ -1,7 +1,8 @@
 # Tests puis déploiement d'Elec learning sur GitHub Pages.
 #
-# - À chaque push sur main : toute la suite de tests (node tests/lancer.mjs) tourne d'abord.
-#   Le site n'est publié QUE si elles passent toutes (le job « deploiement » dépend du job « tests »).
+# - À chaque push sur main : toutes les suites de tests tournent d'abord, en parallèle (node tests/lancer-parallele.mjs,
+#   audit du 6 décembre 2026, B3). Le site n'est publié QUE si elles passent toutes (le job « deploiement » dépend du
+#   job « tests »).
 # - Sur une pull request vers main : tests seulement, rien n'est publié.
 # - Lancement manuel possible depuis l'onglet Actions (« Run workflow »).
 #
@@ -70,9 +71,12 @@ jobs:
         if: steps.cache-navigateur.outputs.cache-hit == 'true'
         run: npx playwright install-deps chromium
 
-      # Code de sortie 1 à la moindre vérification en échec : le job échoue et le déploiement n'a pas lieu.
+      # Toutes les suites déclarées dans tests/lancer.mjs, chacune dans son processus « node tests/lancer.mjs <suite> »,
+      # autant à la fois que de cœurs (4 sur le runner standard d'un dépôt public) : les mêmes vérifications qu'en série,
+      # journal réimprimé dans l'ordre. Une suite en échec ou arrêtée sans bilan donne le code de sortie 1 : le job
+      # échoue et le déploiement n'a pas lieu. En série, sur sa machine : node tests/lancer.mjs.
       - name: Lancer les tests
-        run: node tests/lancer.mjs
+        run: node tests/lancer-parallele.mjs
 
   deploiement:
     name: Déploiement GitHub Pages

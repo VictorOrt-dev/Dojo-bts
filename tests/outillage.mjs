@@ -193,4 +193,8 @@ export default async function ({ t }) {
   const lancements = ci.split('\n').filter(l => !/^\s*#/.test(l) && /tests\/lancer/.test(l)).map(l => l.trim());
   t.ok(lancements.length === 1 && /^run: node tests\/lancer(-parallele)?\.mjs$/.test(lancements[0]),
     `CI : un seul lancement des tests, sans liste de suites, donc toutes les suites déclarées (${lancements.join(' | ') || 'aucun'})`);
+  // B3 : ce lancement passe par le lanceur parallèle (O3 : mêmes vérifications qu'en série, échec ou plantage d'une suite
+  // comptés), sans --jobs : autant de processus que de cœurs du runner.
+  t.ok(lancements.length === 1 && lancements[0] === 'run: node tests/lancer-parallele.mjs',
+    'CI (B3) : suites lancées en parallèle par tests/lancer-parallele.mjs, sans --jobs (un processus par cœur du runner)');
 }
