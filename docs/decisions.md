@@ -154,7 +154,7 @@ formateur.** Origine : audit du 6 décembre 2026 (`docs/audits/2026-12-06.md`, D
 - Le : — (AAAA-MM-JJ)
 - Décision et remarques : —
 
-## D5 · Une réponse qui expose à une pièce sous tension compte comme « danger »
+## D5 · Une réponse qui expose à une pièce sous tension, ou surrègle une protection, compte comme « danger »
 
 **Statut : tranchée par le porteur le 2026-12-06, appliquée le 2026-12-09 aux choix listés ci-dessous ; non validée par un formateur.**
 Origine : relecture sécurité du 6 décembre 2026 (`docs/audits/2026-12-06-securite.md`, synthèse, point 5).
@@ -175,10 +175,20 @@ Origine : relecture sécurité du 6 décembre 2026 (`docs/audits/2026-12-06-secu
     l'absence de tension entre les phases d'entrée » ;
   - tgbt-reenclenchement : étape 3 « Refermer d'abord pour vérifier que c'était bien ce point-là » ;
   - hta-manoeuvre-serrures : étape 3 « Décharger les bornes avec une perche de terre, sans faire la VAT ».
+- **Élargie par le porteur le 2026-12-09** (relecture sécurité, erreurs mineures) : surrégler ou neutraliser une
+  protection (relais thermique, différentiel) est aussi « danger », comme l'était déjà « Monter le réglage du relais
+  thermique pour laisser démarrer » (moteur-grogne). Appliquée le même jour, dans `data/pannes.json` :
+  - pompe-thermique-rearme : étape 4 « Monter le réglage du relais de 20 % pour qu'il tienne » ;
+  - et, par cohérence avec un choix déjà « danger » du même cas, it-premier-defaut : étape 3 « Rien : avec un seul
+    défaut, l'installation est sûre indéfiniment » (même croyance que l'étape 1) ;
+  - ajoutés par le porteur le 2026-12-10 (remarques de Sourcery sur la PR #11), même règle pour une protection HTA et
+    celle d'un variateur : hta-enclenchement : étape 3 « Régler au jugé à 10 In, ça devrait passer » ;
+    variateur-surtension : étape 2 « Désactiver la détection de surtension du bus ».
 - **Effet** : choisir l'un de ces gestes déclenche l'alerte de sécurité et compte comme erreur critique (D2). Les
   sauvegardes existantes ne changent pas.
 - **Question au formateur** : la frontière est-elle juste ? Un geste qui expose à un risque d'arc sans contact (en HTA,
-  dans la zone de voisinage) relève-t-il aussi de « danger » ?
+  dans la zone de voisinage) relève-t-il aussi de « danger » ? Et le surréglage d'une protection, qui expose surtout à
+  l'incendie ?
 
 ### Validation
 

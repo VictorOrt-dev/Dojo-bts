@@ -849,7 +849,7 @@
           },
           {
             "texte": "Régler au jugé à 10 In, ça devrait passer",
-            "verdict": "mauvais",
+            "verdict": "danger",
             "explication": "Au jugé, on casse la sélectivité avec le distributeur et on ignore la retenue d'harmonique 2. Le bon réglage est écrit dans le plan de protection."
           }
         ]
@@ -910,7 +910,7 @@
           },
           {
             "texte": "Désactiver la détection de surtension du bus",
-            "verdict": "mauvais",
+            "verdict": "danger",
             "explication": "Cette protection évite la destruction des condensateurs et des semi-conducteurs du bus. La neutraliser, c'est risquer la casse du variateur."
           }
         ]
@@ -1499,8 +1499,8 @@
           },
           {
             "texte": "Remplacer le moteur par celui du magasin, sans autre contrôle",
-            "verdict": "acceptable",
-            "explication": "Ça remet la ligne en route, mais le moteur mouillé est souvent récupérable, et le neuf noiera de la même façon au prochain lavage."
+            "verdict": "mauvais",
+            "explication": "Ça remet la ligne en route, mais un moteur ne se pose pas sans contrôle : isolement, continuité du PE, sens de rotation (NF EN 60204-1, § 18). Et le moteur mouillé est souvent récupérable : le neuf noiera de la même façon au prochain lavage."
           }
         ]
       }
@@ -1577,7 +1577,7 @@
           },
           {
             "texte": "Rien : avec un seul défaut, l'installation est sûre indéfiniment",
-            "verdict": "mauvais",
+            "verdict": "danger",
             "explication": "Le premier défaut n'est sûr que tant qu'il reste seul. Tout nouveau défaut sur une autre phase déclenche."
           },
           {
@@ -1830,7 +1830,7 @@
           },
           {
             "texte": "Le garder et le surveiller à la prochaine visite",
-            "verdict": "acceptable",
+            "verdict": "mauvais",
             "explication": "Prudent sur le papier, mais un appareil qui a surchauffé reste un risque d'ici là ; le remplacer coûte peu."
           }
         ]
@@ -2449,7 +2449,7 @@
           },
           {
             "texte": "Monter le réglage du relais de 20 % pour qu'il tienne",
-            "verdict": "mauvais",
+            "verdict": "danger",
             "explication": "Le relais ne protège plus le moteur : la surcharge continue jusqu'à la destruction du bobinage.",
             "vers": "grille",
             "consequence": {

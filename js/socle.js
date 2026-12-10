@@ -218,7 +218,7 @@ export function renderSocle({ vue, definirTitre, params }) {
       </section>
       <ul class="stats socle-recap">${PILIERS.map(p => `<li><span>${p.numero}. ${esc(p.titre)}</span><span class="mono">${esc(p.unite)}</span></li>`).join('')}</ul>
       <p class="discret espace">Ta prochaine étape : reconnaître les appareils et les symboles, une séance à la fois. Un mot te bloque ? Touche-le : sa définition s'affiche.</p>
-      <p class="avertissement-habilitation">Elec learning ne remplace ni une formation ni l'habilitation électrique, obligatoire pour intervenir.</p>
+      <p class="avertissement-habilitation">Elec learning ne remplace ni une formation ni l'habilitation électrique, obligatoire pour intervenir, délivrée par l'employeur pour des opérations précises.</p>
       <div class="actions pousse-bas">
         <a class="btn principal" href="#/entrainement">Commencer mon parcours</a>
         <a class="btn" href="#/entrainement/socle?r=${Date.now()}">Revoir le socle</a>

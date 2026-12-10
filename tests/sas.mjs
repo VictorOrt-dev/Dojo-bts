@@ -33,8 +33,8 @@ export default async function ({ t, url: U, navigateur }) {
     const placeSas = await p.evaluate(() => { const a = document.querySelector('#sas .avertissement-habilitation'); const r = a?.getBoundingClientRect();
       return { ecran: !!r && r.top >= 0 && r.bottom <= innerHeight, avantChoix: !!a && !!(a.compareDocumentPosition(document.querySelector('#sas .sas-choix')) & Node.DOCUMENT_POSITION_FOLLOWING) }; });
     t.ok(await avertSas.count() === 1 && await avertSas.isVisible() && placeSas.ecran && placeSas.avantChoix && !(await lire(p)).profil
-      && (await avertSas.textContent()).replace(/\s+/g, ' ').trim() === 'Elec learning ne remplace ni une formation ni l\'habilitation électrique, obligatoire pour intervenir.',
-      'sas (audit D1) : au-dessus des 3 choix, dans le premier écran sans défiler, avant tout choix de profil (donc pour tous) : « Elec learning ne remplace ni une formation ni l\'habilitation électrique, obligatoire pour intervenir. »');
+      && (await avertSas.textContent()).replace(/\s+/g, ' ').trim() === 'Elec learning ne remplace ni une formation ni l\'habilitation électrique, obligatoire pour intervenir, délivrée par l\'employeur pour des opérations précises.',
+      'sas (audit D1) : au-dessus des 3 choix, dans le premier écran sans défiler, avant tout choix de profil (donc pour tous) : « Elec learning ne remplace ni une formation ni l\'habilitation électrique, obligatoire pour intervenir, délivrée par l\'employeur pour des opérations précises. »');
     await p.keyboard.press('Escape'); await p.waitForTimeout(200); await attendreAnimations(p);
     const sousLeDoigt = await p.evaluate(() => { const r = document.querySelector('.tabbar a[data-onglet="banc"]').getBoundingClientRect(); return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest('#sas') !== null; });
     t.ok(!!(await p.$('#sas')) && sousLeDoigt && !(await lire(p)).profil, 'Échap ne ferme rien ; toucher l\'onglet « Banc » tombe sur le sas ; aucun profil enregistré');

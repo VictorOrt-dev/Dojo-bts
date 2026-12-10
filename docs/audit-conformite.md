@@ -2,12 +2,12 @@
 
 *Généré par `node outils/audit.mjs` (aussi exécuté par la CI à chaque envoi) : ne pas modifier à la main.*
 
-**226 éléments, 4193 contrôles automatiques, 0 anomalie.**
+**226 éléments, 4262 contrôles automatiques, 0 anomalie.**
 
 | Famille | Éléments | Contrôles | Anomalies |
 |---|---|---|---|
-| Reconnaissance | 86 | 846 | 0 |
-| Calcul | 37 | 348 | 0 |
+| Reconnaissance | 86 | 847 | 0 |
+| Calcul | 37 | 349 | 0 |
 | Cas de panne | 30 | 505 | 0 |
 | Banc · Départ moteur direct | 5 | 101 | 0 |
 | Banc · Éclairage de couloir par télérupteur | 5 | 101 | 0 |
@@ -15,7 +15,7 @@
 | Banc · Tableau d'un logement | 3 | 59 | 0 |
 | Mesure d'isolement | 8 | 103 | 0 |
 | Couleurs | 7 | 14 | 0 |
-| Lexique | 39 | 1150 | 0 |
+| Lexique | 39 | 1217 | 0 |
 | Modules | 1 | 385 | 0 |
 | Statuts | 1 | 503 | 0 |
 
@@ -133,7 +133,7 @@ Seuil (js/seuils.js) : 8 questions rapides (reconnaissance + calculs) par module
 | Reconnaissance | `sym-diode-roue-libre` | II | IEC 60617 (base en ligne) | 9 | ✔ |
 | Reconnaissance | `sym-sectionneur-terre` | III | NF C 18-510:2012+A1:2020 · IEC 60617 (base en ligne) | 10 | ✔ |
 | Reconnaissance | `reco-couplage-dyn11` | III | IEC 60076-1:2011 | 9 | ✔ |
-| Reconnaissance | `sym-differentiel` | I | IEC 60364-4-41:2005 (§ 411.3.3) · NF EN 61008:2012 / 61009 | 10 | ✔ |
+| Reconnaissance | `sym-differentiel` | I | IEC 60364-4-41:2005 (§ 411.3.3) · NF EN 61008:2012 · NF EN 61009-1:2012 | 11 | ✔ |
 | Reconnaissance | `reco-commande-lampe` | I | NF C 15-100 (édition à vérifier) (commande unipolaire sur la phase) | 9 | ✔ |
 | Reconnaissance | `reco-tn-c-ddr` | III | IEC 60364-4-41:2005 (§ 411.4.5, schéma TN-C) | 9 | ✔ |
 | Reconnaissance | `reco-led-allumee` | III | NF C 15-100 (édition à vérifier) · NF EN 61243-3:2014 (VAT) | 10 | ✔ |
@@ -191,7 +191,7 @@ Seuil (js/seuils.js) : 8 questions rapides (reconnaissance + calculs) par module
 | Calcul | `alim-24v` | I | IEC 61131-2:2017 (24 V DC : plage 20,4 à 28,8 V) | 9 | ✔ |
 | Calcul | `tensions-reseau` | I | IEC 60038:2009 (tensions normales) | 9 | ✔ |
 | Calcul | `kilovolts` | I | IEC 60038:2009 (tensions normales) | 9 | ✔ |
-| Calcul | `courant-corps` | I | IEC 60479-1:2018 · IEC 60364-4-41:2005 (§ 411) | 10 | ✔ |
+| Calcul | `courant-corps` | I | IEC 60479-1:2018 · IEC 60364-4-41:2005 (§ 411, différentiel 30 mA) · NF C 15-100 (édition à vérifier) (25 V en local mouillé, 12 V en immersion) | 11 | ✔ |
 | Calcul | `rapport-transfo` | II | IEC 60076-1:2011 | 9 | ✔ |
 | Calcul | `tensions-industrie` | II | IEC 60038:2009 (tensions normales) | 9 | ✔ |
 | Calcul | `triphase` | II | IEC 80000-6:2022 (puissances active, réactive, apparente) | 9 | ✔ |
@@ -218,7 +218,7 @@ Seuil (js/seuils.js) : 8 questions rapides (reconnaissance + calculs) par module
 | Calcul | `energie-condensateur` | II | NF C 18-510:2012+A1:2020 (énergies résiduelles) · IEC 61800-5-1:2022 | 10 | ✔ |
 | Calcul | `sortie-api` | I | IEC 61131-2:2017 | 9 | ✔ |
 | Calcul | `iz-correction` | II | NF C 15-100 (édition à vérifier) (§ 523) · IEC 60364-5-52:2009 | 10 | ✔ |
-| Calcul | `isolement-attendu` | II | IEC 60364-6:2016 · IEC 61557-2:2019 | 10 | ✔ |
+| Calcul | `isolement-attendu` | II | IEC 60364-6:2016 · IEC 61557-2:2019 · IEEE 43:2013 (correction en température) | 10 | ✔ |
 | Calcul | `glissement` | II | IEC 60034-1:2022 | 9 | ✔ |
 | Calcul | `icc-aval` | III | IEC 60909-0:2016 · NF C 15-100 (édition à vérifier) (§ 434) | 10 | ✔ |
 | Calcul | `reglage-ir` | III | NF C 15-100 (édition à vérifier) (§ 433) · IEC 60947-2:2016 | 10 | ✔ |
@@ -322,6 +322,6 @@ Seuil (js/seuils.js) : 8 questions rapides (reconnaissance + calculs) par module
 | Lexique | `pv` | — |  | 3 | ✔ |
 | Lexique | `onduleur` | — |  | 3 | ✔ |
 | Lexique | `surcharge` | — |  | 3 | ✔ |
-| Lexique | `couverture-niveau-I` | I |  | 1036 | ✔ |
+| Lexique | `couverture-niveau-I` | I |  | 1103 | ✔ |
 | Modules | `rattachement-et-structure` |  |  | 385 | ✔ |
 | Statuts | `registre-des-statuts` |  |  | 503 | ✔ |
