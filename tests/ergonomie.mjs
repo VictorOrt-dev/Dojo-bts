@@ -268,7 +268,11 @@ export default async function ({ t, url: U, navigateur }) {
       e.stats = { reco: { sessions: 1, meilleurScore: 5, derniereSession: 1, elements: Object.fromEntries(ids.map(id => [id, { essais: 1, reussites: 0, recents: '0', boite: 1, revoir: 1 }])) } };
       localStorage.setItem('elec-learning:v1', JSON.stringify(e));
     }, MODULES.filter(m => m.reco.length).map(m => m.reco[0]));
-    await q.goto(U + '#/entrainement'); await q.waitForSelector('.prochaine'); await q.waitForTimeout(300); await attendreAnimations(q);
+    await q.goto(U + '#/entrainement');
+    // Débutant (D5 bis) : la révision du jour en tête, la séance et les modules en cours sous « Tout voir » ; on l'ouvre
+    // pour mesurer aussi tout ce qui y est replié.
+    if (profil === 'debutant') await q.click('#vue .tout-voir summary');
+    await q.waitForSelector('.prochaine'); await q.waitForTimeout(300); await attendreAnimations(q);
     const mesure = await q.evaluate(() => {
       const largeur = document.documentElement.clientWidth;
       const debordent = [...document.querySelectorAll('#vue *')].filter(n => n.getBoundingClientRect().right > largeur + 0.5)

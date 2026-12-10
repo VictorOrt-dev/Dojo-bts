@@ -841,7 +841,7 @@ code { font-size: .85em; padding: 1px 6px; border-radius: 6px; background: var(-
 .bandeau-maj .btn { width: auto; min-height: 44px; padding: 0 18px; font-size: 15px; }
 
 /* ---------- Parcours guidé ---------- */
-.prochaine {                              /* « Ta prochaine séance » : l'action prioritaire de l'accueil */
+.prochaine, .carte-revision {             /* « Ta prochaine séance » (ou la révision du débutant) : l'action prioritaire */
   position: relative;
   display: grid;
   gap: 6px;
@@ -853,7 +853,7 @@ code { font-size: .85em; padding: 1px 6px; border-radius: 6px; background: var(-
   text-decoration: none;
   transition: transform 90ms ease-out;
 }
-.prochaine:active { transform: scale(.985); }
+.prochaine:active, .carte-revision:active { transform: scale(.985); }
 .prochaine-surtitre { font: 700 13px/1 var(--texte); opacity: .6; }
 .prochaine-titre { font: 800 26px/1.05 var(--texte); letter-spacing: -.035em; }
 .prochaine-desc { font-size: .95rem; line-height: 1.4; opacity: .75; }
@@ -1410,7 +1410,7 @@ html.sas-actif, html.sas-actif body { overflow: hidden; }
   color: var(--texte-1); font: 700 14px/1 var(--texte); text-decoration: none;
 }
 .pastille-profil-point { width: 10px; height: 10px; border-radius: 50%; background: rgb(var(--accent-profil, 110 149 255)); }
-:root[data-profil] .prochaine { box-shadow: inset 0 0 0 1px rgb(var(--accent-profil) / .6), 0 0 0 4px rgb(var(--accent-profil) / .10); }
+:root[data-profil] .prochaine, :root[data-profil] .carte-revision { box-shadow: inset 0 0 0 1px rgb(var(--accent-profil) / .6), 0 0 0 4px rgb(var(--accent-profil) / .10); }
 .sas:focus { outline: none; }
 
 /* ---------- Reprise d'une série quittée en route ---------- */
