@@ -52,7 +52,7 @@ export const cle = (a, b) => [a, b].sort().join('|');
 // duree : 15, 60 (par défaut) ou 600 secondes.
 export function lecture(s, { consigne, debranche, tension, a, b, duree = 60 }) {
   if (a === b) return { valeur: null, note: 'Choisis deux points différents.' };
-  if (!consigne) return { valeur: null, danger: 'Mesure d\'isolement sous tension', note: 'Le circuit n\'est pas consigné : le mégohmmètre injecte ses 500 V DC sur un réseau sous tension. Appareil détruit, opérateur exposé. On consigne et on vérifie l\'absence de tension d\'abord.' };
+  if (!consigne) return { valeur: null, danger: 'Mesure d\'isolement sous tension', note: `Le circuit n'est pas consigné : le mégohmmètre injecte ses ${tension ?? s.essaiConseille} V DC sur un réseau sous tension. Appareil détruit, opérateur exposé. On consigne et on vérifie l'absence de tension d'abord.` };
   const brute = s.mesures[cle(a, b)] ?? s.sain;
   const res = { valeur: brute, note: '' };
   if (s.electronique && !debranche) {
@@ -64,6 +64,9 @@ export function lecture(s, { consigne, debranche, tension, a, b, duree = 60 }) {
   if (tension > s.essaiConseille && s.tensionReseau <= 50) {
     res.methode = 'Tension d\'essai trop élevée pour un circuit TBT';
     res.note = `Un circuit ${s.tensionReseau} V s'essaie sous ${s.essaiConseille} V DC : ${tension} V peut claquer des composants restés raccordés (voyants, alimentations). `;
+  } else if (tension > s.essaiConseille) {
+    res.methode = 'Tension d\'essai trop forte';
+    res.note = `Un circuit ${s.tensionReseau} V s'essaie sous ${s.essaiConseille} V DC : sous ${tension} V, l'essai est plus sévère que prévu et peut abîmer des composants restés raccordés (parafoudres, électronique oubliée). `;
   } else if (tension < s.essaiConseille) {
     res.methode = 'Tension d\'essai trop faible';
     res.note = `Sous ${tension} V, un isolant fragilisé peut tenir alors qu'il claquerait sous la tension conseillée (${s.essaiConseille} V DC) : mesure peu probante. `;

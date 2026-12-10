@@ -310,18 +310,26 @@ export const GENERATEURS = [
     niveau: 1,
     titre: 'Courant à travers le corps',
     domaines: ['securite'],
-    norme: 'IEC 60479-1 · IEC 60364-4-41 (§ 411)',
+    norme: 'IEC 60479-1 · IEC 60364-4-41 (§ 411, différentiel 30 mA) · NF C 15-100 (25 V en local mouillé, 12 V en immersion)',
     risque: "À 230 V, quelques centaines de milliampères peuvent traverser le corps : fibrillation cardiaque, brûlures internes, chute de hauteur. La TBT n'est pas « sans risque » : en local mouillé, la tension limite tombe à 25 V, et à 12 V là où le corps est immergé.",
     creer() {
       const U = parmi([50, 230, 400]);
-      const R = parmi([1000, 2000, 5000]);
+      // 50 V en local mouillé, pieds dans l'eau : peau mouillée, sans chaussures, seule la résistance du corps compte,
+      // de l'ordre de 1 000 à 2 000 Ω (IEC 60479-1, impédance du corps en milieu mouillé).
+      // 400 V main-main entre deux phases : corps seul, sans chaussures dans le circuit ; à cette tension l'impédance du
+      // corps tombe vers 700 à 1 300 Ω (IEC 60479-1, impédance totale main-main), soit 300 à 570 mA.
+      const R = U === 50 ? parmi([1000, 1500, 2000]) : U === 400 ? parmi([700, 1000, 1300]) : parmi([1000, 2000, 5000]);
       const I = U / R * 1000;
       return {
-        enonce: `Contact main-pieds avec une pièce sous ${U} V. Résistance totale (corps et chaussures) : ${nb(R, 0)} Ω. Courant qui traverse le corps, en mA ?`,
+        enonce: U === 400
+          ? `Contact main-main entre deux phases : ${U} V entre les mains. Résistance totale du corps, d'une main à l'autre : ${nb(R, 0)} Ω. Courant qui traverse le corps, en mA ?`
+          : U === 50
+            ? `Local mouillé, pieds dans l'eau : contact main-pieds avec une pièce sous ${U} V. Peau mouillée, pas de chaussures : résistance du corps seul, ${nb(R, 0)} Ω. Courant qui traverse le corps, en mA ?`
+            : `Contact main-pieds avec une pièce sous ${U} V. Résistance totale (corps et chaussures) : ${nb(R, 0)} Ω. Courant qui traverse le corps, en mA ?`,
         unite: 'mA', reponse: I, donnees: { U, R },
         solution: `I = U / R = ${U} / ${nb(R, 0)} = ${nb(U / R, 3)} A = ${nb(I, 1)} mA`,
-        explication: 'Loi d\'Ohm appliquée au corps : I = U / R. Ordres de grandeur en 50 Hz (IEC 60479-1) : 0,5 mA, seuil de perception ; une dizaine de mA, contraction musculaire, on ne peut plus lâcher ; au-delà de quelques dizaines de mA pendant une fraction de seconde, risque de fibrillation cardiaque. D\'où les 30 mA des différentiels de protection des personnes.',
-        piege: 'La résistance du corps n\'est pas fixe : elle chute avec la tension, la sueur, l\'eau et la surface de contact. La même pièce sous 230 V peut faire passer quelques dizaines de mA mains sèches et plusieurs centaines pieds dans l\'eau.',
+        explication: 'Loi d\'Ohm appliquée au corps : I = U / R. Ordres de grandeur en 50 Hz (IEC 60479-1) : 0,5 mA, seuil de perception ; une dizaine de mA, contraction musculaire, on ne peut plus lâcher ; fibrillation cardiaque dès quelques dizaines de mA si le passage dure plus d\'une seconde, et même en une fraction de seconde à quelques centaines de mA, ce que peut donner un contact franc en 230 V ou en 400 V. D\'où les différentiels 30 mA de protection des personnes : ils ne limitent pas le courant, ils coupent en une fraction de seconde dès qu\'une fuite vers la terre dépasse leur seuil. D\'une main à l\'autre entre deux phases, le courant ne fuit pas vers la terre : le différentiel ne le voit pas et ne coupe pas.',
+        piege: 'La résistance du corps n\'est pas fixe : elle chute avec la tension, la sueur, l\'eau et la surface de contact. Des mains sèches ne protègent pas : sous 230 V, en contact franc, le corps laisse passer de l\'ordre de 100 à 300 mA. Des chaussures et un sol isolants peuvent ramener un courant main-pieds à quelques dizaines de mA, ce qui reste dangereux ; d\'une main à l\'autre, ils ne servent à rien.',
         erreurs: [
           { valeur: U / R, message: 'Résultat en ampères : multiplie par 1 000 pour l\'avoir en milliampères.' },
           { valeur: R / U, message: 'Tu as divisé R par U : le courant, c\'est I = U / R.' }
@@ -730,17 +738,18 @@ export const GENERATEURS = [
     creer() {
       const L = parmi([15, 25, 40]);
       const S = parmi([1.5, 2.5, 6]);
-      const R = 0.0225 * L / S;
+      const R = 0.018 * L / S;
       return {
         enonce: `Contrôle de continuité avant mise en service : conducteur vert-jaune (PE) de ${nb(S, 1)} mm², ${L} m entre la barrette de terre et la dernière prise. Résistance attendue ?`,
-        aide: 'R = ρ × L / S, cuivre ρ = 0,0225 Ω·mm²/m',
+        aide: 'R = ρ × L / S, cuivre froid ρ = 0,018 Ω·mm²/m',
         unite: 'Ω', reponse: R, donnees: { L, S },
-        solution: `R = 0,0225 × ${L} / ${nb(S, 1)} = ${nb(R, 3)} Ω`,
-        explication: 'On mesure le seul conducteur PE, de la barrette de terre à la borne de terre de la prise : R = ρ × L / S. Une lecture proche de cette valeur prouve la continuité ; OL ou plusieurs ohms signalent une connexion ouverte ou desserrée.',
+        solution: `R = 0,018 × ${L} / ${nb(S, 1)} = ${nb(R, 3)} Ω`,
+        explication: 'On mesure le seul conducteur PE, de la barrette de terre à la borne de terre de la prise : R = ρ × L / S. Une lecture proche de cette valeur prouve la continuité ; OL ou plusieurs ohms signalent une connexion ouverte ou desserrée. On compare à une mesure faite à froid : ρ ≈ 0,018 Ω·mm²/m. Les calculs de défaut (longueur maximale, chute de tension) gardent 0,0225, la valeur de la NF C 15-100 pour le cuivre chaud.',
         piege: 'Mesure circuit consigné, au contrôleur d\'installation (200 mA) : un multimètre en Ω peut afficher une bonne valeur à travers une connexion qui ne tiendrait pas un courant de défaut.',
         erreurs: [
           { valeur: 2 * R, message: 'Pas d\'aller-retour ici : on mesure le seul conducteur PE, sur une longueur.' },
-          { valeur: 0.0225 * L * S, message: 'La section divise : plus le conducteur est gros, plus sa résistance est faible. R = ρ × L / S.' }
+          { valeur: 0.0225 * L / S, message: 'Tu as pris 0,0225, la résistivité du cuivre chaud, celle des calculs de défaut : une continuité se mesure à froid, ρ ≈ 0,018.' },
+          { valeur: 0.018 * L * S, message: 'La section divise : plus le conducteur est gros, plus sa résistance est faible. R = ρ × L / S.' }
         ]
       };
     }
@@ -1252,7 +1261,7 @@ export const GENERATEURS = [
     niveau: 2,
     titre: 'Résistance d\'isolement attendue',
     domaines: ['securite', 'tri'],
-    norme: 'IEC 60364-6 · IEC 61557-2',
+    norme: 'IEC 60364-6 · IEC 61557-2 · IEEE 43 (correction en température)',
     risque: "Une mesure d'isolement mal interprétée laisse en service un câble ou un moteur dont l'isolant se dégrade : défaut à la terre, carcasse sous tension, puis court-circuit. À l'inverse, on remplace pour rien un matériel sain.",
     creer() {
       if (parmi([true, false])) {

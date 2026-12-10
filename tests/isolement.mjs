@@ -78,6 +78,15 @@ export default async function ({ t, url: U, navigateur }) {
   r = await mesurer('+24 V', 'PE', 1000);
   t.ok(/250\s?V/.test(r.note) && (await etat()).methode === 1, 'circuit 24 V essayé sous 1 000 V : erreur de méthode (250 V conseillé)');
 
+  // Décision du porteur (2026-12-09, relecture sécurité) : la tension choisie est citée, et un circuit 230 V essayé
+  // sous 1 000 V est une erreur de méthode (« Tension d'essai trop forte »).
+  await ouvrir('iso-eclairage-clou');
+  r = await mesurer('L', 'PE', 1000);
+  t.ok(r.v === '' && /1\s?000\s?V DC/.test(r.note) && !/500\s?V DC/.test(r.note), 'sans consigner, sous 1 000 V : le message cite la tension choisie, plus « 500 V »');
+  await p.click('[data-prep="consigne"]');
+  r = await mesurer('L', 'N', 1000);
+  t.ok(/s'essaie sous 500\s?V DC/.test(r.note) && /plus sévère que prévu/.test(r.note) && (await etat()).methode === 1, 'circuit 230 V essayé sous 1 000 V : erreur de méthode, tension d\'essai trop forte');
+
   // Machine tournante : lecture à 1 minute, DAR et indice de polarisation
   const duree = async d => { await p.click(`[data-duree="${d}"]`); };
   await ouvrir('iso-moteur-vernis');

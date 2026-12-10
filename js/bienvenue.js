@@ -42,7 +42,7 @@ export function ouvrirSas(apres) {
       <p class="sas-marque">Elec learning · simulateur de terrain</p>
       <h1 id="sas-titre" class="sas-titre">Bienvenue <em>sur le chantier.</em></h1>
       <p class="sas-accroche">Choisis ton point de départ pour adapter l'expérience.</p>
-      <p class="sas-avertissement avertissement-habilitation">Elec learning ne remplace ni une formation ni l'habilitation électrique, obligatoire pour intervenir.</p>
+      <p class="sas-avertissement avertissement-habilitation">Elec learning ne remplace ni une formation ni l'habilitation électrique, obligatoire pour intervenir, délivrée par l'employeur pour des opérations précises.</p>
       <div class="sas-choix" role="group" aria-label="Ton point de départ">
         ${ORDRE.map((id, i) => {
           const p = PROFILS.find(x => x.id === id);

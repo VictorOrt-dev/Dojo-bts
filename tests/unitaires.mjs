@@ -42,6 +42,7 @@ export default async function ({ t }) {
   await paquetSecurite2(t);
   await paquetSecurite3(t);
   await paquetSecuriteMineures(t);
+  await decisionsMineures(t);
 }
 
 // ---------- Solveur électrique : lectures attendues pour chaque panne ----------
@@ -1156,7 +1157,7 @@ async function paquetSecuriteMineures(t) {
   'bancs : deux poussoirs, lecture fantôme de L2, cartouches qui ont pu vieillir, cause cherchée, continuité éloignée, neutre situé, neutre absent de la boîte');
   const rad = b('data/banc-tableau-logement.json', 'radiateur-isolement');
   t.ok(/la NF C 15-100 en exige plusieurs/.test(rad.piege) && /la carcasse monte vers 230 V/.test(rad.risque) && b('data/banc-etoile-triangle.json', 'enroulement-desequilibre').norme === 'IEC 60034-1'
-    && !/VAT vérifié/.test(texte('js/banc-profils.js')) && (texte('js/banc-profils.js').match(/absence de tension vérifiée au VAT/g) ?? []).length === 3,
+    && !/VAT vérifié/.test(texte('js/banc-profils.js')) && (texte('js/banc-profils.js').match(/absence de tension vérifiée au VAT/g) ?? []).length === 4,
   'radiateur (un seul différentiel = simplification, vrai danger du shunt), norme de l\'enroulement, consignation des bancs : « absence de tension vérifiée au VAT »');
   const calcul = texte('js/calcul.js'), socle = await import('../js/socle.js');
   t.ok(/on la veut toujours la plus basse possible/.test(calcul) && /En courant alternatif sinusoïdal, un différentiel conforme/.test(calcul)
@@ -1172,4 +1173,92 @@ async function paquetSecuriteMineures(t) {
     'isolement:iso-neutre-terre', 'isolement:iso-cable-vieillissant', 'banc:bobine-kl', 'banc:fu1-fondu', 'banc:cable-s3', 'banc:cable-pupitre', 'banc:neutre-boite', 'banc:interrupteur-hs',
     'banc:enroulement-desequilibre', 'calcul:contact-tt', 'calcul:test-ddr'];
   t.ok(touches.every(k => ['a-verifier', 'en-relecture'].includes(statut(k))), `les ${touches.length} contenus corrigés restent « à vérifier » ou « en relecture », jamais « validé »`);
+}
+
+// U25 · décisions du porteur du 2026-12-09 sur les points soumis après les erreurs mineures : verdicts et D5 élargie,
+// tension d'essai d'isolement, calculs, habilitation, sources « à vérifier ».
+async function decisionsMineures(t) {
+  t.section('U25. Relecture sécurité, décisions du porteur sur les erreurs mineures');
+  const lire = f => JSON.parse(fs.readFileSync(path.join(RACINE, f), 'utf8'));
+  const texte = f => fs.readFileSync(path.join(RACINE, f), 'utf8');
+  const pannes = lire('data/pannes.json');
+  const verdict = (id, etape, debut) => pannes.find(c => c.id === id).etapes[etape - 1].choix.find(ch => ch.texte.startsWith(debut));
+  t.ok(verdict('pompe-thermique-rearme', 4, 'Monter le réglage du relais de 20 %').verdict === 'danger' && verdict('moteur-grogne', 1, 'Monter le réglage du relais thermique').verdict === 'danger'
+    && verdict('it-premier-defaut', 3, 'Rien : avec un seul défaut').verdict === 'danger' && verdict('it-premier-defaut', 1, 'D\'accord : en IT').verdict === 'danger',
+  'verdicts : surrégler le relais est « danger » dans les deux cas ; « sûre indéfiniment » en IT est « danger » comme en E1');
+  const lavage = verdict('isolement-moteur-lavage', 3, 'Remplacer le moteur par celui du magasin');
+  t.ok(verdict('telerupteur-couloir', 3, 'Le garder et le surveiller').verdict === 'mauvais' && lavage.verdict === 'mauvais'
+    && /isolement, continuité du PE, sens de rotation \(NF EN 60204-1, § 18\)/.test(lavage.explication) && verdict('neutre-partage-ddr', 3, 'Regrouper les deux circuits').verdict === 'mauvais',
+  'verdicts : garder un télérupteur qui a chauffé, poser un moteur sans contrôle → « mauvais » ; neutre-partage-ddr inchangé');
+  const decisions = texte('docs/decisions.md'), d5 = decisions.slice(decisions.indexOf('## D5 ·'), decisions.indexOf('## D5 ·') + 4000);
+  t.ok(/ou surrègle une protection, compte comme « danger »/.test(d5) && /Élargie par le porteur le 2026-12-09/.test(d5) && /pompe-thermique-rearme : étape 4/.test(d5)
+    && /it-premier-defaut : étape 3/.test(d5) && /Et le surréglage d'une protection/.test(d5) && /- Validé par : — \(nom du formateur\)/.test(d5),
+  'docs/decisions.md : D5 élargie au surréglage d\'une protection, choix listés, question au formateur, validation toujours vide');
+  const regleD5 = decisions.slice(decisions.indexOf('## D5 ·'), decisions.indexOf('### Validation', decisions.indexOf('## D5 ·')));
+  const statutsD5 = lire('data/statuts.json').elements;
+  t.ok(verdict('hta-enclenchement', 3, 'Régler au jugé à 10 In').verdict === 'danger' && verdict('variateur-surtension', 2, 'Désactiver la détection de surtension du bus').verdict === 'danger'
+    && /hta-enclenchement : étape 3 « Régler au jugé à 10 In/.test(regleD5) && /variateur-surtension : étape 2 « Désactiver la détection de surtension du bus »/.test(regleD5)
+    && ['panne:hta-enclenchement', 'panne:variateur-surtension'].every(k => ['pedagogique', 'technique'].every(v => statutsD5[k][v].statut === 'a-verifier')),
+  'D5 élargie (remarques de Sourcery, PR #11) : régler une protection HTA au jugé et désactiver la détection de surtension d\'un variateur sont « danger », listés dans D5, toujours « à vérifier »');
+  const { lecture } = await import('../js/isolement.js');
+  const iso = lire('data/isolement.json'), clou = iso.find(s => s.id === 'iso-eclairage-clou'), cmd = iso.find(s => s.id === 'iso-commande-24v');
+  const fort = lecture(clou, { consigne: true, debranche: true, tension: 1000, a: 'L', b: 'N' }), juste = lecture(clou, { consigne: true, debranche: true, tension: 500, a: 'L', b: 'N' });
+  const sousTension = lecture(clou, { consigne: false, tension: 1000, a: 'L', b: 'PE' }), tbt = lecture(cmd, { consigne: true, debranche: true, tension: 1000, a: '+24 V', b: 'PE' });
+  t.ok(fort.methode === 'Tension d\'essai trop forte' && /s'essaie sous 500 V DC : sous 1000 V/.test(fort.note) && juste.methode === undefined
+    && /injecte ses 1000 V DC/.test(sousTension.note) && !/500 V/.test(sousTension.note) && tbt.methode === 'Tension d\'essai trop élevée pour un circuit TBT',
+  'isolement : 1 000 V sur un circuit 230 V = « Tension d\'essai trop forte » ; 500 V sans remarque ; tension choisie citée sous tension ; TBT inchangé');
+  const { GENERATEURS } = await import('../js/calcul.js');
+  const tirages = (id, n = 200) => Array.from({ length: n }, () => GENERATEURS.find(g => g.id === id).creer());
+  const corps = tirages('courant-corps');
+  t.ok(corps.every(e => e.donnees.U === 400 ? /^Contact main-main entre deux phases : 400 V entre les mains/.test(e.enonce) && !/main-pieds/.test(e.enonce)
+    : e.donnees.U === 50 ? /^Local mouillé, pieds dans l'eau : contact main-pieds/.test(e.enonce) : /^Contact main-pieds avec une pièce sous 230 V/.test(e.enonce))
+    && [50, 230, 400].every(U => corps.some(e => e.donnees.U === U)),
+  'courant-corps : 400 V = contact main-main entre deux phases ; 50 V placé en local mouillé ; 230 V main-pieds');
+  const mouille = corps.filter(e => e.donnees.U === 50);
+  t.ok(mouille.length > 0 && mouille.every(e => [1000, 1500, 2000].includes(e.donnees.R) && /Peau mouillée, pas de chaussures : résistance du corps seul/.test(e.enonce)
+      && !/corps et chaussures/.test(e.enonce) && e.reponse >= 25 && e.reponse <= 50)
+    && [1000, 1500, 2000].every(R => mouille.some(e => e.donnees.R === R)) && corps.filter(e => e.donnees.U === 230).every(e => /corps et chaussures/.test(e.enonce)),
+  'courant-corps à 50 V en local mouillé (remarque de Sourcery, PR #11) : corps mouillé sans chaussures, 1 000 à 2 000 Ω (IEC 60479-1), soit 25 à 50 mA ; 230 V garde « corps et chaussures »');
+  const mainMain = corps.filter(e => e.donnees.U === 400);
+  t.ok(mainMain.length > 0 && mainMain.every(e => [700, 1000, 1300].includes(e.donnees.R) && e.reponse >= 300 && e.reponse <= 575)
+    && [700, 1000, 1300].every(R => mainMain.some(e => e.donnees.R === R)),
+  'courant-corps à 400 V main-main (relecture technique, PR #11) : corps seul, 700 à 1 300 Ω (IEC 60479-1), soit 300 à 570 mA ; plus de 2 000 ni de 5 000 Ω');
+  // Les trois défauts relevés sur main par la relecture technique, corrigés dans la PR #11 (porteur, 2026-12-10).
+  const explicationCC = corps[0].explication, piegeCC = corps[0].piege;
+  const ficheCorps = lire('data/memos.json').find(x => x.id === 'effets-courant').texte;
+  t.ok(corps.every(e => e.explication === explicationCC && e.piege === piegeCC)
+      && /fibrillation cardiaque dès quelques dizaines de mA si le passage dure plus d'une seconde, et même en une fraction de seconde à quelques centaines de mA/.test(explicationCC)
+      && !/pendant une fraction de seconde, risque de fibrillation/.test(explicationCC) && /quelques dizaines de mA au-delà d'une seconde, sinon quelques centaines/.test(ficheCorps)
+      && /ils ne limitent pas le courant, ils coupent en une fraction de seconde dès qu'une fuite vers la terre dépasse leur seuil/.test(explicationCC)
+      && /D'une main à l'autre entre deux phases, le courant ne fuit pas vers la terre : le différentiel ne le voit pas et ne coupe pas\.$/.test(explicationCC),
+  'courant-corps, explication (relecture technique, PR #11) : fibrillation dès quelques dizaines de mA au-delà d\'une seconde, quelques centaines en une fraction de seconde, comme la fiche effets-courant ; le différentiel ne voit pas un contact entre deux phases');
+  t.ok(/Des mains sèches ne protègent pas : sous 230 V, en contact franc, le corps laisse passer de l'ordre de 100 à 300 mA/.test(piegeCC)
+      && /Des chaussures et un sol isolants peuvent ramener un courant main-pieds à quelques dizaines de mA, ce qui reste dangereux ; d'une main à l'autre, ils ne servent à rien\.$/.test(piegeCC)
+      && !/quelques dizaines de mA mains sèches/.test(piegeCC),
+  'courant-corps, piège (relecture technique, PR #11) : des mains sèches ne protègent pas (100 à 300 mA sous 230 V) ; chaussures et sol isolants inutiles d\'une main à l\'autre');
+  const statutCC = lire('data/statuts.json').elements['calcul:courant-corps'];
+  t.ok(GENERATEURS.find(g => g.id === 'courant-corps').norme === 'IEC 60479-1 · IEC 60364-4-41 (§ 411, différentiel 30 mA) · NF C 15-100 (25 V en local mouillé, 12 V en immersion)'
+      && statutCC.pedagogique.statut === 'a-verifier' && statutCC.technique.statut === 'a-verifier',
+  'courant-corps, norme (relecture technique, PR #11) : le § 411 pour le différentiel 30 mA, la NF C 15-100 pour 25 V et 12 V ; statut toujours « à vérifier » sur les deux dimensions');
+  const cont = tirages('continuite-pe');
+  t.ok(cont.every(e => Math.abs(e.reponse - 0.018 * e.donnees.L / e.donnees.S) < 1e-12 && /0,018/.test(e.aide) && /mesure faite à froid/.test(e.explication) && /gardent 0,0225/.test(e.explication)
+    && e.erreurs.some(x => Math.abs(x.valeur - 0.0225 * e.donnees.L / e.donnees.S) < 1e-12 && /cuivre chaud/.test(x.message)))
+    && ['lmax-tn', 'chute-tension'].filter(id => GENERATEURS.some(g => g.id === id)).every(id => tirages(id, 20).every(e => /0,0225/.test(e.aide ?? ''))),
+  'continuite-pe : mesure à froid, ρ = 0,018, l\'écart avec 0,0225 expliqué et diagnostiqué ; les calculs de défaut gardent 0,0225');
+  const PHRASE = 'Elec learning ne remplace ni une formation ni l\'habilitation électrique, obligatoire pour intervenir, délivrée par l\'employeur pour des opérations précises.';
+  t.ok(texte('js/socle.js').includes(PHRASE) && texte('js/bienvenue.js').includes(PHRASE), 'habilitation : « …obligatoire pour intervenir, délivrée par l\'employeur pour des opérations précises. » au socle et au sas');
+  const { annoterNorme, notesNorme } = await import('../js/normes.js');
+  const reco = lire('data/reconnaissance.json'), ddr = reco.find(q => q.id === 'sym-differentiel').norme, isoAtt = GENERATEURS.find(g => g.id === 'isolement-attendu').norme;
+  t.ok(/NF EN 61009-1:2012/.test(annoterNorme(ddr)) && notesNorme(ddr).some(n => /61009-1.*à vérifier/.test(n)) && /IEEE 43:2013/.test(annoterNorme(isoAtt)) && notesNorme(isoAtt).some(n => /IEEE 43.*à vérifier/.test(n))
+    && !/61008 \/ 61009/.test(ddr),
+  'sources : NF EN 61009-1 et IEEE 43 citées avec leur édition, chacune « à vérifier »');
+  const { PROFILS } = await import('../js/banc-profils.js');
+  t.ok(/entre IΔn \/ 2 et IΔn en courant alternatif : entre 15 et 30 mA pour un 30 mA \(un type A essayé en continu pulsé a une plage plus large\)/.test(reco.find(q => q.id === 'reco-ddr-essai').explication)
+    && Object.values(PROFILS).every(p => /absence de tension vérifiée au VAT/.test(p.consigneTexte)),
+  'remarques de Sourcery (PR #10) : plage 15-30 mA dite en alternatif ; les 4 bancs nomment le VAT dans la consignation');
+  const registre = lire('data/statuts.json').elements;
+  const touches = ['panne:pompe-thermique-rearme', 'panne:it-premier-defaut', 'panne:telerupteur-couloir', 'panne:isolement-moteur-lavage', 'calcul:courant-corps', 'calcul:continuite-pe',
+    'calcul:isolement-attendu', 'reco:sym-differentiel'].concat(iso.map(s => `isolement:${s.id}`));
+  t.ok(touches.every(k => registre[k] && registre[k].pedagogique.statut === 'a-verifier' && registre[k].technique.statut === 'a-verifier'), `les ${touches.length} contenus touchés restent « à vérifier »`);
+  t.ok(['pedagogique', 'technique'].every(v => registre['reco:reco-ddr-essai'][v].statut === 'en-relecture'), 'reco-ddr-essai reste « en relecture », jamais « validé »');
 }
