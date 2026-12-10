@@ -5,6 +5,8 @@
 // moins avancé des deux. Un contenu absent du registre est « à vérifier » : jamais présenté comme validé par défaut.
 // Clés : « mode:identifiant » (reco, calcul, panne, banc, isolement, memo, appareil, module).
 
+import { attribut } from './doutes.js';
+
 export const STATUTS = {
   valide: { libelle: 'Validé', rang: 0 },
   'en-relecture': { libelle: 'En relecture', rang: 1 },
@@ -45,11 +47,15 @@ export function badgeStatut(cle, { etiquette = '' } = {}) {
   return `<p class="badge-relecture badge-statut statut-${s.global}" title="${titre}" data-statut="${s.global}">${etiquette ? `${etiquette} ` : ''}${STATUTS[s.global].libelle.toLowerCase().replace(/^./, c => c.toUpperCase())}</p>`;
 }
 
-/** Mention sous une correction : elle n'est pas encore validée. */
-export function noteCorrection(cle) {
+/**
+ * Mention sous une correction pas encore validée (audit D4) : une ligne courte et un bouton « Signaler un doute », qui
+ * garde le contenu dans le Carnet (doutes-ecran.js). La notice complète n'est montrée qu'une fois, sur la première.
+ * @param {string} cle @param {{ titre?: string }} [options] titre : ce que l'apprenant reconnaîtra dans sa liste
+ */
+export function noteCorrection(cle, { titre = '' } = {}) {
   const s = statutDe(cle);
   if (s.valide) return '';
-  return `<p class="note-statut" data-statut="${s.global}">Correction ${s.global === 'en-relecture' ? 'en relecture' : 'à vérifier'} : pas encore validée par un formateur. En cas de doute, la norme et ton formateur font foi.</p>`;
+  return `<div class="note-statut" data-statut="${s.global}"><p>Correction ${s.global === 'en-relecture' ? 'en relecture' : 'à vérifier'} : pas encore validée par un formateur.</p><button type="button" class="signaler-doute" data-cle="${attribut(cle)}" data-titre="${attribut(titre)}">Signaler un doute</button></div>`;
 }
 
 /** Résumé d'une liste de clés : combien de contenus validés, en relecture, à vérifier. */

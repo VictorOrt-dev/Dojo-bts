@@ -160,7 +160,7 @@ function jouer(vue, c, tousLesCas) {
         <div class="${v.bloc}"><p class="lecon-titre">${v.titre}</p><p>${esc(typo(ch.explication))}</p></div>
         ${['mauvais', 'danger'].includes(ch.verdict) ? zoneMemo('panne', c.id) : ''}
         ${ch.consequence ? `<div class="consequence"><p class="lecon-titre">Conséquence${ch.consequence.minutes ? ` · +${horaire(ch.consequence.minutes)} d'arrêt` : ''}</p><p>${esc(typo(ch.consequence.texte))}</p></div>` : ''}
-        ${noteCorrection(`panne:${c.id}`)}
+        ${noteCorrection(`panne:${c.id}`, { titre: `Cas de panne : ${c.titre}` })}
         <div class="action-collee"><button id="suite" class="btn principal" type="button">${libelle}</button></div>
       </section>`;
     remplirMemo(zone.querySelector('.zone-memo'));

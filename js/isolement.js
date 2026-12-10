@@ -239,7 +239,7 @@ function jouer(vue, s, scenarios) {
         <p class="bilan-xp">${xp ? `+${xp} XP` : 'Pas d\'XP cette fois'}</p>
       </section>
       ${mentionSimulation({ detail: true })}
-      ${noteCorrection(`isolement:${s.id}`)}
+      ${noteCorrection(`isolement:${s.id}`, { titre: `Isolement : ${s.titre}` })}
       <ul class="stats">
         <li><span>Alertes sécurité</span><span class="mono">${etat.dangers.length}</span></li>
         <li><span>Matériel endommagé</span><span class="mono">${etat.degats.length}</span></li>

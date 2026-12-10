@@ -20,6 +20,7 @@ import { bilanReussites, ECART_DIFFERE_HEURES } from './reussites.js';
 import { chargerContenu } from './contenu.js';
 import { chargerScenarios, chargerBanc } from './donnees.js';
 import { CIRCUITS } from './banc-profils.js';
+import { sectionDoutes, brancherSectionDoutes } from './doutes-ecran.js';
 
 const JOUR = 24 * 60 * 60 * 1000;
 
@@ -186,6 +187,7 @@ export async function renderProfil({ vue, definirTitre }) {
         </div>
         ${blocReussites(etat)}
         ${blocRevision(etat)}
+        ${sectionDoutes()}
       </div>
     </section>
 
@@ -288,6 +290,7 @@ export async function renderProfil({ vue, definirTitre }) {
     vue.querySelector('#message').innerHTML = ligneEtat(etatMessage, esc(texte));
   };
 
+  brancherSectionDoutes(vue);
   vue.querySelectorAll('[data-profil]').forEach(b => b.addEventListener('click', () => {
     stockage.modifier(e => { e.profil = b.dataset.profil; });
     appliquerProfil(b.dataset.profil);
