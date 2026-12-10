@@ -1,1 +1,5 @@
 node_modules/
+# Graphify : graphe reconstruit à la demande (chemins de la machine, caches), jamais commité ni publié.
+graphify-out/
+# Ponytail : niveau en cours et réglages locaux (voir .claude/hooks/ponytail.mjs).
+.claude/ponytail/.etat/
