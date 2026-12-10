@@ -209,10 +209,13 @@ export function renderSocle({ vue, definirTitre, params }) {
 
   const terminer = () => {
     const score = s.reponses.filter(r => r.juste).length;
-    // Le socle compte comme une séance du jour, comme dans xp.noterSession (audit D5 : plus de « Série : 1 jour » à côté
-    // de « 0 séance »).
+    // La première fin du socle compte comme une séance du jour, comme dans xp.noterSession (audit D5 : plus de
+    // « Série : 1 jour » à côté de « 0 séance »). Rejoué, il ne compte plus : le compteur « Séances » de l'accueil ne le
+    // compte qu'une fois, et l'objectif du jour doit rester d'accord avec lui.
     stockage.modifier(e => {
+      const premiereFois = !e.socle?.fait;
       e.socle = { fait: true, score, date: Date.now() }; e.profil ??= 'debutant';
+      if (!premiereFois) return;
       const { quotidien, vientDAtteindre } = compterSeance(e);
       e.quotidien = quotidien;
       if (vientDAtteindre) e.objectif = { ...(e.objectif ?? { quotidien: 2 }), atteints: [...new Set([...(e.objectif?.atteints ?? []), quotidien.jour])].slice(-400) };

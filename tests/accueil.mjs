@@ -6,6 +6,25 @@ import { nouvellePage, attendreAnimations } from './outils.mjs';
 
 const net = x => String(x ?? '').replace(/[\s  ]+/g, ' ').trim();
 
+// Le socle joué au doigt, sans faute : les 4 gestes des piliers, puis les 3 questions du mini-quiz, jusqu'au bilan.
+async function jouerSocle(p) {
+  await p.waitForSelector('.socle-jeu');
+  for (const geste of ['[data-source="prise"]', '#socle-interrupteur', '[data-u="230"]', '[data-conducteur="neutre"]']) { await p.click(geste); await p.click('#socle-suivant'); }
+  await p.waitForSelector('[data-choix]');
+  for (let i = 0; i < 3; i++) {
+    if (i) await p.click('#socle-question-suivante');
+    await p.click('[data-choix="0"]'); await p.waitForSelector('.est-juste');
+  }
+  await p.click('#socle-question-suivante'); await p.waitForSelector('.bilan-socle');
+}
+
+// Les compteurs repliés sous « Tout voir » : objectif du jour, série, nombre de séances.
+const compteurs = p => p.evaluate(() => ({
+  objectif: document.querySelector('.tuile-objectif .anneau')?.textContent.replace(/\s+/g, ''),
+  serie: document.querySelector('.tuile-serie .tuile-titre')?.textContent.trim(),
+  seances: [...document.querySelectorAll('.rang-chiffres div')].find(d => d.querySelector('dt')?.textContent === 'Séances')?.querySelector('dd')?.textContent.trim()
+}));
+
 export default async function ({ t, url: U, navigateur }) {
   t.section('D5. Accueil du grand débutant (audit du 6 décembre) : une carte, un bouton visible sans défiler, un seul compteur, « Tout voir » replié');
 
@@ -13,14 +32,7 @@ export default async function ({ t, url: U, navigateur }) {
   {
     const { contexte, page: p } = await nouvellePage(navigateur, { profil: null });
     await p.goto(U); await p.waitForSelector('#sas .mode-profil');
-    await p.click('[data-profil="debutant"]'); await p.waitForSelector('.socle-jeu');
-    for (const geste of ['[data-source="prise"]', '#socle-interrupteur', '[data-u="230"]', '[data-conducteur="neutre"]']) { await p.click(geste); await p.click('#socle-suivant'); }
-    await p.waitForSelector('[data-choix]');
-    for (let i = 0; i < 3; i++) {
-      if (i) await p.click('#socle-question-suivante');
-      await p.click('[data-choix="0"]'); await p.waitForSelector('.est-juste');
-    }
-    await p.click('#socle-question-suivante'); await p.waitForSelector('.bilan-socle');
+    await p.click('[data-profil="debutant"]'); await jouerSocle(p);
     const bilan = net(await p.textContent('.bilan-message'));
     await p.click('a:has-text("Commencer mon parcours")'); await p.waitForSelector('.prochaine'); await attendreAnimations(p);
 
@@ -56,17 +68,22 @@ export default async function ({ t, url: U, navigateur }) {
       + (repli.dedans.some(x => !x.n || x.vu) ? ' — ' + repli.dedans.filter(x => !x.n || x.vu).map(x => x.s).join(', ') : ''));
 
     await p.click('.tout-voir > summary'); await p.waitForSelector('.tout-voir .blocs-parcours', { state: 'visible' });
-    const ouvert = await p.evaluate(() => ({
-      objectif: document.querySelector('.tuile-objectif .anneau')?.textContent.replace(/\s+/g, ''),
-      serie: document.querySelector('.tuile-serie .tuile-titre')?.textContent.trim(),
-      seances: [...document.querySelectorAll('.rang-chiffres div')].find(d => d.querySelector('dt')?.textContent === 'Séances')?.querySelector('dd')?.textContent.trim()
-    }));
+    const ouvert = await compteurs(p);
     t.ok(bilan === 'Mini-quiz sans faute.' && ouvert.objectif === '1/2' && ouvert.serie === 'Série : 1 jour' && ouvert.seances === '1',
       `fin du socle sans faute : « ${bilan} » (plus « Socle validé » à côté de « Socle 0/7 ») ; le socle compte comme une séance : objectif ${ouvert.objectif}, « ${ouvert.serie} », séances ${ouvert.seances}`);
 
     await p.goto(U + '#/profil'); await p.waitForSelector('.section-lexique');
     await p.goto(U + '#/entrainement'); await p.waitForSelector('.prochaine');
     t.ok(await p.locator('.tout-voir').count() === 1 && !(await p.$eval('.tout-voir', d => d.open)), '« Tout voir » ouvert, puis retour à l\'accueil : de nouveau replié (fermé à chaque visite)');
+
+    // Le socle se rejoue (raccourci des blocs, page Profil) : une deuxième fin le même jour ne compte pas une deuxième
+    // séance, sinon « Objectif 2/2 » côtoierait « Séances 1 ».
+    await p.goto(U + '#/entrainement/socle'); await jouerSocle(p);
+    await p.goto(U + '#/entrainement'); await p.waitForSelector('.prochaine');
+    await p.click('.tout-voir > summary'); await p.waitForSelector('.tout-voir .tableau-jour', { state: 'visible' });
+    const rejoue = await compteurs(p);
+    t.ok(rejoue.objectif === '1/2' && rejoue.seances === '1',
+      `socle rejoué le même jour : pas de deuxième séance comptée (objectif ${rejoue.objectif}, séances ${rejoue.seances}), objectif et compteur « Séances » d'accord`);
     t.ok(p.erreurs.length === 0, 'accueil du grand débutant : aucune erreur dans la console' + (p.erreurs.length ? ' — ' + p.erreurs.join(' | ') : ''));
     await contexte.close();
   }
