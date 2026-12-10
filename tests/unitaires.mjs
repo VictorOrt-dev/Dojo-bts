@@ -1223,6 +1223,23 @@ async function decisionsMineures(t) {
   t.ok(mainMain.length > 0 && mainMain.every(e => [700, 1000, 1300].includes(e.donnees.R) && e.reponse >= 300 && e.reponse <= 575)
     && [700, 1000, 1300].every(R => mainMain.some(e => e.donnees.R === R)),
   'courant-corps à 400 V main-main (relecture technique, PR #11) : corps seul, 700 à 1 300 Ω (IEC 60479-1), soit 300 à 570 mA ; plus de 2 000 ni de 5 000 Ω');
+  // Les trois défauts relevés sur main par la relecture technique, corrigés dans la PR #11 (porteur, 2026-12-10).
+  const explicationCC = corps[0].explication, piegeCC = corps[0].piege;
+  const ficheCorps = lire('data/memos.json').find(x => x.id === 'effets-courant').texte;
+  t.ok(corps.every(e => e.explication === explicationCC && e.piege === piegeCC)
+      && /fibrillation cardiaque dès quelques dizaines de mA si le passage dure plus d'une seconde, et même en une fraction de seconde à quelques centaines de mA/.test(explicationCC)
+      && !/pendant une fraction de seconde, risque de fibrillation/.test(explicationCC) && /quelques dizaines de mA au-delà d'une seconde, sinon quelques centaines/.test(ficheCorps)
+      && /ils ne limitent pas le courant, ils coupent en une fraction de seconde dès qu'une fuite vers la terre dépasse leur seuil/.test(explicationCC)
+      && /D'une main à l'autre entre deux phases, le courant ne fuit pas vers la terre : le différentiel ne le voit pas et ne coupe pas\.$/.test(explicationCC),
+  'courant-corps, explication (relecture technique, PR #11) : fibrillation dès quelques dizaines de mA au-delà d\'une seconde, quelques centaines en une fraction de seconde, comme la fiche effets-courant ; le différentiel ne voit pas un contact entre deux phases');
+  t.ok(/Des mains sèches ne protègent pas : sous 230 V, en contact franc, le corps laisse passer de l'ordre de 100 à 300 mA/.test(piegeCC)
+      && /Des chaussures et un sol isolants peuvent ramener un courant main-pieds à quelques dizaines de mA, ce qui reste dangereux ; d'une main à l'autre, ils ne servent à rien\.$/.test(piegeCC)
+      && !/quelques dizaines de mA mains sèches/.test(piegeCC),
+  'courant-corps, piège (relecture technique, PR #11) : des mains sèches ne protègent pas (100 à 300 mA sous 230 V) ; chaussures et sol isolants inutiles d\'une main à l\'autre');
+  const statutCC = lire('data/statuts.json').elements['calcul:courant-corps'];
+  t.ok(GENERATEURS.find(g => g.id === 'courant-corps').norme === 'IEC 60479-1 · IEC 60364-4-41 (§ 411, différentiel 30 mA) · NF C 15-100 (25 V en local mouillé, 12 V en immersion)'
+      && statutCC.pedagogique.statut === 'a-verifier' && statutCC.technique.statut === 'a-verifier',
+  'courant-corps, norme (relecture technique, PR #11) : le § 411 pour le différentiel 30 mA, la NF C 15-100 pour 25 V et 12 V ; statut toujours « à vérifier » sur les deux dimensions');
   const cont = tirages('continuite-pe');
   t.ok(cont.every(e => Math.abs(e.reponse - 0.018 * e.donnees.L / e.donnees.S) < 1e-12 && /0,018/.test(e.aide) && /mesure faite à froid/.test(e.explication) && /gardent 0,0225/.test(e.explication)
     && e.erreurs.some(x => Math.abs(x.valeur - 0.0225 * e.donnees.L / e.donnees.S) < 1e-12 && /cuivre chaud/.test(x.message)))

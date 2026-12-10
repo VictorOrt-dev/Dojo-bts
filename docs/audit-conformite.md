@@ -2,12 +2,12 @@
 
 *Généré par `node outils/audit.mjs` (aussi exécuté par la CI à chaque envoi) : ne pas modifier à la main.*
 
-**226 éléments, 4201 contrôles automatiques, 0 anomalie.**
+**226 éléments, 4262 contrôles automatiques, 0 anomalie.**
 
 | Famille | Éléments | Contrôles | Anomalies |
 |---|---|---|---|
 | Reconnaissance | 86 | 847 | 0 |
-| Calcul | 37 | 348 | 0 |
+| Calcul | 37 | 349 | 0 |
 | Cas de panne | 30 | 505 | 0 |
 | Banc · Départ moteur direct | 5 | 101 | 0 |
 | Banc · Éclairage de couloir par télérupteur | 5 | 101 | 0 |
@@ -15,7 +15,7 @@
 | Banc · Tableau d'un logement | 3 | 59 | 0 |
 | Mesure d'isolement | 8 | 103 | 0 |
 | Couleurs | 7 | 14 | 0 |
-| Lexique | 39 | 1157 | 0 |
+| Lexique | 39 | 1217 | 0 |
 | Modules | 1 | 385 | 0 |
 | Statuts | 1 | 503 | 0 |
 
@@ -191,7 +191,7 @@ Seuil (js/seuils.js) : 8 questions rapides (reconnaissance + calculs) par module
 | Calcul | `alim-24v` | I | IEC 61131-2:2017 (24 V DC : plage 20,4 à 28,8 V) | 9 | ✔ |
 | Calcul | `tensions-reseau` | I | IEC 60038:2009 (tensions normales) | 9 | ✔ |
 | Calcul | `kilovolts` | I | IEC 60038:2009 (tensions normales) | 9 | ✔ |
-| Calcul | `courant-corps` | I | IEC 60479-1:2018 · IEC 60364-4-41:2005 (§ 411) | 10 | ✔ |
+| Calcul | `courant-corps` | I | IEC 60479-1:2018 · IEC 60364-4-41:2005 (§ 411, différentiel 30 mA) · NF C 15-100 (édition à vérifier) (25 V en local mouillé, 12 V en immersion) | 11 | ✔ |
 | Calcul | `rapport-transfo` | II | IEC 60076-1:2011 | 9 | ✔ |
 | Calcul | `tensions-industrie` | II | IEC 60038:2009 (tensions normales) | 9 | ✔ |
 | Calcul | `triphase` | II | IEC 80000-6:2022 (puissances active, réactive, apparente) | 9 | ✔ |
@@ -322,6 +322,6 @@ Seuil (js/seuils.js) : 8 questions rapides (reconnaissance + calculs) par module
 | Lexique | `pv` | — |  | 3 | ✔ |
 | Lexique | `onduleur` | — |  | 3 | ✔ |
 | Lexique | `surcharge` | — |  | 3 | ✔ |
-| Lexique | `couverture-niveau-I` | I |  | 1043 | ✔ |
+| Lexique | `couverture-niveau-I` | I |  | 1103 | ✔ |
 | Modules | `rattachement-et-structure` |  |  | 385 | ✔ |
 | Statuts | `registre-des-statuts` |  |  | 503 | ✔ |
