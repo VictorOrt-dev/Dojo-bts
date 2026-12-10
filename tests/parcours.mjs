@@ -1,7 +1,7 @@
 // J. Premier lancement et parcours guidé, dans l'interface : « Où en es-tu ? », « Ta prochaine séance »,
 // déblocage souple (mentions, jamais de verrou), test de positionnement, réglage du profil dans le Carnet.
 
-import { nouvellePage } from './outils.mjs';
+import { nouvellePage, attendreAnimations } from './outils.mjs';
 
 export default async function ({ t, url: U, navigateur }) {
   t.section('J. Premier lancement et parcours guidé');
@@ -23,6 +23,7 @@ export default async function ({ t, url: U, navigateur }) {
   const ordre = await p.$$eval('.modes .mode', l => l.map(a => a.getAttribute('href').split('/').pop()));
   t.ok(ordre.join() === 'reco,schema,calcul,panne,banc,isolement,examen', `accueil débutant : ${ordre.join(' → ')}`);
   t.ok((await p.textContent('.mode-banc')).includes('Conseillé après'), 'carte Banc : « Conseillé après un premier cas de panne réussi »');
+  await attendreAnimations(p);
   const boite = await p.locator('.prochaine').boundingBox();
   t.ok(boite.height >= 64 && (await p.locator('.prochaine-go').boundingBox()).height >= 44, 'carte « Ta prochaine séance » et son bouton : cibles larges (≥ 44 px)');
 

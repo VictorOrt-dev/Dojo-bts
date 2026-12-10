@@ -95,3 +95,14 @@ export async function nouvellePage(navigateur, { profil = 'formation', ...option
   page.on('pageerror', e => page.erreurs.push(e.message));
   return { contexte, page };
 }
+
+// Attend la fin des animations CSS finies de la page (entrée d'écran, dépliage, transitions), `max` ms au plus, avant de
+// mesurer une taille ou une position. Pendant une animation, getBoundingClientRect et boundingBox() lisent l'élément en
+// cours de route : 43,99999 px pour une commande de 44 px (translateY fractionnaire), échec intermittent quand la machine
+// est chargée (suites en parallèle). Les animations sans fin (pulsations) sont ignorées.
+export function attendreAnimations(page, max = 3000) {
+  return page.evaluate(max => Promise.race([
+    Promise.all(document.getAnimations().filter(a => Number.isFinite(a.effect?.getComputedTiming().endTime)).map(a => a.finished.catch(() => {}))),
+    new Promise(r => setTimeout(r, max))
+  ]).then(() => undefined), max);
+}
