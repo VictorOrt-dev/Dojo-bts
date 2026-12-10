@@ -1219,6 +1219,10 @@ async function decisionsMineures(t) {
       && !/corps et chaussures/.test(e.enonce) && e.reponse >= 25 && e.reponse <= 50)
     && [1000, 1500, 2000].every(R => mouille.some(e => e.donnees.R === R)) && corps.filter(e => e.donnees.U === 230).every(e => /corps et chaussures/.test(e.enonce)),
   'courant-corps à 50 V en local mouillé (remarque de Sourcery, PR #11) : corps mouillé sans chaussures, 1 000 à 2 000 Ω (IEC 60479-1), soit 25 à 50 mA ; 230 V garde « corps et chaussures »');
+  const mainMain = corps.filter(e => e.donnees.U === 400);
+  t.ok(mainMain.length > 0 && mainMain.every(e => [700, 1000, 1300].includes(e.donnees.R) && e.reponse >= 300 && e.reponse <= 575)
+    && [700, 1000, 1300].every(R => mainMain.some(e => e.donnees.R === R)),
+  'courant-corps à 400 V main-main (relecture technique, PR #11) : corps seul, 700 à 1 300 Ω (IEC 60479-1), soit 300 à 570 mA ; plus de 2 000 ni de 5 000 Ω');
   const cont = tirages('continuite-pe');
   t.ok(cont.every(e => Math.abs(e.reponse - 0.018 * e.donnees.L / e.donnees.S) < 1e-12 && /0,018/.test(e.aide) && /mesure faite à froid/.test(e.explication) && /gardent 0,0225/.test(e.explication)
     && e.erreurs.some(x => Math.abs(x.valeur - 0.0225 * e.donnees.L / e.donnees.S) < 1e-12 && /cuivre chaud/.test(x.message)))

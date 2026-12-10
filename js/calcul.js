@@ -316,7 +316,9 @@ export const GENERATEURS = [
       const U = parmi([50, 230, 400]);
       // 50 V en local mouillé, pieds dans l'eau : peau mouillée, sans chaussures, seule la résistance du corps compte,
       // de l'ordre de 1 000 à 2 000 Ω (IEC 60479-1, impédance du corps en milieu mouillé).
-      const R = U === 50 ? parmi([1000, 1500, 2000]) : parmi([1000, 2000, 5000]);
+      // 400 V main-main entre deux phases : corps seul, sans chaussures dans le circuit ; à cette tension l'impédance du
+      // corps tombe vers 700 à 1 300 Ω (IEC 60479-1, impédance totale main-main), soit 300 à 570 mA.
+      const R = U === 50 ? parmi([1000, 1500, 2000]) : U === 400 ? parmi([700, 1000, 1300]) : parmi([1000, 2000, 5000]);
       const I = U / R * 1000;
       return {
         enonce: U === 400
