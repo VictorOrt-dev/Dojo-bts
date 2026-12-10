@@ -1,7 +1,7 @@
 // L. Ergonomie de terrain (iPhone 13, 390 × 844) : banc sous le pouce, guide « Première intervention », aides du multimètre, aucun texte sous 12 px,
 // thème qui suit le téléphone.
 
-import { nouvellePage } from './outils.mjs';
+import { nouvellePage, attendreAnimations } from './outils.mjs';
 
 const H = 844;
 const NAV = 76;  // barre d'onglets
@@ -9,7 +9,7 @@ const NAV = 76;  // barre d'onglets
 export default async function ({ t, url: U, navigateur }) {
   t.section('L. Ergonomie de terrain : banc sous le pouce, lisibilité, thème');
   const { contexte, page: p } = await nouvellePage(navigateur);
-  const boite = async sel => p.locator(sel).first().boundingBox();
+  const boite = async sel => { await attendreAnimations(p); return p.locator(sel).first().boundingBox(); };
   const dansLePouce = b => b && b.y >= H * 0.45 && b.y + b.height <= H - NAV;
 
   // ---------- Banc : console fixée sous le pouce, sans défilement ----------
@@ -64,6 +64,7 @@ export default async function ({ t, url: U, navigateur }) {
     await q.goto(U + '#/entrainement'); await q.click('.tabbar a[data-onglet="banc"]'); await q.waitForSelector('.tuto-carte');
     t.ok((await carte()).includes('Étape 1/4 · Lis le symptôme') && await cible('.bloc-symptome') === 1 && await q.isVisible('.bon-details[open]'),
       'premier accès au banc : le guide « Première intervention » démarre seul, étape 1 = le symptôme du bon, mis en surbrillance');
+    await attendreAnimations(q);
     const symptome = await q.locator('.bloc-symptome').boundingBox(), fiche = await q.locator('.tuto-carte').boundingBox();
     t.ok(symptome.y < fiche.y && symptome.y >= 0, 'étape 1 : le bon d\'intervention est à l\'écran, au-dessus de la fiche du guide');
     await q.click('#tuto-suivant');
@@ -75,6 +76,7 @@ export default async function ({ t, url: U, navigateur }) {
     await q.click('.bulle-schema [data-fermer]');
     await q.selectOption('#rouge', 'x1');
     t.ok(await cible('#mesurer') === 1, 'pointe posée : la surbrillance passe sur « Mesurer »');
+    await attendreAnimations(q);
     const m = await q.locator('#mesurer').boundingBox();
     t.ok(m.y >= H * 0.45 && m.y + m.height <= H - NAV, `pendant le guide, « Mesurer » reste sous le pouce (${Math.round(m.y)} px)`);
     await q.click('#mesurer');
@@ -106,6 +108,7 @@ export default async function ({ t, url: U, navigateur }) {
     t.ok(e.preferences.tutoBanc === true && !e.stats?.banc && !(e.xp > 0), 'guide mémorisé comme fait ; la démonstration ne compte ni en statistiques ni en XP');
     await q.goto(U + '#/entrainement'); await q.goto(U + '#/entrainement/banc'); await q.waitForSelector('.poignee-console');
     t.ok(!(await q.$('.tuto-carte')) && await q.isVisible('.btn-guide'), 'retour au banc : une vraie panne, le guide ne s\'impose plus ; bouton « ? Guide du banc » toujours là');
+    await attendreAnimations(q);
     const g = await q.locator('.btn-guide').boundingBox();
     t.ok(g.height >= 44, `bouton « ? Guide du banc » : ${Math.round(g.height)} px de haut`);
     await q.click('.btn-guide'); await q.waitForSelector('.tuto-carte');
@@ -129,14 +132,14 @@ export default async function ({ t, url: U, navigateur }) {
     q.on('dialog', d => d.accept());
     // Un lanceur du guide ([data-guide]) est touchable s'il est à l'écran et que rien ne le recouvre au point touché.
     // S'il n'y en a aucun à l'écran, on accepte de défiler jusqu'à l'un d'eux (rapports longs), toujours sans recouvrement.
-    const touchable = () => q.evaluate(() => {
+    const touchable = async () => (await attendreAnimations(q), q.evaluate(() => {
       const libre = el => { const r = el.getBoundingClientRect(); if (!r.width || r.top < 0 || r.bottom > innerHeight) return false;
         const x = r.left + r.width / 2, y = r.top + r.height / 2; return !!document.elementFromPoint(x, y)?.closest('[data-guide]') && document.elementFromPoint(x, y).closest('[data-guide]') === el; };
       const tous = [...document.querySelectorAll('[data-guide]')].filter(el => el.getClientRects().length);
       let ok = tous.find(libre);
       if (!ok) for (const el of tous) { el.scrollIntoView({ block: 'center' }); if (libre(el)) { ok = el; break; } }
       return ok ? `${ok.className || ok.textContent.trim()} (${Math.round(ok.getBoundingClientRect().height)} px)` : null;
-    });
+    }));
     const etats = [];
     const noter = async nom => { etats.push([nom, await touchable()]); };
     await q.goto(U + '#/entrainement'); await q.goto(U + '#/entrainement/banc?circuit=eclairage'); await q.waitForSelector('.tuto-carte');
@@ -168,6 +171,7 @@ export default async function ({ t, url: U, navigateur }) {
     // Toucher le « ? » de la barre, appareil déplié, en pleine intervention : le guide repart de l'étape 1.
     await q.goto(U + '#/entrainement/banc?circuit=depart-moteur'); await q.waitForSelector('.tableau-bord');
     if (!(await q.isVisible('#mesurer'))) await q.click('.poignee-console');
+    await attendreAnimations(q);
     const b = await q.locator('.poignee-ligne .guide-console').boundingBox();
     t.ok(b.width >= 44 && b.height >= 44, `« ? » de la barre de l'appareil : ${Math.round(b.width)} × ${Math.round(b.height)} px`);
     await q.click('.poignee-ligne .guide-console'); await q.waitForSelector('.tuto-carte');
@@ -188,7 +192,7 @@ export default async function ({ t, url: U, navigateur }) {
     '#/entrainement/calcul?d=hta', '#/entrainement/panne?d=securite', '#/entrainement/reco?n=3&d=hta', '#/entrainement/memos?m=slt', '#/entrainement/memos?m=chute-tension'];
   const trop = new Map();
   for (const h of ecrans) {
-    await p.goto(U + '#/x'); await p.goto(U + h); await p.waitForTimeout(350);
+    await p.goto(U + '#/x'); await p.goto(U + h); await p.waitForTimeout(350); await attendreAnimations(p);
     const petits = await p.evaluate(() => {
       const r = [];
       for (const e of document.querySelectorAll('body *')) {
@@ -264,7 +268,7 @@ export default async function ({ t, url: U, navigateur }) {
       e.stats = { reco: { sessions: 1, meilleurScore: 5, derniereSession: 1, elements: Object.fromEntries(ids.map(id => [id, { essais: 1, reussites: 0, recents: '0', boite: 1, revoir: 1 }])) } };
       localStorage.setItem('elec-learning:v1', JSON.stringify(e));
     }, MODULES.filter(m => m.reco.length).map(m => m.reco[0]));
-    await q.goto(U + '#/entrainement'); await q.waitForSelector('.prochaine'); await q.waitForTimeout(300);
+    await q.goto(U + '#/entrainement'); await q.waitForSelector('.prochaine'); await q.waitForTimeout(300); await attendreAnimations(q);
     const mesure = await q.evaluate(() => {
       const largeur = document.documentElement.clientWidth;
       const debordent = [...document.querySelectorAll('#vue *')].filter(n => n.getBoundingClientRect().right > largeur + 0.5)

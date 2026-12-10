@@ -1,7 +1,7 @@
 // Banc de mesure : chaque panne résolue comme le ferait un technicien, au doigt, dans l'interface.
 // Vérifie les lectures, les alertes de sécurité, le rapport et la fin d'intervention.
 
-import { nouvellePage as pageNeuve } from './outils.mjs';
+import { nouvellePage as pageNeuve, attendreAnimations } from './outils.mjs';
 
 // Ces tests portent sur le banc lui-même : l'apprenti a déjà fait le guide « Première intervention »
 // (le guide est testé dans tests/ergonomie.mjs).
@@ -219,6 +219,7 @@ export default async function ({ t, url: U, navigateur }) {
   // Premier passage : appareil replié (ensuite, il garde l'état choisi par l'utilisateur).
   await ouvrir('fu1-fondu');
   if (await p.isVisible('#mesurer')) { await p.click('.poignee-console'); await ouvrir('fu1-fondu'); }
+  await attendreAnimations(p);
   const barre = await p.locator('.console-banc').boundingBox();
   t.ok(!(await p.isVisible('#mesurer')) && await p.isVisible('.poignee-console') && barre.height <= 80 && barre.y > (await p.evaluate(() => innerHeight)) * 0.7,
     `à l'arrivée : appareil replié en une barre de ${Math.round(barre.height)} px en bas de l'écran, toujours visible`);
@@ -237,6 +238,7 @@ export default async function ({ t, url: U, navigateur }) {
   await p.click('a[href="#/entrainement/banc"]'); await p.waitForSelector('.tableau-bord');
   t.ok(await p.isVisible('.bon-intervention'), 'accès depuis l\'accueil, panne tirée au sort');
   // Le contenu défile au-dessus de la console fixée : on l'amène en haut de l'écran, comme le ferait le pouce.
+  await attendreAnimations(p);
   await p.evaluate(() => { const e = [...document.querySelectorAll('summary')].find(x => x.textContent.includes('Schéma de l\'armoire')); scrollBy(0, e.getBoundingClientRect().top - 70); });
   await p.click('summary:has-text("Schéma de l\'armoire")'); await p.waitForTimeout(200);
   t.ok(await p.evaluate(() => { const i = document.querySelector('.schema img'); return i.complete && i.naturalWidth > 0; }), 'schéma affiché');

@@ -3,7 +3,7 @@
 
 import fs from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
-import { nouvellePage } from './outils.mjs';
+import { nouvellePage, attendreAnimations } from './outils.mjs';
 
 const net = x => String(x).replace(/[\s  ]+/g, ' ').trim();
 
@@ -95,19 +95,31 @@ export default async function ({ t, url: U, navigateur }) {
     await contexte.close();
   }
 
+  // ---------- Outil des mesures : attendreAnimations attend les animations finies, jamais une animation sans fin ----------
+  {
+    const contexte = await navigateur.newContext();
+    const p = await contexte.newPage();
+    await p.setContent('<style>@keyframes g { from { transform: scale(.5) } } @keyframes s { to { transform: rotate(1turn) } }</style>'
+      + '<div id="boite" style="width:44px;height:44px;animation:g 1200ms"></div><div style="width:10px;height:10px;animation:s 1s linear infinite"></div>');
+    const debut = Date.now();
+    await attendreAnimations(p);
+    const duree = Date.now() - debut;
+    const hauteur = (await p.locator('#boite').boundingBox()).height;
+    const restantes = await p.evaluate(() => document.getAnimations().map(a => a.animationName));
+    const ok = hauteur === 44 && restantes.join() === 's' && duree < 2500;
+    t.ok(ok, 'outil des mesures : attendreAnimations rend la main une fois l\'animation d\'entrée finie (44 px), sans attendre l\'animation sans fin'
+      + (ok ? '' : ` — ${hauteur} px, en cours : ${restantes.join(', ') || 'aucune'}, ${duree} ms`));
+    await contexte.close();
+  }
+
   // ---------- Ergonomie iPhone : touches pour le pouce, textes ≥ 12 px, clair et sombre ----------
   for (const schema of ['dark', 'light']) {
     const { contexte, page: p } = await nouvellePage(navigateur, { colorScheme: schema });
     const petitesTouches = new Map(), petitsTextes = new Map();
     for (const h of ECRANS) {
       await p.goto(U + '#/x'); await p.goto(U + h); await p.waitForTimeout(400);
-      // Mesurer l'écran posé : pendant l'animation d'entrée (translateY fractionnaire), getBoundingClientRect peut rendre
-      // 43,99999 px pour une commande de 44 px. Machine chargée (suites en parallèle) : l'animation dure encore à 400 ms.
-      // On attend donc la fin des animations finies (les animations sans fin sont ignorées), 3 s au plus.
-      await p.evaluate(() => Promise.race([
-        Promise.all(document.getAnimations().filter(a => Number.isFinite(a.effect?.getComputedTiming().endTime)).map(a => a.finished.catch(() => {}))),
-        new Promise(r => setTimeout(r, 3000))
-      ]));
+      // Mesurer l'écran posé : machine chargée, l'animation d'entrée dure encore à 400 ms (voir attendreAnimations).
+      await attendreAnimations(p);
       const r = await p.evaluate(() => {
         const touches = [], textes = [];
         const visible = e => { const st = getComputedStyle(e); return st.display !== 'none' && st.visibility !== 'hidden' && e.getClientRects().length && !e.closest('[hidden]'); };

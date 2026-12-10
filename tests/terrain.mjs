@@ -1,7 +1,7 @@
 // T. Accessibilité et terrain : couleurs en toutes lettres, rappel de sauvegarde mensuel, banc libre, pointes posées
 // sur le schéma, nouveaux contenus (IRVE, photovoltaïque, vérifications d'installation).
 
-import { nouvellePage } from './outils.mjs';
+import { nouvellePage, attendreAnimations } from './outils.mjs';
 
 const net = x => String(x).replace(/[\s  ]+/g, ' ').trim();
 const lire = p => p.evaluate(() => JSON.parse(localStorage.getItem('elec-learning:v1')));
@@ -30,6 +30,7 @@ export default async function ({ t, url: U, navigateur }) {
     const legende = net(await p.textContent('.legende-couleurs'));
     t.ok(['Fil du haut : Marron (BN)', 'Fil du milieu : Bleu clair (BU)', 'Fil du bas : Vert-jaune (GNYE)'].every(x => legende.includes(x)),
       `question du câble : couleurs écrites sous l'image (« ${legende} »)`);
+    await attendreAnimations(p);
     const [img, leg] = [await p.locator('.planche').boundingBox(), await p.locator('.legende-couleurs').boundingBox()];
     t.ok(leg.y >= img.y + img.height - 1 && await p.locator('.legende-couleurs .echantillon').count() === 3, 'la légende est juste sous le visuel, avec un échantillon de chaque couleur');
     t.ok(p.erreurs.length === 0, 'daltonisme : aucune erreur dans la console' + (p.erreurs.length ? ' — ' + p.erreurs.join(' | ') : ''));
@@ -79,10 +80,11 @@ export default async function ({ t, url: U, navigateur }) {
     t.ok(!(await p.$('.tableau-bord')) && net(await p.textContent('.mission')).includes('aucune panne') && (await p.getAttribute('.choix-circuit a:nth-child(2)', 'href')).includes('libre=1'),
       'banc libre : circuit sain, ni chrono ni compteur d\'alertes, le choix du circuit reste en mode libre');
     await p.click('.poignee-console'); await p.waitForSelector('[data-pointe-schema="rouge"]');
+    await attendreAnimations(p);
     const viseur = await p.locator('[data-pointe-schema="rouge"]').boundingBox();
     t.ok(viseur.height >= 44 && viseur.width >= 44, `viseur à côté de chaque pointe (${Math.round(viseur.width)} × ${Math.round(viseur.height)} px)`);
     const poser = async (cote, point, decalage = 5) => {
-      await p.click(`[data-pointe-schema="${cote}"]`); await p.waitForSelector('.bulle-points[open]');
+      await p.click(`[data-pointe-schema="${cote}"]`); await p.waitForSelector('.bulle-points[open]'); await attendreAnimations(p);
       const b = await p.locator(`.point-schema[data-point="${point}"]`).boundingBox();
       await p.mouse.click(b.x + b.width / 2 + decalage, b.y + b.height / 2 + decalage / 2);
       await p.waitForFunction(() => !document.querySelector('.bulle-points[open]'));
