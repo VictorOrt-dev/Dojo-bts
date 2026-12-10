@@ -201,7 +201,8 @@ export async function renderEntrainement({ vue, definirTitre }) {
     [cartesReprise(autres), autres.length > 1 ? 'tes autres séries à reprendre' : autres.length ? 'ton autre série à reprendre' : ''],
     [enTete !== 'revision' ? carteRevision : '', 'ta révision du jour'],
     [enTete !== 'seance' ? carteSeance : '', 'ta prochaine séance'],
-    [enTete !== 'socle' ? carteSocle : '', 'le socle']
+    [enTete !== 'socle' ? carteSocle : '', 'le socle'],
+    [carteLacune(lacune), 'ton point faible repéré']
   ].filter(([html, libelle]) => html && libelle);
   const resume = [...replie.map(([, libelle]) => libelle), 'ta journée', 'ta progression', 'le parcours en 3 blocs', 'l\'entraînement libre'].join(', ');
   const tete = debutant ? `
@@ -216,7 +217,6 @@ export async function renderEntrainement({ vue, definirTitre }) {
     <details class="tout-voir">
       <summary><span class="tout-voir-titre">Tout voir</span><span class="tout-voir-detail">${esc(resume[0].toUpperCase() + resume.slice(1))}</span></summary>
       ${replie.map(([html]) => html).join('')}
-      ${carteLacune(lacune)}
       ${tableauDuJour(etat)}
       ${resumeProgression(etat)}
       ${carteNiveau(etat)}` : `
