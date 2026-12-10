@@ -6,6 +6,7 @@
 
 import * as stockage from './storage.js';
 import { noterReponse } from './xp.js';
+import { compterSeance } from './gamification.js';
 import { frontispice, typo } from './mise-en-page.js';
 import { melanger } from './hasard.js';
 import { esc } from './util.js';
@@ -208,12 +209,19 @@ export function renderSocle({ vue, definirTitre, params }) {
 
   const terminer = () => {
     const score = s.reponses.filter(r => r.juste).length;
-    stockage.modifier(e => { e.socle = { fait: true, score, date: Date.now() }; e.profil ??= 'debutant'; });
+    // Le socle compte comme une séance du jour, comme dans xp.noterSession (audit D5 : plus de « Série : 1 jour » à côté
+    // de « 0 séance »).
+    stockage.modifier(e => {
+      e.socle = { fait: true, score, date: Date.now() }; e.profil ??= 'debutant';
+      const { quotidien, vientDAtteindre } = compterSeance(e);
+      e.quotidien = quotidien;
+      if (vientDAtteindre) e.objectif = { ...(e.objectif ?? { quotidien: 2 }), atteints: [...new Set([...(e.objectif?.atteints ?? []), quotidien.jour])].slice(-400) };
+    });
     vue.innerHTML = `
       <section class="bilan bilan-socle">
         <p class="surtitre">Le socle</p>
         <p class="bilan-score">${score}<small>/${QUIZ.length}</small></p>
-        <p class="bilan-message">${score === QUIZ.length ? 'Socle validé.' : 'Socle vu : les bases sont posées.'}</p>
+        <p class="bilan-message">${score === QUIZ.length ? 'Mini-quiz sans faute.' : 'Socle vu : les bases sont posées.'}</p>
         <p class="bilan-xp">${score === QUIZ.length ? 'Les 4 piliers sont en place.' : 'Les notions manquées reviendront dans ta révision, à quelques jours d\'écart.'}</p>
       </section>
       <ul class="stats socle-recap">${PILIERS.map(p => `<li><span>${p.numero}. ${esc(p.titre)}</span><span class="mono">${esc(p.unite)}</span></li>`).join('')}</ul>
