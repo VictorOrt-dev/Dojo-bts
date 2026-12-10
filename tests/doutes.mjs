@@ -22,11 +22,11 @@ export default async function ({ t, url: U, navigateur }) {
     'valeur illisible (absente, texte, nombre, tableau, liste qui n\'en est pas une, notice qui n\'est pas true) : aucune liste, notice à montrer');
   const sale = D.normaliserDoutes({ notice: true, liste: [
     { cle: 'reco:a', titre: 'A', le: '2026-12-10' }, null, 'reco:b', { cle: 'Reco:b', le: '2026-12-10' }, { cle: 'reco', le: '2026-12-10' },
-    { cle: 'reco:c', le: '2026-12-1' }, { cle: 'reco:a', titre: 'doublon', le: '2026-12-09' }, { cle: 'calcul:ohm', titre: 'x'.repeat(300), le: '2026-12-08' },
+    { cle: 'reco:c', le: '2026-12-1' }, { cle: 'reco:d', le: '2026-99-99' }, { cle: 'reco:e', le: '2025-02-29' }, { cle: 'reco:a', titre: 'doublon', le: '2026-12-09' }, { cle: 'calcul:ohm', titre: 'x'.repeat(300), le: '2026-12-08' },
     { cle: 'panne:p1', titre: 42, le: '2026-12-07' }] });
   t.ok(sale.notice === true && sale.liste.map(x => x.cle).join() === 'reco:a,calcul:ohm,panne:p1' && sale.liste[0].titre === 'A'
       && sale.liste[1].titre.length === 200 && sale.liste[2].titre === '',
-    `liste relue nettoyée : clés « mode:identifiant » et dates AAAA-MM-JJ seules gardées, premier exemplaire d'un doublon, titre borné à 200 caractères (${sale.liste.map(x => x.cle).join(', ')})`);
+    `liste relue nettoyée : clés « mode:identifiant » et vraies dates AAAA-MM-JJ seules gardées (ni 2026-99-99 ni 2025-02-29), premier exemplaire d'un doublon, titre borné à 200 caractères (${sale.liste.map(x => x.cle).join(', ')})`);
   const nombreux = { liste: Array.from({ length: 250 }, (_, i) => ({ cle: `reco:q${i}`, titre: '', le: '2026-12-10' })) };
   t.ok(D.normaliserDoutes(nombreux).liste.length === D.DOUTES_MAX && D.DOUTES_MAX === 200, 'au plus 200 doutes gardés');
 
@@ -34,7 +34,7 @@ export default async function ({ t, url: U, navigateur }) {
   d = D.ajouterDoute(d, { cle: 'calcul:ohm', titre: 'Calcul : loi d\'Ohm', le: '2026-12-10' });
   const avant = JSON.stringify(d);
   d = D.ajouterDoute(d, { cle: 'reco:a', titre: 'autre titre', le: '2026-12-11' });
-  const refuses = [{ cle: 'pas une clé', le: '2026-12-10' }, { cle: 'reco:b', le: 'hier' }, { cle: 42, le: '2026-12-10' }].map(x => D.ajouterDoute(d, x));
+  const refuses = [{ cle: 'pas une clé', le: '2026-12-10' }, { cle: 'reco:b', le: 'hier' }, { cle: 'reco:b', le: '2026-02-30' }, { cle: 42, le: '2026-12-10' }].map(x => D.ajouterDoute(d, x));
   t.ok(d.liste.map(x => x.cle).join() === 'calcul:ohm,reco:a' && JSON.stringify(d) === avant && refuses.every(x => memes(x, d)),
     'ajouter : le plus récent en tête ; un contenu déjà signalé n\'est pas ajouté deux fois (ni daté de nouveau) ; clé ou date invalide ignorée');
   const plein = D.ajouterDoute(nombreux, { cle: 'reco:neuf', le: '2026-12-11' });
@@ -52,9 +52,9 @@ export default async function ({ t, url: U, navigateur }) {
   t.ok(cles.every(cle => D.ajouterDoute(null, { cle, le: '2026-12-10' }).liste.length === 1),
     `les ${cles.length} clés du registre des statuts peuvent être signalées (aucune refusée par le filtre)`);
   S.definirStatuts({ ok: { pedagogique: { statut: 'valide', par: 'X', le: '2026-12-01' }, technique: { statut: 'valide', par: 'Y', le: '2026-12-02' } } });
-  const note = S.noteCorrection('reco:x', { titre: 'Reconnaissance : « 30 mA » <b>' });
+  const note = S.noteCorrection('reco:x', { titre: 'Reconnaissance : « 30 mA » "x" <b>' });
   t.ok(S.noteCorrection('ok') === '' && note.includes('Correction à vérifier : pas encore validée par un formateur.') && !note.includes('font foi')
-      && note.includes('<button type="button" class="signaler-doute" data-cle="reco:x" data-titre="Reconnaissance : « 30 mA » &lt;b&gt;">Signaler un doute</button>'),
+      && note.includes('<button type="button" class="signaler-doute" data-cle="reco:x" data-titre="Reconnaissance : « 30 mA » &quot;x&quot; &lt;b&gt;">Signaler un doute</button>'),
     'mention sous la correction : une ligne courte et « Signaler un doute » (clé et titre échappés) ; rien pour un contenu validé');
   const modes = { quiz: 'Reconnaissance', calcul: 'Calcul', panne: 'Cas de panne', banc: 'Banc', isolement: 'Isolement', schema: 'Schéma' };
   const sansTitre = Object.entries(modes).filter(([f, nom]) => !new RegExp(`noteCorrection\\([^)]*\\{ titre: \`${nom} : `).test(fs.readFileSync(path.join(RACINE, `js/${f}.js`), 'utf8')));
@@ -109,20 +109,35 @@ export default async function ({ t, url: U, navigateur }) {
     `notice montrée une seule fois : rien à la correction suivante (${deuxieme}), rien après rechargement (${recharge}) ; le bouton, lui, reste`);
 
   // Écriture impossible : rien n'est annoncé comme noté.
-  await p.evaluate(c => { const ecrire = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k === c) throw new DOMException('plein', 'QuotaExceededError'); return ecrire.call(this, k, v); }; }, CLE_DOUTES);
+  const bloquer = cle => p.evaluate(c => { const ecrire = Storage.prototype.setItem; window.ecrireOrigine ??= ecrire; Storage.prototype.setItem = function (k, v) { if (k === c) throw new DOMException('plein', 'QuotaExceededError'); return ecrire.call(this, k, v); }; }, cle);
+  const debloquer = () => p.evaluate(() => { Storage.prototype.setItem = window.ecrireOrigine; });
+  await bloquer(CLE_DOUTES);
   await p.click('.explication .signaler-doute');
   const echec = net(await p.textContent('.explication .doute-note'));
-  t.ok(echec === 'Impossible de noter ce doute pour l\'instant.' && (await doutes()).liste.length === 1,
-    `stockage plein : « ${echec} », la liste reste intacte`);
-  await p.reload(); await p.waitForSelector('.choix-btn:not([disabled])');
+  const reste = await p.locator('.explication .signaler-doute').count();
+  t.ok(echec === 'Impossible de noter ce doute pour l\'instant.' && reste === 1 && (await doutes()).liste.length === 1,
+    `stockage plein : « ${echec} », la liste reste intacte, le bouton reste pour réessayer`);
+  await debloquer(); await p.click('.explication .signaler-doute');
+  const essai = net(await p.textContent('.explication .doute-note'));
+  t.ok(essai === 'Doute noté : il t\'attend dans le Carnet.' && await p.locator('.explication .doute-note').count() === 1 && await p.locator('.explication .signaler-doute').count() === 0,
+    `nouvel essai, stockage revenu : « ${essai} » (un seul message, à la place du premier)`);
+
+  // Les autres modes donnent aussi leur titre au doute (calcul, cas de panne).
+  await p.goto(U + '#/entrainement/calcul?n=1'); await p.waitForSelector('.exercice'); await p.click('#je-ne-sais-pas');
+  await p.waitForSelector('.signaler-doute');
+  const titreCalcul = await p.getAttribute('.signaler-doute', 'data-titre'); const cleCalcul = await p.getAttribute('.signaler-doute', 'data-cle');
+  await p.goto(U + '#/entrainement/panne?c=commande-hs'); await p.waitForSelector('.choix-btn'); await p.click('.choix-btn >> nth=0');
+  await p.waitForSelector('.explication .signaler-doute');
+  const titrePanne = await p.getAttribute('.explication .signaler-doute', 'data-titre'); const clePanne = await p.getAttribute('.explication .signaler-doute', 'data-cle');
+  t.ok(/^Calcul : \S/.test(titreCalcul) && /^calcul:[\w-]+$/.test(cleCalcul) && /^Cas de panne : \S/.test(titrePanne) && clePanne === 'panne:commande-hs',
+    `calcul et cas de panne : le doute porte un titre lisible (« ${titreCalcul} », « ${titrePanne} ») et la clé du contenu`);
+  await p.goto(U + '#/entrainement/reco?n=1'); await p.waitForSelector('.choix-btn:not([disabled])');
 
   // Un deuxième doute (clé fixe : un tirage pourrait redonner la première question), puis le Carnet.
   const secondeCle = 'calcul:doute-de-test';
-  await p.evaluate(([c, cle]) => {
-    const d = JSON.parse(localStorage.getItem(c));
-    d.liste.unshift({ cle, titre: 'Calcul : le second', le: '2026-12-09' });
-    localStorage.setItem(c, JSON.stringify(d));
-  }, [CLE_DOUTES, secondeCle]);
+  await p.evaluate(([c, cle, premier]) => {
+    localStorage.setItem(c, JSON.stringify({ notice: true, liste: [{ cle, titre: 'Calcul : le second', le: '2026-12-09' }, premier] }));
+  }, [CLE_DOUTES, secondeCle, apres.liste[0]]);
   await contexte.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: new URL(U).origin });
   await p.goto(U + '#/profil'); await p.waitForSelector('.doutes-carnet');
   const carnet = await p.evaluate(() => ({
@@ -147,6 +162,14 @@ export default async function ({ t, url: U, navigateur }) {
   t.ok(main.texte === copie && main.selection && net(await p.textContent('#doutes-etat')).startsWith('Copie impossible ici'),
     'presse-papiers refusé : le même texte s\'affiche, déjà sélectionné, pour une copie à la main');
 
+  // Retirer impossible (stockage plein) : rien ne part, et c'est dit.
+  await bloquer(CLE_DOUTES);
+  await p.click('.liste-doutes li:first-child .retirer-doute');
+  const bloque = { lignes: await p.locator('.liste-doutes li').count(), etat: net(await p.textContent('#doutes-etat')) };
+  await debloquer();
+  t.ok(bloque.lignes === 2 && bloque.etat === 'Impossible de retirer ce doute pour l\'instant.' && (await doutes()).liste.length === 2,
+    `« Retirer » sans pouvoir écrire : les ${bloque.lignes} doutes restent, « ${bloque.etat} »`);
+
   // Retirer : la ligne part, puis la liste vide est annoncée.
   await p.click('.liste-doutes li:first-child .retirer-doute');
   const restant = await p.evaluate(() => [...document.querySelectorAll('.liste-doutes li .doute-titre')].map(x => x.textContent));
@@ -155,9 +178,17 @@ export default async function ({ t, url: U, navigateur }) {
   t.ok(net(await p.textContent('.doutes-carnet')).includes('Aucun doute signalé') && (await doutes()).liste.length === 0 && await p.locator('#copier-doutes').count() === 0,
     'dernier doute retiré : « Aucun doute signalé… », plus de bouton « Copier la liste »');
 
-  // « Tout effacer » vide aussi les doutes (et la notice sera de nouveau montrée).
+  // « Tout effacer » dont l'enregistrement échoue : la progression reste, ses doutes aussi.
   await p.evaluate(c => localStorage.setItem(c, JSON.stringify({ notice: true, liste: [{ cle: 'reco:x', titre: 'x', le: '2026-12-10' }] })), CLE_DOUTES);
-  await p.goto(U + '#/profil'); await p.click('#btn-effacer'); await p.waitForSelector('#sas');
+  await p.goto(U + '#/profil'); await p.waitForSelector('#btn-effacer');
+  await bloquer('elec-learning:v1'); await p.click('#btn-effacer'); await p.waitForSelector('#sas'); await debloquer();
+  const gardes = (await doutes())?.liste.length;
+  const attendues = p.erreurs.filter(x => x.startsWith('Écriture du stockage impossible')).length;
+  p.erreurs = p.erreurs.filter(x => !x.startsWith('Écriture du stockage impossible'));
+  t.ok(gardes === 1 && attendues >= 1, `« Tout effacer » qui n'a pas pu s'enregistrer : les doutes restent avec la progression (${gardes}) ; l'échec est journalisé`);
+
+  // « Tout effacer » vide aussi les doutes (et la notice sera de nouveau montrée).
+  await p.reload(); await p.goto(U + '#/profil'); await p.click('#btn-effacer'); await p.waitForSelector('#sas');
   t.ok(await doutes() === null, '« Tout effacer » efface aussi les doutes signalés et la notice vue');
   t.ok(p.erreurs.length === 0, 'doutes : aucune erreur dans la console' + (p.erreurs.length ? ' — ' + p.erreurs.join(' | ') : ''));
   await contexte.close();

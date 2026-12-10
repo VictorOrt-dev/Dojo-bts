@@ -329,9 +329,11 @@ export function toutEffacer() {
   if (verrouille()) return false;   // arrêt protégé : rien n'est effacé, ni en mémoire ni dans le stockage
   etat = etatParDefaut();
   effacerSeriesEnCours();
-  try { retirer(CLE_DOUTES); } catch { /* rien à effacer */ }       // les doutes signalés aussi
   try { retirer(CLE_INSTANTANE); } catch { /* rien à effacer */ }   // « Tout effacer » : la copie aussi
-  return enregistrer();
+  const ok = enregistrer();
+  // Les doutes signalés aussi, mais seulement une fois l'effacement enregistré : jamais la progression sans ses doutes.
+  if (ok) try { retirer(CLE_DOUTES); } catch { /* rien à effacer */ }
+  return ok;
 }
 
 // ---------- Copie de sécurité : consultation et restauration manuelle (Carnet) ----------

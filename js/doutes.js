@@ -6,6 +6,8 @@
 export const DOUTES_MAX = 200;
 const CLE = /^[a-z]+:[\w-]+$/;          // « mode:identifiant », comme le registre des statuts
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
+// Une vraie date du calendrier : « 2026-99-99 » ou « 2025-02-29 » sont refusées.
+const dateValide = s => typeof s === 'string' && DATE.test(s) && ((t => Number.isFinite(t) && new Date(t).toISOString().slice(0, 10) === s)(Date.parse(`${s}T00:00:00Z`)));
 const TITRE_MAX = 200;
 
 /**
@@ -19,7 +21,7 @@ export function normaliserDoutes(d) {
   const vues = new Set();
   const liste = [];
   for (const x of Array.isArray(brut.liste) ? brut.liste : []) {
-    if (!x || typeof x !== 'object' || typeof x.cle !== 'string' || !CLE.test(x.cle) || typeof x.le !== 'string' || !DATE.test(x.le) || vues.has(x.cle)) continue;
+    if (!x || typeof x !== 'object' || typeof x.cle !== 'string' || !CLE.test(x.cle) || !dateValide(x.le) || vues.has(x.cle)) continue;
     vues.add(x.cle);
     liste.push({ cle: x.cle, titre: typeof x.titre === 'string' ? x.titre.slice(0, TITRE_MAX) : '', le: x.le });
   }
@@ -33,7 +35,7 @@ export function normaliserDoutes(d) {
  */
 export function ajouterDoute(doutes, { cle, titre = '', le }) {
   const d = normaliserDoutes(doutes);
-  if (typeof cle !== 'string' || !CLE.test(cle) || typeof le !== 'string' || !DATE.test(le) || d.liste.some(x => x.cle === cle)) return d;
+  if (typeof cle !== 'string' || !CLE.test(cle) || !dateValide(le) || d.liste.some(x => x.cle === cle)) return d;
   return { ...d, liste: [{ cle, titre: String(titre ?? '').slice(0, TITRE_MAX), le }, ...d.liste].slice(0, DOUTES_MAX) };
 }
 

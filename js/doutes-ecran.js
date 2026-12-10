@@ -24,10 +24,13 @@ function afficherNotice() {
 
 function signaler(bouton) {
   const cle = bouton.dataset.cle ?? '';
-  const ok = stockage.modifierDoutes(d => ajouterDoute(d, { cle, titre: bouton.dataset.titre ?? '', le: jourLocal() }));
-  const dedans = stockage.lireDoutes().liste.some(x => x.cle === cle);
-  bouton.insertAdjacentHTML('afterend', `<p class="doute-note" role="status">${ok && dedans ? 'Doute noté : il t\'attend dans le Carnet.' : 'Impossible de noter ce doute pour l\'instant.'}</p>`);
-  bouton.remove();
+  const ok = stockage.modifierDoutes(d => ajouterDoute(d, { cle, titre: bouton.dataset.titre ?? '', le: jourLocal() }))
+    && stockage.lireDoutes().liste.some(x => x.cle === cle);
+  const message = ok ? 'Doute noté : il t\'attend dans le Carnet.' : 'Impossible de noter ce doute pour l\'instant.';
+  const note = bouton.parentElement?.querySelector('.doute-note');
+  if (note) note.textContent = message;
+  else bouton.insertAdjacentHTML('afterend', `<p class="doute-note" role="status">${message}</p>`);
+  if (ok) bouton.remove();   // en cas d'échec, le bouton reste : on peut réessayer
 }
 
 /** Au démarrage de l'app : boutons « Signaler un doute » de tous les écrans, notice montrée une fois. */
@@ -74,8 +77,10 @@ export function brancherSectionDoutes(vue) {
     }
   });
   section.querySelectorAll('.retirer-doute').forEach(b => b.addEventListener('click', () => {
-    stockage.modifierDoutes(d => retirerDoute(d, b.dataset.cle));
+    const ok = stockage.modifierDoutes(d => retirerDoute(d, b.dataset.cle));
     section.outerHTML = sectionDoutes();
     brancherSectionDoutes(vue);
+    const etat = vue.querySelector('#doutes-etat');
+    if (!ok && etat) etat.textContent = 'Impossible de retirer ce doute pour l\'instant.';
   }));
 }
