@@ -178,15 +178,23 @@ export async function renderEntrainement({ vue, definirTitre }) {
   const rappel = revisionDue ? `<a class="rappel-revision" href="#/entrainement/revision"><strong>À réviser :</strong> ${revisionDue} erreur${revisionDue > 1 ? 's' : ''} à revoir aujourd'hui →</a>` : '';
   // Grand débutant (audit D5) : en tête, une seule carte, la plus urgente, son bouton visible sans défiler (décisions du
   // porteur, 10 décembre) : une série quittée en route (la plus récente), sinon la révision du jour, sinon la prochaine
-  // séance, ou le socle tant qu'aucune séance n'est faite. Tout le reste sous « Tout voir », replié à chaque visite, et
-  // annoncé dans son résumé.
+  // séance, ou le socle tant qu'aucune séance n'est faite. Tant qu'aucune séance n'est faite, le chemin reste « socle,
+  // puis première séance » : une notion ratée au socle attend sous « Tout voir » (le bilan du socle annonce sa révision
+  // « à quelques jours d'écart »). Tout le reste sous « Tout voir », replié à chaque visite, et annoncé dans son résumé.
   const commence = ['reco', 'calcul', 'panne', 'banc', 'isolement', 'examen', 'schema'].some(m => statsMode(m).sessions > 0);
   const reprises = debutant ? seriesEnCours().sort((a, b) => b.date - a.date) : [];
   const seance = debutant && prochaine.type === 'revision' ? prochaineModule(etat) : prochaine;   // la révision a sa carte
   const carteSeance = debutant ? carteProchaine(seance, null, { simple: true }) : '';
   const pluriel = revisionDue > 1 ? 's' : '';
-  const carteRevision = debutant && revisionDue ? carteProchaine({ type: 'revision', titre: 'À réviser', desc: `${revisionDue} erreur${pluriel} passée${pluriel} à revoir aujourd'hui, tous modules mélangés.`, href: '#/entrainement/revision', module: null, etat: null, manque: null }, null, { simple: true }) : '';
-  const enTete = reprises.length ? 'reprise' : revisionDue ? 'revision' : carteSocle && !commence ? 'socle' : 'seance';
+  // Carte à part (pas « .prochaine ») : l'accueil ne montre qu'un chemin « Ta prochaine séance ».
+  const carteRevision = debutant && revisionDue ? `
+    <a class="carte-revision" href="#/entrainement/revision" data-type="revision">
+      <span class="prochaine-surtitre">Révision du jour</span>
+      <span class="prochaine-titre">À réviser</span>
+      <span class="prochaine-desc">${revisionDue} erreur${pluriel} passée${pluriel} à revoir aujourd'hui, tous modules mélangés.</span>
+      <span class="prochaine-go" aria-hidden="true">Commencer →</span>
+    </a>` : '';
+  const enTete = reprises.length ? 'reprise' : revisionDue && commence ? 'revision' : carteSocle && !commence ? 'socle' : 'seance';
   const carteEnTete = { reprise: cartesReprise(reprises.slice(0, 1)), revision: carteRevision, socle: carteSocle, seance: carteSeance }[enTete];
   const autres = reprises.slice(1);
   const replie = [
