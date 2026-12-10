@@ -127,6 +127,33 @@ export default async function ({ t, url: U, navigateur }) {
     await contexte.close();
   }
 
+  // Socle sauté mais une séance déjà faite : « Ta prochaine séance » reprend la tête, seule ; le socle passe sous
+  // « Tout voir », toujours accessible (décision du porteur, 10 décembre).
+  {
+    const { contexte, page: p } = await nouvellePage(navigateur, { profil: 'debutant' });
+    await p.addInitScript(() => {
+      const e = JSON.parse(localStorage.getItem('elec-learning:v1'));
+      e.stats = { reco: { sessions: 1, meilleurScore: 6, derniereSession: 1, elements: {} } };
+      localStorage.setItem('elec-learning:v1', JSON.stringify(e));
+    });
+    await p.goto(U + '#/entrainement'); await p.waitForSelector('.prochaine'); await attendreAnimations(p);
+    const c = await p.evaluate(() => {
+      const visible = e => e.checkVisibility({ contentVisibilityAuto: true, visibilityProperty: true });
+      const barre = document.querySelector('.tabbar').getBoundingClientRect().height;
+      const go = document.querySelector('#vue .prochaine .prochaine-go').getBoundingClientRect();
+      const socle = document.querySelector('#vue .tout-voir .carte-socle');
+      return {
+        cartes: [...document.querySelectorAll('#vue .carte-socle, #vue .prochaine, #vue .lacune, #vue .carte-reprise')].filter(visible).map(e => e.className.split(' ')[0]),
+        bouton: go.top >= 0 && go.bottom <= innerHeight - barre,
+        socleReplie: !!socle && !visible(socle) && document.querySelectorAll('#vue .carte-socle').length === 1,
+        resume: document.querySelector('.tout-voir summary').textContent.replace(/\s+/g, ' ').trim()
+      };
+    });
+    t.ok(c.cartes.join() === 'prochaine' && c.bouton && c.socleReplie && /Le socle/.test(c.resume),
+      `socle sauté, une séance déjà faite : « Ta prochaine séance » seule en tête (${c.cartes.join(', ')}), bouton visible ; le socle replié sous « Tout voir », annoncé dans son résumé`);
+    await contexte.close();
+  }
+
   // Profil « en formation » : l'accueil complet ne change pas.
   {
     const { contexte, page: p } = await nouvellePage(navigateur);

@@ -177,9 +177,12 @@ export async function renderEntrainement({ vue, definirTitre }) {
     </a>` : '';
   const rappel = revisionDue ? `<a class="rappel-revision" href="#/entrainement/revision"><strong>À réviser :</strong> ${revisionDue} erreur${revisionDue > 1 ? 's' : ''} à revoir aujourd'hui →</a>` : '';
   // Grand débutant (audit D5) : en tête, une seule carte (le socle s'il reste à faire, sinon « Ta prochaine séance »), son
-  // bouton visible sans défiler, un seul compteur. Tout le reste sous « Tout voir », replié à chaque visite. Socle à faire :
-  // « Ta prochaine séance » passe sous « Tout voir » (décision du porteur, 10 décembre).
+  // bouton visible sans défiler, un seul compteur. Tout le reste sous « Tout voir », replié à chaque visite. Socle à faire
+  // et aucune séance faite : la carte du socle seule en tête, « Ta prochaine séance » sous « Tout voir ». Dès la première
+  // séance, la séance reprend la tête et le socle passe sous « Tout voir » (décisions du porteur, 10 décembre).
   const carteSeance = debutant ? carteProchaine(prochaine, null, { simple: true }) : '';
+  const commence = ['reco', 'calcul', 'panne', 'banc', 'isolement', 'examen', 'schema'].some(m => statsMode(m).sessions > 0);
+  const socleEnTete = carteSocle && !commence;
   const tete = debutant ? `
     <header class="salut salut-simple">
       <p class="salut-date">${esc(jour)}</p>
@@ -188,13 +191,13 @@ export async function renderEntrainement({ vue, definirTitre }) {
     </header>
 
     ${bandeauSauvegarde(etat)}
-    ${carteSocle}
+    ${socleEnTete ? carteSocle : ''}
     ${cartesReprise()}
-    ${carteSocle ? '' : carteSeance}
+    ${socleEnTete ? '' : carteSeance}
     ${rappel}
     <details class="tout-voir">
-      <summary><span class="tout-voir-titre">Tout voir</span><span class="tout-voir-detail">${carteSocle ? 'Ta prochaine séance, ta' : 'Ta'} journée, ta progression, le parcours en 3 blocs, l'entraînement libre</span></summary>
-      ${carteSocle ? carteSeance : ''}
+      <summary><span class="tout-voir-titre">Tout voir</span><span class="tout-voir-detail">${socleEnTete ? 'Ta prochaine séance, ta' : carteSocle ? 'Le socle, ta' : 'Ta'} journée, ta progression, le parcours en 3 blocs, l'entraînement libre</span></summary>
+      ${socleEnTete ? carteSeance : carteSocle}
       ${carteLacune(lacune)}
       ${tableauDuJour(etat)}
       ${resumeProgression(etat)}

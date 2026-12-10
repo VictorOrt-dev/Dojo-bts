@@ -15,7 +15,7 @@ export default async function ({ t, url: U, navigateur }) {
     'premier lancement : sas « Choisis ton point de départ » à 3 choix (Grand débutant, En formation, Confirmé / Pro)');
   await p.click('[data-profil="debutant"]'); await p.waitForSelector('.socle-jeu');
   t.ok((await etat()).profil === 'debutant' && p.url().endsWith('#/entrainement/socle'), 'choix « Grand débutant » enregistré, direction le socle des 4 piliers');
-  await p.goto(U + '#/entrainement'); await p.waitForSelector('.prochaine');
+  await p.goto(U + '#/entrainement'); await p.click('.tout-voir > summary'); await p.waitForSelector('.prochaine');
 
   // Accueil débutant : carte prioritaire en tête, ordre des modes
   const prochaine = await p.evaluate(() => { const a = document.querySelector('.prochaine'); const m = document.querySelector('.modes'); return { href: a.getAttribute('href'), avant: !!(a.compareDocumentPosition(m) & Node.DOCUMENT_POSITION_FOLLOWING), texte: a.textContent }; });
