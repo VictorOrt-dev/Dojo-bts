@@ -20,6 +20,7 @@ const SUITES = {
   'isolement': { fichier: './isolement.mjs', navigateur: true, titre: 'Mesure d\'isolement au mégohmmètre (navigateur iPhone 13)' },
   'guidage': { fichier: './guidage.mjs', navigateur: true, titre: 'Guidage de l\'accueil et fiches mémo (navigateur iPhone 13)' },
   'apprentissage': { fichier: './apprentissage.mjs', navigateur: true, titre: 'Rappels d\'erreurs dans les séances et examen blanc (navigateur iPhone 13)' },
+  'accueil': { fichier: './accueil.mjs', navigateur: true, titre: 'Accueil du grand débutant (audit D5) : une carte, un compteur, « Tout voir » (navigateur iPhone 13)' },
   'debutant': { fichier: './debutant.mjs', navigateur: true, titre: 'Grands débutants : lexique, « Je ne sais pas encore », examen calibré (navigateur iPhone 13)' },
   'terrain': { fichier: './terrain.mjs', navigateur: true, titre: 'Accessibilité et terrain : couleurs, sauvegarde, banc libre, schéma touchable (navigateur iPhone 13)' },
   'reprise': { fichier: './reprise.mjs', navigateur: true, titre: 'Reprise des séries et examen blanc (navigateur iPhone 13)' },

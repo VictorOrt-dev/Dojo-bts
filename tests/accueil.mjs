@@ -1,0 +1,190 @@
+// D5. Accueil du grand débutant (audit du 6 décembre 2026) : une seule carte en tête, son bouton visible sans défiler,
+// un seul compteur, tout le reste sous « Tout voir », replié à chaque visite ; incohérences du premier accueil levées.
+// Les autres profils gardent l'accueil complet.
+
+import { nouvellePage, attendreAnimations, chargerPlaywright } from './outils.mjs';
+
+const net = x => String(x ?? '').replace(/[\s  ]+/g, ' ').trim();
+
+// Le socle joué au doigt, sans faute : les 4 gestes des piliers, puis les 3 questions du mini-quiz, jusqu'au bilan.
+async function jouerSocle(p) {
+  await p.waitForSelector('.socle-jeu');
+  for (const geste of ['[data-source="prise"]', '#socle-interrupteur', '[data-u="230"]', '[data-conducteur="neutre"]']) { await p.click(geste); await p.click('#socle-suivant'); }
+  await p.waitForSelector('[data-choix]');
+  for (let i = 0; i < 3; i++) {
+    if (i) await p.click('#socle-question-suivante');
+    await p.click('[data-choix="0"]'); await p.waitForSelector('.est-juste');
+  }
+  await p.click('#socle-question-suivante'); await p.waitForSelector('.bilan-socle');
+}
+
+// Les compteurs repliés sous « Tout voir » : objectif du jour, série, nombre de séances.
+const compteurs = p => p.evaluate(() => ({
+  objectif: document.querySelector('.tuile-objectif .anneau')?.textContent.replace(/\s+/g, ''),
+  serie: document.querySelector('.tuile-serie .tuile-titre')?.textContent.trim(),
+  seances: [...document.querySelectorAll('.rang-chiffres div')].find(d => d.querySelector('dt')?.textContent === 'Séances')?.querySelector('dd')?.textContent.trim()
+}));
+
+export default async function ({ t, url: U, navigateur }) {
+  t.section('D5. Accueil du grand débutant (audit du 6 décembre) : une carte, un bouton visible sans défiler, un seul compteur, « Tout voir » replié');
+
+  // Le vrai premier lancement : sas → « Grand débutant » → socle joué sans faute → « Commencer mon parcours ».
+  {
+    const { contexte, page: p } = await nouvellePage(navigateur, { profil: null });
+    await p.goto(U); await p.waitForSelector('#sas .mode-profil');
+    await p.click('[data-profil="debutant"]'); await jouerSocle(p);
+    const bilan = net(await p.textContent('.bilan-message'));
+    await p.click('a:has-text("Commencer mon parcours")'); await p.waitForSelector('.prochaine'); await attendreAnimations(p);
+
+    const vu = await p.evaluate(() => {
+      const visible = e => e.checkVisibility({ contentVisibilityAuto: true, visibilityProperty: true });
+      const barre = document.querySelector('.tabbar').getBoundingClientRect().height;
+      const go = document.querySelector('#vue .prochaine .prochaine-go').getBoundingClientRect();
+      return {
+        cartes: [...document.querySelectorAll('#vue .carte-socle, #vue .prochaine, #vue .lacune, #vue .carte-reprise')].filter(visible).map(e => e.className.split(' ')[0]),
+        bouton: go.top >= 0 && go.bottom <= innerHeight - barre,
+        compteurs: [...document.querySelectorAll('#vue .anneau, #vue .etoiles, #vue .tuile, #vue .rang-chiffres, #vue .prochaine-etape > span:not(.prochaine-jauge), #vue .mode-record')]
+          .filter(e => visible(e) && (e.textContent.trim() || e.matches('.anneau, .etoiles'))).map(e => e.className.split(' ')[0] || e.parentElement.className.split(' ')[0]),
+        manque: [...document.querySelectorAll('#vue .prochaine-manque')].filter(visible).map(e => e.textContent.replace(/\s+/g, ' ').trim()),
+        jauge: !!document.querySelector('#vue .prochaine .prochaine-jauge'),
+        mots: document.getElementById('vue').innerText.split(/\s+/).filter(m => /[\p{L}\p{N}]/u.test(m)).length
+      };
+    });
+    t.ok(vu.cartes.join() === 'prochaine' && vu.bouton,
+      `premier accueil du grand débutant, après le socle : une seule carte en tête (${vu.cartes.join(', ')}), son bouton « Commencer » visible sans défiler sur un iPhone 13`);
+    t.ok(vu.compteurs.length === 0 && vu.manque.length === 1 && /^Pour maîtriser : \d+\/\d+ questions vues · 0\/2 séances réussies$/.test(vu.manque[0]) && vu.jauge && vu.mots <= 80,
+      `un seul compteur visible : « ${vu.manque[0]} », sous sa jauge ; ni étoiles, ni anneaux, ni ligne en double (${vu.mots} mots à l'écran)`
+      + (vu.compteurs.length ? ' — en trop : ' + vu.compteurs.join(', ') : ''));
+
+    const repli = await p.evaluate(() => {
+      const visible = e => e.checkVisibility({ contentVisibilityAuto: true, visibilityProperty: true });
+      const d = document.querySelector('#vue details.tout-voir');
+      const dedans = ['.tableau-jour', '.progression-accueil', '.carte-rang', '.blocs-parcours', '.modes', '.notice']
+        .map(s => ({ s, n: d ? d.querySelectorAll(s).length : 0, vu: d ? [...d.querySelectorAll(s)].some(visible) : true }));
+      return { existe: !!d, ouvert: !!d?.open, dedans, resume: d?.querySelector('summary')?.textContent.replace(/\s+/g, ' ').trim() ?? '' };
+    });
+    t.ok(repli.existe && !repli.ouvert && repli.dedans.every(x => x.n >= 1 && !x.vu) && repli.dedans.find(x => x.s === '.notice').n === 2 && /^Tout voir/.test(repli.resume),
+      '« Tout voir », replié : la journée, la progression, le rang, les 3 blocs, l\'entraînement libre et les 2 notices y sont, rien de perdu ni d\'affiché'
+      + (repli.dedans.some(x => !x.n || x.vu) ? ' — ' + repli.dedans.filter(x => !x.n || x.vu).map(x => x.s).join(', ') : ''));
+
+    await p.click('.tout-voir > summary'); await p.waitForSelector('.tout-voir .blocs-parcours', { state: 'visible' });
+    const ouvert = await compteurs(p);
+    t.ok(bilan === 'Mini-quiz sans faute.' && ouvert.objectif === '1/2' && ouvert.serie === 'Série : 1 jour' && ouvert.seances === '1',
+      `fin du socle sans faute : « ${bilan} » (plus « Socle validé » à côté de « Socle 0/7 ») ; le socle compte comme une séance : objectif ${ouvert.objectif}, « ${ouvert.serie} », séances ${ouvert.seances}`);
+
+    await p.goto(U + '#/profil'); await p.waitForSelector('.section-lexique');
+    await p.goto(U + '#/entrainement'); await p.waitForSelector('.prochaine');
+    t.ok(await p.locator('.tout-voir').count() === 1 && !(await p.$eval('.tout-voir', d => d.open)), '« Tout voir » ouvert, puis retour à l\'accueil : de nouveau replié (fermé à chaque visite)');
+
+    // Le socle se rejoue (raccourci des blocs, page Profil) : une deuxième fin le même jour ne compte pas une deuxième
+    // séance, sinon « Objectif 2/2 » côtoierait « Séances 1 ».
+    await p.goto(U + '#/entrainement/socle'); await jouerSocle(p);
+    await p.goto(U + '#/entrainement'); await p.waitForSelector('.prochaine');
+    await p.click('.tout-voir > summary'); await p.waitForSelector('.tout-voir .tableau-jour', { state: 'visible' });
+    const rejoue = await compteurs(p);
+    t.ok(rejoue.objectif === '1/2' && rejoue.seances === '1',
+      `socle rejoué le même jour : pas de deuxième séance comptée (objectif ${rejoue.objectif}, séances ${rejoue.seances}), objectif et compteur « Séances » d'accord`);
+    t.ok(p.erreurs.length === 0, 'accueil du grand débutant : aucune erreur dans la console' + (p.erreurs.length ? ' — ' + p.erreurs.join(' | ') : ''));
+    await contexte.close();
+  }
+
+  // Petit écran de 4 pouces (320 × 568) : le bouton de la carte reste visible sans défiler.
+  {
+    const { devices } = chargerPlaywright();
+    const { contexte, page: p } = await nouvellePage(navigateur, { profil: null, ...devices['iPhone SE'] });
+    await p.goto(U); await p.waitForSelector('#sas .mode-profil');
+    await p.click('[data-profil="debutant"]'); await jouerSocle(p);
+    await p.click('a:has-text("Commencer mon parcours")'); await p.waitForSelector('.prochaine'); await attendreAnimations(p);
+    const m = await p.evaluate(() => {
+      const barre = document.querySelector('.tabbar').getBoundingClientRect().height;
+      const go = document.querySelector('#vue .prochaine .prochaine-go').getBoundingClientRect();
+      return { ecran: `${innerWidth}×${innerHeight}`, utile: Math.round(innerHeight - barre), bas: Math.round(go.bottom), visible: go.top >= 0 && go.bottom <= innerHeight - barre };
+    });
+    t.ok(m.ecran === '320×568' && m.visible, `écran de 4 pouces (${m.ecran}) : bouton « Commencer » visible sans défiler (bas à ${m.bas} px, zone utile ${m.utile} px)`);
+    await contexte.close();
+  }
+
+  // Socle quitté en route (ou pas encore commencé) : une seule carte, celle du socle ; « Ta prochaine séance » passe sous
+  // « Tout voir » (décision du porteur, 10 décembre).
+  {
+    const { contexte, page: p } = await nouvellePage(navigateur, { profil: 'debutant' });
+    await p.goto(U + '#/entrainement'); await p.waitForSelector('.carte-socle'); await attendreAnimations(p);
+    const s = await p.evaluate(() => {
+      const visible = e => e.checkVisibility({ contentVisibilityAuto: true, visibilityProperty: true });
+      const barre = document.querySelector('.tabbar').getBoundingClientRect().height;
+      const socle = document.querySelector('#vue .carte-socle').getBoundingClientRect();
+      const seance = document.querySelector('#vue .tout-voir .prochaine');
+      return {
+        cartes: [...document.querySelectorAll('#vue .carte-socle, #vue .prochaine, #vue .lacune, #vue .carte-reprise')].filter(visible).map(e => e.className.split(' ')[0]),
+        socleVu: socle.top >= 0 && socle.bottom <= innerHeight - barre,
+        seanceRepliee: !!seance && !visible(seance) && document.querySelectorAll('#vue .prochaine').length === 1,
+        resume: document.querySelector('.tout-voir summary').textContent.replace(/\s+/g, ' ').trim()
+      };
+    });
+    t.ok(s.cartes.join() === 'carte-socle' && s.socleVu && s.seanceRepliee && /Ta prochaine séance/.test(s.resume),
+      `socle à faire : une seule carte en tête, celle du socle (${s.cartes.join(', ')}), visible sans défiler ; « Ta prochaine séance » repliée sous « Tout voir », annoncée dans son résumé`);
+    t.ok(p.erreurs.length === 0, 'socle à faire : aucune erreur dans la console' + (p.erreurs.length ? ' — ' + p.erreurs.join(' | ') : ''));
+    await contexte.close();
+  }
+
+  // Socle sauté mais une séance déjà faite : « Ta prochaine séance » reprend la tête, seule ; le socle passe sous
+  // « Tout voir », toujours accessible (décision du porteur, 10 décembre).
+  {
+    const { contexte, page: p } = await nouvellePage(navigateur, { profil: 'debutant' });
+    await p.addInitScript(() => {
+      const e = JSON.parse(localStorage.getItem('elec-learning:v1'));
+      e.stats = { reco: { sessions: 1, meilleurScore: 6, derniereSession: 1, elements: {} } };
+      localStorage.setItem('elec-learning:v1', JSON.stringify(e));
+    });
+    await p.goto(U + '#/entrainement'); await p.waitForSelector('.prochaine'); await attendreAnimations(p);
+    const c = await p.evaluate(() => {
+      const visible = e => e.checkVisibility({ contentVisibilityAuto: true, visibilityProperty: true });
+      const barre = document.querySelector('.tabbar').getBoundingClientRect().height;
+      const go = document.querySelector('#vue .prochaine .prochaine-go').getBoundingClientRect();
+      const socle = document.querySelector('#vue .tout-voir .carte-socle');
+      return {
+        cartes: [...document.querySelectorAll('#vue .carte-socle, #vue .prochaine, #vue .lacune, #vue .carte-reprise')].filter(visible).map(e => e.className.split(' ')[0]),
+        bouton: go.top >= 0 && go.bottom <= innerHeight - barre,
+        socleReplie: !!socle && !visible(socle) && document.querySelectorAll('#vue .carte-socle').length === 1,
+        resume: document.querySelector('.tout-voir summary').textContent.replace(/\s+/g, ' ').trim()
+      };
+    });
+    t.ok(c.cartes.join() === 'prochaine' && c.bouton && c.socleReplie && /Le socle/.test(c.resume),
+      `socle sauté, une séance déjà faite : « Ta prochaine séance » seule en tête (${c.cartes.join(', ')}), bouton visible ; le socle replié sous « Tout voir », annoncé dans son résumé`);
+    await contexte.close();
+  }
+
+  // La première fin du socle fait comme une séance ordinaire (xp.noterSession) : félicitations si elle atteint l'objectif
+  // du jour, insignes attribués aussitôt (remarques de Sourcery sur la PR #14). Objectif réglé à 1 séance, 4 jours déjà
+  // atteints : le socle atteint l'objectif et fait gagner « Objectif tenu » (5 jours).
+  {
+    const { contexte, page: p } = await nouvellePage(navigateur, { profil: 'debutant' });
+    await p.addInitScript(() => {
+      const e = JSON.parse(localStorage.getItem('elec-learning:v1'));
+      e.objectif = { quotidien: 1, atteints: ['2026-01-05', '2026-01-06', '2026-01-07', '2026-01-08'] };
+      localStorage.setItem('elec-learning:v1', JSON.stringify(e));
+    });
+    await p.goto(U + '#/entrainement/socle'); await jouerSocle(p);
+    // Les deux bandeaux apparaissent et disparaissent seuls : on les guette en même temps.
+    const [texte, insigne] = await Promise.all(['.felicitation', '.insigne-obtenu']
+      .map(s => p.waitForSelector(s, { timeout: 6000 }).then(el => el.textContent()).catch(() => null)));
+    const e = await p.evaluate(() => JSON.parse(localStorage.getItem('elec-learning:v1')));
+    t.ok(net(texte) === 'Objectif du jour atteint : 1 séance. Bien joué.' && e.objectif.atteints.length === 5 && !!e.badges?.['objectif-tenu'] && /Objectif tenu/.test(insigne ?? ''),
+      `fin du socle qui atteint l'objectif du jour : félicitation « ${net(texte) || 'absente'} », insigne « Objectif tenu » attribué et annoncé (${e.badges?.['objectif-tenu'] ? 'oui' : 'non'}, ${insigne ? 'annoncé' : 'pas annoncé'})`);
+    await contexte.close();
+  }
+
+  // Profil « en formation » : l'accueil complet ne change pas.
+  {
+    const { contexte, page: p } = await nouvellePage(navigateur);
+    await p.goto(U + '#/entrainement'); await p.waitForSelector('.prochaine');
+    const f = await p.evaluate(() => ({
+      toutVoir: document.querySelectorAll('.tout-voir').length, devise: !!document.querySelector('.salut .devise'),
+      grille: !!document.querySelector('.accueil-grille .accueil-principal .prochaine'), etoiles: !!document.querySelector('.prochaine .etoiles'),
+      etape: !!document.querySelector('.prochaine-etape > span:not(.prochaine-jauge)')
+    }));
+    t.ok(f.toutVoir === 0 && f.devise && f.grille && f.etoiles && f.etape,
+      'profil en formation : accueil inchangé (devise, grille, étoiles et ligne de progression sur la carte, pas de « Tout voir »)');
+    await contexte.close();
+  }
+}

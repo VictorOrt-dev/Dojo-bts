@@ -33,7 +33,8 @@ export { deuxChiffres };
 export function carteNiveau(etat = stockage.lire()) {
   const { maitrises: n, confirmes } = comptesMaitrise(etat);
   const r = rangFiable(n, confirmes);
-  const sessions = ['reco', 'calcul', 'panne', 'banc', 'isolement', 'examen', 'schema'].reduce((total, mode) => total + statsMode(mode).sessions, 0);
+  // Le socle fait compte pour une séance (audit D5 : la série et les séances parlent du même entraînement).
+  const sessions = ['reco', 'calcul', 'panne', 'banc', 'isolement', 'examen', 'schema'].reduce((total, mode) => total + statsMode(mode).sessions, 0) + (etat.socle?.fait ? 1 : 0);
   return `
     <section class="carte-rang${r.provisoire ? ' provisoire' : ''}" aria-label="Ton rang">
       ${anneau(r.progression, `<b>${r.index + 1}</b><small>/${r.total}</small>`, 64)}
@@ -94,22 +95,30 @@ const TYPES = {
 };
 
 // Encart « Ta prochaine séance » : calculé par progression.js (modules, prérequis, révision espacée).
-function carteProchaine(p, lacune) {
+// simple (grand débutant, audit D5) : un seul compteur, ce qui manque pour maîtriser, sous une jauge muette ; ni étoiles,
+// ni seconde ligne qui répète les mêmes nombres.
+function carteProchaine(p, lacune, { simple = false } = {}) {
   const e = p.etat;
+  const texteEtape = !(simple && p.manque);
   return `
     <a class="prochaine prochaine-${p.type}" href="${p.href}" data-type="${p.type}">
       <span class="prochaine-surtitre">${esc(TYPES[p.type])}</span>
-      ${p.module ? `<span class="prochaine-module"><span class="pastille-module">${esc(p.module.id)}</span>${etoiles(e.etoiles)}</span>` : ''}
+      ${p.module ? `<span class="prochaine-module"><span class="pastille-module">${esc(p.module.id)}</span>${simple ? '' : etoiles(e.etoiles)}</span>` : ''}
       <span class="prochaine-titre">${esc(p.titre)}</span>
       <span class="prochaine-desc">${esc(p.desc)}</span>
       ${p.manque ? `<span class="prochaine-manque">${e?.maitrise ? '' : 'Pour maîtriser : '}${esc(p.manque)}</span>` : ''}
-      ${e && e.total ? `<span class="prochaine-etape"><span>${e.vus}/${e.total} questions vues · ${e.seancesReussies}/${e.seancesRequises} séances</span><span class="prochaine-jauge" aria-hidden="true"><span style="width: ${Math.round(100 * e.vus / e.total)}%"></span></span></span>` : ''}
+      ${e && e.total ? `<span class="prochaine-etape">${texteEtape ? `<span>${e.vus}/${e.total} questions vues · ${e.seancesReussies}/${e.seancesRequises} séances</span>` : ''}<span class="prochaine-jauge" aria-hidden="true"><span style="width: ${Math.round(100 * e.vus / e.total)}%"></span></span></span>` : ''}
       <span class="prochaine-go" aria-hidden="true">Commencer →</span>
     </a>
-    ${lacune ? `<a class="lacune" href="${lacune.href}" data-type="lacune">
+    ${carteLacune(lacune)}`;
+}
+
+// Encart « Point faible repéré » (guidage.js) ; chaîne vide sans lacune.
+function carteLacune(lacune) {
+  return lacune ? `<a class="lacune" href="${lacune.href}" data-type="lacune">
       <span class="lacune-titre">Point faible repéré</span><span class="lacune-texte">${esc(lacune.titre)}</span><span class="discret petit">${esc(lacune.desc)}</span>
       <span class="prochaine-diagnostic" aria-label="Réussite par domaine">${DOMAINES.filter(d => lacune.bilan[d.id].essais).map(d => { const b = lacune.bilan[d.id]; return `<span class="diag-domaine${d.id === lacune.domaine ? ' faible' : ''}">${esc(d.code)} ${Math.round(100 * b.reussites / b.essais)} %</span>`; }).join('')}</span>
-      <span class="lien-fort">${esc(lacune.action)} →</span></a>` : ''}`;
+      <span class="lien-fort">${esc(lacune.action)} →</span></a>` : '';
 }
 
 // Tableau du jour : objectif, série (avec joker), XP.
@@ -159,35 +168,65 @@ export async function renderEntrainement({ vue, definirTitre }) {
   const lacune = guide.type === 'lacune' ? guide : null;
   const rang = rangPour(carteModules(etat).filter(e => e.maitrise).length);
   const conseilDuBanc = conseilBanc(etat, cas);
-  vue.innerHTML = `
+  const debutant = etat.profil === 'debutant';
+  const pastille = (p => p ? `<a class="pastille-profil" href="#/profil" aria-label="Ton profil : ${esc(p.nom)} (modifiable dans le Carnet)"><span class="pastille-profil-point" aria-hidden="true"></span>${esc(p.nom)}</a>` : '')(PROFILS.find(x => x.id === etat.profil));
+  const carteSocle = debutant && !etat.socle?.fait ? `<a class="carte-socle" href="#/entrainement/socle">
+      <span class="carte-socle-surtitre">Avant tout</span>
+      <span class="carte-socle-titre">Le socle : 4 piliers en 3 minutes</span>
+      <span class="carte-socle-desc">Tension, courant, résistance, phase / neutre / terre, puis 3 questions sans piège.</span>
+    </a>` : '';
+  const rappel = revisionDue ? `<a class="rappel-revision" href="#/entrainement/revision"><strong>À réviser :</strong> ${revisionDue} erreur${revisionDue > 1 ? 's' : ''} à revoir aujourd'hui →</a>` : '';
+  // Grand débutant (audit D5) : en tête, une seule carte (le socle s'il reste à faire, sinon « Ta prochaine séance »), son
+  // bouton visible sans défiler, un seul compteur. Tout le reste sous « Tout voir », replié à chaque visite. Socle à faire
+  // et aucune séance faite : la carte du socle seule en tête, « Ta prochaine séance » sous « Tout voir ». Dès la première
+  // séance, la séance reprend la tête et le socle passe sous « Tout voir » (décisions du porteur, 10 décembre).
+  const carteSeance = debutant ? carteProchaine(prochaine, null, { simple: true }) : '';
+  const commence = ['reco', 'calcul', 'panne', 'banc', 'isolement', 'examen', 'schema'].some(m => statsMode(m).sessions > 0);
+  const socleEnTete = carteSocle && !commence;
+  const tete = debutant ? `
+    <header class="salut salut-simple">
+      <p class="salut-date">${esc(jour)}</p>
+      ${pastille}
+      <h2 class="salut-titre">${mot}, <em>${esc(rang.nom.toLowerCase())}.</em></h2>
+    </header>
+
+    ${bandeauSauvegarde(etat)}
+    ${socleEnTete ? carteSocle : ''}
+    ${cartesReprise()}
+    ${socleEnTete ? '' : carteSeance}
+    ${rappel}
+    <details class="tout-voir">
+      <summary><span class="tout-voir-titre">Tout voir</span><span class="tout-voir-detail">${socleEnTete ? 'Ta prochaine séance, ta' : carteSocle ? 'Le socle, ta' : 'Ta'} journée, ta progression, le parcours en 3 blocs, l'entraînement libre</span></summary>
+      ${socleEnTete ? carteSeance : carteSocle}
+      ${carteLacune(lacune)}
+      ${tableauDuJour(etat)}
+      ${resumeProgression(etat)}
+      ${carteNiveau(etat)}` : `
     <header class="salut">
       <p class="salut-date">${esc(jour)}</p>
-      ${(p => p ? `<a class="pastille-profil" href="#/profil" aria-label="Ton profil : ${esc(p.nom)} (modifiable dans le Carnet)"><span class="pastille-profil-point" aria-hidden="true"></span>${esc(p.nom)}</a>` : '')(PROFILS.find(x => x.id === etat.profil))}
+      ${pastille}
       <h2 class="salut-titre">${mot}, <em>${esc(rang.nom.toLowerCase())}.</em></h2>
       <p class="devise">Simulateur de terrain de l'électricien</p>
       <p class="devise-sous">De zéro jusqu'au niveau expert : l'électricité du bâtiment et de l'industrie, comme sur le terrain.</p>
     </header>
 
     ${bandeauSauvegarde(etat)}
-    ${etat.profil === 'debutant' && !etat.socle?.fait ? `<a class="carte-socle" href="#/entrainement/socle">
-      <span class="carte-socle-surtitre">Avant tout</span>
-      <span class="carte-socle-titre">Le socle : 4 piliers en 3 minutes</span>
-      <span class="carte-socle-desc">Tension, courant, résistance, phase / neutre / terre, puis 3 questions sans piège.</span>
-    </a>` : ''}
+    ${carteSocle}
     ${cartesReprise()}
     <div class="accueil-grille">
       <div class="accueil-principal">
         ${carteProchaine(prochaine, lacune)}
-        ${revisionDue ? `<a class="rappel-revision" href="#/entrainement/revision"><strong>À réviser :</strong> ${revisionDue} erreur${revisionDue > 1 ? 's' : ''} à revoir aujourd'hui →</a>` : ''}
+        ${rappel}
         ${tableauDuJour(etat)}
       </div>
       <div class="accueil-cote">
         ${resumeProgression(etat)}
         ${carteNiveau(etat)}
       </div>
-    </div>
+    </div>`;
+  vue.innerHTML = `${tete}
 
-    ${etat.profil === 'debutant' ? `<section class="blocs-parcours" aria-label="Le parcours en 3 blocs">
+    ${debutant ? `<section class="blocs-parcours" aria-label="Le parcours en 3 blocs">
       <h3 class="blocs-titre">Le parcours en 3 blocs</h3>
       ${BLOCS.map((b, i) => `
         <nav class="bloc" aria-label="${esc(b.titre)}" data-bloc="${b.id}">
@@ -225,7 +264,8 @@ export async function renderEntrainement({ vue, definirTitre }) {
         <tr><td>Rapidité</td><td>sans effet</td></tr>
         ${RANGS.map(r => `<tr><td>Rang « ${esc(r.nom)} »</td><td>${r.modules} module${r.modules > 1 ? 's' : ''} maîtrisé${r.modules > 1 ? 's' : ''}</td></tr>`).join('')}
       </table>
-    </details>`;
+    </details>${debutant ? `
+    </details>` : ''}`;
   brancherBandeau(vue);
 }
 
