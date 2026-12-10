@@ -358,6 +358,12 @@ code { font-size: .85em; padding: 1px 6px; border-radius: 6px; background: var(-
 /* Accueil du grand débutant (audit D5) : en-tête court, une seule carte, le reste sous « Tout voir », replié. */
 .salut-simple { padding: 18px 0 14px; }
 .salut-simple .salut-titre { font-size: 34px; }
+/* Écran de 4 pouces (320 × 568) : le bouton de la carte reste visible sans défiler (audit D5). */
+@media (max-height: 600px) {
+  .salut-simple { padding: 6px 0 4px; }
+  .salut-simple .salut-date { margin-bottom: 2px; }
+  .salut-simple .salut-titre { font-size: 28px; }
+}
 .tout-voir { margin-top: 18px; border-top: 1px solid var(--filet); }
 .tout-voir > summary { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 12px; min-height: 56px; padding: 10px 0; cursor: pointer; list-style: none; }
 .tout-voir > summary::-webkit-details-marker { display: none; }

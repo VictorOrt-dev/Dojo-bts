@@ -2,7 +2,7 @@
 // un seul compteur, tout le reste sous « Tout voir », replié à chaque visite ; incohérences du premier accueil levées.
 // Les autres profils gardent l'accueil complet.
 
-import { nouvellePage, attendreAnimations } from './outils.mjs';
+import { nouvellePage, attendreAnimations, chargerPlaywright } from './outils.mjs';
 
 const net = x => String(x ?? '').replace(/[\s  ]+/g, ' ').trim();
 
@@ -85,6 +85,22 @@ export default async function ({ t, url: U, navigateur }) {
     t.ok(rejoue.objectif === '1/2' && rejoue.seances === '1',
       `socle rejoué le même jour : pas de deuxième séance comptée (objectif ${rejoue.objectif}, séances ${rejoue.seances}), objectif et compteur « Séances » d'accord`);
     t.ok(p.erreurs.length === 0, 'accueil du grand débutant : aucune erreur dans la console' + (p.erreurs.length ? ' — ' + p.erreurs.join(' | ') : ''));
+    await contexte.close();
+  }
+
+  // Petit écran de 4 pouces (320 × 568) : le bouton de la carte reste visible sans défiler.
+  {
+    const { devices } = chargerPlaywright();
+    const { contexte, page: p } = await nouvellePage(navigateur, { profil: null, ...devices['iPhone SE'] });
+    await p.goto(U); await p.waitForSelector('#sas .mode-profil');
+    await p.click('[data-profil="debutant"]'); await jouerSocle(p);
+    await p.click('a:has-text("Commencer mon parcours")'); await p.waitForSelector('.prochaine'); await attendreAnimations(p);
+    const m = await p.evaluate(() => {
+      const barre = document.querySelector('.tabbar').getBoundingClientRect().height;
+      const go = document.querySelector('#vue .prochaine .prochaine-go').getBoundingClientRect();
+      return { ecran: `${innerWidth}×${innerHeight}`, utile: Math.round(innerHeight - barre), bas: Math.round(go.bottom), visible: go.top >= 0 && go.bottom <= innerHeight - barre };
+    });
+    t.ok(m.ecran === '320×568' && m.visible, `écran de 4 pouces (${m.ecran}) : bouton « Commencer » visible sans défiler (bas à ${m.bas} px, zone utile ${m.utile} px)`);
     await contexte.close();
   }
 
