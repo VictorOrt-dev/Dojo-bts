@@ -181,4 +181,16 @@ export default async function ({ t }) {
   } finally {
     fs.rmSync(dossier, { recursive: true, force: true });
   }
+
+  t.section('O4. Intégration continue (.github/workflows/test.yml, audit du 6 décembre 2026, B3)');
+  const ci = lire('.github/workflows/test.yml');
+  // Le job des tests garde le nom du contrôle requis par la protection de main ; le déploiement attend qu'il passe et ne
+  // part que de main.
+  t.ok(/^ {2}tests:\n {4}name: Tests automatisés\n/m.test(ci) && /^ {2}deploiement:\n(?: {4}.*\n)*? {4}needs: tests\n/m.test(ci)
+      && /^ {4}if: github\.event_name != 'pull_request' && github\.ref == 'refs\/heads\/main'$/m.test(ci),
+    'CI : job « Tests automatisés » (contrôle requis par la protection de main), déploiement seulement après lui et depuis main');
+  // Un seul lancement des tests, sans liste de suites : toutes les suites déclarées dans tests/lancer.mjs tournent.
+  const lancements = ci.split('\n').filter(l => !/^\s*#/.test(l) && /tests\/lancer/.test(l)).map(l => l.trim());
+  t.ok(lancements.length === 1 && /^run: node tests\/lancer(-parallele)?\.mjs$/.test(lancements[0]),
+    `CI : un seul lancement des tests, sans liste de suites, donc toutes les suites déclarées (${lancements.join(' | ') || 'aucun'})`);
 }
