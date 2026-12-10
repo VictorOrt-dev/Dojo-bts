@@ -7,6 +7,8 @@
 import * as stockage from './storage.js';
 import { noterReponse } from './xp.js';
 import { compterSeance } from './gamification.js';
+import { emettre } from './evenements.js';
+import { decernerBadges } from './recompenses.js';
 import { frontispice, typo } from './mise-en-page.js';
 import { melanger } from './hasard.js';
 import { esc } from './util.js';
@@ -211,15 +213,22 @@ export function renderSocle({ vue, definirTitre, params }) {
     const score = s.reponses.filter(r => r.juste).length;
     // La première fin du socle compte comme une séance du jour, comme dans xp.noterSession (audit D5 : plus de
     // « Série : 1 jour » à côté de « 0 séance »). Rejoué, il ne compte plus : le compteur « Séances » de l'accueil ne le
-    // compte qu'une fois, et l'objectif du jour doit rester d'accord avec lui.
+    // compte qu'une fois, et l'objectif du jour doit rester d'accord avec lui. Comme une séance ordinaire : félicitations
+    // si l'objectif est atteint, insignes attribués aussitôt.
+    let atteint = null;
     stockage.modifier(e => {
       const premiereFois = !e.socle?.fait;
       e.socle = { fait: true, score, date: Date.now() }; e.profil ??= 'debutant';
       if (!premiereFois) return;
       const { quotidien, vientDAtteindre } = compterSeance(e);
       e.quotidien = quotidien;
-      if (vientDAtteindre) e.objectif = { ...(e.objectif ?? { quotidien: 2 }), atteints: [...new Set([...(e.objectif?.atteints ?? []), quotidien.jour])].slice(-400) };
+      if (vientDAtteindre) {
+        e.objectif = { ...(e.objectif ?? { quotidien: 2 }), atteints: [...new Set([...(e.objectif?.atteints ?? []), quotidien.jour])].slice(-400) };
+        atteint = { jour: quotidien.jour, seances: quotidien.seances };
+      }
     });
+    if (atteint) emettre('objectif-atteint', atteint);
+    decernerBadges();
     vue.innerHTML = `
       <section class="bilan bilan-socle">
         <p class="surtitre">Le socle</p>

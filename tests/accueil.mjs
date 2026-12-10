@@ -154,6 +154,26 @@ export default async function ({ t, url: U, navigateur }) {
     await contexte.close();
   }
 
+  // La première fin du socle fait comme une séance ordinaire (xp.noterSession) : félicitations si elle atteint l'objectif
+  // du jour, insignes attribués aussitôt (remarques de Sourcery sur la PR #14). Objectif réglé à 1 séance, 4 jours déjà
+  // atteints : le socle atteint l'objectif et fait gagner « Objectif tenu » (5 jours).
+  {
+    const { contexte, page: p } = await nouvellePage(navigateur, { profil: 'debutant' });
+    await p.addInitScript(() => {
+      const e = JSON.parse(localStorage.getItem('elec-learning:v1'));
+      e.objectif = { quotidien: 1, atteints: ['2026-01-05', '2026-01-06', '2026-01-07', '2026-01-08'] };
+      localStorage.setItem('elec-learning:v1', JSON.stringify(e));
+    });
+    await p.goto(U + '#/entrainement/socle'); await jouerSocle(p);
+    // Les deux bandeaux apparaissent et disparaissent seuls : on les guette en même temps.
+    const [texte, insigne] = await Promise.all(['.felicitation', '.insigne-obtenu']
+      .map(s => p.waitForSelector(s, { timeout: 6000 }).then(el => el.textContent()).catch(() => null)));
+    const e = await p.evaluate(() => JSON.parse(localStorage.getItem('elec-learning:v1')));
+    t.ok(net(texte) === 'Objectif du jour atteint : 1 séance. Bien joué.' && e.objectif.atteints.length === 5 && !!e.badges?.['objectif-tenu'] && /Objectif tenu/.test(insigne ?? ''),
+      `fin du socle qui atteint l'objectif du jour : félicitation « ${net(texte) || 'absente'} », insigne « Objectif tenu » attribué et annoncé (${e.badges?.['objectif-tenu'] ? 'oui' : 'non'}, ${insigne ? 'annoncé' : 'pas annoncé'})`);
+    await contexte.close();
+  }
+
   // Profil « en formation » : l'accueil complet ne change pas.
   {
     const { contexte, page: p } = await nouvellePage(navigateur);
