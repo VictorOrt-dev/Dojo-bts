@@ -104,6 +104,29 @@ export default async function ({ t, url: U, navigateur }) {
     await contexte.close();
   }
 
+  // Socle quitté en route (ou pas encore commencé) : une seule carte, celle du socle ; « Ta prochaine séance » passe sous
+  // « Tout voir » (décision du porteur, 10 décembre).
+  {
+    const { contexte, page: p } = await nouvellePage(navigateur, { profil: 'debutant' });
+    await p.goto(U + '#/entrainement'); await p.waitForSelector('.carte-socle'); await attendreAnimations(p);
+    const s = await p.evaluate(() => {
+      const visible = e => e.checkVisibility({ contentVisibilityAuto: true, visibilityProperty: true });
+      const barre = document.querySelector('.tabbar').getBoundingClientRect().height;
+      const socle = document.querySelector('#vue .carte-socle').getBoundingClientRect();
+      const seance = document.querySelector('#vue .tout-voir .prochaine');
+      return {
+        cartes: [...document.querySelectorAll('#vue .carte-socle, #vue .prochaine, #vue .lacune, #vue .carte-reprise')].filter(visible).map(e => e.className.split(' ')[0]),
+        socleVu: socle.top >= 0 && socle.bottom <= innerHeight - barre,
+        seanceRepliee: !!seance && !visible(seance) && document.querySelectorAll('#vue .prochaine').length === 1,
+        resume: document.querySelector('.tout-voir summary').textContent.replace(/\s+/g, ' ').trim()
+      };
+    });
+    t.ok(s.cartes.join() === 'carte-socle' && s.socleVu && s.seanceRepliee && /Ta prochaine séance/.test(s.resume),
+      `socle à faire : une seule carte en tête, celle du socle (${s.cartes.join(', ')}), visible sans défiler ; « Ta prochaine séance » repliée sous « Tout voir », annoncée dans son résumé`);
+    t.ok(p.erreurs.length === 0, 'socle à faire : aucune erreur dans la console' + (p.erreurs.length ? ' — ' + p.erreurs.join(' | ') : ''));
+    await contexte.close();
+  }
+
   // Profil « en formation » : l'accueil complet ne change pas.
   {
     const { contexte, page: p } = await nouvellePage(navigateur);

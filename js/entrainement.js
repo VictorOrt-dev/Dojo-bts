@@ -177,7 +177,9 @@ export async function renderEntrainement({ vue, definirTitre }) {
     </a>` : '';
   const rappel = revisionDue ? `<a class="rappel-revision" href="#/entrainement/revision"><strong>À réviser :</strong> ${revisionDue} erreur${revisionDue > 1 ? 's' : ''} à revoir aujourd'hui →</a>` : '';
   // Grand débutant (audit D5) : en tête, une seule carte (le socle s'il reste à faire, sinon « Ta prochaine séance »), son
-  // bouton visible sans défiler, un seul compteur. Tout le reste sous « Tout voir », replié à chaque visite.
+  // bouton visible sans défiler, un seul compteur. Tout le reste sous « Tout voir », replié à chaque visite. Socle à faire :
+  // « Ta prochaine séance » passe sous « Tout voir » (décision du porteur, 10 décembre).
+  const carteSeance = debutant ? carteProchaine(prochaine, null, { simple: true }) : '';
   const tete = debutant ? `
     <header class="salut salut-simple">
       <p class="salut-date">${esc(jour)}</p>
@@ -188,10 +190,11 @@ export async function renderEntrainement({ vue, definirTitre }) {
     ${bandeauSauvegarde(etat)}
     ${carteSocle}
     ${cartesReprise()}
-    ${carteProchaine(prochaine, null, { simple: true })}
+    ${carteSocle ? '' : carteSeance}
     ${rappel}
     <details class="tout-voir">
-      <summary><span class="tout-voir-titre">Tout voir</span><span class="tout-voir-detail">Ta journée, ta progression, le parcours en 3 blocs, l'entraînement libre</span></summary>
+      <summary><span class="tout-voir-titre">Tout voir</span><span class="tout-voir-detail">${carteSocle ? 'Ta prochaine séance, ta' : 'Ta'} journée, ta progression, le parcours en 3 blocs, l'entraînement libre</span></summary>
+      ${carteSocle ? carteSeance : ''}
       ${carteLacune(lacune)}
       ${tableauDuJour(etat)}
       ${resumeProgression(etat)}
