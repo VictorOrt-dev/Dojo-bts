@@ -1,6 +1,6 @@
 // V. Sas d'entrée : sans profil, l'application est verrouillée, quel que soit le lien d'arrivée ; seul un choix l'ouvre.
 
-import { nouvellePage } from './outils.mjs';
+import { nouvellePage, attendreAnimations } from './outils.mjs';
 
 const lire = p => p.evaluate(() => JSON.parse(localStorage.getItem('elec-learning:v1') || '{}'));
 
@@ -12,7 +12,7 @@ export default async function ({ t, url: U, navigateur }) {
     const { contexte, page: p } = await nouvellePage(navigateur, { profil: null });
     const etats = [];
     for (const h of ['', '#/entrainement', '#/entrainement/banc', '#/entrainement/examen', '#/entrainement/reco?n=1', '#/profil', '#/bienvenue']) {
-      await p.goto(U + '#/x'); await p.goto(U + h); await p.waitForSelector('#sas');
+      await p.goto(U + '#/x'); await p.goto(U + h); await p.waitForSelector('#sas'); await attendreAnimations(p);
       etats.push(await p.evaluate(() => ({
         vue: document.getElementById('vue').childElementCount,
         inertes: ['.topbar', '#vue', '.tabbar'].every(s => document.querySelector(s).inert && document.querySelector(s).getAttribute('aria-hidden') === 'true'),
@@ -24,16 +24,18 @@ export default async function ({ t, url: U, navigateur }) {
       `sans profil, 7 entrées (accueil, banc, examen, séance, Carnet, ancien lien…) : sas plein écran, aucun écran rendu dessous, en-tête / écran / onglets inertes`);
     const boutons = await p.$$eval('#sas button, #sas a', l => l.map(b => b.dataset.profil ?? `AUTRE:${b.textContent.trim()}`));
     t.ok(boutons.join() === 'debutant,formation,confirme', 'seulement les 3 choix : ni croix, ni « Plus tard », ni lien de sortie');
+    await attendreAnimations(p);
     const tailles = await p.$$eval('#sas [data-profil]', l => l.map(b => Math.round(b.getBoundingClientRect().height)));
     t.ok(tailles.every(h => h >= 44), `les 3 choix sont de grands blocs tactiles (${tailles.join(', ')} px de haut)`);
     t.ok((await p.textContent('#sas-titre')).includes('Bienvenue') && (await p.textContent('#sas')).includes('Choisis ton point de départ pour adapter l\'expérience'), 'titre fort : « Bienvenue » et « Choisis ton point de départ pour adapter l\'expérience »');
     const avertSas = p.locator('#sas .avertissement-habilitation');
+    await attendreAnimations(p);
     const placeSas = await p.evaluate(() => { const a = document.querySelector('#sas .avertissement-habilitation'); const r = a?.getBoundingClientRect();
       return { ecran: !!r && r.top >= 0 && r.bottom <= innerHeight, avantChoix: !!a && !!(a.compareDocumentPosition(document.querySelector('#sas .sas-choix')) & Node.DOCUMENT_POSITION_FOLLOWING) }; });
     t.ok(await avertSas.count() === 1 && await avertSas.isVisible() && placeSas.ecran && placeSas.avantChoix && !(await lire(p)).profil
       && (await avertSas.textContent()).replace(/\s+/g, ' ').trim() === 'Elec learning ne remplace ni une formation ni l\'habilitation électrique, obligatoire pour intervenir, délivrée par l\'employeur pour des opérations précises.',
       'sas (audit D1) : au-dessus des 3 choix, dans le premier écran sans défiler, avant tout choix de profil (donc pour tous) : « Elec learning ne remplace ni une formation ni l\'habilitation électrique, obligatoire pour intervenir, délivrée par l\'employeur pour des opérations précises. »');
-    await p.keyboard.press('Escape'); await p.waitForTimeout(200);
+    await p.keyboard.press('Escape'); await p.waitForTimeout(200); await attendreAnimations(p);
     const sousLeDoigt = await p.evaluate(() => { const r = document.querySelector('.tabbar a[data-onglet="banc"]').getBoundingClientRect(); return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest('#sas') !== null; });
     t.ok(!!(await p.$('#sas')) && sousLeDoigt && !(await lire(p)).profil, 'Échap ne ferme rien ; toucher l\'onglet « Banc » tombe sur le sas ; aucun profil enregistré');
     // Déverrouillage

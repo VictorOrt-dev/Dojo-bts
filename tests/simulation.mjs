@@ -6,7 +6,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { RACINE, nouvellePage } from './outils.mjs';
+import { RACINE, nouvellePage, attendreAnimations } from './outils.mjs';
 
 const net = x => String(x ?? '').replace(/[\s  ]+/g, ' ').trim();
 const TEXTE = 'Simulation pédagogique — ne vaut pas autorisation d\'intervenir';
@@ -47,6 +47,7 @@ export default async function ({ t, url: U, navigateur }) {
   t.ok(ko.length === 0, `banc de mesure : la mention sous le titre, sur les 4 circuits (${circuits.join(', ')})` + (ko.length ? ' — absente : ' + ko.join(', ') : ''));
 
   // Discrète : une ligne lisible, ne recouvre ni la console ni « ? Guide du banc »
+  await attendreAnimations(p);
   const boite = await p.locator('.mention-simulation').boundingBox();
   const police = await p.$eval('.mention-simulation', e => parseFloat(getComputedStyle(e).fontSize));
   const consoleB = await p.locator('.console-banc').boundingBox();
@@ -141,6 +142,7 @@ export default async function ({ t, url: U, navigateur }) {
     const lu = net(await q.textContent('.insigne-obtenu'));
     const attendu = `Insigne obtenu · provisoire. Première panne diagnostiquée. ${S.NOTE_INSIGNE}`;
     t.ok(lu === attendu, `texte lu par un lecteur d'écran : « ${lu} »`);
+    await attendreAnimations(q);
     const ordre = await q.$eval('.insigne-obtenu', el => ['.insigne-obtenu-surtitre', '.insigne-obtenu-nom', '.insigne-obtenu-note'].map(s => [...el.querySelectorAll('*')].indexOf(el.querySelector(s))));
     const attributs = await q.$eval('.insigne-obtenu', el => ({ role: el.getAttribute('role'), atomique: el.getAttribute('aria-atomic'), icone: el.querySelector('.insigne-obtenu-icone').getAttribute('aria-hidden'),
       separateurs: [...el.querySelectorAll('.visuellement-cache')].map(x => [x.textContent, getComputedStyle(x).position, x.getBoundingClientRect().width]) }));

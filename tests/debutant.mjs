@@ -1,7 +1,7 @@
 // S. Ouverture aux grands débutants (audit débutant, R1 à R4) : lexique tactile, « Je ne sais pas encore »,
 // examen blanc calibré sur le niveau, accueil en clair.
 
-import { nouvellePage } from './outils.mjs';
+import { nouvellePage, attendreAnimations } from './outils.mjs';
 
 const net = x => String(x).replace(/[\s  ]+/g, ' ').trim();
 const lire = p => p.evaluate(() => JSON.parse(localStorage.getItem('elec-learning:v1')));
@@ -37,6 +37,7 @@ export default async function ({ t, url: U, navigateur }) {
   // ---------- R2 · « Je ne sais pas encore » (reconnaissance) ----------
   await p.goto(U + '#/entrainement'); await p.goto(U + '#/entrainement/reco?n=1'); await p.waitForSelector('#je-ne-sais-pas');
   const xpAvant = (await lire(p)).xp ?? 0;
+  await attendreAnimations(p);
   const bouton = await p.locator('#je-ne-sais-pas').boundingBox();
   t.ok(bouton.height >= 44, `« Je ne sais pas encore » sous les choix (${Math.round(bouton.height)} px de haut)`);
   await p.click('#je-ne-sais-pas'); await p.waitForSelector('.est-decouverte'); await p.waitForSelector('.est-decouverte .memo[open]');
