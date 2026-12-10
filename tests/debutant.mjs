@@ -71,7 +71,7 @@ export default async function ({ t, url: U, navigateur }) {
   t.ok(net(await p.textContent('.composition-examen')).includes('5 de niveau I, 5 de niveau II, 5 de niveau III'), 'examen complet au choix : 5 par niveau');
 
   // ---------- R4 · Accueil en clair ----------
-  await p.goto(U + '#/entrainement'); await p.waitForSelector('.progression-accueil');
+  await p.goto(U + '#/entrainement'); await p.click('.tout-voir > summary'); await p.waitForSelector('.progression-accueil');
   const accueil = net(await p.textContent('main'));
   t.ok(['Socle', 'Habitat', 'Industrie', 'Ta prochaine séance', 'Objectif du jour'].every(x => accueil.includes(x)) && await p.locator('.prochaine').count() === 1,
     'accueil en clair : un seul chemin (« Ta prochaine séance »), la progression par parcours nommés en toutes lettres, l\'objectif du jour');

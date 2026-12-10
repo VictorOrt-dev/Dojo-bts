@@ -274,7 +274,7 @@ export default async function ({ t, url: U, navigateur }) {
   // Parcours débutant : les sigles en clair (TBT, HTA, monophasé), les raccourcis des 3 blocs, le lexique de l'accueil.
   {
     const { contexte, page: p } = await nouvellePage(navigateur, { profil: 'debutant' });
-    await p.goto(U + '#/entrainement'); await p.waitForSelector('.blocs-parcours'); await p.waitForSelector('.blocs-parcours .terme');
+    await p.goto(U + '#/entrainement'); await p.click('.tout-voir > summary'); await p.waitForSelector('.blocs-parcours'); await p.waitForSelector('.blocs-parcours .terme');
     const blocs = net(await p.textContent('.blocs-parcours'));
     t.ok(['très basse tension (TBT, 24 V)', 'Cas haute tension (HTA)', 'haute tension HTA (20 000 V)', 'Calculs en monophasé (230 V)'].every(x => blocs.includes(x)),
       'accueil débutant : les sigles des 3 blocs écrits en clair (TBT, HTA, monophasé)');
