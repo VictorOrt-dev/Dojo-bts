@@ -37,11 +37,11 @@ export function lire(mode, cleVoulue) {
 
 export const effacer = mode => stockage.effacerSerieEnCours(mode);
 
-// Toutes les séries reprenables, pour l'accueil : [{ mode, href, libelle, progression }].
+// Toutes les séries reprenables, pour l'accueil : [{ mode, href, libelle, progression, date }].
 export function seriesEnCours() {
   return Object.entries(stockage.lireSeriesEnCours())
     .filter(([, s]) => estValide(s))
-    .map(([mode, s]) => ({ mode, href: s.href, libelle: s.libelle, progression: `${s.resultats.length}/${s.total}` }));
+    .map(([mode, s]) => ({ mode, href: s.href, libelle: s.libelle, progression: `${s.resultats.length}/${s.total}`, date: s.date }));
 }
 
 // Bandeau « Tu avais une série en cours » en tête d'une nouvelle série (non bloquant : répondre l'écrase).
@@ -51,9 +51,9 @@ export const bandeauReprise = s => `
     <button type="button" class="btn principal" id="reprendre-serie">Reprendre</button>
   </div>`;
 
-// Cartes de l'accueil.
-export function cartesReprise() {
-  const l = seriesEnCours();
+// Cartes de l'accueil : toutes les séries reprenables, ou seulement celles de la liste donnée (accueil du grand débutant :
+// la plus récente en tête, les autres sous « Tout voir »).
+export function cartesReprise(l = seriesEnCours()) {
   if (!l.length) return '';
   return `<div class="reprises" aria-label="Séries à reprendre">${l.map(s => `
     <a class="carte-reprise" href="${esc(s.href)}">

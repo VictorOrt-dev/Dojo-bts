@@ -22,7 +22,7 @@ import { vibrer } from './insignes.js';
 import { decernerBadges } from './recompenses.js';
 import { chargerPannes } from './donnees.js';
 import { bandeauSauvegarde, brancherBandeau } from './rappel-sauvegarde.js';
-import { cartesReprise } from './reprise.js';
+import { cartesReprise, seriesEnCours } from './reprise.js';
 import { BLOCS } from './blocs.js';
 
 export const TAILLE_SESSION = 10;
@@ -176,13 +176,26 @@ export async function renderEntrainement({ vue, definirTitre }) {
       <span class="carte-socle-desc">Tension, courant, résistance, phase / neutre / terre, puis 3 questions sans piège.</span>
     </a>` : '';
   const rappel = revisionDue ? `<a class="rappel-revision" href="#/entrainement/revision"><strong>À réviser :</strong> ${revisionDue} erreur${revisionDue > 1 ? 's' : ''} à revoir aujourd'hui →</a>` : '';
-  // Grand débutant (audit D5) : en tête, une seule carte (le socle s'il reste à faire, sinon « Ta prochaine séance »), son
-  // bouton visible sans défiler, un seul compteur. Tout le reste sous « Tout voir », replié à chaque visite. Socle à faire
-  // et aucune séance faite : la carte du socle seule en tête, « Ta prochaine séance » sous « Tout voir ». Dès la première
-  // séance, la séance reprend la tête et le socle passe sous « Tout voir » (décisions du porteur, 10 décembre).
-  const carteSeance = debutant ? carteProchaine(prochaine, null, { simple: true }) : '';
+  // Grand débutant (audit D5) : en tête, une seule carte, la plus urgente, son bouton visible sans défiler (décisions du
+  // porteur, 10 décembre) : une série quittée en route (la plus récente), sinon la révision du jour, sinon la prochaine
+  // séance, ou le socle tant qu'aucune séance n'est faite. Tout le reste sous « Tout voir », replié à chaque visite, et
+  // annoncé dans son résumé.
   const commence = ['reco', 'calcul', 'panne', 'banc', 'isolement', 'examen', 'schema'].some(m => statsMode(m).sessions > 0);
-  const socleEnTete = carteSocle && !commence;
+  const reprises = debutant ? seriesEnCours().sort((a, b) => b.date - a.date) : [];
+  const seance = debutant && prochaine.type === 'revision' ? prochaineModule(etat) : prochaine;   // la révision a sa carte
+  const carteSeance = debutant ? carteProchaine(seance, null, { simple: true }) : '';
+  const pluriel = revisionDue > 1 ? 's' : '';
+  const carteRevision = debutant && revisionDue ? carteProchaine({ type: 'revision', titre: 'À réviser', desc: `${revisionDue} erreur${pluriel} passée${pluriel} à revoir aujourd'hui, tous modules mélangés.`, href: '#/entrainement/revision', module: null, etat: null, manque: null }, null, { simple: true }) : '';
+  const enTete = reprises.length ? 'reprise' : revisionDue ? 'revision' : carteSocle && !commence ? 'socle' : 'seance';
+  const carteEnTete = { reprise: cartesReprise(reprises.slice(0, 1)), revision: carteRevision, socle: carteSocle, seance: carteSeance }[enTete];
+  const autres = reprises.slice(1);
+  const replie = [
+    [cartesReprise(autres), autres.length > 1 ? 'tes autres séries à reprendre' : autres.length ? 'ton autre série à reprendre' : ''],
+    [enTete !== 'revision' ? carteRevision : '', 'ta révision du jour'],
+    [enTete !== 'seance' ? carteSeance : '', 'ta prochaine séance'],
+    [enTete !== 'socle' ? carteSocle : '', 'le socle']
+  ].filter(([html, libelle]) => html && libelle);
+  const resume = [...replie.map(([, libelle]) => libelle), 'ta journée', 'ta progression', 'le parcours en 3 blocs', 'l\'entraînement libre'].join(', ');
   const tete = debutant ? `
     <header class="salut salut-simple">
       <p class="salut-date">${esc(jour)}</p>
@@ -191,13 +204,10 @@ export async function renderEntrainement({ vue, definirTitre }) {
     </header>
 
     ${bandeauSauvegarde(etat)}
-    ${socleEnTete ? carteSocle : ''}
-    ${cartesReprise()}
-    ${socleEnTete ? '' : carteSeance}
-    ${rappel}
+    ${carteEnTete}
     <details class="tout-voir">
-      <summary><span class="tout-voir-titre">Tout voir</span><span class="tout-voir-detail">${socleEnTete ? 'Ta prochaine séance, ta' : carteSocle ? 'Le socle, ta' : 'Ta'} journée, ta progression, le parcours en 3 blocs, l'entraînement libre</span></summary>
-      ${socleEnTete ? carteSeance : carteSocle}
+      <summary><span class="tout-voir-titre">Tout voir</span><span class="tout-voir-detail">${esc(resume[0].toUpperCase() + resume.slice(1))}</span></summary>
+      ${replie.map(([html]) => html).join('')}
       ${carteLacune(lacune)}
       ${tableauDuJour(etat)}
       ${resumeProgression(etat)}

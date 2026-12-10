@@ -202,6 +202,65 @@ export default async function ({ t, url: U, navigateur }) {
     await contexte.close();
   }
 
+  // Une seule carte en tête, toujours la plus urgente (décision du porteur, 10 décembre) : une série quittée en route (la
+  // plus récente), sinon la révision du jour, sinon la prochaine séance (ou le socle tant qu'aucune séance n'est faite).
+  // Les autres passent sous « Tout voir », annoncées dans son résumé.
+  {
+    const { contexte, page: p } = await nouvellePage(navigateur, { profil: 'debutant' });
+    await p.addInitScript(() => {
+      if (sessionStorage.getItem('accueil:prepare')) return;
+      sessionStorage.setItem('accueil:prepare', '1');
+      const e = JSON.parse(localStorage.getItem('elec-learning:v1'));
+      e.socle = { fait: true, score: 3, date: Date.now() - 2 * 86_400_000 };
+      // 8 erreurs dues : la séance calculée par progression.js serait elle-même la révision ; la carte de la séance doit
+      // proposer le module, sans doublon de la révision.
+      const ids = ['sym-contact-no', 'sym-contact-nf', 'sym-bobine', 'sym-moteur', 'sym-fusible', 'sym-voyant', 'sym-transfo', 'mat-disjoncteur-modulaire'];
+      e.stats = { reco: { sessions: 1, meilleurScore: 6, derniereSession: Date.now() - 86_400_000,
+        elements: Object.fromEntries(ids.map(id => [id, { essais: 1, reussites: 0, recents: '0', boite: 1, revoir: 1 }])) } };
+      localStorage.setItem('elec-learning:v1', JSON.stringify(e));
+    });
+    const lireAccueil = () => p.evaluate(() => {
+      const visible = e => e.checkVisibility({ contentVisibilityAuto: true, visibilityProperty: true });
+      const barre = document.querySelector('.tabbar').getBoundingClientRect().height;
+      const nom = e => e.classList[e.classList.length - 1];
+      const cartes = [...document.querySelectorAll('#vue .carte-socle, #vue .prochaine, #vue .lacune, #vue .carte-reprise, #vue .rappel-revision')].filter(visible);
+      const b = cartes[0]?.getBoundingClientRect();
+      const d = document.querySelector('#vue details.tout-voir');
+      return {
+        cartes: cartes.map(nom), texte: cartes[0]?.textContent.replace(/\s+/g, ' ').trim() ?? '',
+        entiere: !!b && b.top >= 0 && b.bottom <= innerHeight - barre,
+        replies: d ? [...d.querySelectorAll('.carte-socle, .prochaine, .carte-reprise')].map(e => nom(e) + (visible(e) ? ' (visible)' : '')) : [],
+        revisions: document.querySelectorAll('#vue a[href="#/entrainement/revision"]').length,
+        resume: d?.querySelector('.tout-voir-detail')?.textContent.replace(/\s+/g, ' ').trim() ?? ''
+      };
+    });
+
+    // 1. Révision due, aucune série en cours : la révision en tête, la séance du module sous « Tout voir ».
+    await p.goto(U + '#/entrainement'); await p.waitForSelector('#vue .prochaine-revision'); await attendreAnimations(p);
+    const a = await lireAccueil();
+    t.ok(a.cartes.join() === 'prochaine-revision' && /À réviser/.test(a.texte) && /8 erreurs passées/.test(a.texte) && a.entiere
+        && a.replies.length === 1 && /^prochaine-(decouverte|en-cours)$/.test(a.replies[0]) && a.revisions === 1
+        && a.resume === 'Ta prochaine séance, ta journée, ta progression, le parcours en 3 blocs, l\'entraînement libre',
+      `erreurs à revoir, rien à reprendre : une seule carte en tête, la révision (${a.cartes.join(', ')}), entière sans défiler ; la séance du module repliée (${a.replies.join(', ')}), sans doublon de la révision ; résumé « ${a.resume} »`);
+    await p.click('#vue .prochaine-revision'); await p.waitForSelector('.bloc-revision');
+
+    // 2. Deux séries quittées en route (reconnaissance, puis calculs) : la plus récente en tête, tout le reste replié.
+    await p.goto(U + '#/entrainement/reco?n=1');
+    for (let i = 0; i < 3; i++) { await p.click('#je-ne-sais-pas'); await p.click('#suivant'); }
+    await p.goto(U + '#/entrainement/calcul?n=2'); await p.waitForSelector('.exercice');
+    await p.click('#je-ne-sais-pas'); await p.click('#suivant');
+    await p.goto(U + '#/entrainement'); await p.waitForSelector('#vue .carte-reprise'); await attendreAnimations(p);
+    const b = await lireAccueil();
+    t.ok(b.cartes.join() === 'carte-reprise' && /Calculs/.test(b.texte) && b.entiere
+        && b.replies.join() === 'carte-reprise,prochaine-revision,' + b.replies[2] && /^prochaine-(decouverte|en-cours)$/.test(b.replies[2])
+        && b.resume === 'Ton autre série à reprendre, ta révision du jour, ta prochaine séance, ta journée, ta progression, le parcours en 3 blocs, l\'entraînement libre',
+      `deux séries quittées et des erreurs à revoir : en tête, la série la plus récente seule (« ${b.texte.slice(0, 40)}… »), entière sans défiler ; repliées : ${b.replies.join(', ')} ; résumé « ${b.resume} »`);
+    await p.click('#vue .carte-reprise'); await p.waitForSelector('.exercice');
+    t.ok(net(await p.textContent('.session-chiffres')).startsWith('Question 02/10') && p.erreurs.length === 0,
+      'un toucher sur la carte en tête reprend les calculs à la question 2 ; aucune erreur dans la console' + (p.erreurs.length ? ' — ' + p.erreurs.join(' | ') : ''));
+    await contexte.close();
+  }
+
   // Profil « en formation » : l'accueil complet ne change pas.
   {
     const { contexte, page: p } = await nouvellePage(navigateur);
