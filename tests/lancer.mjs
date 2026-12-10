@@ -30,6 +30,7 @@ const SUITES = {
   'lancement': { fichier: './lancement.mjs', navigateur: true, titre: 'Prêt pour le lancement : prise en main, données locales, ergonomie iPhone' },
   'ergonomie': { fichier: './ergonomie.mjs', navigateur: true, titre: 'Ergonomie de terrain : banc sous le pouce, lisibilité, thème (navigateur iPhone 13)' },
   'statuts': { fichier: './statuts.mjs', navigateur: true, titre: 'Statuts des contenus : registre, audit, affichage (Node + navigateur iPhone 13)' },
+  'doutes': { fichier: './doutes.mjs', navigateur: true, titre: 'Doutes signalés : notice une fois, « Signaler un doute », liste du Carnet (Node + navigateur iPhone 13)' },
   'fiabilite': { fichier: './fiabilite.mjs', navigateur: true, titre: 'Fiabilité des récompenses et couvertures rétablies (Node + navigateur iPhone 13)' },
   'migration': { fichier: './sauvegarde-migration.mjs', navigateur: true, titre: 'Protection de la progression avant migration : instantané, pannes, restauration (Node + navigateur iPhone 13)' },
   'architecture': { fichier: './architecture.mjs', navigateur: true, titre: 'Architecture : services sans DOM, aucun cycle d\'imports, zone d\'annonce permanente (Node + navigateur iPhone 13)' },

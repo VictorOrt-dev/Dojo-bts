@@ -1642,7 +1642,7 @@ export function renderCalcul({ vue, definirTitre, auNettoyage, params }) {
              </div>
              ${zoneMemo('calcul', ex.generateur.id)}
              ${enSavoirPlus(`${pourquoi.complet ? '' : blocPourquoi(diagnostic ?? ex.explication)}${calculPose}${diagnostic ? rappel : ''}${piege}${risqueComplet(ex.generateur.risque)}${norme}`, 'En savoir plus : calcul posé, méthode, norme')}`}
-        ${noteCorrection(`calcul:${ex.generateur.id}`)}
+        ${noteCorrection(`calcul:${ex.generateur.id}`, { titre: `Calcul : ${ex.generateur.titre}` })}
         <div class="action-collee"><button id="suivant" class="btn principal" type="button">${derniere ? 'Voir le rapport' : 'Calcul suivant'}</button></div>
       </section>`;
     remplirMemo(zone.querySelector('.zone-memo'));

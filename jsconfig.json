@@ -18,6 +18,6 @@
   },
   "files": [
     "js/seuils.js", "js/catalogue.js", "js/validation.js", "js/leitner.js", "js/circuit.js",
-    "js/sauvegarde.js", "js/badges.js", "js/hasard.js", "js/modules-donnees.js", "js/progression.js", "js/gamification.js", "js/banc-logement.js", "js/statuts.js", "js/instantane.js", "js/donnees.js", "js/banc-profils.js", "js/evenements.js", "js/dimensions.js", "js/securite.js", "js/reussites.js"
+    "js/sauvegarde.js", "js/badges.js", "js/hasard.js", "js/modules-donnees.js", "js/progression.js", "js/gamification.js", "js/banc-logement.js", "js/statuts.js", "js/instantane.js", "js/donnees.js", "js/banc-profils.js", "js/evenements.js", "js/dimensions.js", "js/securite.js", "js/reussites.js", "js/doutes.js"
   ]
 }

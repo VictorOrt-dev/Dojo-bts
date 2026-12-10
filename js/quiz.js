@@ -187,7 +187,7 @@ export async function renderReco({ vue, definirTitre, params }) {
              </div>
              ${zoneMemo('reco', q.id)}
              ${enSavoirPlus(`${pourquoi.complet || !pourquoiPas ? '' : blocPourquoi(pourquoiPas)}${lecon}${risqueComplet(q.risque)}${ficheTechnique}`)}`}
-        ${noteCorrection(`reco:${q.id}`)}
+        ${noteCorrection(`reco:${q.id}`, { titre: `Reconnaissance : ${q.nom}` })}
         <div class="action-collee"><button id="suivant" class="btn principal" type="button">${derniere ? 'Voir le rapport' : 'Question suivante'}</button></div>
       </section>`;
     remplirMemo(zone.querySelector('.zone-memo'));

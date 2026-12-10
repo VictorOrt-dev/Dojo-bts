@@ -6,6 +6,7 @@ import { controler, etatParDefaut, VERSION, TAILLE_MAX } from './sauvegarde.js';
 import { acquisAncienneRegle } from './validation.js';
 import { creerInstantane, verifierInstantane, resumer, pertes, empreinte } from './instantane.js';
 import { emettre } from './evenements.js';
+import { normaliserDoutes } from './doutes.js';
 
 const CLE = 'elec-learning:v1';
 const ANCIENNE_CLE = 'dojo:v1'; // nom de l'app avant « Elec learning » : migrée au premier lancement
@@ -329,7 +330,10 @@ export function toutEffacer() {
   etat = etatParDefaut();
   effacerSeriesEnCours();
   try { retirer(CLE_INSTANTANE); } catch { /* rien à effacer */ }   // « Tout effacer » : la copie aussi
-  return enregistrer();
+  const ok = enregistrer();
+  // Les doutes signalés aussi, mais seulement une fois l'effacement enregistré : jamais la progression sans ses doutes.
+  if (ok) try { retirer(CLE_DOUTES); } catch { /* rien à effacer */ }
+  return ok;
 }
 
 // ---------- Copie de sécurité : consultation et restauration manuelle (Carnet) ----------
@@ -430,4 +434,18 @@ export function effacerSerieEnCours(mode) {
 }
 export function effacerSeriesEnCours() {
   try { retirer(CLE_EN_COURS); } catch { /* rien à faire */ }
+}
+
+// ---------- Doutes signalés (audit D4) ----------
+// Une clé à part, comme les séries en cours : ce n'est pas de la progression (ni exportée, ni importée, ni contrôlée par
+// sauvegarde.js). « Tout effacer » la vide aussi. Illisible : aucune liste, notice à montrer. doutes.js la nettoie.
+const CLE_DOUTES = 'elec-learning:doutes';
+/** Doutes signalés : { notice, liste [{ cle, titre, le }] }. */
+export function lireDoutes() {
+  try { return normaliserDoutes(JSON.parse(localStorage.getItem(CLE_DOUTES) || '{}')); } catch { return normaliserDoutes(null); }
+}
+/** Applique f aux doutes et l'enregistre ; false si l'écriture est refusée ou impossible. */
+export function modifierDoutes(f) {
+  try { return ecrire(CLE_DOUTES, JSON.stringify(normaliserDoutes(f(lireDoutes())))); }
+  catch (err) { signalerEchecEcriture(err); return false; }
 }

@@ -675,7 +675,7 @@ function demarrer(vue, banc, panne, { tuto = false, libre = false, retour = null
         <p class="bilan-xp">${etat.resolu ? `+${xp} XP · ` : ''}référence d'un technicien confirmé : ${horloge(panne.reference)}</p>
       </section>
       ${mentionSimulation({ detail: true })}
-      ${noteCorrection(`banc:${panne.id}`)}
+      ${noteCorrection(`banc:${panne.id}`, { titre: `Banc : ${panne.symptome}` })}
       <ul class="stats">
         <li><span>Alertes sécurité</span><span class="mono">${etat.dangers.length}</span></li>
         <li><span>Pièces changées pour rien</span><span class="mono">${inutiles.length}</span></li>

@@ -138,7 +138,7 @@ function jouer(vue, definirTitre, R) {
           </div>
           <div class="lecon"><p class="lecon-titre">Dans l'installation</p><p>${esc(typo(fonctionDe(q.appareil, R)))}</p></div>
         </div>
-        ${noteCorrection(`appareil:${q.appareil.id}`)}
+        ${noteCorrection(`appareil:${q.appareil.id}`, { titre: `Schéma : ${q.appareil.nom}` })}
         <div class="action-collee"><button id="suivant" class="btn principal" type="button">${derniere ? 'Voir le rapport' : 'Question suivante'}</button></div>
       </section>`;
     vue.querySelector('#suivant').addEventListener('click', () => {
