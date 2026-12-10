@@ -174,6 +174,34 @@ export default async function ({ t, url: U, navigateur }) {
     await contexte.close();
   }
 
+  // Grand débutant qui a déjà fait une séance, avec une erreur à réviser, puis une série quittée en route : rien n'est
+  // perdu sur l'accueil, la série se reprend d'un toucher.
+  {
+    const { contexte, page: p } = await nouvellePage(navigateur, { profil: 'debutant' });
+    await p.addInitScript(() => {
+      if (sessionStorage.getItem('accueil:prepare')) return;
+      sessionStorage.setItem('accueil:prepare', '1');
+      const e = JSON.parse(localStorage.getItem('elec-learning:v1'));
+      e.socle = { fait: true, score: 3, date: Date.now() - 2 * 86_400_000 };
+      e.stats = { reco: { sessions: 1, meilleurScore: 6, derniereSession: Date.now() - 86_400_000,
+        elements: { 'reco-pv-sectionneur': { essais: 1, reussites: 0, recents: '0', boite: 1, revoir: 1 } } } };
+      localStorage.setItem('elec-learning:v1', JSON.stringify(e));
+    });
+    // Trois questions de reconnaissance (« Je ne sais pas encore »), puis retour à l'accueil.
+    await p.goto(U + '#/entrainement/reco?n=1');
+    for (let i = 0; i < 3; i++) { await p.click('#je-ne-sais-pas'); await p.click('#suivant'); }
+    await p.goto(U + '#/entrainement'); await p.waitForSelector('#vue .carte-reprise', { state: 'attached' }); await attendreAnimations(p);
+    const r = await p.evaluate(() => ({
+      reprise: [...document.querySelectorAll('#vue .carte-reprise')].map(e => e.textContent.replace(/\s+/g, ' ').trim()),
+      revision: document.querySelectorAll('#vue a[href="#/entrainement/revision"]').length
+    }));
+    await p.click('#vue .carte-reprise'); await p.waitForSelector('.choix-btn');
+    const chiffres = net(await p.textContent('.session-chiffres'));
+    t.ok(r.reprise.length === 1 && /Reconnaissance · niveau I/.test(r.reprise[0]) && /3\/10/.test(r.reprise[0]) && r.revision >= 1 && /^Question 04\/10/.test(chiffres),
+      `débutant, une série quittée et une erreur à réviser : la carte « À reprendre » (${r.reprise[0] ?? 'absente'}) et un lien vers la révision sont sur l'accueil ; un toucher reprend la série (« ${chiffres.slice(0, 14)} »)`);
+    await contexte.close();
+  }
+
   // Profil « en formation » : l'accueil complet ne change pas.
   {
     const { contexte, page: p } = await nouvellePage(navigateur);
