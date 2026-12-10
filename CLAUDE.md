@@ -62,8 +62,30 @@ locales. En ligne : https://victorort-dev.github.io/Dojo-bts/ (dépôt `VictorOr
    validation humaine. Un audit, un script ou une IA ne valide jamais. Nouveau contenu : `en-relecture` sur les
    deux dimensions (`a-verifier` est réservé au contenu existant ; skill `ajouter-contenu`).
 6. **Rien sur main sans son accord.** Travaille sur une branche, pousse-la, attends « accord pour fusionner ». Une
-   fusion dans main déploie en production.
-7. Aucun contenu pédagogique existant modifié sans demande ; fonctions d'accessibilité préservées.
+   fusion dans main déploie en production. La délégation ci-dessous vaut cet accord quand la CI est verte et
+   qu'aucun invariant n'est touché.
+7. Aucun contenu pédagogique existant modifié sans demande, sauf une correction plus prudente ou plus exacte prévue
+   par la délégation ; fonctions d'accessibilité préservées.
+
+## Délégation (décidée par le porteur le 2026-12-10, appliquée dès ce jour)
+
+Elle prime sur les consignes contraires de la méthode ci-dessous et des skills (`etape-lot`, `bilan-etape`,
+`verifier-production`).
+
+- **Tu décides seul, et tu le dis seulement dans le bilan :**
+  - un test adapté sans changer d'assertion (par exemple un toucher ajouté) ;
+  - une correction de contenu qui rend un texte plus prudent ou plus exact, avec le statut « à vérifier » ;
+  - un faux positif de Sourcery ou d'un garde-fou ;
+  - la fusion d'une branche quand la CI est verte et que tu n'as touché aucun invariant (puis la CI de main et la
+    vérification de la production).
+- **Tu t'arrêtes et tu demandes seulement pour :**
+  - modifier ou supprimer une assertion existante ;
+  - une nouvelle règle pédagogique ou un changement de seuil ;
+  - un invariant de ce fichier ;
+  - un choix qui change de façon importante ce que voit l'apprenant ;
+  - un doute critique en sécurité.
+- **Doutes de contenu non critiques** : dans `docs/doutes-contenu.md`, traités au lot 6, sans bloquer l'étape en cours.
+- **Bilans** : 5 lignes au plus ; toutes les questions regroupées à la fin.
 
 ## Méthode de travail par étapes (lots 1 à 7, une étape à la fois)
 
@@ -75,8 +97,8 @@ locales. En ligne : https://victorort-dev.github.io/Dojo-bts/ (dépôt `VictorOr
 5. Ajouter des tests, puis les éprouver par mutation : le code cassé exprès, le test doit échouer.
 6. Lancer `npm run verifier`, puis comparer à main : aucune vérification perdue, chaque nouvelle expliquée.
 7. Rédiger le bilan (skill `bilan-etape`) : fichiers, changements, tests, limites, incidents honnêtes. Pousser la
-   branche, puis S'ARRÊTER et attendre l'accord.
-8. Après l'accord, et seulement alors :
+   branche, puis S'ARRÊTER et attendre l'accord, sauf si la délégation permet de fusionner.
+8. Après l'accord (ou dans le cadre de la délégation), et seulement alors :
    - fusionner ;
    - suivre la CI ;
    - vérifier la production (skill `verifier-production`) ;
@@ -92,7 +114,8 @@ locales. En ligne : https://victorort-dev.github.io/Dojo-bts/ (dépôt `VictorOr
   lancer `node outils/activer-garde-fous.mjs <dossier de départ>` (hooks recopiés dans ses réglages, appliqués aussitôt),
   relancer la sonde et prévenir le porteur. Le porteur, lui, ouvre chaque session avec le dépôt sélectionné.
 - En mode auto, une « demande de confirmation » ne remonte pas au porteur : le mode auto la tranche seul. Pour ces cas
-  (fusion, garde-fous, contenu existant), n'agir qu'avec son accord écrit dans la conversation.
+  (fusion, garde-fous, contenu existant), n'agir qu'avec son accord écrit dans la conversation, ou dans le cadre de la
+  section « Délégation » (fusion sur CI verte, correction plus prudente ou plus exacte).
 - Refusé avant d'agir : modifier `js/circuit.js` (y compris par fusion ou cherry-pick qui le changerait) ; `git push`
   vers main ; supprimer, vider ou sortir un fichier de `tests/` ; réduire le nombre de `t.ok(` d'une suite ou de suites
   dans `tests/lancer.mjs` ; écrire un statut `valide` ou une ligne qui déclare une validation (« Validé par : <nom> »,
