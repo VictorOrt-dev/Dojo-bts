@@ -7,8 +7,10 @@
     "lint": "eslint .",
     "types": "tsc -p jsconfig.json",
     "test": "node tests/lancer.mjs",
+    "test:parallele": "node tests/lancer-parallele.mjs",
     "audit": "node outils/audit.mjs",
-    "verifier": "npm run lint && npm run types && npm run audit && npm test",
+    "verifier": "npm run lint && npm run types && npm run audit && npm run test:parallele",
+    "verifier:serie": "npm run lint && npm run types && npm run audit && npm test",
     "serveur": "node outils/serveur.mjs"
   },
   "devDependencies": {

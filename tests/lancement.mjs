@@ -101,6 +101,13 @@ export default async function ({ t, url: U, navigateur }) {
     const petitesTouches = new Map(), petitsTextes = new Map();
     for (const h of ECRANS) {
       await p.goto(U + '#/x'); await p.goto(U + h); await p.waitForTimeout(400);
+      // Mesurer l'écran posé : pendant l'animation d'entrée (translateY fractionnaire), getBoundingClientRect peut rendre
+      // 43,99999 px pour une commande de 44 px. Machine chargée (suites en parallèle) : l'animation dure encore à 400 ms.
+      // On attend donc la fin des animations finies (les animations sans fin sont ignorées), 3 s au plus.
+      await p.evaluate(() => Promise.race([
+        Promise.all(document.getAnimations().filter(a => Number.isFinite(a.effect?.getComputedTiming().endTime)).map(a => a.finished.catch(() => {}))),
+        new Promise(r => setTimeout(r, 3000))
+      ]));
       const r = await p.evaluate(() => {
         const touches = [], textes = [];
         const visible = e => { const st = getComputedStyle(e); return st.display !== 'none' && st.visibility !== 'hidden' && e.getClientRects().length && !e.closest('[hidden]'); };
