@@ -1757,7 +1757,7 @@ nav.modes[aria-label="Modes d'entraînement"] .mode-titre { font-size: 18px; }
 /* Statut de validation des contenus (data/statuts.json). « À vérifier » : jamais validé par un humain.
    D4 (audit du 6 décembre) : une pastille discrète, petite, sans fond ni capitales ; la mention sous la correction tient
    en une ligne, avec « Signaler un doute » ; la notice complète n'est montrée qu'une fois. */
-.badge-relecture.badge-statut { padding: 2px 8px; background: transparent; box-shadow: inset 0 0 0 1px var(--filet); font: 600 11px/1.3 var(--mono); letter-spacing: 0; text-transform: none; }
+.badge-relecture.badge-statut { padding: 2px 8px; background: transparent; box-shadow: inset 0 0 0 1px var(--filet); font: 600 12px/1.3 var(--mono); letter-spacing: 0; text-transform: none; }
 .badge-statut.statut-a-verifier { color: var(--texte-2); }
 .note-statut { display: grid; gap: 6px; margin: 8px 0 0; padding: 8px 12px; border-radius: 12px; background: var(--surface-2); color: var(--texte-2); font-size: 13px; line-height: 1.4; box-shadow: inset 0 0 0 1px var(--filet); }
 .note-statut p { margin: 0; }

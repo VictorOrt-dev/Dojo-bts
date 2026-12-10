@@ -74,7 +74,7 @@ export default async function ({ t, url: U, navigateur }) {
     const b = document.querySelector('.badge-statut'); const s = getComputedStyle(b);
     return { texte: b.textContent.trim(), fond: s.backgroundColor, casse: s.textTransform, taille: parseFloat(s.fontSize), hauteur: b.getBoundingClientRect().height };
   });
-  t.ok(pastille.texte === 'À vérifier' && pastille.fond === 'rgba(0, 0, 0, 0)' && pastille.casse === 'none' && pastille.taille <= 11 && pastille.hauteur <= 22,
+  t.ok(pastille.texte === 'À vérifier' && pastille.fond === 'rgba(0, 0, 0, 0)' && pastille.casse === 'none' && pastille.taille === 12 && pastille.hauteur <= 22,
     `pastille discrète : « ${pastille.texte} », sans fond (${pastille.fond}), sans capitales (${pastille.casse}), ${pastille.taille} px, ${Math.round(pastille.hauteur)} px de haut`);
 
   // Première correction non validée : la notice, une fois.
