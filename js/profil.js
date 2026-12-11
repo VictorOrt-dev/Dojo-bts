@@ -17,6 +17,7 @@ import { esc, plurielS } from './util.js';
 import { PROFILS } from './parcours.js';
 import { DIMENSIONS, etatDimensions } from './dimensions.js';
 import { bilanReussites, ECART_DIFFERE_HEURES } from './reussites.js';
+import { SEUILS } from './seuils.js';
 import { chargerContenu } from './contenu.js';
 import { chargerScenarios, chargerBanc } from './donnees.js';
 import { CIRCUITS } from './banc-profils.js';
@@ -75,7 +76,7 @@ function blocReussites(etat) {
   const b = bilanReussites(etat);
   const lignes = [
     ['autonomes', 'Sans aide', b.autonomes, 'réussies seul, sans indice'],
-    ['assistees', 'Avec aide', b.assistees, 'indices au banc, quiz juste après la leçon'],
+    ['assistees', 'Avec aide', b.assistees, `indices au banc (et la même panne dans les ${SEUILS.module.aideHeures} h qui suivent), quiz juste après la leçon`],
     ['differees', 'Différées', b.differees, `réussies au moins ${ECART_DIFFERE_HEURES} h après la tentative précédente`],
     ['transferts', 'Transferts', b.transferts, 'situation pratique nouvelle, réussie du premier coup']
   ];

@@ -2,8 +2,11 @@
 // Q1 (Node) : caractérisation — sans réussite avec aide, la maîtrise des 300 sauvegardes de référence est inchangée.
 // Q2 (Node) : règles de qualification, champs enregistrés, contrôle de la sauvegarde, effet sur la maîtrise (mise en
 //     pratique sans aide exigée, réussites antérieures conservées), textes, bilan.
-// Q3 (navigateur) : banc avec indices → réussite avec aide, signalée au rapport et sur la fiche du module ; banc et cas
-//     réussis sans aide ; transfert, réussite différée, socle ; Carnet › Qualité des réussites.
+// Q2 bis (Node) : D4 (docs/decisions.md) : l'aide reçue sur une mise en pratique compte 24 h (js/seuils.js), même sur une
+//     tentative ratée ; date de l'aide enregistrée et contrôlée ; effet sur la maîtrise.
+// Q3 (navigateur) : banc avec indices → réussite avec aide, signalée au rapport et sur la fiche du module ; la même panne
+//     sans indice juste après reste « avec aide » (D4, note au rapport), autonome 25 h après ; cas réussi sans aide ;
+//     transfert, réussite différée, socle ; Carnet › Qualité des réussites.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -30,6 +33,7 @@ export default async function ({ t, url: U, navigateur }) {
   const R = await import('../js/reussites.js');
   const P = await import('../js/progression.js');
   const { controler } = await import('../js/sauvegarde.js');
+  const { SEUILS } = await import('../js/seuils.js');
   const { etatsDeReference } = await import('./maitrise/etats.mjs');
   const { decrire, resumer } = await import('./maitrise/decrire.mjs');
   const reference = lire('tests/maitrise/reference.json');
@@ -129,6 +133,50 @@ export default async function ({ t, url: U, navigateur }) {
     `reussites.js lu par xp.js (enregistrement), progression.js (maîtrise), la fiche du module et le Carnet (${importeurs.join(', ')}) ; validation.js (parcours, niveaux) n'en dépend pas`);
 
   // ---------------------------------------------------------------------------------------------------------------
+  t.section('Q2 bis. D4 (Node) : l\'aide reçue sur une mise en pratique compte 24 h, même sur une tentative ratée');
+  const AIDE = SEUILS.module.aideHeures;
+  const reussiApres = (mode, heures, opts = {}) => R.qualifier(mode, { essais: 1, reussites: 1, assistees: 1, aide: M - heures * H, derniere: M - heures * H }, { reussi: true, maintenant: M, ...opts });
+  const avecAideD4 = { autonome: false, assistee: true, differee: false, transfert: false };
+  const casD4 = [
+    ['banc, indices il y a 2 h', reussiApres('banc', 2), avecAideD4],
+    [`banc, indices il y a ${AIDE - 1} h`, reussiApres('banc', AIDE - 1), avecAideD4],
+    [`banc, indices il y a ${AIDE} h tout juste`, reussiApres('banc', AIDE), { autonome: true, assistee: false, differee: true, transfert: false }],
+    ['banc, indices il y a 30 h', reussiApres('banc', 30), { autonome: true, assistee: false, differee: true, transfert: false }],
+    ['cas de panne (mise en pratique), aide il y a 2 h', reussiApres('panne', 2), avecAideD4],
+    ['question (pas une mise en pratique), aide il y a 2 h', reussiApres('reco', 2), { autonome: true, assistee: false, differee: false, transfert: false }],
+    ['banc raté, aide il y a 2 h', reussiApres('banc', 2, { reussi: false }), { autonome: false, assistee: false, differee: false, transfert: false }]
+  ];
+  const fauxD4 = casD4.filter(([, obtenu, attendu]) => !isDeepStrictEqual(obtenu, attendu));
+  t.ok(AIDE === 24 && fauxD4.length === 0 && R.aideRecente('banc', { aide: M - 1 }, M) && !R.aideRecente('banc', { aide: M - AIDE * H }, M)
+    && !R.aideRecente('banc', {}, M) && !R.aideRecente('banc', undefined, M) && !R.aideRecente('reco', { aide: M - 1 }, M),
+    `qualification D4 (seuil ${AIDE} h, js/seuils.js) : ${casD4.map(c => c[0]).join(' ; ')}${fauxD4.length ? ` — faux : ${fauxD4.map(c => `${c[0]} ${JSON.stringify(c[1])}`).join(' | ')}` : ''}`);
+
+  // Le chemin de l'app (xp.noterReponse) : qualifier, puis champsApres avec le mode et l'aide de la tentative.
+  const jouerD4 = (mode, el, reussi, assiste, quand) => ({ essais: (el?.essais ?? 0) + 1, reussites: (el?.reussites ?? 0) + (reussi ? 1 : 0),
+    ...R.champsApres(el, R.qualifier(mode, el, { reussi, assiste, maintenant: quand }), quand, { mode, assiste }) });
+  const rate = jouerD4('banc', undefined, false, true, T0 + 30 * H);              // indices vus, panne pas réparée
+  const tot = jouerD4('banc', rate, true, false, T0 + 31 * H);                    // réparée sans indice une heure après
+  const tard = jouerD4('banc', tot, true, false, T0 + 30 * H + AIDE * H);         // de nouveau, 24 h après les indices
+  const reco = jouerD4('reco', undefined, true, true, T0);
+  t.ok(isDeepStrictEqual(rate, { essais: 1, reussites: 0, aide: T0 + 30 * H, derniere: T0 + 30 * H })
+    && isDeepStrictEqual(tot, { essais: 2, reussites: 1, assistees: 1, aide: T0 + 30 * H, derniere: T0 + 31 * H })
+    && isDeepStrictEqual(tard, { essais: 3, reussites: 2, assistees: 1, aide: T0 + 30 * H, derniere: T0 + 30 * H + AIDE * H })
+    && !('aide' in reco) && reco.assistees === 1 && !('aide' in R.champsApres(undefined, { autonome: false, assistee: true, differee: false, transfert: false }, T0)),
+    'champs D4 : indices vus sur une tentative ratée → date de l\'aide notée ; réussite sans indice une heure après → avec aide ; 24 h après → autonome ; hors mise en pratique (socle, questions) ou sans le mode : pas de date d\'aide');
+
+  const moduleAvec = el => P.etatModule(presqueMaitrise(i01, { [pb]: el }), i01);
+  const totM = moduleAvec(tot); const tardM = moduleAvec(tard);
+  t.ok(!totM.maitrise && !totM.pratiqueReussie && totM.pratiqueAssistee && tardM.maitrise && tardM.pratiqueReussie,
+    `maîtrise D4 : indices vus (tentative ratée), la même panne réparée sans indice une heure après → I01 « ${totM.statut} », mise en pratique avec aide ; de nouveau ${AIDE} h après les indices → maîtrisé`);
+
+  const avecDate = element({ essais: 2, reussites: 1, assistees: 1, aide: T0, derniere: T0 + H });
+  const dateFausse = element({ essais: 2, reussites: 1, assistees: 1, aide: 'hier', derniere: T0 + H });
+  t.ok(avecDate.anomalies.length === 0 && avecDate.etat.stats.banc.elements['fu1-fondu'].aide === T0
+    && dateFausse.anomalies.some(a => a.includes('dernière aide reçue')) && !('aide' in dateFausse.etat.stats.banc.elements['fu1-fondu'])
+    && dateFausse.etat.stats.banc.elements['fu1-fondu'].reussites === 1,
+    'sauvegarde D4 : la date de l\'aide est relue telle quelle ; une date invalide est signalée et écartée, le reste de l\'exercice gardé');
+
+  // ---------------------------------------------------------------------------------------------------------------
   t.section('Q3. Écrans (navigateur) : réussite avec aide au banc, sans aide, transfert, différée, socle, Carnet');
   const pannes = lire('data/pannes.json');
   const statsDe = p => p.evaluate(() => JSON.parse(localStorage.getItem('elec-learning:v1')).stats ?? {});
@@ -171,15 +219,34 @@ export default async function ({ t, url: U, navigateur }) {
     t.ok(ficheAide.jauge === 'Mise en pratique sans aide : réussie avec aide' && ficheAide.ligne === 'Réussi avec aide' && ficheAide.manque.includes('à réussir sans aide'),
       `fiche I01 : « ${ficheAide.jauge} », panne « ${ficheAide.ligne} », « ${ficheAide.manque} »`);
 
-    // La même panne sans indice : réussite autonome.
-    await ouvrir('fu1-fondu');
-    await action('consigner'); await action('controlerFusible', 'fu1'); await action('remplacer', 'fu1'); await action('consigner'); await action('essai');
-    await p.waitForSelector('.bilan');
-    const seul = (await statsDe(p)).banc.elements['fu1-fondu'];
-    await p.goto(U + '#/entrainement/module?m=I01'); await p.waitForSelector('.module-tete');
-    const ficheSeul = { jauge: net(await jauge()), ligne: net(await p.textContent(`.liste-pratique a[href="#/entrainement/banc?panne=fu1-fondu"] .ligne-fin`)) };
-    t.ok(seul.reussites === 2 && seul.assistees === 1 && !('differees' in seul) && ficheSeul.jauge === 'Mise en pratique : réussie' && ficheSeul.ligne === 'Réussi',
-      `la même panne sans indice, quelques minutes plus tard : réussite autonome (pas différée) ; fiche « ${ficheSeul.jauge} », « ${ficheSeul.ligne} »`);
+    // La même panne sans indice, quelques minutes plus tard : encore « avec aide » (D4 de docs/decisions.md : les indices
+    // de cette panne datent de moins de 24 h). Assertion modifiée avec l'accord du porteur (2026-12-06, D4).
+    const sansIndice = async () => {
+      await ouvrir('fu1-fondu');
+      await action('consigner'); await action('controlerFusible', 'fu1'); await action('remplacer', 'fu1'); await action('consigner'); await action('essai');
+      await p.waitForSelector('.bilan');
+      const note = await p.$('.aide-recente') ? net(await p.textContent('.aide-recente')) : '';
+      const element = (await statsDe(p)).banc.elements['fu1-fondu'];
+      await p.goto(U + '#/entrainement/module?m=I01'); await p.waitForSelector('.module-tete');
+      return { element, note, jauge: net(await jauge()), ligne: net(await p.textContent(`.liste-pratique a[href="#/entrainement/banc?panne=fu1-fondu"] .ligne-fin`)) };
+    };
+    const seul = await sansIndice();
+    t.ok(recent(aide.aide) && seul.element.reussites === 2 && seul.element.assistees === 2 && seul.element.aide === aide.aide && !('differees' in seul.element)
+      && seul.note.includes('Réparée sans indice, mais tu as vu les indices de cette panne il y a moins de 24 h') && seul.note.includes('Répare une autre panne du module sans indice')
+      && seul.jauge === 'Mise en pratique sans aide : réussie avec aide' && seul.ligne === 'Réussi avec aide',
+      `la même panne sans indice, quelques minutes plus tard : encore « avec aide » (indices vus il y a moins de 24 h, D4) ; rapport « ${seul.note.slice(0, 90)}… » ; fiche « ${seul.jauge} », « ${seul.ligne} »`);
+
+    // 25 h après les indices (la date de l'aide recule, celle de la dernière tentative non) : réussite autonome.
+    await p.evaluate(() => {
+      const e = JSON.parse(localStorage.getItem('elec-learning:v1'));
+      e.stats.banc.elements['fu1-fondu'].aide -= 25 * 3_600_000;
+      localStorage.setItem('elec-learning:v1', JSON.stringify(e));
+    });
+    await p.reload();
+    const lendemain = await sansIndice();
+    t.ok(lendemain.element.reussites === 3 && lendemain.element.assistees === 2 && !('differees' in lendemain.element) && lendemain.note === ''
+      && lendemain.jauge === 'Mise en pratique : réussie' && lendemain.ligne === 'Réussi',
+      `la même panne sans indice, 25 h après les indices : réussite autonome, sans note d'aide ; fiche « ${lendemain.jauge} », « ${lendemain.ligne} »`);
 
     // Cas de panne jamais vu, réussi du premier coup : transfert. Puis rejoué 2 jours après sa dernière tentative : différée.
     const cas = pannes.find(c => c.id === 'commande-hs');
@@ -221,6 +288,9 @@ export default async function ({ t, url: U, navigateur }) {
       && attendu.assistees === 2 && attendu.differees === 1 && attendu.transferts === 1
       && note.includes('la mise en pratique doit être réussie sans aide') && note.includes('à valider avec ton formateur'),
       `Carnet › Qualité des réussites : sans aide ${vu.autonomes}, avec aide ${vu.assistees}, différées ${vu.differees}, transferts ${vu.transferts} — identique au calcul ; règles présentées comme à valider`);
+    const detailAide = net(await p.textContent('.reussites-liste li[data-reussite="assistees"] .reussite-detail'));
+    t.ok(detailAide.includes('indices au banc') && detailAide.includes(`la même panne dans les ${SEUILS.module.aideHeures} h qui suivent`),
+      `Carnet › « Avec aide » : « ${detailAide} » (D4)`);
     t.ok(p.erreurs.length === 0, `aucune erreur dans la console${p.erreurs.length ? ` — ${p.erreurs.join(' | ')}` : ''}`);
     await contexte.close();
   }

@@ -68,13 +68,15 @@ function statsVides() {
 /** @param {string} mode @param {string} id @param {boolean} reussi @param {{ critique?: boolean, assiste?: boolean, inedit?: boolean }} [options] */
 export function noterReponse(mode, id, reussi, { critique = false, assiste = false, inedit = true } = {}) {
   let joker = null;
+  /** @type {import('./reussites.js').Qualite | null} */
+  let qualite = null;
   stockage.modifier(e => {
     e.stats ??= {};
     const m = (e.stats[mode] ??= statsVides());
     const avant = m.elements[id];
     const maintenant = Date.now();
-    const qualite = qualifier(mode, avant, { reussi, assiste, inedit, maintenant });
-    m.elements[id] = { ...appliquerResultat(avant, reussi, maintenant), ...champsApres(avant, qualite, maintenant) };   // compteurs, révision (leitner.js), qualité
+    qualite = qualifier(mode, avant, { reussi, assiste, inedit, maintenant });
+    m.elements[id] = { ...appliquerResultat(avant, reussi, maintenant), ...champsApres(avant, qualite, maintenant, { mode, assiste }) };   // compteurs, révision (leitner.js), qualité
     const date = critiqueApres(avant?.critique, reussi, critique, maintenant);
     if (date !== undefined) m.elements[id].critique = date;
     // Cas de panne et banc : les jours de réussite (règle « sur au moins 2 jours différents », validation.js).
@@ -89,6 +91,7 @@ export function noterReponse(mode, id, reussi, { critique = false, assiste = fal
   });
   if (joker) emettre('joker', { jour: joker });
   decernerBadges();
+  return qualite;   // qualité de la réponse (reussites.js) : le banc l'explique au rapport
 }
 
 // XP d'une bonne réponse, pondérée par la maîtrise (gamification.js) : à calculer AVANT noterReponse.

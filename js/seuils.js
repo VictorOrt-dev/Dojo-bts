@@ -11,7 +11,9 @@ export const SEUILS = {
   // Module (phase 3) : tout son contenu de questions rapides vu, au moins 80 % sur 2 séances du module espacées d'au
   // moins 24 h, et au moins un cas ou une panne du module réussi (si le module en a). Une séance compte dès
   // `seanceMin` questions. Un module maîtrisé repasse « à revoir » dès `erreursARevoir` erreurs de révision après la maîtrise.
-  module: { taux: 0.8, seances: 2, ecartHeures: 24, seanceMin: 3, erreursARevoir: 2 },
+  // `aideHeures` (D4 de docs/decisions.md) : une aide reçue sur une mise en pratique (indices au banc), même sur une
+  // tentative ratée, compte encore pendant ce délai : la même pratique réussie sans aide reste « avec aide ».
+  module: { taux: 0.8, seances: 2, ecartHeures: 24, seanceMin: 3, erreursARevoir: 2, aideHeures: 24 },
   // Audit (phase 4) : au moins 8 questions rapides (reconnaissance + calculs) par module ; signalé, sans bloquer.
   audit: { questionsRapides: 8 },
   // Taille des journaux gardés dans la sauvegarde.
