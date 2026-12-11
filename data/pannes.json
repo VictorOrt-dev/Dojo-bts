@@ -3811,7 +3811,7 @@
         ]
       },
       {
-        "situation": "Tu vas démonter l'interrupteur de l'entrée.",
+        "situation": "Tu vas démonter l'interrupteur de l'entrée. Installation récente : le conducteur de protection (vert-jaune) arrive dans chaque boîtier.",
         "question": "Avant d'ouvrir son boîtier ?",
         "choix": [
           {
