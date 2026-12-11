@@ -198,6 +198,15 @@ export default async function ({ t, url: U, navigateur }) {
     && isDeepStrictEqual([...MODES_PRATIQUE], [...R.MODES_TRANSFERT]),
     `sauvegarde : transfert sans réussite (${sansReussite.anomalies.join(' ; ') || 'accepté'}) ou sur une question (${horsPratique.anomalies.join(' ; ') || 'accepté'}) : signalé et écarté, le reste gardé ; transfert réussi en panne, banc, isolement : gardé ; modes de sauvegarde.js = MODES_TRANSFERT de reussites.js`);
 
+  // Remarque de Sourcery sur la #23 : le transfert est une réussite autonome ; si toutes les réussites sont « avec
+  // aide », il est aussi incohérent. Une réussite autonome sur deux suffit à le garder.
+  const toutesAidees = avecTransfert('panne', { essais: 2, reussites: 2, assistees: 2, transfert: T0 });
+  const uneAutonome = avecTransfert('panne', { essais: 2, reussites: 2, assistees: 1, transfert: T0 });
+  t.ok(toutesAidees.anomalies.some(a => a.includes('transfert')) && !('transfert' in toutesAidees.etat.stats.panne.elements.x)
+    && toutesAidees.etat.stats.panne.elements.x.assistees === 2
+    && uneAutonome.anomalies.length === 0 && uneAutonome.etat.stats.panne.elements.x.transfert === T0,
+    `sauvegarde : transfert dont toutes les réussites sont avec aide (${toutesAidees.anomalies.join(' ; ') || 'accepté'}) : signalé et écarté, le reste gardé ; avec une réussite autonome : gardé`);
+
   // ---------------------------------------------------------------------------------------------------------------
   t.section('Q3. Écrans (navigateur) : réussite avec aide au banc, sans aide, transfert, différée, socle, Carnet');
   const pannes = lire('data/pannes.json');

@@ -103,9 +103,10 @@ function controlerElement(valeur, chemin, anomalies, mode) {
   for (const [champ, nom] of Object.entries(NOMS_DATES)) {
     if (valeur[champ] === undefined) continue;
     if (!estHorodatage(valeur[champ])) anomalies.push(`${chemin} : ${nom} attendue sous forme de date`);
-    // Un transfert est une mise en pratique réussie du premier coup (reussites.js) : jamais sans réussite, ni ailleurs.
-    else if (champ === 'transfert' && !(valeur.reussites > 0 && MODES_PRATIQUE.includes(mode))) {
-      anomalies.push(`${chemin} : réussite de transfert incohérente (il faut une réussite, sur un cas de panne, le banc ou une mesure d'isolement)`);
+    // Un transfert est une mise en pratique réussie sans aide du premier coup (reussites.js) : jamais sans réussite
+    // autonome, ni ailleurs.
+    else if (champ === 'transfert' && !(valeur.reussites - (base.assistees ?? 0) > 0 && MODES_PRATIQUE.includes(mode))) {
+      anomalies.push(`${chemin} : réussite de transfert incohérente (il faut une réussite sans aide, sur un cas de panne, le banc ou une mesure d'isolement)`);
     } else base[champ] = valeur[champ];
   }
   // Erreur critique en attente (lot 2 · 2.2, securite.js) : la date de l'erreur de sécurité, effacée par une réussite.
