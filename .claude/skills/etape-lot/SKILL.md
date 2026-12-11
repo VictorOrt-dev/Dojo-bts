@@ -6,7 +6,8 @@ argument-hint: "<numéro d'étape, ex. 2.4>"
 
 # Mener l'étape $ARGUMENTS
 
-Règles absolues : CLAUDE.md › Invariants. Une étape à la fois. Ne jamais commencer l'étape suivante, fusionner ni
+Règles absolues : CLAUDE.md › Invariants. Bonnes pratiques BP1 à BP8 (adoptées le 2026-12-11, tirées de Ponytail et
+d'Agent skills) aux sections 2, 3, 5 et 6. Une étape à la fois. Ne jamais commencer l'étape suivante, fusionner ni
 déployer sans l'accord explicite du porteur. Au moindre problème, s'arrêter et le dire tel quel.
 
 ## 0. Cadrer
@@ -39,6 +40,10 @@ Tout comportement existant que l'étape touche reçoit d'abord des tests de cara
 actuel (ex. : `tests/maitrise/reference.json`, 300 sauvegardes générées, à l'étape 2.2). Les commiter seuls :
 `Tests de caractérisation de … avant <étape>`.
 
+- **Bug : d'abord un test qui le reproduit** (BP1). Il échoue sur la version fautive avant le correctif : main pour un
+  bug déjà en ligne, le commit de la branche d'avant le correctif pour une régression de l'étape. Garder la sortie de
+  cet échec pour le bilan, puis corriger. La caractérisation fige ce qui marche ; ce test prouve qu'on aurait vu le bug.
+
 ## 3. Implémenter par petits pas
 
 - Logique pure dans un nouveau module sans DOM ni stockage, ajouté à `files` de `jsconfig.json`. Interface séparée.
@@ -47,6 +52,15 @@ actuel (ex. : `tests/maitrise/reference.json`, 300 sauvegardes générées, à l
   sans changer de version. Une migration s'ajoute à `migrer()` avec un instantané, et ne réécrit jamais l'existant.
 - Seuils dans `js/seuils.js` seulement. Textes en français, tutoiement, `esc()` partout.
 - Un commit par sous-étape : `Lot N · x.y : <ce qui change pour l'utilisateur>`.
+- **Corriger à la source** (BP2) : avant de toucher une fonction, chercher tous ses appelants (Grep) ; corriger une
+  seule fois, dans le code partagé, jamais dans un seul écran.
+- **Rien hors du sujet de l'étape** (BP3) : ni remaniement, ni renommage, ni suppression sans rapport. Un remaniement
+  n'est jamais dans le commit d'un changement de comportement. Le code devenu inutile est listé au bilan, et supprimé
+  seulement s'il vient de l'étape.
+- **Retour en arrière sans perte** (BP8) : `controler()` efface les champs qu'il ne connaît pas, donc annuler une fusion
+  qui ajoute un champ de sauvegarde efface ce champ chez l'apprenant. Dire au bilan ce que perdrait un retour en
+  arrière. Ne jamais retirer ni renommer un champ dans le même déploiement que son remplaçant : d'abord ajouter le
+  nouveau et lire les deux, retirer l'ancien dans une étape ultérieure.
 
 ## 4. Tester
 
@@ -69,11 +83,23 @@ soit une assertion modifiée avec l'accord du porteur, soit un problème : jamai
 intermittent s'explique (cause prouvée, par exemple par un délai ajouté exprès) et se corrige sans relâcher
 l'attente, dans un commit séparé.
 
+- **Échec intermittent jamais relancé en silence** (BP6) : une vérification qui échoue puis passe à la relance est
+  notée au bilan (suite, vérification, nombre de passages) et suivie dans `docs/etat.md` tant qu'elle n'est pas expliquée.
+- **Commit testé nommé** (BP7) : la suite complète tourne sur un arbre propre (`git status --short` vide) ; le bilan
+  nomme le commit de chaque journal (`git rev-parse --short HEAD`) et, pour tout commit fait après, ce qui a été relancé.
+
 ## 6. Livrer sur la branche et s'arrêter
 
 ```bash
 git push -u origin lot<N>-etape-<x.y>
 ```
+
+- **Une remarque n'est retenue qu'avec un cas concret** (BP4) : Sourcery, relecteur ou revue, il faut « telle entrée
+  ou telle situation → tel mauvais résultat », vérifié dans le code. Sans cas concret : faux positif, tranché seul
+  (délégation), cité au bilan avec la raison. Exception : un doute critique en sécurité remonte toujours au porteur,
+  même sans cas concret (CLAUDE.md › Délégation).
+- **Relecture du diff avant une fusion déléguée** (BP5) : `/ponytail-review` sur `git diff main...HEAD` (sans
+  sous-agent). Ce qui est « à corriger » l'est avant la fusion ; le reste va au bilan.
 
 Puis rédiger le bilan avec la skill `bilan-etape` et ATTENDRE. Ne pas fusionner : un `git push` vers main est refusé
 par les garde-fous. Après l'accord seulement : pull request vers main puis fusion (confirmation demandée ; commandes
