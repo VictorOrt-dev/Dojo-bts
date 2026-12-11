@@ -104,6 +104,7 @@ Elle prime sur les consignes contraires de la méthode ci-dessous et des skills 
    - vérifier la production (skill `verifier-production`) ;
    - rédiger le bilan final et proposer l'étape suivante, sans la commencer.
 9. Au moindre problème, ne pas enchaîner : le signaler tel quel, sans l'enjoliver.
+10. Bonnes pratiques BP1 à BP8 (bug reproduit d'abord, retour en arrière sans perte…) : skills `etape-lot`, `bilan-etape`.
 
 ## Garde-fous automatiques (`.claude/settings.json` → `.claude/hooks/garde-fous.mjs`)
 

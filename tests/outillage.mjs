@@ -7,6 +7,7 @@
 //      comparer.mjs.
 // O5 : outils tiers (Ponytail, Graphify, Agent skills) : garde-fous toujours branchés, hooks sans téléchargement qui ne
 //      plantent jamais (graphify absent compris), rappel de priorité de CLAUDE.md, graphify-out/ ignoré et jamais publié.
+// O6 : bonnes pratiques BP1 à BP8 : détail dans les skills etape-lot et bilan-etape, une ligne de renvoi dans CLAUDE.md.
 
 import fs from 'node:fs';
 import os from 'node:os';
@@ -290,4 +291,16 @@ export default async function ({ t }) {
       && /jamais pour les tests, les vérifications de sécurité ni les mutations/.test(regles) && /ne remplacent ni `\/etape-lot`\s+ni la délégation/.test(regles)
       && /`graphify-out\/` est ignoré par git\s+et jamais publié/.test(regles),
     'CLAUDE.md : priorité du projet sur les outils tiers ; Ponytail ne réduit ni tests, ni sécurité, ni mutations ; Agent skills ne remplace ni /etape-lot ni la délégation ; graphify-out jamais publié');
+
+  t.section('O6. Bonnes pratiques BP1 à BP8 (adoptées le 2026-12-11) : renvoi de CLAUDE.md, détail dans les skills');
+  const etape = lire('.claude/skills/etape-lot/SKILL.md');
+  const bilanSkill = lire('.claude/skills/bilan-etape/SKILL.md');
+  const titres = { 1: "Bug : d'abord un test qui le reproduit", 2: 'Corriger à la source', 3: "Rien hors du sujet de l'étape",
+    4: "Une remarque n'est retenue qu'avec un cas concret", 5: 'Relecture du diff avant une fusion déléguée',
+    6: 'Échec intermittent jamais relancé en silence', 7: 'Commit testé nommé', 8: 'Retour en arrière sans perte' };
+  const absentes = Object.entries(titres).filter(([n, titre]) => !etape.includes(`**${titre}** (BP${n})`)).map(([n]) => `BP${n}`);
+  const auBilan = [1, 3, 4, 5, 6, 7, 8].filter(n => !bilanSkill.includes(`(BP${n})`)).map(n => `BP${n}`);
+  const renvoi = regles.split('\n').filter(l => /BP1 à BP8/.test(l));
+  t.ok(absentes.length === 0 && auBilan.length === 0 && renvoi.length === 1 && /skills `etape-lot`, `bilan-etape`/.test(renvoi[0]) && renvoi[0].length <= 125,
+    `bonnes pratiques : les 8 détaillées dans etape-lot, celles qui touchent le bilan dans bilan-etape (BP1, BP3 à BP8), une seule ligne de renvoi dans CLAUDE.md${absentes.length || auBilan.length ? ` — manquent : ${[...absentes, ...auBilan.map(b => `${b} (bilan)`)].join(', ')}` : ''}`);
 }
