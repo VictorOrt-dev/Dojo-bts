@@ -579,11 +579,18 @@ function demarrer(vue, banc, panne, { tuto = false, libre = false, retour = null
     if (etape.essai) return etat.resolu;
     return true;
   };
+  // D4 (docs/decisions.md) : l'aide compte dès que l'indice est affiché, même si l'apprenant quitte le banc sans débrief
+  // (le débrief la note aussi, réussi ou non). Écrit ici et non par un nouvel export de xp.js : un téléphone qui garde
+  // l'ancien xp.js en cache casserait le banc (README › Pièges). Élément à 0 essai : rien d'autre ne le compte.
+  const noterAide = () => stockage.modifier(e => {
+    const m = ((e.stats ??= {}).banc ??= { sessions: 0, meilleurScore: 0, derniereSession: null, elements: {} });
+    m.elements[panne.id] = { essais: 0, reussites: 0, ...m.elements[panne.id], aide: Date.now() };
+  });
   const indice = () => {
     const index = (panne.pistes ?? []).findIndex(e => !fait(e));
     const etape = panne.pistes?.[index];
     if (!etape) return signaler('Tu as fait tout ce qu\'il fallait : lance un essai pour vérifier.', 'indice', 'Indice');
-    if (!etat.indicesVus.has(index)) { etat.indicesVus.add(index); etat.indices++; }
+    if (!etat.indicesVus.has(index)) { etat.indicesVus.add(index); etat.indices++; if (!etat.tuto) noterAide(); }
     etat.suggestion = null;
     // Une mesure de tension se fait départ en service ; une mesure en Ω, départ consigné.
     if (etape.mesure && etape.mesure[0] !== 'ohm' && etat.consigne) {

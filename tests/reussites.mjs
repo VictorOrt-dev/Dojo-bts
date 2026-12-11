@@ -349,6 +349,15 @@ export default async function ({ t, url: U, navigateur }) {
       && apresAbandon.element.reussites === 1 && apresAbandon.element.assistees === 1 && apresAbandon.element.aide === abandon.aide && apresAbandon.note.includes(NOTE),
       'indice affiché puis « Abandonner et voir la panne » : tentative ratée, aide notée ; la même panne réparée sans indice juste après : « avec aide », note au rapport');
 
+    // Un indice de plus sur cette panne déjà travaillée : ses compteurs restent, seule la date de l'aide avance.
+    await ouvrir('fu1-fondu');
+    await p.click('.bouton-indice');
+    await p.goto(U + '#/entrainement'); await p.waitForSelector('.tableau-bord', { state: 'detached' });
+    const { aide: aideAvant, ...compteurs } = apresAbandon.element;
+    const { aide: aideApres, ...gardes } = (await statsDe(p)).banc.elements['fu1-fondu'];
+    t.ok(isDeepStrictEqual(gardes, compteurs) && aideApres > aideAvant && recent(aideApres),
+      `indice affiché sur une panne déjà travaillée, puis banc quitté : compteurs et révision gardés (${JSON.stringify(gardes)}), date de l'aide avancée (les ${SEUILS.module.aideHeures} h repartent du dernier indice)`);
+
     // Le guide du banc ne compte rien (ergonomie.mjs), ses indices non plus.
     await oublierBanc();
     await p.goto(U + '#/entrainement'); await p.goto(U + '#/entrainement/banc?tuto=1'); await p.waitForSelector('.tuto-carte');

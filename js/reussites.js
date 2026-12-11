@@ -64,11 +64,13 @@ export function qualifier(mode, avant, { reussi, assiste = false, inedit = true,
 
 /**
  * L'aide reçue sur cette mise en pratique compte-t-elle encore (D4) ? Faux hors mise en pratique ou sans aide notée.
+ * Une date dans le futur (horloge reculée, sauvegarde importée) est ignorée : elle bloquerait la maîtrise jusqu'à elle.
  * @param {string} mode @param {Element | undefined} element @param {number} maintenant
  */
 export function aideRecente(mode, element, maintenant) {
-  return MODES_TRANSFERT.includes(mode) && Number.isFinite(element?.aide)
-    && maintenant - /** @type {number} */ (element?.aide) < SEUILS.module.aideHeures * HEURE;
+  if (!MODES_TRANSFERT.includes(mode) || !Number.isFinite(element?.aide)) return false;
+  const ecart = maintenant - /** @type {number} */ (element?.aide);
+  return ecart >= 0 && ecart < SEUILS.module.aideHeures * HEURE;
 }
 
 /**
