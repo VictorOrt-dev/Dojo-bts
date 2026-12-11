@@ -50,6 +50,7 @@ export function niveauPour(xp) {
 
 // Ajoute des XP. Retourne le nouveau niveau, et `montee` si un niveau vient d'être franchi.
 export function gagnerXP(points) {
+  stockage.relire();   // un autre onglet a pu écrire : « avant » et « après » sur la même sauvegarde
   const avant = niveauPour(lireXP());
   stockage.modifier(e => { e.xp = (e.xp ?? 0) + points; });
   const apres = niveauPour(lireXP());
@@ -96,6 +97,7 @@ export function noterReponse(mode, id, reussi, { critique = false, assiste = fal
 
 // XP d'une bonne réponse, pondérée par la maîtrise (gamification.js) : à calculer AVANT noterReponse.
 export function gainPondere(mode, id, base) {
+  stockage.relire();
   const element = stockage.lire().stats?.[mode]?.elements?.[id];
   return { gain: xpPondere(base, element), raison: facteurXP(element).raison };
 }
@@ -133,6 +135,7 @@ export function noterSession(mode, score, niveau, total) {
 export function noterSeanceModule(id, mode, score, total) {
   const m = moduleParId(id);
   if (!m) return null;
+  stockage.relire();
   const avant = etatModule(stockage.lire(), m);
   stockage.modifier(e => {
     e.modules ??= {};

@@ -32,6 +32,7 @@ const SUITES = {
   'statuts': { fichier: './statuts.mjs', navigateur: true, titre: 'Statuts des contenus : registre, audit, affichage (Node + navigateur iPhone 13)' },
   'doutes': { fichier: './doutes.mjs', navigateur: true, titre: 'Doutes signalés : notice une fois, « Signaler un doute », liste du Carnet (Node + navigateur iPhone 13)' },
   'fiabilite': { fichier: './fiabilite.mjs', navigateur: true, titre: 'Fiabilité des récompenses et couvertures rétablies (Node + navigateur iPhone 13)' },
+  'onglets': { fichier: './onglets.mjs', navigateur: true, titre: 'Deux onglets ouverts : aucun n\'efface la progression de l\'autre (navigateur iPhone 13)' },
   'migration': { fichier: './sauvegarde-migration.mjs', navigateur: true, titre: 'Protection de la progression avant migration : instantané, pannes, restauration (Node + navigateur iPhone 13)' },
   'architecture': { fichier: './architecture.mjs', navigateur: true, titre: 'Architecture : services sans DOM, aucun cycle d\'imports, zone d\'annonce permanente (Node + navigateur iPhone 13)' },
   'dimensions': { fichier: './dimensions.mjs', navigateur: true, titre: 'Lot 2 · quatre dimensions de la compétence : classement du contenu, suivi dans le Carnet (Node + navigateur iPhone 13)' },

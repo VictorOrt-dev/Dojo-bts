@@ -57,13 +57,15 @@ const MESSAGES = {
   'ecriture-annulee': 'Ta sauvegarde mise à jour s\'est mal écrite : ta sauvegarde d\'origine a été remise en place et vérifiée.',
   'restauration-impossible': 'Ta sauvegarde mise à jour s\'est mal écrite, et la remise en place n\'a pas pu être vérifiée : ta sauvegarde demande une intervention.',
   incident: 'Ta sauvegarde est dans un état incertain après une mise à jour interrompue : elle demande une intervention. Rien n\'a été mis à jour ni écrit.',
-  confirmation: 'Ta sauvegarde a été mise à jour et vérifiée, mais sa copie de sécurité n\'a pas pu être marquée comme terminée (stockage plein ?).'
+  confirmation: 'Ta sauvegarde a été mise à jour et vérifiée, mais sa copie de sécurité n\'a pas pu être marquée comme terminée (stockage plein ?).',
+  'version-recente': 'Ta sauvegarde a été écrite par une version plus récente de l\'app (ouverte dans un autre onglet, ou mise à jour entre-temps).'
 };
 const INTERVENTION = ' La copie de sécurité de ta sauvegarde d\'origine est gardée intacte : ne vide pas les données du navigateur. Dans le Carnet, restaure cette copie (ce qui serait perdu est indiqué), ou exporte d\'abord ta progression actuelle. Rien ne sera enregistré d\'ici là.';
 const SUITE = {
   'restauration-impossible': INTERVENTION,
   incident: INTERVENTION,
   confirmation: ' Par précaution, rien ne sera enregistré pendant cette session : relance l\'app.',
+  'version-recente': ' Elle n\'a pas été modifiée. Recharge la page pour passer à la nouvelle version : rien ne sera enregistré d\'ici là.',
   autre: ' Ta sauvegarde d\'origine n\'a pas été modifiée. Rien ne sera enregistré pendant cette session : exporte ta progression depuis le Carnet, puis relance l\'app.'
 };
 // Arrêts où la sauvegarde présente n'est pas sûre : la restauration manuelle de l'instantané reste permise (Carnet).
@@ -148,6 +150,10 @@ export function demarrer(ls, { migration = migrer, maintenant = Date.now() } = {
   try { donnees = JSON.parse(brut); } catch { /* illisible : protégé tel quel ci-dessous */ }
   const objet = donnees !== null && typeof donnees === 'object' && !Array.isArray(donnees);
   const version = objet ? donnees.version ?? 1 : null;
+  // Sauvegarde d'une version plus récente de l'app : jamais convertie vers l'ancien format, jamais écrite.
+  if (Number.isSafeInteger(version) && version > VERSION) {
+    return { etat: lectureSeule(brut, migration), protection: { cause: 'version-recente', message: message('version-recente') }, instantane: false };
+  }
   let resultat = null, erreur = null;
   if (objet) {
     try { resultat = migration(donnees); } catch (err) { erreur = err; }
@@ -201,6 +207,7 @@ const depart = (() => {
 let etat = depart.etat;
 const protection = depart.protection;   // non nul : rien n'est écrit pendant cette session (sauvegarde d'origine protégée)
 let restaurationEnCours = false;      // entre une restauration et le rechargement : plus aucune écriture
+let plusRecente = false;              // un autre onglet, d'une version plus récente de l'app, a écrit : plus aucune écriture
 
 /** Arrêt du démarrage protégé (cause et message), ou null. */
 export const etatProtection = () => protection;
@@ -210,7 +217,7 @@ export const etatProtection = () => protection;
 // le vérifie dans le code source et dans le navigateur). Pendant un arrêt protégé, ou entre une restauration et le
 // rechargement, elles sont refusées ; seule la restauration manuelle de l'instantané passe, et seulement quand la
 // sauvegarde présente n'est pas sûre (RESTAURATION_PERMISE).
-const verrouille = ({ restauration = false } = {}) => restaurationEnCours || (!!protection && !(restauration && RESTAURATION_PERMISE.has(protection.cause)));
+const verrouille = ({ restauration = false } = {}) => restaurationEnCours || plusRecente || (!!protection && !(restauration && RESTAURATION_PERMISE.has(protection.cause)));
 /** true si les écritures sont refusées pendant cette session. */
 export const ecrituresVerrouillees = () => verrouille();
 function ecrire(cle, valeur, options) {
@@ -235,9 +242,38 @@ function signalerEchecEcriture(err) {
   emettre('stockage:echec', echec);
 }
 
+// ---------- Plusieurs onglets ----------
+// Chaque onglet garde la progression en mémoire et l'écrit en entier. Avant chaque modification, et quand un autre
+// onglet écrit (événement « storage », branché par l'interface : alertes-stockage.js), il relit donc la sauvegarde : si un autre onglet l'a changée depuis, il repart de celle-ci (rien de ce que l'autre a enregistré n'est
+// effacé). Une sauvegarde d'une version plus récente de l'app n'est jamais réécrite en ancien format : écritures
+// verrouillées jusqu'au rechargement, 'stockage:plus-recente' émis une fois (bandeau dans alertes-stockage.js).
+let vu = (() => { try { return localStorage.getItem(CLE); } catch { return null; } })();   // dernier texte lu ou écrit ici
+/** Relit la sauvegarde et adopte celle qu'un autre onglet a écrite depuis (sans effet si rien n'a changé). */
+export function relire() {
+  if (verrouille()) return;
+  let brut = null;
+  try { brut = localStorage.getItem(CLE); } catch { return; }
+  if (brut === null || brut === vu) return;
+  let d = null;
+  try { d = JSON.parse(brut); } catch { return; }   // illisible : remplacée par la nôtre, comme avant
+  if (Number.isSafeInteger(d?.version) && d.version > VERSION) {
+    plusRecente = true;
+    emettre('stockage:plus-recente', {});
+    return;
+  }
+  if (d?.version !== VERSION) return;   // ancien format (onglet resté sur une version antérieure) : la nôtre le remplace
+  const { etat: autre, anomalies } = migrer(d);
+  if (anomalies.length) return;         // jamais adoptée sans contrôle : la nôtre la remplace
+  etat = autre;
+  vu = brut;
+}
+
 function enregistrer() {
   try {
-    return ecrire(CLE, JSON.stringify(etat));   // false pendant un arrêt protégé : rien n'est écrit
+    const texte = JSON.stringify(etat);
+    const ok = ecrire(CLE, texte);   // false pendant un arrêt protégé : rien n'est écrit
+    if (ok) vu = texte;
+    return ok;
   } catch (err) {
     console.error('Écriture du stockage impossible (navigation privée ou quota plein ?).', err);
     signalerEchecEcriture(err);
@@ -252,6 +288,7 @@ export function lire() {
 
 // Exemple : modifier(e => { e.xp += 10; });
 export function modifier(fonction) {
+  relire();
   fonction(etat);
   return enregistrer();
 }
@@ -293,6 +330,7 @@ export function noterExport() {
 // Contrôle strict : à la moindre anomalie (xp en texte, compteur négatif, clé suspecte…), la sauvegarde est
 // refusée en entier et les données actuelles restent intactes.
 export async function importer(fichier) {
+  relire();   // une version plus récente a pu écrire dans un autre onglet : l'import est alors refusé
   if (verrouille()) {
     throw new Error('Import impossible pendant cette session : ta sauvegarde est protégée et rien ne peut être écrit. Tes données actuelles n\'ont pas été modifiées.');
   }
@@ -326,6 +364,7 @@ export async function importer(fichier) {
 }
 
 export function toutEffacer() {
+  relire();   // idem : une sauvegarde d'une version plus récente n'est jamais effacée d'ici
   if (verrouille()) return false;   // arrêt protégé : rien n'est effacé, ni en mémoire ni dans le stockage
   etat = etatParDefaut();
   effacerSeriesEnCours();

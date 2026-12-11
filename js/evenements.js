@@ -4,6 +4,7 @@
 //   'objectif-atteint' { jour, seances }      objectif du jour atteint (xp.js)
 //   'insignes'         { ids }                insignes tout juste décernés (recompenses.js)
 //   'stockage:echec'   { plein }              première écriture refusée de cette ouverture (storage.js)
+//   'stockage:plus-recente' {}                une version plus récente de l'app a écrit dans un autre onglet (storage.js)
 
 /** @type {Map<string, Set<(donnees: any) => void>>} */
 const abonnes = new Map();
