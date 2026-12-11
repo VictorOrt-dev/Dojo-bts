@@ -164,8 +164,12 @@ export function lienSeance(etat, m) {
   return `#/entrainement/${derniere?.mode === 'reco' ? 'calcul' : 'reco'}?m=${m.id}`;
 }
 
-/** Ce qui manque pour maîtriser le module, en clair. @param {EtatModule} e */
-export function texteManque(e) {
+/**
+ * Ce qui manque pour maîtriser le module, en clair. `etape` (carte « Ta prochaine séance » de l'accueil, D5) : la mise
+ * en pratique n'est annoncée qu'une fois les questions et les séances faites, quand elle devient la prochaine étape.
+ * @param {EtatModule} e @param {{ etape?: boolean }} [options]
+ */
+export function texteManque(e, { etape = false } = {}) {
   const n = e.critiques?.length ?? 0;
   if (e.aRevoir && n) return `À revoir : ${texteCritiques(n)} depuis la maîtrise. Réussis de nouveau l'exercice concerné, sans erreur ; ta maîtrise et tes récompenses restent acquises.`;
   if (e.aRevoir) return 'À revoir : des erreurs de révision depuis la maîtrise. Une séance du module le remet d\'aplomb.';
@@ -177,7 +181,8 @@ export function texteManque(e) {
   if (n) parts.push(`${texteCritiques(n)} à corriger (exercice à réussir de nouveau, sans erreur)`);
   if (e.total) parts.push(`${e.vus}/${e.total} questions vues`);
   if (e.total) parts.push(`${e.seancesReussies}/${e.seancesRequises} séances réussies`);
-  if (e.pratiqueRequise) parts.push(e.pratiqueReussie ? 'mise en pratique réussie' : e.pratiqueAssistee ? 'une mise en pratique à réussir sans aide (réussie avec indices)' : 'une mise en pratique à réussir (cas, banc ou mesure)');
+  const questionsAFaire = e.total > 0 && (e.vus < e.total || e.seancesReussies < e.seancesRequises);
+  if (e.pratiqueRequise && !(etape && questionsAFaire)) parts.push(e.pratiqueReussie ? 'mise en pratique réussie' : e.pratiqueAssistee ? 'une mise en pratique à réussir sans aide (réussie avec indices)' : 'une mise en pratique à réussir (cas, banc ou mesure)');
   let t = parts.join(' · ');
   if (e.prochaineLe && e.prochaineLe > Date.now()) t += ' · la prochaine séance compte dans 24 h';
   return t;
@@ -198,7 +203,7 @@ export function prochaineSeance(etat, { revisionDue = 0, maintenant = Date.now()
   const etats = carte(etat);
   const ordre = ordreDecouverte(parcoursSuivis(etat));
   const dans = ordre.map(id => etats.find(e => e.module.id === id));
-  const base = e => ({ module: e.module, etat: e, href: lienSeance(etat, e.module), manque: texteManque(e) });
+  const base = e => ({ module: e.module, etat: e, href: lienSeance(etat, e.module), manque: texteManque(e, { etape: true }) });
   const aRevoir = dans.find(e => e.statut === 'a-revoir');
   if (aRevoir && aRevoir.critiques.length) return { type: 'a-revoir', titre: aRevoir.module.titre, desc: 'Module maîtrisé, mais une erreur de sécurité attend : refais l\'exercice concerné, sans erreur.', ...base(aRevoir), href: lienModule(aRevoir.module) };
   if (aRevoir) return { type: 'a-revoir', titre: aRevoir.module.titre, desc: 'Module maîtrisé, mais des erreurs reviennent : une séance pour le consolider.', ...base(aRevoir) };

@@ -3180,5 +3180,597 @@
       "risque": "Électrisation sous plusieurs centaines de volts continus, ou arc au débranchement d'un connecteur : brûlures graves, départ de feu au garage ou en toiture.",
       "norme": "NF C 18-510 · UTE C 15-712-1 · IEC 60364-7-712 · NF C 15-100"
     }
+  },
+  {
+    "id": "radiateur-resistance-coupee",
+    "niveau": 1,
+    "domaines": [
+      "mono-bt"
+    ],
+    "relecture": true,
+    "titre": "Le radiateur de la chambre reste froid",
+    "contexte": "Logement. Un radiateur électrique mobile de 1 000 W, à thermostat mécanique, branché sur une prise double de la chambre, reste froid ; son voyant est éteint. La lampe de chevet, sur l'autre socle, fonctionne. Tu es habilité BR et tu as un multimètre CAT III.",
+    "etapes": [
+      {
+        "situation": "Le radiateur est branché, thermostat au maximum, et reste froid.",
+        "question": "Que vérifies-tu d'abord ?",
+        "choix": [
+          {
+            "texte": "La tension à la prise, au multimètre sur V~",
+            "verdict": "bon",
+            "explication": "Cordons dans COM et V, sélecteur sur V~ : 230 V entre les deux alvéoles du socle du radiateur. La tension arrive : le défaut n'est pas dans l'installation."
+          },
+          {
+            "texte": "La résistance du radiateur, fiche branchée",
+            "verdict": "danger",
+            "explication": "Fiche branchée, tes pointes ne peuvent toucher que des pièces sous tension, et un ohmmètre sous tension donne une lecture fausse. La résistance se mesure fiche débranchée."
+          },
+          {
+            "texte": "Le différentiel du tableau, par son bouton test",
+            "verdict": "mauvais",
+            "explication": "La lampe de chevet s'allume sur la même prise : le courant arrive. Le différentiel n'est pas en cause."
+          },
+          {
+            "texte": "Remplacer le radiateur sans rien mesurer",
+            "verdict": "mauvais",
+            "explication": "La lampe montre que la prise est alimentée, mais pas encore que son socle à elle l'est. On mesure avant de changer : un radiateur neuf resterait froid sur un socle mort."
+          }
+        ]
+      },
+      {
+        "situation": "230 V à la prise. Tu débranches le radiateur.",
+        "question": "Que mesures-tu maintenant ?",
+        "choix": [
+          {
+            "texte": "La résistance entre les broches de sa fiche",
+            "verdict": "bon",
+            "explication": "Fiche débranchée, sélecteur sur Ω : tu mesures tout le circuit interne, cordon, thermostat, sécurité de surchauffe et résistance. Sain, un radiateur de 1 000 W fait environ 53 Ω (R = U² / P = 230² / 1 000)."
+          },
+          {
+            "texte": "La tension entre les broches de sa fiche",
+            "verdict": "mauvais",
+            "explication": "Débranchée, la fiche n'a aucune tension : le voltmètre affichera 0 V, et ça ne t'apprend rien sur le radiateur."
+          },
+          {
+            "texte": "Le courant, pince autour du cordon",
+            "verdict": "mauvais",
+            "explication": "Le radiateur est débranché : aucun courant. Et même branché, une pince autour d'un cordon entier lit presque 0 A : l'aller et le retour s'annulent."
+          },
+          {
+            "texte": "La tension de la prise, une seconde fois",
+            "verdict": "mauvais",
+            "explication": "Elle est déjà mesurée : 230 V. C'est maintenant le radiateur qu'il faut interroger."
+          }
+        ]
+      },
+      {
+        "situation": "L'ohmmètre affiche « OL » entre les broches de la fiche, thermostat au maximum.",
+        "question": "Qu'en conclus-tu ?",
+        "choix": [
+          {
+            "texte": "Le circuit interne est coupé quelque part",
+            "verdict": "bon",
+            "explication": "OL : aucun chemin pour le courant. Résistance, thermostat, sécurité de surchauffe ou cordon : un élément est ouvert. Sain, il afficherait environ 53 Ω."
+          },
+          {
+            "texte": "La résistance est en court-circuit",
+            "verdict": "mauvais",
+            "explication": "Un court-circuit afficherait presque 0 Ω, et ferait disjoncter à la mise en marche. OL dit le contraire : le circuit est ouvert."
+          },
+          {
+            "texte": "La prise de la chambre est défectueuse",
+            "verdict": "mauvais",
+            "explication": "La prise donne 230 V, et la lampe de chevet y fonctionne. Le défaut est dans le radiateur."
+          },
+          {
+            "texte": "Vérifier l'ohmmètre en touchant ses deux pointes",
+            "verdict": "acceptable",
+            "explication": "Bon réflexe : pointes l'une contre l'autre, il doit afficher presque 0 Ω. S'il le fait, la mesure OL est juste : le radiateur est coupé."
+          }
+        ]
+      }
+    ],
+    "conclusion": {
+      "cause": "Circuit interne du radiateur ouvert (sécurité de surchauffe, résistance, thermostat ou cordon) : OL entre les broches au lieu d'environ 53 Ω.",
+      "remede": "Radiateur réparé ou remplacé. La prise et l'installation sont saines : 230 V mesurés.",
+      "lecon": "La tension se mesure sous tension, la résistance hors tension. On cherche où le courant s'arrête : d'abord la prise, puis l'appareil.",
+      "piege": "Le voyant éteint fait croire à une prise morte. La mesure à la prise dit le contraire : le défaut est dans l'appareil.",
+      "risque": "Mesurer sur un appareil branché : pointes au contact de pièces sous tension. Ouvrir un radiateur encore branché : 230 V à nu sous les doigts.",
+      "norme": "IEC 61010-1 · NF C 18-510"
+    }
+  },
+  {
+    "id": "multimetre-fusible-borne-a",
+    "niveau": 2,
+    "domaines": [
+      "mono-bt",
+      "securite"
+    ],
+    "relecture": true,
+    "titre": "Le multimètre affiche 0 V sur une prise qui fonctionne",
+    "contexte": "Atelier. Ce matin, ton collègue a mesuré un courant au multimètre. Tu reprends l'appareil pour vérifier une prise double : il affiche 0 V sur un socle, alors qu'une baladeuse branchée sur l'autre socle s'allume. Le multimètre est un CAT III. Tu es habilité BR.",
+    "etapes": [
+      {
+        "situation": "0 V affichés, baladeuse allumée sur la même prise.",
+        "question": "Que soupçonnes-tu d'abord ?",
+        "choix": [
+          {
+            "texte": "Le multimètre ou ses cordons",
+            "verdict": "bon",
+            "explication": "La baladeuse prouve que la prise est alimentée. Si l'appareil affiche 0 V, c'est la mesure qui est fausse : réglage, cordons ou appareil."
+          },
+          {
+            "texte": "Le neutre de la prise, coupé",
+            "verdict": "mauvais",
+            "explication": "Avec un neutre coupé, la baladeuse ne s'allumerait pas : le courant a besoin d'aller et de revenir."
+          },
+          {
+            "texte": "Une tension trop faible pour l'appareil",
+            "verdict": "mauvais",
+            "explication": "Une baladeuse qui s'allume normalement, c'est environ 230 V. Le multimètre devrait les afficher."
+          },
+          {
+            "texte": "La prise : la changer sans attendre",
+            "verdict": "mauvais",
+            "explication": "La baladeuse y fonctionne : la prise n'y est pour rien. Changer une pièce sans preuve, c'est déplacer le problème."
+          }
+        ]
+      },
+      {
+        "situation": "Tu regardes le multimètre : le cordon rouge est resté dans la borne « A », sélecteur sur V~.",
+        "question": "Que s'est-il passé ?",
+        "choix": [
+          {
+            "texte": "Un court-circuit à travers la borne A",
+            "verdict": "bon",
+            "explication": "Cordon rouge dans A, l'entrée de tension n'est reliée à rien : d'où 0 V. Et la borne A, presque un fil, a mis la prise en court-circuit : son fusible a sûrement fondu."
+          },
+          {
+            "texte": "La pile du multimètre est usée",
+            "verdict": "mauvais",
+            "explication": "Une pile faible donne un affichage qui pâlit ou un symbole de pile, pas 0 V franc. Et le cordon dans la borne A explique tout."
+          },
+          {
+            "texte": "Un mauvais calibre sur le sélecteur",
+            "verdict": "mauvais",
+            "explication": "Le sélecteur est bien sur V~. Le problème vient de la borne : en mesure de tension, le cordon rouge va dans V, pas dans A."
+          },
+          {
+            "texte": "Un cordon rouge coupé à l'intérieur",
+            "verdict": "acceptable",
+            "explication": "Possible, et ça se vérifie sur Ω, cordon remis dans V/Ω, pointes l'une contre l'autre. Mais avec le cordon dans A, le court-circuit est bien plus probable."
+          }
+        ]
+      },
+      {
+        "situation": "Le fusible de la borne A est fondu.",
+        "question": "Que fais-tu ?",
+        "choix": [
+          {
+            "texte": "Le modèle exact du fabricant, puis un test",
+            "verdict": "bon",
+            "explication": "Même calibre, même tension et même pouvoir de coupure : ce fusible spécial coupe l'arc d'un court-circuit sous 230 V. Puis tu vérifies le multimètre sur une source connue avant de t'en servir."
+          },
+          {
+            "texte": "Un fusible ordinaire du même calibre",
+            "verdict": "danger",
+            "explication": "Un fusible ordinaire n'a pas le pouvoir de coupure de celui d'origine : au prochain court-circuit, l'arc peut ne pas s'éteindre, et le multimètre exploser dans ta main."
+          },
+          {
+            "texte": "Ponter le fusible avec un bout de fil",
+            "verdict": "danger",
+            "explication": "Plus rien ne protège la borne A : au prochain court-circuit, l'énergie du réseau passe dans l'appareil et dans tes mains."
+          },
+          {
+            "texte": "Continuer à s'en servir, sans la borne A",
+            "verdict": "mauvais",
+            "explication": "L'appareil est en défaut : un collègue s'en servira sans le savoir, ou le réparera n'importe comment. On l'étiquette et on le répare, ou on le retire du service."
+          }
+        ]
+      }
+    ],
+    "conclusion": {
+      "cause": "Cordon rouge laissé dans la borne A après une mesure de courant : l'entrée de tension n'était pas branchée (0 V), et la borne A a court-circuité la prise, faisant fondre son fusible.",
+      "remede": "Fusible remplacé par le modèle exact du fabricant, multimètre vérifié sur une source connue. Avant chaque mesure de tension : cordon rouge dans V.",
+      "lecon": "Un ampèremètre se branche en série, un voltmètre en parallèle. La borne A posée en parallèle sur une prise, c'est un court-circuit.",
+      "piege": "Le 0 V fait croire à une prise morte : c'est le cordon qui n'est pas dans la bonne borne. On vérifie toujours le multimètre sur une source connue.",
+      "risque": "Un court-circuit dans la main : arc, éclats, brûlures. Seul le fusible spécial du multimètre, à fort pouvoir de coupure, le limite : on ne le remplace jamais par un autre.",
+      "norme": "IEC 61010-1 · IEC 61010-2-030"
+    }
+  },
+  {
+    "id": "victime-electrisation",
+    "niveau": 1,
+    "domaines": [
+      "securite"
+    ],
+    "relecture": true,
+    "titre": "Un collègue reste collé à une machine",
+    "contexte": "Atelier. Un collègue pousse un cri : sa main est restée sur le carter d'une perceuse à colonne, il ne la lâche pas. Le coffret de la machine, avec son sectionneur et son disjoncteur, est à deux mètres de toi. Tu es habilité BR.",
+    "etapes": [
+      {
+        "situation": "Ton collègue est toujours en contact avec la machine.",
+        "question": "Ta première action ?",
+        "choix": [
+          {
+            "texte": "Couper l'alimentation, sans toucher la victime",
+            "verdict": "bon",
+            "explication": "Sectionneur ou disjoncteur du coffret, ou plus en amont : l'arrêt d'urgence ne suffit pas, il arrête la machine sans forcément mettre le carter hors tension. Tu ne touches la victime que quand la coupure est certaine : elle se relâche."
+          },
+          {
+            "texte": "Le tirer par le bras pour le décoller",
+            "verdict": "danger",
+            "explication": "Tu touches une personne parcourue par le courant : il passe aussi par toi. Deux victimes au lieu d'une."
+          },
+          {
+            "texte": "Appeler les secours avant de couper",
+            "verdict": "mauvais",
+            "explication": "Chaque seconde de passage du courant aggrave les lésions. On coupe d'abord, en quelques secondes, puis on alerte."
+          },
+          {
+            "texte": "Le pousser avec un tube métallique",
+            "verdict": "danger",
+            "explication": "Un tube métallique conduit le courant jusqu'à toi. Et même un objet isolant ne remplace pas la coupure, qui est à deux mètres."
+          }
+        ]
+      },
+      {
+        "situation": "Courant coupé. Ton collègue est conscient, dit qu'il va bien ; il a une petite brûlure à la paume.",
+        "question": "Que fais-tu ?",
+        "choix": [
+          {
+            "texte": "Faire alerter les secours, refroidir la brûlure",
+            "verdict": "bon",
+            "explication": "Pendant qu'un collègue alerte (15, 18 ou 112), tu refroidis la brûlure à l'eau et tu le gardes au repos. Après une électrisation, le cœur peut se dérégler plus tard : examen médical obligatoire."
+          },
+          {
+            "texte": "Le laisser reprendre, puisqu'il va bien",
+            "verdict": "danger",
+            "explication": "« Je vais bien » ne suffit pas : les troubles du rythme cardiaque peuvent survenir après coup. Il doit être examiné par un médecin."
+          },
+          {
+            "texte": "Refroidir la brûlure, puis voir s'il a mal",
+            "verdict": "mauvais",
+            "explication": "Refroidir est utile, mais « voir » ne suffit pas : même s'il va bien, il doit être examiné par un médecin. On fait alerter en même temps."
+          },
+          {
+            "texte": "Lui donner un sucre, puis attendre un peu",
+            "verdict": "mauvais",
+            "explication": "Ce n'est pas un malaise de fatigue : le courant a traversé son corps. On alerte les secours."
+          }
+        ]
+      },
+      {
+        "situation": "Les secours ont pris ton collègue en charge. La perceuse est à l'arrêt.",
+        "question": "Et la machine ?",
+        "choix": [
+          {
+            "texte": "La consigner, puis faire chercher le défaut",
+            "verdict": "bon",
+            "explication": "La machine est consignée par une personne habilitée et signalée. On cherche pourquoi son carter était sous tension, et pourquoi la protection n'a pas coupé."
+          },
+          {
+            "texte": "La remettre en marche pour voir",
+            "verdict": "danger",
+            "explication": "Son carter était sous tension : la remettre en marche, c'est exposer la prochaine personne qui la touche."
+          },
+          {
+            "texte": "Mettre un panneau et la laisser branchée",
+            "verdict": "mauvais",
+            "explication": "Un panneau ne coupe rien. Tant que la machine n'est pas consignée, quelqu'un peut la remettre en marche."
+          },
+          {
+            "texte": "Réarmer la protection, puis la surveiller",
+            "verdict": "mauvais",
+            "explication": "Réarmer sans chercher le défaut, c'est le remettre sous tension. On consigne, on cherche, on répare."
+          }
+        ]
+      }
+    ],
+    "conclusion": {
+      "cause": "Carter d'une machine mis sous tension par un défaut, que la protection n'a pas coupé (absente, défaillante, ou conducteur de protection coupé) : la main du collègue s'est crispée sur le métal.",
+      "remede": "Alimentation coupée au sectionneur ou au disjoncteur, sans toucher la victime ; secours alertés, brûlure refroidie ; machine consignée jusqu'à la recherche du défaut par une personne habilitée.",
+      "lecon": "Protéger, alerter, secourir : on coupe le courant d'abord, sans toucher la victime. Toute personne électrisée est examinée par un médecin, même si elle dit aller bien.",
+      "piege": "La victime ne lâche pas : le courant crispe les muscles de la main. Elle ne peut pas se dégager seule, et la toucher, c'est le recevoir à son tour.",
+      "risque": "Arrêt cardiaque par fibrillation, brûlures internes profondes, et sur-accident du sauveteur qui touche la victime avant la coupure.",
+      "norme": "NF C 18-510"
+    }
+  },
+  {
+    "id": "habilitation-prise",
+    "niveau": 2,
+    "domaines": [
+      "securite",
+      "mono-bt"
+    ],
+    "relecture": true,
+    "titre": "L'apprenti veut changer seul une prise cassée",
+    "contexte": "Bureaux. Une prise de courant d'un bureau, sur un circuit 230 V, est cassée. Ton apprenti propose de la remplacer seul, à l'identique. Son titre d'habilitation porte « B0 ». Le tien porte « BR ».",
+    "etapes": [
+      {
+        "situation": "L'apprenti attend ta réponse, tournevis en main.",
+        "question": "Peut-il le faire seul ?",
+        "choix": [
+          {
+            "texte": "Non : B0 n'autorise aucune opération électrique",
+            "verdict": "bon",
+            "explication": "B0 couvre des travaux non électriques dans un environnement électrique. Remplacer une prise, c'est toucher des conducteurs : une opération électrique."
+          },
+          {
+            "texte": "Oui, s'il coupe le disjoncteur du bureau",
+            "verdict": "danger",
+            "explication": "Le disjoncteur peut ne pas être le bon, ou un autre circuit arriver dans la boîte. Sans consignation ni VAT, il touche des conducteurs peut-être sous tension."
+          },
+          {
+            "texte": "Oui, si tu restes juste à côté de lui",
+            "verdict": "mauvais",
+            "explication": "Ta présence ne lui donne pas l'habilitation. C'est à celui qui touche les conducteurs d'être formé et habilité pour ce geste."
+          },
+          {
+            "texte": "Oui : c'est un remplacement à l'identique",
+            "verdict": "mauvais",
+            "explication": "Même à l'identique, c'est une opération électrique. Il lui faudrait au moins une habilitation BS, après la formation qui va avec."
+          }
+        ]
+      },
+      {
+        "situation": "Tu fais l'intervention toi-même, en BR. L'apprenti observe.",
+        "question": "Avant de déposer la prise, que fais-tu ?",
+        "choix": [
+          {
+            "texte": "Consigner le circuit, puis la VAT à la prise",
+            "verdict": "bon",
+            "explication": "Séparer au tableau, condamner, identifier, puis vérifier l'absence de tension au détecteur bipolaire (VAT), testé avant et après, entre tous les conducteurs de la prise."
+          },
+          {
+            "texte": "Débrancher les appareils et y aller",
+            "verdict": "danger",
+            "explication": "Débrancher ce qui est branché ne coupe rien : la prise reste alimentée. Rien n'est séparé ni vérifié."
+          },
+          {
+            "texte": "Couper le disjoncteur, sans autre vérification",
+            "verdict": "danger",
+            "explication": "Le disjoncteur peut ne pas être le bon, ou quelqu'un peut le réarmer. Sans condamnation ni VAT, l'absence de tension n'est pas prouvée."
+          },
+          {
+            "texte": "Vérifier au tournevis testeur, puis déposer",
+            "verdict": "danger",
+            "explication": "Le tournevis testeur n'est pas un VAT : il dépend de ton contact avec la terre et peut ne rien allumer sur une phase réelle. Tu déposerais une prise peut-être sous tension."
+          }
+        ]
+      },
+      {
+        "situation": "La prise est remplacée, le circuit remis en service.",
+        "question": "Et pour l'apprenti, la prochaine fois ?",
+        "choix": [
+          {
+            "texte": "Le former, puis l'habiliter BS",
+            "verdict": "bon",
+            "explication": "BS permet des interventions élémentaires en basse tension, hors tension, sur un circuit terminal : remplacer à l'identique une prise, un interrupteur, un fusible, une lampe. Il faut la formation, puis le titre délivré par l'employeur."
+          },
+          {
+            "texte": "Lui écrire un mot qui l'autorise",
+            "verdict": "mauvais",
+            "explication": "Une habilitation n'est pas un mot : c'est un titre délivré par l'employeur, après une formation, qui en fixe les limites."
+          },
+          {
+            "texte": "Le laisser faire, puisqu'il a regardé",
+            "verdict": "danger",
+            "explication": "Avoir regardé n'est ni une formation ni une habilitation. Il interviendrait sans savoir consigner ni vérifier."
+          },
+          {
+            "texte": "Lui faire passer l'habilitation H0",
+            "verdict": "mauvais",
+            "explication": "H0 concerne la haute tension, et ce n'est pas un titre pour des opérations électriques. Pour ce geste en basse tension, c'est BS."
+          }
+        ]
+      }
+    ],
+    "conclusion": {
+      "cause": "Apprenti habilité B0 seulement : il ne peut faire aucune opération électrique, même un remplacement à l'identique.",
+      "remede": "Intervention faite par un habilité BR, après consignation et VAT. Apprenti à former, puis à habiliter BS pour les interventions élémentaires.",
+      "lecon": "L'habilitation dit ce que tu as le droit de faire, et ses limites. B0 : rien d'électrique. BS : interventions élémentaires. BR : interventions générales.",
+      "piege": "« C'est juste une prise, je coupe le disjoncteur » : couper ne consigne rien, et le disjoncteur n'est peut-être pas le bon. Seules la consignation et la VAT protègent.",
+      "risque": "Électrisation en touchant les bornes d'une prise restée alimentée : le choc, et la main crispée sur la pièce sous tension.",
+      "norme": "NF C 18-510"
+    }
+  },
+  {
+    "id": "sectionneur-courroie",
+    "niveau": 2,
+    "domaines": [
+      "securite",
+      "tri"
+    ],
+    "relecture": true,
+    "titre": "Changer la courroie d'une scie : par où commencer ?",
+    "contexte": "Atelier de menuiserie. La scie à ruban, en 400 V, tourne à vide. Ton collègue veut changer sa courroie. Le coffret de la machine porte un bouton Arrêt et, à côté, un sectionneur porte-fusibles à poignée cadenassable. Tu es habilité BR et BC (chargé de consignation).",
+    "etapes": [
+      {
+        "situation": "La scie tourne. Ton collègue tend la main vers la poignée du sectionneur.",
+        "question": "Que lui dis-tu ?",
+        "choix": [
+          {
+            "texte": "Arrêter la machine, puis ouvrir le sectionneur",
+            "verdict": "bon",
+            "explication": "Un sectionneur n'est pas fait pour couper un courant : ouvert sous charge, il tire un arc devant l'opérateur. On coupe d'abord la charge par l'arrêt, puis on sectionne, sans courant."
+          },
+          {
+            "texte": "Vas-y : le sectionneur coupe tout",
+            "verdict": "danger",
+            "explication": "Ouvert pendant que le moteur tourne, le sectionneur coupe un courant pour lequel il n'est pas fait : arc, brûlures du visage et des mains, appareil détruit."
+          },
+          {
+            "texte": "Couper le disjoncteur général de l'atelier",
+            "verdict": "mauvais",
+            "explication": "Ça arrête tout l'atelier, et ça ne sépare pas la machine de façon sûre : n'importe qui peut le réarmer. On arrête la scie, puis on ouvre et condamne son sectionneur."
+          },
+          {
+            "texte": "Appuyer sur Arrêt, et c'est suffisant",
+            "verdict": "danger",
+            "explication": "L'arrêt commande la machine, il ne la sépare pas du réseau : un défaut ou un ordre de marche peut la relancer pendant que les mains sont dans la courroie."
+          }
+        ]
+      },
+      {
+        "situation": "Machine arrêtée, volants immobiles, sectionneur ouvert.",
+        "question": "Avant que ton collègue mette les mains dans la machine ?",
+        "choix": [
+          {
+            "texte": "Cadenasser le sectionneur, puis vérifier",
+            "verdict": "bon",
+            "explication": "Chacun pose son cadenas sur la poignée (moraillon) et garde sa clé : personne ne referme tant que ton collègue intervient. Puis tu vérifies l'absence de tension en aval du sectionneur, au VAT, et tu essaies de démarrer : rien ne doit bouger."
+          },
+          {
+            "texte": "Rien : le sectionneur est ouvert",
+            "verdict": "danger",
+            "explication": "Un sectionneur non condamné se referme d'un geste, par quelqu'un qui ne sait pas. Les mains de ton collègue seraient dans la courroie au redémarrage."
+          },
+          {
+            "texte": "Coller une étiquette « Ne pas manœuvrer »",
+            "verdict": "danger",
+            "explication": "Une étiquette signale, elle n'empêche rien : le sectionneur se referme toujours d'un geste, les mains dans la courroie. Elle accompagne le cadenas, elle ne le remplace pas."
+          },
+          {
+            "texte": "Retirer les fusibles et les poser dessus",
+            "verdict": "mauvais",
+            "explication": "Des fusibles posés à côté se remettent en place en une seconde. On condamne la poignée par un cadenas personnel."
+          }
+        ]
+      },
+      {
+        "situation": "Courroie changée. Ton collègue demande pourquoi tant de précautions pour un geste mécanique.",
+        "question": "Que lui réponds-tu ?",
+        "choix": [
+          {
+            "texte": "Commander, couper, séparer : trois fonctions",
+            "verdict": "bon",
+            "explication": "L'arrêt commande, le disjoncteur coupe un défaut, le sectionneur sépare. Seul le sectionneur condamné garantit que la machine ne repartira pas pendant l'intervention."
+          },
+          {
+            "texte": "C'est la règle, il n'y a rien à comprendre",
+            "verdict": "mauvais",
+            "explication": "La règle a une raison : un appareil de commande ne sépare pas, un sectionneur ne coupe pas en charge. Comprendre la fonction de chacun évite les erreurs."
+          },
+          {
+            "texte": "Le moteur pourrait être en court-circuit",
+            "verdict": "mauvais",
+            "explication": "Ce n'est pas le risque ici : le danger, c'est le redémarrage pendant que les mains sont dans la machine, et l'arc si on sectionne en charge."
+          },
+          {
+            "texte": "Le disjoncteur aurait suffi, en fait",
+            "verdict": "mauvais",
+            "explication": "Un disjoncteur coupe en charge, mais il ne garantit pas toujours la séparation et se réarme facilement. Le sectionneur condamné, lui, est fait pour ça."
+          }
+        ]
+      }
+    ],
+    "conclusion": {
+      "cause": "Intervention mécanique préparée sur une machine en marche : risque d'arc si on ouvre le sectionneur en charge, risque de redémarrage si on ne le condamne pas.",
+      "remede": "Arrêt de la machine, ouverture du sectionneur sans courant, volants immobiles, cadenas de chaque intervenant, VAT en aval et essai de démarrage, puis intervention.",
+      "lecon": "On coupe d'abord la charge, puis on ouvre le sectionneur, jamais l'inverse. L'arrêt commande, le sectionneur sépare, le cadenas empêche de refermer.",
+      "piege": "Le bouton Arrêt donne l'impression que la machine est hors tension. Elle n'est qu'arrêtée : un ordre suffit à la relancer.",
+      "risque": "Arc au visage en ouvrant un sectionneur sous charge ; mains happées par une courroie si la machine redémarre pendant l'intervention.",
+      "norme": "NF C 18-510 · IEC 60947-3 · NF EN 60204-1"
+    }
+  },
+  {
+    "id": "schema-auto-maintien",
+    "niveau": 2,
+    "domaines": [
+      "tbt-cc",
+      "tri"
+    ],
+    "relecture": true,
+    "titre": "Le convoyeur s'arrête dès qu'on relâche Marche",
+    "contexte": "Atelier. Le moteur 400 V d'un convoyeur est commandé par un contacteur KM1, avec une commande en 24 V continu. Le contacteur colle quand on appuie sur Marche, et retombe dès qu'on relâche le bouton. Tu as le schéma de l'armoire, sur plusieurs folios. Tu es habilité BR.",
+    "etapes": [
+      {
+        "situation": "Sur le schéma, la bobine de KM1 est alimentée par le 95-96 du relais thermique et Arrêt (contact NF) en série, puis Marche (contact NO), avec le contact 13-14 de KM1 en parallèle sur Marche.",
+        "question": "Quel élément soupçonnes-tu d'abord ?",
+        "choix": [
+          {
+            "texte": "Le contact d'auto-maintien 13-14 de KM1",
+            "verdict": "bon",
+            "explication": "C'est lui qui prend le relais de Marche quand on le relâche. Le contacteur colle tant qu'on appuie : la bobine et le reste du circuit sont bons. Seul le chemin d'auto-maintien manque."
+          },
+          {
+            "texte": "Le contact 95-96 du relais thermique",
+            "verdict": "mauvais",
+            "explication": "Il est en série avec toute la commande : ouvert, KM1 ne collerait même pas quand on appuie sur Marche."
+          },
+          {
+            "texte": "Le bouton Arrêt, son contact NF",
+            "verdict": "mauvais",
+            "explication": "Lui aussi est en série : ouvert, KM1 ne collerait jamais. Or il colle tant qu'on appuie."
+          },
+          {
+            "texte": "La bobine A1-A2 du contacteur",
+            "verdict": "mauvais",
+            "explication": "Elle attire le contacteur tant qu'on appuie : elle est bonne. Une bobine coupée ne collerait jamais."
+          }
+        ]
+      },
+      {
+        "situation": "Armoire consignée, VAT faite. Sur le schéma, le fil qui part de KM1:14 porte le repère 7 et une flèche de renvoi vers le folio 3.",
+        "question": "Comment le retrouves-tu dans l'armoire ?",
+        "choix": [
+          {
+            "texte": "Par son repère 7, folio 3 puis bornier",
+            "verdict": "bon",
+            "explication": "Le renvoi te dit où le conducteur continue ; le repère 7 est écrit sur la bague du fil et sur le bornier. Tu suis le repère, pas la couleur ni le chemin."
+          },
+          {
+            "texte": "Par la couleur du fil, depuis KM1",
+            "verdict": "mauvais",
+            "explication": "En commande, les fils ont souvent tous la même couleur. Seul le repère identifie un conducteur à coup sûr."
+          },
+          {
+            "texte": "En tirant sur les fils pour voir",
+            "verdict": "mauvais",
+            "explication": "Tirer sur un fil desserre ou arrache une connexion de plus. On identifie par le repère, sans rien tirer."
+          },
+          {
+            "texte": "Par le chemin le plus court vers Marche",
+            "verdict": "mauvais",
+            "explication": "Le câblage ne suit pas le schéma à la lettre : les fils passent par des goulottes et des borniers. Le repère, lui, ne ment pas."
+          }
+        ]
+      },
+      {
+        "situation": "Le fil 7 sort à moitié de la borne 14 de KM1, la vis est desserrée.",
+        "question": "Ta correction ?",
+        "choix": [
+          {
+            "texte": "Resserrer, puis essai : KM1 reste collé",
+            "verdict": "bon",
+            "explication": "Fil remis au fond de la borne, vis serrée, bornes voisines contrôlées. Outils retirés, armoire refermée, personne près du convoyeur : tu déconsignes et tu essaies. KM1 reste collé au relâchement de Marche ; Arrêt le fait retomber."
+          },
+          {
+            "texte": "Ponter Marche pour qu'il reste collé",
+            "verdict": "danger",
+            "explication": "Marche ponté, le convoyeur démarre seul dès la remise sous tension, et Arrêt ne le coupe que tant qu'on appuie : relâché, il recolle aussitôt. Quelqu'un peut se faire happer."
+          },
+          {
+            "texte": "Remplacer le contacteur KM1 par un neuf",
+            "verdict": "mauvais",
+            "explication": "Le contacteur fonctionne : il colle et son contact est bon. C'est la connexion qui était desserrée. Une pièce neuve ne corrige pas un serrage."
+          },
+          {
+            "texte": "Remplacer le bouton Marche du pupitre",
+            "verdict": "mauvais",
+            "explication": "Le bouton fonctionne : il fait coller KM1. Le défaut est sur le chemin d'auto-maintien."
+          }
+        ]
+      }
+    ],
+    "conclusion": {
+      "cause": "Fil 7 desserré sur la borne 14 de KM1 : le contact d'auto-maintien ne prenait plus le relais du bouton Marche.",
+      "remede": "Armoire consignée, VAT, fil remis et vis serrée ; zone dégagée, puis essai : KM1 reste collé au relâchement de Marche, Arrêt le fait retomber.",
+      "lecon": "Un contacteur qui colle sur Marche et retombe au relâchement : la bobine est bonne, c'est l'auto-maintien (13-14) qui manque. On le retrouve par son repère, de folio en folio.",
+      "piege": "Le contacteur semble en panne, puisqu'il « ne tient pas ». Il tient très bien tant qu'on appuie : c'est le chemin qui le maintient qui est coupé.",
+      "risque": "Ponter Marche pour dépanner : démarrage intempestif à la remise sous tension, et un convoyeur qui happe la main d'un opérateur.",
+      "norme": "NF EN 60204-1 · IEC 61082-1"
+    }
   }
 ]

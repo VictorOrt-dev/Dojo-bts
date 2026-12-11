@@ -37,10 +37,10 @@ export default async function ({ t, url: U, navigateur }) {
   t.section('F1. Fiabilité : maîtrise provisoire / confirmée, rangs et insignes, aucune validation automatique');
   S.definirStatuts(registre);
 
-  // Registre : 265 contenus, deux statuts chacun ; un contenu absent reste « à vérifier ».
+  // Registre : 277 contenus, deux statuts chacun ; un contenu absent reste « à vérifier ».
   const cles = Object.keys(registre);
   const deuxStatuts = cles.filter(k => Object.keys(S.DIMENSIONS).every(d => S.STATUTS[registre[k][d]?.statut]));
-  t.ok(cles.length === 265 && deuxStatuts.length === 265, `registre : ${deuxStatuts.length}/${cles.length} contenus ont un statut pédagogique ET un statut technique et normatif`);
+  t.ok(cles.length === 277 && deuxStatuts.length === 277, `registre : ${deuxStatuts.length}/${cles.length} contenus ont un statut pédagogique ET un statut technique et normatif`);
   t.ok(['reco:inexistant', 'module:Z99', ''].every(k => S.statutDe(k).global === 'a-verifier' && !S.statutDe(k).valide) && S.compterStatuts(['x:absent']).valide === 0,
     'un contenu absent du registre reste « À vérifier » (jamais « Validé » par défaut)');
 
@@ -56,7 +56,8 @@ export default async function ({ t, url: U, navigateur }) {
     'une validation humaine avec nom et date passe ; sans date, elle est refusée (non traçable)');
 
   // Deux états de maîtrise, critères inchangés.
-  const toutVu = m => { const s = {}; for (const mode of ['reco', 'calcul']) { s[mode] = { sessions: 0, meilleurScore: 0, derniereSession: null, elements: {} }; for (const id of m[mode]) s[mode].elements[id] = { essais: 1, reussites: 1 }; } return s; };
+  // Tout vu, et un cas du module réussi : la mise en pratique que demande un module qui a des cas (S01 depuis le 2026-12-11).
+  const toutVu = m => { const s = {}; for (const mode of ['reco', 'calcul']) { s[mode] = { sessions: 0, meilleurScore: 0, derniereSession: null, elements: {} }; for (const id of m[mode]) s[mode].elements[id] = { essais: 1, reussites: 1 }; } if (m.panne[0]) s.panne = { sessions: 1, meilleurScore: 3, derniereSession: null, elements: { [m.panne[0]]: { essais: 1, reussites: 1 } } }; return s; };
   const T0 = Date.UTC(2026, 10, 2, 8);
   const s01 = etat({ stats: toutVu(M('S01')), modules: { S01: { seances: [{ t: T0, score: 9, total: 10, mode: 'reco' }, { t: T0 + 30 * H, score: 9, total: 10, mode: 'calcul' }] } } });
   const e01 = () => P.etatModule(s01, M('S01'));
@@ -114,14 +115,14 @@ export default async function ({ t, url: U, navigateur }) {
     const { contexte, page: p } = await nouvellePage(navigateur, { serviceWorkers: 'block' });
     let servi = registre;
     await contexte.route('**/data/statuts.json', r => r.fulfill({ json: { version: 1, elements: servi } }));
-    const ids = { reco: M('S01').reco, calcul: M('S01').calcul };
+    const ids = { reco: M('S01').reco, calcul: M('S01').calcul, panne: M('S01').panne.slice(0, 1) };
     await p.addInitScript(({ ids, H }) => {
       if (sessionStorage.getItem('fiabilite')) return;
       sessionStorage.setItem('fiabilite', '1');
       const e = JSON.parse(localStorage.getItem('elec-learning:v1'));
       const vus = l => Object.fromEntries(l.map(id => [id, { essais: 1, reussites: 1 }]));
       e.version = 3;
-      e.stats = { reco: { sessions: 1, meilleurScore: 9, derniereSession: 1, elements: vus(ids.reco) }, calcul: { sessions: 1, meilleurScore: 9, derniereSession: 1, elements: vus(ids.calcul) } };
+      e.stats = { reco: { sessions: 1, meilleurScore: 9, derniereSession: 1, elements: vus(ids.reco) }, calcul: { sessions: 1, meilleurScore: 9, derniereSession: 1, elements: vus(ids.calcul) }, panne: { sessions: 1, meilleurScore: 3, derniereSession: 1, elements: vus(ids.panne) } };
       e.modules = { S01: { seances: [{ t: Date.now() - 40 * H, score: 9, total: 10, mode: 'reco' }, { t: Date.now() - 2 * H, score: 9, total: 10, mode: 'calcul' }] } };
       e.badges = { 'premier-module': Date.now() - H };
       localStorage.setItem('elec-learning:v1', JSON.stringify(e));
@@ -175,7 +176,7 @@ export default async function ({ t, url: U, navigateur }) {
     return q;
   };
 
-  // Passage de rang de bout en bout : S01 maîtrisé, S02 tout vu et une séance réussie il y a 30 h ; une séance de S02
+  // Passage de rang de bout en bout : S01 maîtrisé, S02 tout vu, un cas réussi et une séance réussie il y a 30 h ; une séance de S02
   // réussie fait basculer S02 → 2 modules → « Nouveau rang · provisoire » : Compagnon.
   {
     const { contexte, page: p } = await nouvellePage(navigateur);
@@ -186,13 +187,13 @@ export default async function ({ t, url: U, navigateur }) {
       const e = JSON.parse(localStorage.getItem('elec-learning:v1'));
       const vus = l => Object.fromEntries(l.map(id => [id, { essais: 1, reussites: 1 }]));
       e.version = 3;
-      e.stats = { reco: { sessions: 2, meilleurScore: 9, derniereSession: 1, elements: vus([...s01.reco, ...s02.reco]) }, calcul: { sessions: 2, meilleurScore: 9, derniereSession: 1, elements: vus([...s01.calcul, ...s02.calcul]) } };
+      e.stats = { reco: { sessions: 2, meilleurScore: 9, derniereSession: 1, elements: vus([...s01.reco, ...s02.reco]) }, calcul: { sessions: 2, meilleurScore: 9, derniereSession: 1, elements: vus([...s01.calcul, ...s02.calcul]) }, panne: { sessions: 2, meilleurScore: 3, derniereSession: 1, elements: vus([...s01.panne, ...s02.panne]) } };
       e.modules = {
         S01: { seances: [{ t: Date.now() - 80 * H, score: 9, total: 10, mode: 'reco' }, { t: Date.now() - 50 * H, score: 9, total: 10, mode: 'calcul' }] },
         S02: { seances: [{ t: Date.now() - 30 * H, score: 9, total: 10, mode: 'calcul' }] }
       };
       localStorage.setItem('elec-learning:v1', JSON.stringify(e));
-    }, { s01: { reco: M('S01').reco, calcul: M('S01').calcul }, s02: { reco: s02.reco, calcul: s02.calcul }, H });
+    }, { s01: { reco: M('S01').reco, calcul: M('S01').calcul, panne: M('S01').panne.slice(0, 1) }, s02: { reco: s02.reco, calcul: s02.calcul, panne: s02.panne.slice(0, 1) }, H });
     const lire = () => p.evaluate(() => JSON.parse(localStorage.getItem('elec-learning:v1')));
     await p.goto(U + '#/entrainement'); await p.waitForSelector('.carte-rang');
     t.ok(net(await p.textContent('.rang-nom')).startsWith('Apprenti') && await p.locator('.carte-rang.provisoire').count() === 0, 'avant : rang « Apprenti » (1 module maîtrisé)');

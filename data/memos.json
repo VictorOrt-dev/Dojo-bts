@@ -9,10 +9,15 @@
         "reco-decouverte-courant",
         "reco-decouverte-phase",
         "reco-decouverte-terre",
-        "reco-decouverte-multimetre"
+        "reco-decouverte-multimetre",
+        "reco-ohmmetre-hors-tension"
       ],
       "calcul": [
         "kilovolts"
+      ],
+      "panne": [
+        "radiateur-resistance-coupee",
+        "multimetre-fusible-borne-a"
       ]
     },
     "texte": "**Tension (V)** : la « pression » électrique entre deux points. Elle existe même quand rien ne fonctionne.\n\n**Courant (A)** : l'électricité qui circule, seulement si le circuit est fermé.\n\n- **Phase** marron (BN), noir (BK), gris (GY) : dangereuse\n- **Neutre** bleu clair (BU) : ramène le courant\n- **Terre PE** vert-jaune (GNYE) : évacue un défaut\n\nMultimètre : **V~** pour une tension, **A** pour un courant, **Ω** hors tension. Rouge sur le point testé, noir sur **COM**.\n\n`1 kV = 1 000 V`\n\n> On repère à la couleur, on confirme toujours par une VAT."
@@ -32,6 +37,9 @@
         "reco-thermique-bornes",
         "reco-contacteur-bobine",
         "reco-auto-maintien"
+      ],
+      "panne": [
+        "schema-auto-maintien"
       ]
     },
     "texte": "**NO** (à fermeture) : ouvert au repos. **NF** (à ouverture) : fermé au repos.\n\nRepère d'un contact auxiliaire : **dizaine = numéro d'ordre**, **unité = fonction**.\n\n- `1-2` NF · `3-4` NO → 1er NO = **13-14**, 2e NF = **21-22**\n- `95-96` NF du relais thermique : **coupe** la bobine\n- `97-98` NO du relais thermique : **signale** le défaut\n- Bobine : **A1-A2**\n\n```\nArrêt (NF) ── Marche (NO) ──┬── A1 [KM1] A2\n                 └─ 13-14 KM1 ┘   (auto-maintien en parallèle)\n```\n\nRègle : arrêts et sécurités en **NF**, pour qu'un fil coupé arrête la machine."
@@ -77,6 +85,9 @@
         "reco-fusible-fondu",
         "reco-pouvoir-coupure",
         "reco-contacteur-court-circuit"
+      ],
+      "panne": [
+        "sectionneur-courroie"
       ]
     },
     "texte": "Pour chaque appareil : coupe en charge ? · coupe un court-circuit ? · assure la séparation ?\n\n- **Sectionneur** : non · non · **oui** (trait perpendiculaire au bout du contact)\n- **Interrupteur** : **oui** · non · selon modèle\n- **Disjoncteur** : **oui** · **oui** (croix ×) · selon modèle\n- **Contacteur** : oui · non · **non**\n- **Fusible** : coupe le court-circuit **une fois**, à remplacer à l'identique (calibre, gG / aM, taille)\n\nRègle : on coupe d'abord la charge, **puis** on ouvre le sectionneur. Jamais l'inverse."
@@ -151,7 +162,11 @@
     "cibles": {
       "reco": [
         "reco-domaine-hta",
-        "reco-habilitation-b1v"
+        "reco-habilitation-b1v",
+        "reco-habilitation-bs"
+      ],
+      "panne": [
+        "habilitation-prise"
       ]
     },
     "texte": "En alternatif :\n\n- **TBT** ≤ 50 V · **BT** 50 à 1 000 V\n- **HTA** 1 à 50 kV · **HTB** > 50 kV\n\nEn continu : **TBT** ≤ 120 V · **BT** jusqu'à 1 500 V.\n\nHabilitation : **B** = BT et TBT, **H** = haute tension.\n\n- **0** : travaux non électriques · **1** : exécutant · **2** : chargé de travaux\n- **BR** : intervention BT générale · **BC / HC** : chargé de consignation · **BE / HE** : opérations spécifiques (mesure, manœuvre…)\n- **V** : voisinage\n\nEntrer dans un local qui contient de la HTA : au moins **H0**, même pour travailler sur la BT."
@@ -169,7 +184,8 @@
         "courant-corps"
       ],
       "panne": [
-        "differentiel-perceuse"
+        "differentiel-perceuse",
+        "victime-electrisation"
       ]
     },
     "texte": "`I = U / R corps` : la résistance du corps chute avec la tension, l'eau, la surface de contact.\n\nOrdres de grandeur à 50 Hz (IEC 60479-1) :\n\n- **0,5 mA** : perception\n- **≈ 10 mA** : contraction, on ne lâche plus\n- **fibrillation** : quelques dizaines de mA au-delà d'une seconde, sinon quelques centaines\n\nD'où le **différentiel 30 mA** sur les prises et circuits terminaux : il compare l'aller et le retour, et coupe si l'écart dépasse son seuil.\n\n> Un 30 mA qui déclenche protège quelqu'un. On cherche la fuite, on ne touche jamais à la protection."
@@ -497,7 +513,11 @@
         "verif-differentiel"
       ],
       "reco": [
-        "reco-ddr-essai"
+        "reco-ddr-essai",
+        "reco-terre-mesureur",
+        "reco-terre-tt-100",
+        "reco-continuite-200ma",
+        "reco-ddr-temps-300ms"
       ]
     },
     "texte": "**Continuité du PE** : circuit consigné, contrôleur 200 mA, de la barrette de terre à chaque prise. `R ≈ ρ × L / S` ; **OL** = PE coupé.\n\n**Différentiel** : le bouton T ne suffit pas. Au contrôleur :\n\n- ne coupe **pas** sous **50 %** de IΔn\n- coupe **au plus tard** à **100 %** de IΔn\n\n**Terre (schéma TT)** : au telluromètre. Condition : `Ra × IΔn ≤ 50 V` (moins dans certains emplacements spéciaux).\n\n> On note chaque valeur : c'est la comparaison d'une année sur l'autre qui révèle la dérive."

@@ -104,7 +104,13 @@
     "reco-ddr-sensibilite-prises",
     "reco-ddr-recherche-depart",
     "reco-ddr-bouton-test",
-    "reco-irve-prise-renforcee"
+    "reco-irve-prise-renforcee",
+    "reco-ohmmetre-hors-tension",
+    "reco-habilitation-bs",
+    "reco-terre-mesureur",
+    "reco-terre-tt-100",
+    "reco-continuite-200ma",
+    "reco-ddr-temps-300ms"
   ],
   "calcul": [
     "ohm",
@@ -179,7 +185,13 @@
     "prises-surcharge-bureau",
     "cuisson-calibre-surdimensionne",
     "irve-prise-rallonge",
-    "pv-onduleur-remplacement"
+    "pv-onduleur-remplacement",
+    "radiateur-resistance-coupee",
+    "multimetre-fusible-borne-a",
+    "victime-electrisation",
+    "habilitation-prise",
+    "sectionneur-courroie",
+    "schema-auto-maintien"
   ],
   "banc-circuit": [
     "depart-moteur",
@@ -568,6 +580,18 @@
     "memo:tableau-logement",
     "reco:reco-irve-prise-renforcee",
     "panne:irve-prise-rallonge",
-    "panne:pv-onduleur-remplacement"
+    "panne:pv-onduleur-remplacement",
+    "reco:reco-ohmmetre-hors-tension",
+    "reco:reco-habilitation-bs",
+    "reco:reco-terre-mesureur",
+    "reco:reco-terre-tt-100",
+    "reco:reco-continuite-200ma",
+    "reco:reco-ddr-temps-300ms",
+    "panne:radiateur-resistance-coupee",
+    "panne:multimetre-fusible-borne-a",
+    "panne:victime-electrisation",
+    "panne:habilitation-prise",
+    "panne:sectionneur-courroie",
+    "panne:schema-auto-maintien"
   ]
 }

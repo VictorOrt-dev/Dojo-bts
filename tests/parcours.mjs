@@ -45,20 +45,22 @@ export default async function ({ t, url: U, navigateur }) {
   t.ok(lignes.filter(l => !l.niv.includes('niv-1')).every(l => l.conseil) && lignes.filter(l => l.hta).every(l => l.conseil.includes('HTA')),
     'cas de panne : niveaux II, III et HTA portent leur mention');
 
-  // Maîtrise d'un module de bout en bout : tout vu + 2 séances réussies à plus de 24 h d'écart (S01 n'a pas de mise en
-  // pratique). Une question jamais vue, et une séance du module réussie il y a 30 h : la séance tire d'abord la question
-  // jamais vue, la réussite fait basculer S01, une célébration s'affiche, et la prochaine séance passe à un nouveau module.
+  // Maîtrise d'un module de bout en bout : tout vu + 2 séances réussies à plus de 24 h d'écart + une mise en pratique
+  // (S01 a ses cas de panne depuis le 2026-12-11 : un cas réussi d'avance). Une question jamais vue, et une séance du
+  // module réussie il y a 30 h : la séance tire d'abord la question jamais vue, la réussite fait basculer S01, une
+  // célébration s'affiche, et la prochaine séance passe à un nouveau module.
   const { MODULES } = await import('../js/modules-donnees.js');
   const S01 = MODULES.find(m => m.id === 'S01');
   const jamaisVue = S01.reco.at(-1);
-  await p.evaluate(({ reco, calcul }) => {
+  await p.evaluate(({ reco, calcul, panne }) => {
     const e = JSON.parse(localStorage.getItem('elec-learning:v1'));
     const vus = ids => Object.fromEntries(ids.map(id => [id, { essais: 1, reussites: 1 }]));
     e.stats.reco = { sessions: 1, meilleurScore: 9, derniereSession: 1, elements: vus(reco) };
     e.stats.calcul = { sessions: 1, meilleurScore: 9, derniereSession: 1, elements: vus(calcul) };
+    e.stats.panne = { sessions: 1, meilleurScore: 3, derniereSession: 1, elements: vus(panne) };
     e.modules = { S01: { seances: [{ t: Date.now() - 30 * 3_600_000, score: 9, total: 10, mode: 'calcul' }] } };
     localStorage.setItem('elec-learning:v1', JSON.stringify(e));
-  }, { reco: S01.reco.slice(0, -1), calcul: S01.calcul });
+  }, { reco: S01.reco.slice(0, -1), calcul: S01.calcul, panne: S01.panne.slice(0, 1) });
   await p.reload(); await p.goto(U + '#/entrainement'); await p.waitForSelector('.prochaine');
   const manque = (await p.textContent('.prochaine-manque')).trim();
   t.ok((await p.getAttribute('.prochaine', 'href')) === '#/entrainement/reco?m=S01' && manque === `Pour maîtriser : ${S01.reco.length + S01.calcul.length - 1}/${S01.reco.length + S01.calcul.length} questions vues · 1/2 séances réussies`,
