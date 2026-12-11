@@ -2283,5 +2283,115 @@
     "norme": "IEC 61008-1 · IEC 61557-6",
     "risque": "Se fier au seul bouton test : il prouve que le mécanisme bouge, pas que l'appareil coupe à 30 mA. Un différentiel paresseux laisse passer un courant dangereux.",
     "relecture": true
+  },
+  {
+    "id": "reco-vat-essai-source",
+    "niveau": 1,
+    "type": "materiel",
+    "image": "img/reco/mat-vat.svg",
+    "question": "Juste avant et juste après la vérification d'absence de tension, tu essaies ce détecteur sur une source connue. Pourquoi ?",
+    "nom": "Prouver qu'il marchait pendant la mesure",
+    "faux": [
+      "Régler son calibre sur la tension attendue",
+      "Décharger les condensateurs du circuit",
+      "Mesurer la tension exacte du réseau"
+    ],
+    "pourquoiPas": {
+      "Régler son calibre sur la tension attendue": "Un détecteur de tension n'a pas de calibre à régler : il indique la présence d'une tension, sans réglage possible.",
+      "Décharger les condensateurs du circuit": "Un détecteur ne décharge rien : il indique seulement si une tension est présente.",
+      "Mesurer la tension exacte du réseau": "Un détecteur de tension indique si une tension est présente, il ne la mesure pas. L'essai sert à prouver qu'il réagit."
+    },
+    "explication": "Un « pas de tension » ne vaut que si le détecteur fonctionnait. L'essai d'avant prouve qu'il marche ; l'essai d'après prouve qu'il n'a pas lâché pendant la vérification (pointe cassée, cordon coupé). Sans l'un des deux, l'absence de tension n'est pas démontrée.",
+    "reperage": "Source connue : une prise d'un autre circuit, restée sous tension, ou un vérificateur prévu pour les détecteurs de tension.",
+    "role": "Rendre la vérification d'absence de tension probante : le même détecteur fonctionne avant, pendant et après.",
+    "domaines": [
+      "securite"
+    ],
+    "norme": "NF C 18-510 · NF EN 61243-3",
+    "risque": "Un détecteur dont le cordon s'est coupé n'allume plus rien : sans essai après, tu prends un circuit sous 230 V pour un circuit hors tension, et tu le touches.",
+    "relecture": true
+  },
+  {
+    "id": "reco-vat-points",
+    "niveau": 2,
+    "type": "materiel",
+    "image": "img/reco/mat-vat.svg",
+    "question": "Circuit monophasé séparé, condamné et identifié : entre quels points fais-tu la vérification d'absence de tension ?",
+    "nom": "Phase-neutre, phase-terre et neutre-terre",
+    "faux": [
+      "Entre la phase et le neutre seulement",
+      "Entre la phase et la terre seulement",
+      "Aux bornes amont de l'appareil ouvert"
+    ],
+    "pourquoiPas": {
+      "Entre la phase et le neutre seulement": "Un conducteur peut être sous tension par rapport à la terre sans que rien n'apparaisse entre phase et neutre (inversion phase-neutre, pôle non coupé) : chaque conducteur se vérifie aussi par rapport à la terre.",
+      "Entre la phase et la terre seulement": "Le neutre est un conducteur actif : inversé en amont, le fil repéré « neutre » porte la tension. Tous les conducteurs actifs se vérifient.",
+      "Aux bornes amont de l'appareil ouvert": "En amont de l'appareil ouvert, la tension est normale. La VAT se fait en aval, au plus près de l'endroit où tu vas travailler."
+    },
+    "explication": "La VAT porte sur tous les conducteurs actifs, neutre compris : entre eux, et entre chacun et la terre, au plus près du lieu de travail. Un neutre inversé avec la phase, ou un pôle resté fermé, peut porter la tension du réseau.",
+    "reperage": "Trois mesures en monophasé. En triphasé avec neutre : entre phases, entre chaque phase et le neutre, et chaque conducteur par rapport à la terre.",
+    "role": "Prouver qu'aucun conducteur actif ne porte plus de tension, quel que soit le défaut de câblage en amont.",
+    "domaines": [
+      "securite",
+      "mono-bt"
+    ],
+    "norme": "NF C 18-510",
+    "risque": "Phase et neutre inversés, seul un pôle coupé : entre les deux fils, le détecteur peut ne rien indiquer, alors que le fil repéré neutre est à 230 V par rapport à la terre. Tu le touches, tu es électrisé.",
+    "relecture": true
+  },
+  {
+    "id": "reco-double-alimentation",
+    "niveau": 3,
+    "type": "materiel",
+    "image": "img/reco/mat-sectionneur.svg",
+    "question": "Tu as ouvert et condamné ce sectionneur. Le tableau qu'il alimente est aussi secouru par un groupe électrogène. Que fais-tu avant la VAT ?",
+    "nom": "Je sépare et condamne aussi l'arrivée du groupe",
+    "faux": [
+      "Rien : le groupe ne démarre qu'en cas de coupure",
+      "Je me fie à la VAT, elle verra la tension",
+      "J'arrête le groupe depuis son pupitre"
+    ],
+    "pourquoiPas": {
+      "Rien : le groupe ne démarre qu'en cas de coupure": "Justement : ouvrir le sectionneur ressemble à une coupure du réseau. Un groupe à démarrage automatique peut démarrer et réalimenter le tableau.",
+      "Je me fie à la VAT, elle verra la tension": "La VAT vaut pour l'instant où elle est faite ; le groupe peut démarrer une minute après. Elle ne remplace pas la séparation de chaque source.",
+      "J'arrête le groupe depuis son pupitre": "Un arrêt au pupitre n'est ni une séparation ni une condamnation : un redémarrage automatique, ou quelqu'un d'autre, le relance."
+    },
+    "explication": "La consignation sépare toutes les sources qui peuvent alimenter l'ouvrage : réseau, groupe, onduleur, photovoltaïque (côté panneaux, le câblage reste sous tension au jour). Chaque organe de séparation est ouvert et condamné, puis la VAT confirme. Une seule source oubliée, et la consignation ne protège plus.",
+    "reperage": "Inverseur de source, coffret « secours », étiquette « double alimentation » sur le tableau, schéma unifilaire.",
+    "role": "Repérer toute réalimentation possible avant de séparer : l'étape « séparer » de la consignation s'applique à chaque source.",
+    "domaines": [
+      "securite"
+    ],
+    "norme": "NF C 18-510",
+    "risque": "Un groupe électrogène qui démarre seul sur perte du réseau réalimente le tableau pendant que tu y travailles : électrocution, sans aucun signe avant-coureur.",
+    "relecture": true
+  },
+  {
+    "id": "reco-condamnation-bloqueur",
+    "niveau": 2,
+    "type": "materiel",
+    "image": "img/reco/mat-disjoncteur-modulaire.svg",
+    "question": "Ce disjoncteur, apte au sectionnement, doit être condamné ouvert, mais il n'a pas de trou pour un cadenas. Que poses-tu ?",
+    "nom": "Un bloqueur de manette, puis mon cadenas",
+    "faux": [
+      "Du ruban adhésif sur la manette, bien serré",
+      "Une pancarte seule, accrochée à la manette",
+      "Rien : je débranche son fil de sortie"
+    ],
+    "pourquoiPas": {
+      "Du ruban adhésif sur la manette, bien serré": "Un ruban s'arrache d'un geste : il ne condamne pas. La condamnation exige un dispositif qu'on ne retire pas sans clé ni outil.",
+      "Une pancarte seule, accrochée à la manette": "La pancarte signale, elle n'empêche rien : quelqu'un qui ne la voit pas, ou ne la lit pas, remonte la manette.",
+      "Rien : je débranche son fil de sortie": "Débrancher un fil, c'est déjà toucher l'ouvrage avant la VAT, et rien n'empêche de le rebrancher."
+    },
+    "explication": "Condamner, c'est immobiliser l'organe de séparation en position ouverte avec un dispositif qu'on ne retire pas sans clé : sur un disjoncteur modulaire, un bloqueur de manette reçoit le cadenas. La pancarte s'y ajoute, pour dire pourquoi et qui intervient.",
+    "reperage": "Bloqueur de manette en plastique isolant, fixé sur la manette, avec un trou pour l'anse du cadenas.",
+    "role": "Empêcher la refermeture de l'appareil pendant l'intervention, même par quelqu'un qui n'a pas vu la pancarte.",
+    "domaines": [
+      "securite",
+      "mono-bt"
+    ],
+    "norme": "NF C 18-510",
+    "risque": "Un ruban ou une pancarte seule n'arrêtent pas un collègue pressé : il remonte la manette, et le circuit sur lequel tu travailles revient sous 230 V.",
+    "relecture": true
   }
 ]

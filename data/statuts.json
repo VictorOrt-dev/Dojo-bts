@@ -698,6 +698,38 @@
         "statut": "en-relecture"
       }
     },
+    "reco:reco-vat-essai-source": {
+      "pedagogique": {
+        "statut": "en-relecture"
+      },
+      "technique": {
+        "statut": "en-relecture"
+      }
+    },
+    "reco:reco-vat-points": {
+      "pedagogique": {
+        "statut": "en-relecture"
+      },
+      "technique": {
+        "statut": "en-relecture"
+      }
+    },
+    "reco:reco-double-alimentation": {
+      "pedagogique": {
+        "statut": "en-relecture"
+      },
+      "technique": {
+        "statut": "en-relecture"
+      }
+    },
+    "reco:reco-condamnation-bloqueur": {
+      "pedagogique": {
+        "statut": "en-relecture"
+      },
+      "technique": {
+        "statut": "en-relecture"
+      }
+    },
     "calcul:ohm": {
       "pedagogique": {
         "statut": "a-verifier"

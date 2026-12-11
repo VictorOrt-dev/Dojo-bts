@@ -95,7 +95,11 @@ export const MODULES = [
       "reco-cadenas-pancarte",
       "sym-sectionneur",
       "reco-sectionneur-charge",
-      "reco-consignation-identification"
+      "reco-consignation-identification",
+      "reco-vat-essai-source",
+      "reco-vat-points",
+      "reco-double-alimentation",
+      "reco-condamnation-bloqueur"
     ],
     calcul: [],
     panne: [

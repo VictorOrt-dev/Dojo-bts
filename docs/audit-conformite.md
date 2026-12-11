@@ -2,11 +2,11 @@
 
 *Généré par `node outils/audit.mjs` (aussi exécuté par la CI à chaque envoi) : ne pas modifier à la main.*
 
-**226 éléments, 4262 contrôles automatiques, 0 anomalie.**
+**230 éléments, 4320 contrôles automatiques, 0 anomalie.**
 
 | Famille | Éléments | Contrôles | Anomalies |
 |---|---|---|---|
-| Reconnaissance | 86 | 847 | 0 |
+| Reconnaissance | 90 | 885 | 0 |
 | Calcul | 37 | 349 | 0 |
 | Cas de panne | 30 | 505 | 0 |
 | Banc · Départ moteur direct | 5 | 101 | 0 |
@@ -16,8 +16,8 @@
 | Mesure d'isolement | 8 | 103 | 0 |
 | Couleurs | 7 | 14 | 0 |
 | Lexique | 39 | 1217 | 0 |
-| Modules | 1 | 385 | 0 |
-| Statuts | 1 | 503 | 0 |
+| Modules | 1 | 393 | 0 |
+| Statuts | 1 | 515 | 0 |
 
 ## Ce qui est contrôlé
 
@@ -43,7 +43,7 @@ Seuil (js/seuils.js) : 8 questions rapides (reconnaissance + calculs) par module
 |---|---|---:|---:|---:|---:|---:|---:|---:|
 | S01 | Bases de l'électricité | 7 | 4 | 11 | 0 | 0 | 0 | 0 |
 | S02 | Risque électrique, mesure et habilitation | 7 | 1 | 8 | 0 | 0 | 0 | 0 |
-| S03 | Consignation et vérification d'absence de tension | 4 | 0 | **4** | 3 | 0 | 0 | 1 |
+| S03 | Consignation et vérification d'absence de tension | 8 | 0 | 8 | 3 | 0 | 0 | 5 |
 | S04 | Appareils de protection et de coupure | 3 | 2 | **5** | 2 | 0 | 0 | 0 |
 | S05 | Schémas de liaison à la terre et différentiels | 3 | 2 | **5** | 4 | 0 | 0 | 0 |
 | S06 | Schéma électrique : symbole, appareil, fonction | 12 | 0 | 12 | 0 | 1 | 0 | 0 |
@@ -60,7 +60,6 @@ Seuil (js/seuils.js) : 8 questions rapides (reconnaissance + calculs) par module
 
 - S01 : aucun cas, aucune panne de banc, aucune mesure
 - S02 : aucun cas, aucune panne de banc, aucune mesure
-- S03 : 4 questions rapides (seuil 8)
 - S04 : 5 questions rapides (seuil 8)
 - S05 : 5 questions rapides (seuil 8)
 - H02 : 5 questions rapides (seuil 8)
@@ -69,11 +68,11 @@ Seuil (js/seuils.js) : 8 questions rapides (reconnaissance + calculs) par module
 
 ## Statuts de validation (data/statuts.json)
 
-0 validé · 30 en relecture · 212 à vérifier. Aucun contenu n'est présenté comme validé sans une validation humaine nommée et datée.
+0 validé · 34 en relecture · 212 à vérifier. Aucun contenu n'est présenté comme validé sans une validation humaine nommée et datée.
 
 ## Contenu en relecture
 
-19 éléments nouveaux, affichés « En relecture » dans l'app, à valider avec le formateur :
+23 éléments nouveaux, affichés « En relecture » dans l'app, à valider avec le formateur :
 
 - Reconnaissance · reco-tableau-differentiel
 - Reconnaissance · reco-eclairage-15
@@ -91,6 +90,10 @@ Seuil (js/seuils.js) : 8 questions rapides (reconnaissance + calculs) par module
 - Reconnaissance · reco-isolement-tension
 - Reconnaissance · reco-isolement-seuil
 - Reconnaissance · reco-ddr-essai
+- Reconnaissance · reco-vat-essai-source
+- Reconnaissance · reco-vat-points
+- Reconnaissance · reco-double-alimentation
+- Reconnaissance · reco-condamnation-bloqueur
 - Banc · tableau-logement · interrupteur-hs
 - Banc · tableau-logement · neutre-prise
 - Banc · tableau-logement · radiateur-isolement
@@ -185,6 +188,10 @@ Seuil (js/seuils.js) : 8 questions rapides (reconnaissance + calculs) par module
 | Reconnaissance | `reco-isolement-tension` | II | IEC 60364-6:2016 | 10 | ✔ |
 | Reconnaissance | `reco-isolement-seuil` | II | IEC 60364-6:2016 | 10 | ✔ |
 | Reconnaissance | `reco-ddr-essai` | II | IEC 61008-1:2010 · IEC 61557-6:2019 | 10 | ✔ |
+| Reconnaissance | `reco-vat-essai-source` | I | NF C 18-510:2012+A1:2020 · NF EN 61243-3:2014 | 10 | ✔ |
+| Reconnaissance | `reco-vat-points` | II | NF C 18-510:2012+A1:2020 | 9 | ✔ |
+| Reconnaissance | `reco-double-alimentation` | III | NF C 18-510:2012+A1:2020 | 9 | ✔ |
+| Reconnaissance | `reco-condamnation-bloqueur` | II | NF C 18-510:2012+A1:2020 | 10 | ✔ |
 | Calcul | `ohm` | I | IEC 80000-6:2022 (grandeurs et unités électriques) | 9 | ✔ |
 | Calcul | `puissance` | I | IEC 80000-6:2022 (puissance et énergie) | 9 | ✔ |
 | Calcul | `tension-attendue` | I | NF C 15-100 (édition à vérifier) (§ 525) | 9 | ✔ |
@@ -323,5 +330,5 @@ Seuil (js/seuils.js) : 8 questions rapides (reconnaissance + calculs) par module
 | Lexique | `onduleur` | — |  | 3 | ✔ |
 | Lexique | `surcharge` | — |  | 3 | ✔ |
 | Lexique | `couverture-niveau-I` | I |  | 1103 | ✔ |
-| Modules | `rattachement-et-structure` |  |  | 385 | ✔ |
-| Statuts | `registre-des-statuts` |  |  | 503 | ✔ |
+| Modules | `rattachement-et-structure` |  |  | 393 | ✔ |
+| Statuts | `registre-des-statuts` |  |  | 515 | ✔ |

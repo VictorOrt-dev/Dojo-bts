@@ -112,7 +112,11 @@
         "reco-cadenas-pancarte",
         "reco-vat-appareil",
         "reco-epi-vat",
-        "reco-consignation-identification"
+        "reco-consignation-identification",
+        "reco-vat-essai-source",
+        "reco-vat-points",
+        "reco-double-alimentation",
+        "reco-condamnation-bloqueur"
       ],
       "panne": [
         "consignation-contacteur",

@@ -86,7 +86,11 @@
     "reco-consignation-identification",
     "reco-isolement-tension",
     "reco-isolement-seuil",
-    "reco-ddr-essai"
+    "reco-ddr-essai",
+    "reco-vat-essai-source",
+    "reco-vat-points",
+    "reco-double-alimentation",
+    "reco-condamnation-bloqueur"
   ],
   "calcul": [
     "ohm",
@@ -522,6 +526,10 @@
     "module:I01",
     "module:I02",
     "module:I03",
-    "module:I04"
+    "module:I04",
+    "reco:reco-vat-essai-source",
+    "reco:reco-vat-points",
+    "reco:reco-double-alimentation",
+    "reco:reco-condamnation-bloqueur"
   ]
 }
