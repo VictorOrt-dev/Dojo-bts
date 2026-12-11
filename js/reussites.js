@@ -20,7 +20,8 @@
 // réussite avec indices valide toujours l'étape « Banc » du parcours (validation.js, inchangée), pas la maîtrise.
 //
 // D4 (docs/decisions.md, tranchée par le porteur) : sur une mise en pratique (MODES_TRANSFERT), l'aide reçue compte
-// encore SEUILS.module.aideHeures après la dernière tentative aidée, réussie ou ratée (champ `aide` : sa date). La même
+// encore SEUILS.module.aideHeures après la dernière aide reçue : tentative aidée, réussie ou ratée, ou indice affiché au
+// banc même sans débrief (champ `aide` : sa date). La même
 // pratique réussie sans aide dans ce délai est donc « avec aide » ; une autre pratique du module, jamais aidée, compte.
 
 import { derniereReponse } from './leitner.js';
@@ -64,11 +65,13 @@ export function qualifier(mode, avant, { reussi, assiste = false, inedit = true,
 
 /**
  * L'aide reçue sur cette mise en pratique compte-t-elle encore (D4) ? Faux hors mise en pratique ou sans aide notée.
+ * Une date dans le futur (horloge reculée, sauvegarde importée) est ignorée : elle bloquerait la maîtrise jusqu'à elle.
  * @param {string} mode @param {Element | undefined} element @param {number} maintenant
  */
 export function aideRecente(mode, element, maintenant) {
-  return MODES_TRANSFERT.includes(mode) && Number.isFinite(element?.aide)
-    && maintenant - /** @type {number} */ (element?.aide) < SEUILS.module.aideHeures * HEURE;
+  if (!MODES_TRANSFERT.includes(mode) || !Number.isFinite(element?.aide)) return false;
+  const ecart = maintenant - /** @type {number} */ (element?.aide);
+  return ecart >= 0 && ecart < SEUILS.module.aideHeures * HEURE;
 }
 
 /**

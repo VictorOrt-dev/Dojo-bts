@@ -148,11 +148,14 @@ audit du 6 décembre 2026 (`docs/audits/2026-12-06.md`, D2).
   sont concernées : le mini-quiz du socle et les questions gardent leurs règles (D1).
 - **Appliquée le 2026-12-11** :
   - seuil `SEUILS.module.aideHeures` (24 h, `js/seuils.js`) ; règle dans `js/reussites.js` (`aideRecente`, `qualifier`) ;
-  - chaque exercice de mise en pratique garde la date de sa dernière tentative aidée (champ `aide`, contrôlé par
+  - chaque exercice de mise en pratique garde la date de la dernière aide reçue (champ `aide`, contrôlé par
     `js/sauvegarde.js`, sans changer de version ni migrer) : une réussite sans aide dans les 24 h compte « avec aide » ;
   - le rapport du banc l'explique (« Réparée sans indice, mais tu as vu les indices de cette panne il y a moins de
     24 h… ») et le Carnet le précise sous « Avec aide » ;
   - sauvegardes existantes : sans date d'aide, rien ne change ; non rétroactif.
+  - D2 bis (même jour, remarques de Sourcery sur la PR #19) : au banc, l'aide est notée dès l'indice affiché, même si
+    l'apprenant quitte le banc sans débrief (hors guide du banc, qui ne compte rien) ; chaque nouvel indice fait repartir
+    les 24 h ; une date d'aide dans le futur (horloge reculée, sauvegarde importée) est ignorée.
 - **Test** : le porteur autorise la modification de l'assertion Q3 qui vérifie l'ancienne règle (2026-12-06) ; elle
   vérifie maintenant la nouvelle (`tests/reussites.mjs`, Q2 bis et Q3).
 - **Question au formateur** : 24 h suffisent-elles, ou faut-il une autre panne dans tous les cas ?
