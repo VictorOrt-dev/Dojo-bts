@@ -16,8 +16,8 @@ Mis à jour en fin de session (skill `clore-session`), 40 lignes au plus. Récap
   trois échouent, relancer tout le workflow sur main (`workflow_dispatch`), jamais le seul job (« Multiple artifacts »).
 
 ## En attente de tes décisions (délégation du 10 décembre : voir CLAUDE.md ; doutes mineurs : `docs/doutes-contenu.md`)
-- D5 bis : révision en tête seulement après une 1re séance (garde `tests/socle.mjs:71`) : dès la fin du socle ?
-- Outils tiers (Ponytail, Graphify, Agent skills : `.claude/OUTILS-TIERS.md`) : fusion, et `ajoutes === 3` → 7 (garde-fous:547) ?
+- Rien. Tranché le 11 : révision en tête seulement après une 1re séance (garde S01, `tests/socle.mjs:71`) ; outils
+  tiers acceptés (`.claude/OUTILS-TIERS.md`, 7 hooks recopiés par l'activation, rappel et MCP de Graphify exclus).
 
 ## Garde-fou : gelé par le porteur le 2026-12-08, sauf défaut bloquant. 5 défauts mineurs connus
 - un alias git qui fait un add (`git -c alias.x=add x f`) n'est pas vu ; la sonde lancée dans `$(…)` non plus ;
