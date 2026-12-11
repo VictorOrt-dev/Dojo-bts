@@ -40,8 +40,9 @@ Tout comportement existant que l'étape touche reçoit d'abord des tests de cara
 actuel (ex. : `tests/maitrise/reference.json`, 300 sauvegardes générées, à l'étape 2.2). Les commiter seuls :
 `Tests de caractérisation de … avant <étape>`.
 
-- **Bug : d'abord un test qui le reproduit** (BP1). Il échoue sur main avant le correctif ; garder la sortie de cet
-  échec pour le bilan, puis corriger. La caractérisation fige ce qui marche ; ce test prouve qu'on aurait vu le bug.
+- **Bug : d'abord un test qui le reproduit** (BP1). Il échoue sur la version fautive avant le correctif : main pour un
+  bug déjà en ligne, le commit de la branche d'avant le correctif pour une régression de l'étape. Garder la sortie de
+  cet échec pour le bilan, puis corriger. La caractérisation fige ce qui marche ; ce test prouve qu'on aurait vu le bug.
 
 ## 3. Implémenter par petits pas
 
@@ -95,7 +96,8 @@ git push -u origin lot<N>-etape-<x.y>
 
 - **Une remarque n'est retenue qu'avec un cas concret** (BP4) : Sourcery, relecteur ou revue, il faut « telle entrée
   ou telle situation → tel mauvais résultat », vérifié dans le code. Sans cas concret : faux positif, tranché seul
-  (délégation), cité au bilan avec la raison.
+  (délégation), cité au bilan avec la raison. Exception : un doute critique en sécurité remonte toujours au porteur,
+  même sans cas concret (CLAUDE.md › Délégation).
 - **Relecture du diff avant une fusion déléguée** (BP5) : `/ponytail-review` sur `git diff main...HEAD` (sans
   sous-agent). Ce qui est « à corriger » l'est avant la fusion ; le reste va au bilan.
 

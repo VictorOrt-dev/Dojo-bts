@@ -301,6 +301,16 @@ export default async function ({ t }) {
   const absentes = Object.entries(titres).filter(([n, titre]) => !etape.includes(`**${titre}** (BP${n})`)).map(([n]) => `BP${n}`);
   const auBilan = [1, 3, 4, 5, 6, 7, 8].filter(n => !bilanSkill.includes(`(BP${n})`)).map(n => `BP${n}`);
   const renvoi = regles.split('\n').filter(l => /BP1 à BP8/.test(l));
-  t.ok(absentes.length === 0 && auBilan.length === 0 && renvoi.length === 1 && /skills `etape-lot`, `bilan-etape`/.test(renvoi[0]) && renvoi[0].length <= 125,
-    `bonnes pratiques : les 8 détaillées dans etape-lot, celles qui touchent le bilan dans bilan-etape (BP1, BP3 à BP8), une seule ligne de renvoi dans CLAUDE.md${absentes.length || auBilan.length ? ` — manquent : ${[...absentes, ...auBilan.map(b => `${b} (bilan)`)].join(', ')}` : ''}`);
+  // Chaque pratique garde sa consigne, pas seulement son titre (remarque de Sourcery sur la PR #20).
+  const plat = s => s.replace(/\s+/g, ' ');
+  const consignes = { 1: 'Il échoue sur la version fautive avant le correctif', 2: 'chercher tous ses appelants',
+    3: 'Un remaniement n\'est jamais dans le commit d\'un changement de comportement',
+    4: 'un doute critique en sécurité remonte toujours au porteur', 5: '`/ponytail-review` sur `git diff main...HEAD`',
+    6: 'échoue puis passe à la relance est notée au bilan', 7: 'la suite complète tourne sur un arbre propre',
+    8: 'Ne jamais retirer ni renommer un champ dans le même déploiement que son remplaçant' };
+  const sansConsigne = Object.entries(consignes).filter(([, c]) => !plat(etape).includes(c)).map(([n]) => `BP${n}`);
+  const cinqLignes = /5 lignes au plus.*description de la pull request/.test(plat(bilanSkill));
+  t.ok(absentes.length === 0 && auBilan.length === 0 && sansConsigne.length === 0 && cinqLignes
+    && renvoi.length === 1 && /skills `etape-lot`, `bilan-etape`/.test(renvoi[0]) && renvoi[0].length <= 125,
+    `bonnes pratiques : les 8 détaillées dans etape-lot avec leur consigne, celles qui touchent le bilan dans bilan-etape (BP1, BP3 à BP8), bilan au porteur en 5 lignes (le complet dans la pull request), une seule ligne de renvoi dans CLAUDE.md${absentes.length || auBilan.length || sansConsigne.length || !cinqLignes ? ` — manquent : ${[...absentes, ...auBilan.map(b => `${b} (bilan)`), ...sansConsigne.map(b => `${b} (consigne)`), ...(cinqLignes ? [] : ['5 lignes (bilan)'])].join(', ')}` : ''}`);
 }
