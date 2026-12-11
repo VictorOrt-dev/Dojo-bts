@@ -21,6 +21,7 @@ import { SEUILS } from './seuils.js';
 import { seancesEspacees, etatNiveau, etatCas, etatBanc } from './validation.js';
 import { statutDe } from './statuts.js';
 import { reussiSeul } from './reussites.js';
+import { AJOUTS_MODULES } from './ajouts-modules.js';
 
 /** @typedef {typeof MODULES[number]} Module */
 /** @typedef {'verrouille' | 'ouvert' | 'en-cours' | 'maitrise' | 'a-revoir'} Statut */
@@ -29,7 +30,8 @@ import { reussiSeul } from './reussites.js';
  * @typedef {{ module: Module, vus: number, total: number, seancesReussies: number, seancesRequises: number,
  *   pratiqueRequise: boolean, pratiqueReussie: boolean, maitrise: boolean, maitriseLe: number | null, ancien: boolean,
  *   aRevoir: boolean, etoiles: number, ouvert: boolean, statut: Statut, prochaineLe: number | null,
- *   confirme: boolean, aValider: number, critiques: Critique[], bloqueSecurite: boolean, pratiqueAssistee: boolean }} EtatModule
+ *   confirme: boolean, aValider: number, critiques: Critique[], bloqueSecurite: boolean, pratiqueAssistee: boolean,
+ *   aDecouvrir: number }} EtatModule
  */
 
 const H = 3_600_000;
@@ -64,6 +66,23 @@ export function comptesMaitrise(etat) {
 export const questionsRapides = m => RAPIDES.flatMap(mode => m[mode].map(id => ({ mode, id })));
 
 /**
+ * D6 (porteur, 2026-12-11) : date de maîtrise d'un module sur son contenu d'avant un ajout (ajouts-modules.js), si ses
+ * critères y étaient remplis avant la date de l'ajout, sans erreur critique antérieure ; null sinon.
+ * @param {any} etat @param {Module} m @param {number[]} comptees séances réussies espacées
+ * @param {boolean} pratiqueOk mise en pratique réussie, ou non requise @param {Critique[]} critiques
+ */
+function maitriseAvantAjout(etat, m, comptees, pratiqueOk, critiques) {
+  const date = comptees.length >= SEUILS.module.seances ? comptees[SEUILS.module.seances - 1] : null;
+  if (date === null) return null;
+  const ajoutes = new Set(AJOUTS_MODULES.filter(a => a.module === m.id && date < Date.parse(a.le))
+    .flatMap(a => RAPIDES.flatMap(mode => (a[mode] ?? []).map(id => `${mode}:${id}`))));
+  if (!ajoutes.size) return null;
+  const rapides = questionsRapides(m).filter(q => !ajoutes.has(`${q.mode}:${q.id}`));
+  const criteres = rapides.length > 0 && rapides.every(q => vu(etat, q.mode, q.id)) && pratiqueOk;
+  return criteres && !critiques.some(c => c.t <= date) ? date : null;
+}
+
+/**
  * État détaillé d'un module, sans le déblocage (voir carte()).
  * @param {any} etat @param {Module} m
  */
@@ -87,8 +106,10 @@ export function etatModule(etat, m) {
   const dateCriteres = criteres && comptees.length >= S.seances ? comptees[S.seances - 1] : null;
   // Une erreur critique antérieure à la date où les critères sont remplis (ou sans date de maîtrise) l'empêche.
   const nouveau = criteres && !critiques.some(c => dateCriteres === null || c.t <= dateCriteres);
-  const maitrise = ancien || nouveau;
-  const maitriseLe = !maitrise ? null : nouveau && comptees.length >= S.seances ? comptees[S.seances - 1] : suivi.depuis ?? null;
+  // D6 : du contenu ajouté au module après une maîtrise sur son contenu d'alors ne la retire pas (questions « à découvrir »).
+  const avantAjout = ancien || nouveau ? null : maitriseAvantAjout(etat, m, comptees, !pratiqueRequise || pratiqueReussie, critiques);
+  const maitrise = ancien || nouveau || avantAjout !== null;
+  const maitriseLe = !maitrise ? null : nouveau && comptees.length >= S.seances ? comptees[S.seances - 1] : avantAjout ?? suivi.depuis ?? null;
   // À revoir : des erreurs de révision sur ce module après la date de maîtrise, ou une erreur critique en attente
   // (pour un module maîtrisé, elle est forcément postérieure à la maîtrise, ou porte sur un acquis antérieur).
   const erreursApres = maitriseLe === null ? 0 : MODES_MODULE.flatMap(mode => m[mode].map(id => element(etat, mode, id)))
@@ -105,7 +126,7 @@ export function etatModule(etat, m) {
     ouvert: true, statut: /** @type {Statut} */ (aRevoir ? 'a-revoir' : maitrise ? 'maitrise' : commence ? 'en-cours' : 'ouvert'),
     prochaineLe: comptees.length && comptees.length < S.seances ? comptees.at(-1) + S.ecartHeures * H : null,
     confirme: maitrise && aValider === 0, aValider,
-    critiques, bloqueSecurite: criteres && !maitrise, pratiqueAssistee
+    critiques, bloqueSecurite: criteres && !maitrise, pratiqueAssistee, aDecouvrir: avantAjout !== null ? rapides.length - vus : 0
   };
 }
 
@@ -160,7 +181,10 @@ export function texteManque(e) {
   const n = e.critiques?.length ?? 0;
   if (e.aRevoir && n) return `À revoir : ${texteCritiques(n)} depuis la maîtrise. Réussis de nouveau l'exercice concerné, sans erreur ; ta maîtrise et tes récompenses restent acquises.`;
   if (e.aRevoir) return 'À revoir : des erreurs de révision depuis la maîtrise. Une séance du module le remet d\'aplomb.';
-  if (e.maitrise) return e.ancien ? 'Maîtrisé (acquis antérieur).' : 'Maîtrisé.';
+  if (e.maitrise) {
+    const n = e.aDecouvrir ?? 0, s = n > 1 ? 's' : '';
+    return (e.ancien ? 'Maîtrisé (acquis antérieur).' : 'Maîtrisé.') + (n ? ` ${n} question${s} nouvelle${s} à découvrir.` : '');
+  }
   const parts = [];
   if (n) parts.push(`${texteCritiques(n)} à corriger (exercice à réussir de nouveau, sans erreur)`);
   if (e.total) parts.push(`${e.vus}/${e.total} questions vues`);

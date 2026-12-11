@@ -207,3 +207,27 @@ Origine : relecture sécurité du 6 décembre 2026 (`docs/audits/2026-12-06-secu
 - Validé par : — (nom du formateur)
 - Le : — (AAAA-MM-JJ)
 - Décision et remarques : —
+
+## D6 · Contenu ajouté à un module : la maîtrise déjà acquise reste
+
+**Statut : tranchée par le porteur le 2026-12-11 (option a), appliquée le 2026-12-11 ; non validée par un formateur.**
+Origine : ajout de questions de reconnaissance à S03, S04, S05 et H02 (point D3 de l'audit). La maîtrise se recalcule à
+chaque ouverture et exige d'avoir vu toutes les questions du module : sans cette règle, un apprenant qui avait maîtrisé
+ces modules les voyait repasser « en cours », et les modules qui en dépendent, pas encore commencés, se reverrouiller.
+
+- **Règle** : un module dont les critères de maîtrise étaient remplis sur son contenu d'avant un ajout (questions vues,
+  deux séances réussies espacées, mise en pratique sans aide), avec la deuxième séance avant la date de l'ajout et sans
+  erreur critique antérieure (D2), reste maîtrisé. Les questions ajoutées sont « à découvrir » : la fiche du module
+  l'annonce (« Maîtrisé. 4 questions nouvelles à découvrir. »). Aucun module ne se reverrouille.
+- **Après la date de l'ajout**, la maîtrise demande tout le contenu actuel du module, nouvelles questions comprises.
+- **Mise en œuvre** : chaque ajout est inscrit, daté, dans `js/ajouts-modules.js` (jamais modifié ni retiré) ; règle dans
+  `js/progression.js` (`maitriseAvantAjout`) ; aucun nouveau champ dans la sauvegarde. Tests : U24 de
+  `tests/progression.mjs`.
+- **Hors règle** : un module « à revoir » (erreurs de révision ou erreur critique après la maîtrise) le reste ; un acquis
+  antérieur (migration v2 → v3) n'est pas concerné.
+
+### Validation
+
+- Validé par : — (nom du formateur)
+- Le : — (AAAA-MM-JJ)
+- Décision et remarques : —

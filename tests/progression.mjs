@@ -183,6 +183,10 @@ export default async function ({ t }) {
   // Apprenant qui a tout fait sur les modules d'avant l'ajout du 2026-12-11 (instantané de tests/maitrise) : questions
   // vues, deux séances réussies espacées, première mise en pratique réussie, à partir de `debut`.
   const { MODULES: AVANT } = await import('./maitrise/modules-figes.js');
+  const { AJOUTS_MODULES } = await import('../js/ajouts-modules.js');
+  const horsModule = AJOUTS_MODULES.flatMap(a => ['reco', 'calcul'].flatMap(mode => (a[mode] ?? []).filter(id => !M(a.module)?.[mode].includes(id)).map(id => `${a.module} ${mode}:${id}`)));
+  t.ok(AJOUTS_MODULES.length >= 4 && AJOUTS_MODULES.every(a => /^\d{4}-\d{2}-\d{2}$/.test(a.le) && Number.isFinite(Date.parse(a.le))) && horsModule.length === 0,
+    `ajouts-modules.js : ${AJOUTS_MODULES.length} ajouts datés (AAAA-MM-JJ), chaque identifiant présent dans son module${horsModule.length ? ` — absents : ${horsModule.join(', ')}` : ''}`);
   const surContenuAvant = (debut, sauf = []) => {
     const e = { stats: {}, modules: {} };
     const mettre = (mode, id) => { ((e.stats[mode] ??= { sessions: 1, meilleurScore: 9, derniereSession: debut, elements: {} }).elements)[id] = { essais: 1, reussites: 1, recents: '1' }; };
@@ -199,9 +203,14 @@ export default async function ({ t }) {
   t.ok(ajoutAvant.every(x => x.statut === 'maitrise') && s03Ajout.vus === 4 && s03Ajout.total === 8 && P.texteManque(s03Ajout) === 'Maîtrisé. 4 questions nouvelles à découvrir.'
     && P.texteManque(ajoutAvant.find(x => x.module.id === 'H02')) === 'Maîtrisé. 3 questions nouvelles à découvrir.',
     `maîtrisés avant l'ajout : les 14 modules restent maîtrisés (${ajoutAvant.filter(x => x.statut !== 'maitrise').map(x => `${x.module.id} ${x.statut}`).join(', ') || 'aucun écart'}) ; S03 « ${P.texteManque(s03Ajout)} » (${s03Ajout.vus}/${s03Ajout.total})`);
-  const sansS07 = P.carte(etat(surContenuAvant(T0, ['S07', 'H03']))).filter(x => ['S07', 'H03'].includes(x.module.id)).map(x => x.statut);
-  t.ok(isDeepStrictEqual(sansS07, ['ouvert', 'ouvert']), `aucun module ne se reverrouille : S07 et H03, pas encore commencés, restent ouverts (${sansS07.join(', ')})`);
+  const sansS07 = P.carte(etat(surContenuAvant(T0, ['S07', 'I04']))).filter(x => ['S07', 'I04'].includes(x.module.id)).map(x => x.statut);
+  t.ok(isDeepStrictEqual(sansS07, ['ouvert', 'ouvert']), `aucun module ne se reverrouille : S07 (après S03 et S05) et I04 (après S03), pas encore commencés, restent ouverts (${sansS07.join(', ')})`);
   const ajoutApres = P.carte(etat(surContenuAvant(Date.UTC(2026, 11, 20, 8)))).filter(x => ['S03', 'S04', 'S05', 'H02'].includes(x.module.id)).map(x => x.statut);
   t.ok(isDeepStrictEqual(ajoutApres, ['en-cours', 'en-cours', 'en-cours', 'en-cours']),
     `séances après l'ajout : S03, S04, S05 et H02 demandent tout leur contenu actuel, nouvelles questions comprises (${ajoutApres.join(', ')})`);
+  const avecCritique = surContenuAvant(T0);
+  avecCritique.stats.reco.elements['reco-cadenas-pancarte'].critique = T0 + H;   // erreur de sécurité avant la maîtrise (D2)
+  const critiqueS03 = P.carte(etat(avecCritique)).find(x => x.module.id === 'S03');
+  t.ok(critiqueS03.statut === 'en-cours' && critiqueS03.critiques.length === 1,
+    `sécurité non compensable (D2) : une erreur critique d'avant la maîtrise empêche aussi la maîtrise d'avant l'ajout (S03 ${critiqueS03.statut})`);
 }
