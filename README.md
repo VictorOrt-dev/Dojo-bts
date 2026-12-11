@@ -834,7 +834,7 @@ Un entraînement en conditions d'épreuve, pas un examen du diplôme : ni note s
   restauration de la copie reste permise en cas d'incident). « Tout effacer » efface aussi la copie. Une seule copie
   est gardée : la plus récente. L'empreinte détecte une corruption accidentelle, pas une modification volontaire.
 - **Plusieurs onglets** (`js/storage.js`, V1 étape 8). Avant chaque `modifier()`, et dès qu'un autre onglet écrit
-  (événement `storage`), l'onglet relit la sauvegarde et repart de celle de l'autre : rien de ce qu'il a enregistré
+  (événement `storage`, branché par `alertes-stockage.js`), l'onglet relit la sauvegarde et repart de celle de l'autre : rien de ce qu'il a enregistré
   n'est effacé. Une sauvegarde abîmée, illisible ou d'un ancien format n'est jamais adoptée (la sienne la remplace,
   comme avant). Une sauvegarde d'une version plus récente de l'app n'est jamais réécrite : écritures verrouillées
   jusqu'au rechargement, bandeau « recharge cette page » (`stockage:plus-recente`, `alertes-stockage.js`). Limite :

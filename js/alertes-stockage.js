@@ -36,6 +36,9 @@ export function brancherAlertesStockage() {
   if (protection) bandeau('alerte-stockage alerte-protection', [gras('Progression protégée.'), ' ', protection.message]);
   const deja = stockage.echecEcriture();
   if (deja) afficherEchec(deja);
-  const fin = [ecouter('stockage:echec', afficherEchec), ecouter('stockage:plus-recente', afficherPlusRecente)];
+  // Un autre onglet vient d'écrire : celui-ci se met à jour sans attendre sa prochaine modification.
+  const autreOnglet = () => stockage.relire();
+  window.addEventListener('storage', autreOnglet);
+  const fin = [ecouter('stockage:echec', afficherEchec), ecouter('stockage:plus-recente', afficherPlusRecente), () => window.removeEventListener('storage', autreOnglet)];
   return () => fin.forEach(f => f());
 }

@@ -237,14 +237,15 @@ function signalerEchecEcriture(err) {
 }
 
 // ---------- Plusieurs onglets ----------
-// Chaque onglet garde la progression en mémoire et l'écrit en entier. Avant chaque modification, il relit donc la
-// sauvegarde : si un autre onglet l'a changée depuis, il repart de celle-ci (rien de ce que l'autre a enregistré n'est
+// Chaque onglet garde la progression en mémoire et l'écrit en entier. Avant chaque modification, et quand un autre
+// onglet écrit (événement « storage », branché par l'interface : alertes-stockage.js), il relit donc la sauvegarde : si un autre onglet l'a changée depuis, il repart de celle-ci (rien de ce que l'autre a enregistré n'est
 // effacé). Une sauvegarde d'une version plus récente de l'app n'est jamais réécrite en ancien format : écritures
 // verrouillées jusqu'au rechargement, 'stockage:plus-recente' émis une fois (bandeau dans alertes-stockage.js).
 let vu = (() => { try { return localStorage.getItem(CLE); } catch { return null; } })();   // dernier texte lu ou écrit ici
 /** true si une version plus récente de l'app a écrit dans un autre onglet (écritures verrouillées ici). */
 export const versionPlusRecente = () => plusRecente;
-function rafraichir() {
+/** Relit la sauvegarde et adopte celle qu'un autre onglet a écrite depuis (sans effet si rien n'a changé). */
+export function relire() {
   if (verrouille()) return;
   let brut = null;
   try { brut = localStorage.getItem(CLE); } catch { return; }
@@ -262,8 +263,6 @@ function rafraichir() {
   etat = autre;
   vu = brut;
 }
-// Un autre onglet vient d'écrire : celui-ci se met à jour sans attendre sa prochaine modification (écrans suivants à jour).
-globalThis.addEventListener?.('storage', ev => { if (ev.key === CLE) rafraichir(); });
 
 function enregistrer() {
   try {
@@ -285,7 +284,7 @@ export function lire() {
 
 // Exemple : modifier(e => { e.xp += 10; });
 export function modifier(fonction) {
-  rafraichir();
+  relire();
   fonction(etat);
   return enregistrer();
 }
