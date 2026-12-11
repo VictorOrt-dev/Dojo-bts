@@ -2982,5 +2982,203 @@
       "risque": "Câble en surcharge permanente dans un placard de cuisine : isolant qui fond, départ de feu derrière les meubles, invisible jusqu'à la fumée.",
       "norme": "NF C 15-100 (§ 433, surcharges ; § 523, courants admissibles ; § 771, locaux d'habitation)"
     }
+  },
+  {
+    "id": "irve-prise-rallonge",
+    "niveau": 1,
+    "domaines": [
+      "mono-bt",
+      "securite"
+    ],
+    "relecture": true,
+    "titre": "Odeur de brûlé à la prise du garage pendant la recharge",
+    "contexte": "Maison individuelle. La voiture électrique se recharge la nuit avec le câble fourni, branché sur une rallonge enroulée sur son touret, elle-même branchée sur une prise standard du garage. Le matin, odeur de brûlé : la prise et la fiche sont noircies, la recharge est en cours. Tu es habilité BR.",
+    "etapes": [
+      {
+        "situation": "La recharge continue ; la prise est chaude et noircie.",
+        "question": "Ta première action ?",
+        "choix": [
+          {
+            "texte": "Couper le disjoncteur de cette prise au tableau",
+            "verdict": "bon",
+            "explication": "Couper au tableau arrête le courant sans toucher une prise brûlante et peut-être fondue. On ne débranche qu'ensuite, hors tension."
+          },
+          {
+            "texte": "Débrancher la fiche, recharge en cours",
+            "verdict": "danger",
+            "explication": "Tu tires une fiche chaude d'une prise peut-être fondue, sous courant : un arc peut jaillir des contacts abîmés, et le plastique fondu peut laisser des parties sous tension à nu."
+          },
+          {
+            "texte": "Dérouler la rallonge et laisser finir",
+            "verdict": "danger",
+            "explication": "Tu manipules sous charge une rallonge chaude, dont l'isolant a peut-être fondu, et tu laisses sous tension une prise déjà noircie : contact possible avec un conducteur nu, et la prise continue de chauffer."
+          },
+          {
+            "texte": "Attendre que la recharge se termine",
+            "verdict": "mauvais",
+            "explication": "La recharge peut durer encore des heures : la prise continue de chauffer pendant tout ce temps."
+          }
+        ]
+      },
+      {
+        "situation": "Prise consignée et démontée : ses contacts sont détendus et noircis. La rallonge, enroulée sur son touret, est chaude au centre.",
+        "question": "Qu'est-ce qui a chauffé, et pourquoi ?",
+        "choix": [
+          {
+            "texte": "Des contacts faibles, chargés pendant des heures",
+            "verdict": "bon",
+            "explication": "Pendant des heures, un courant fort traverse la prise et la rallonge. Un contact qui serre mal chauffe, et la rallonge enroulée n'évacue pas sa chaleur : les deux s'abîment ensemble."
+          },
+          {
+            "texte": "Un court-circuit dans le câble de la voiture",
+            "verdict": "mauvais",
+            "explication": "Un court-circuit aurait fait couper le disjoncteur aussitôt. Ici, rien n'a coupé : le courant est resté normal, mais trop longtemps dans des contacts faibles."
+          },
+          {
+            "texte": "Une fuite à la terre dans la voiture",
+            "verdict": "mauvais",
+            "explication": "Une fuite ne fait pas chauffer les contacts d'une prise. Le noircissement vient de l'échauffement des contacts, pas d'une fuite."
+          },
+          {
+            "texte": "Une surtension du réseau pendant la nuit",
+            "verdict": "mauvais",
+            "explication": "Une surtension ne noircit pas une seule prise : elle abîmerait les appareils électroniques de toute la maison."
+          }
+        ]
+      },
+      {
+        "situation": "Le client veut continuer à recharger chez lui.",
+        "question": "Que lui proposes-tu ?",
+        "choix": [
+          {
+            "texte": "Un circuit dédié, prise renforcée ou borne",
+            "verdict": "bon",
+            "explication": "Une prise renforcée ou une borne, sur son propre circuit depuis le tableau, est faite pour un courant élevé pendant des heures. Au-delà de 3,7 kW, la borne est posée par un installateur qualifié IRVE ; en dessous, par un électricien."
+          },
+          {
+            "texte": "Changer la prise et garder la rallonge",
+            "verdict": "mauvais",
+            "explication": "La rallonge a chauffé : son isolant est peut-être abîmé, elle part au rebut. Et une prise standard neuve chauffera de nouveau. On ne recharge jamais sur une rallonge."
+          },
+          {
+            "texte": "Une rallonge plus grosse, bien déroulée",
+            "verdict": "mauvais",
+            "explication": "Mieux qu'enroulée, mais la prise standard reste le point faible, et chaque rallonge ajoute des contacts qui chauffent."
+          },
+          {
+            "texte": "Un disjoncteur plus petit sur cette prise",
+            "verdict": "mauvais",
+            "explication": "Le disjoncteur protège le câble, pas les contacts de la prise : un mauvais contact chauffe à un courant normal sans rien faire couper."
+          }
+        ]
+      }
+    ],
+    "conclusion": {
+      "cause": "Recharge de plusieurs heures sur une prise standard, à travers une rallonge enroulée : contacts de la prise détendus, rallonge sans évacuation de chaleur, échauffement jusqu'au noircissement.",
+      "remede": "Prise et rallonge mises au rebut ; conducteurs et boîte derrière la prise contrôlés, refaits s'ils ont chauffé. Recharge sur un circuit dédié, avec une prise renforcée ou une borne posée par un installateur qualifié IRVE.",
+      "lecon": "Une recharge, c'est un courant fort pendant des heures : chaque contact faible chauffe. Jamais de rallonge, toujours un circuit dédié.",
+      "piege": "Rien n'a disjoncté : on croit l'installation saine. Un mauvais contact chauffe à un courant normal, sans faire couper ni le disjoncteur ni le différentiel.",
+      "risque": "Prise qui fond pendant la nuit, incendie du garage avec le véhicule dedans.",
+      "norme": "NF C 15-100 · IEC 60364-7-722 · Décret n° 2017-26 (qualification IRVE)"
+    }
+  },
+  {
+    "id": "pv-onduleur-remplacement",
+    "niveau": 2,
+    "domaines": [
+      "securite",
+      "mono-bt"
+    ],
+    "relecture": true,
+    "titre": "Remplacer un onduleur photovoltaïque en plein soleil",
+    "contexte": "Maison avec 12 panneaux en toiture, en une seule chaîne : environ 400 V en continu en marche, près de 500 V à vide par temps froid. L'onduleur, dans le garage, est en panne : tu dois le remplacer, par grand soleil. Côté alternatif, il est relié au tableau par un disjoncteur dédié ; côté continu, un interrupteur-sectionneur est posé près de lui. Tu es habilité BR et formé aux installations photovoltaïques.",
+    "etapes": [
+      {
+        "situation": "L'onduleur est encore raccordé des deux côtés.",
+        "question": "Comment le mets-tu hors tension ?",
+        "choix": [
+          {
+            "texte": "Côté alternatif d'abord, puis le sectionneur continu",
+            "verdict": "bon",
+            "explication": "Côté alternatif coupé, l'onduleur s'arrête et ne tire plus de courant des panneaux. Tu ouvres ensuite le sectionneur continu sans courant, donc sans arc, et tu condamnes les deux."
+          },
+          {
+            "texte": "Le sectionneur continu d'abord, puis l'alternatif",
+            "verdict": "acceptable",
+            "explication": "Seulement si l'appareil est marqué pour couper en charge ; s'il porte « Ne pas manœuvrer en charge », jamais : l'arc continu ne s'éteint pas. Couper l'alternatif d'abord lui évite de couper le courant des panneaux."
+          },
+          {
+            "texte": "Le disjoncteur de l'onduleur au tableau, seulement",
+            "verdict": "danger",
+            "explication": "Côté alternatif coupé, l'onduleur s'arrête, mais les panneaux au soleil maintiennent des centaines de volts continus sur ses bornes d'entrée."
+          },
+          {
+            "texte": "Débrancher les connecteurs continus sous l'onduleur",
+            "verdict": "danger",
+            "explication": "Débrancher un connecteur continu en charge, c'est tirer un arc qui ne s'éteint pas tout seul : brûlures, connecteur fondu, départ de feu."
+          }
+        ]
+      },
+      {
+        "situation": "Disjoncteur alternatif et sectionneur continu ouverts et condamnés.",
+        "question": "Avant de déposer l'onduleur, que fais-tu ?",
+        "choix": [
+          {
+            "texte": "Attendre la décharge, puis VAT des deux côtés",
+            "verdict": "bon",
+            "explication": "L'onduleur garde ses condensateurs chargés plusieurs minutes : on attend le temps indiqué sur l'appareil. Puis VAT testé sur une source, prévu pour le continu : plus et moins, chacun à la terre, côté alternatif, puis VAT retesté."
+          },
+          {
+            "texte": "Rien : les deux coupures sont ouvertes",
+            "verdict": "danger",
+            "explication": "Un appareil ouvert ne prouve rien : contact soudé, erreur de repérage, deuxième arrivée. Seule la VAT dit que c'est hors tension."
+          },
+          {
+            "texte": "La VAT côté alternatif, seulement",
+            "verdict": "danger",
+            "explication": "C'est la moitié du travail : les bornes continues peuvent encore porter des centaines de volts si le sectionneur est défaillant."
+          },
+          {
+            "texte": "Lire la tension sur l'écran de l'onduleur",
+            "verdict": "danger",
+            "explication": "L'onduleur est en panne : son écran ne mesure plus rien. Te fier à un affichage, c'est intervenir sans absence de tension vérifiée ; seule la VAT le dit."
+          }
+        ]
+      },
+      {
+        "situation": "Bornes de l'onduleur hors tension, vérifiées. Les câbles qui descendent de la toiture arrivent sur le sectionneur.",
+        "question": "Que sais-tu de ces câbles, en amont du sectionneur ?",
+        "choix": [
+          {
+            "texte": "Ils restent sous tension dès qu'il y a de la lumière",
+            "verdict": "bon",
+            "explication": "Le sectionneur isole l'onduleur, pas les panneaux : dès qu'ils reçoivent de la lumière, même faible, les câbles en amont portent des centaines de volts continus. On les traite toujours comme sous tension, ainsi que les bornes d'arrivée du sectionneur."
+          },
+          {
+            "texte": "Ils sont hors tension, sectionneur ouvert",
+            "verdict": "danger",
+            "explication": "Le sectionneur coupe en aval de lui, pas en amont : ses bornes d'arrivée et les câbles des panneaux restent sous tension."
+          },
+          {
+            "texte": "Ils sont hors tension par ciel couvert",
+            "verdict": "danger",
+            "explication": "Sous un ciel couvert, les panneaux gardent une tension proche de leur tension à vide : c'est surtout le courant qui baisse, pas la tension."
+          },
+          {
+            "texte": "Le différentiel du tableau les protège",
+            "verdict": "mauvais",
+            "explication": "Le différentiel du tableau est côté alternatif : il ne voit rien de ce qui se passe côté continu, en amont de l'onduleur."
+          }
+        ]
+      }
+    ],
+    "conclusion": {
+      "cause": "Onduleur en panne à remplacer, sur une installation que les panneaux alimentent en continu tant qu'il fait jour.",
+      "remede": "Alternatif coupé, puis sectionneur continu ouvert, les deux condamnés ; temps de décharge respecté, VAT des deux côtés ; onduleur remplacé sans toucher aux câbles en amont du sectionneur. Remise en service dans l'ordre de la notice du fabricant.",
+      "lecon": "Une installation photovoltaïque a deux sources, le réseau et les panneaux : on coupe les deux, on vérifie les deux. Les câbles des panneaux sont sous tension dès qu'il y a de la lumière : on les traite toujours comme sous tension.",
+      "piege": "L'onduleur est éteint, son écran noir : on le croit hors tension. Ses bornes continues peuvent porter des centaines de volts, et un arc continu ne s'éteint pas tout seul.",
+      "risque": "Électrisation sous plusieurs centaines de volts continus, ou arc au débranchement d'un connecteur : brûlures graves, départ de feu au garage ou en toiture.",
+      "norme": "NF C 18-510 · UTE C 15-712-1 · IEC 60364-7-712 · NF C 15-100"
+    }
   }
 ]

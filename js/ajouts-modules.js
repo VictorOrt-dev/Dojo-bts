@@ -4,10 +4,11 @@
 // les entrées déjà prises en compte, donc une entrée ne se modifie, ne se retire ni ne se déplace jamais ; un nouvel ajout
 // est une nouvelle entrée, en fin de liste, datée de sa mise en ligne. Les identifiants sont aussi dans modules-donnees.js.
 // Fichier à part (et non un export de modules-donnees.js) : cache de GitHub Pages, voir CLAUDE.md › Pièges connus.
-/** @type {ReadonlyArray<{ le: string, module: string, reco?: string[], calcul?: string[] }>} */
+/** @type {ReadonlyArray<{ le: string, module: string, reco?: string[], calcul?: string[], panne?: string[], banc?: string[], isolement?: string[] }>} */
 export const AJOUTS_MODULES = Object.freeze([
   { le: '2026-12-11', module: 'S03', reco: ['reco-vat-essai-source', 'reco-vat-points', 'reco-double-alimentation', 'reco-condamnation-bloqueur'] },
   { le: '2026-12-11', module: 'S04', reco: ['reco-fusible-am', 'reco-fusible-fondu', 'reco-selectivite', 'reco-pouvoir-coupure', 'reco-contacteur-court-circuit'] },
   { le: '2026-12-11', module: 'S05', reco: ['reco-slt-tt', 'reco-tn-defaut-masse', 'reco-ddr-sensibilite-prises', 'reco-ddr-recherche-depart', 'reco-ddr-bouton-test'] },
-  { le: '2026-12-11', module: 'H02', reco: ['reco-telerupteur-poussoirs', 'reco-lampe-toujours-allumee', 'reco-va-et-vient-navette'] }
+  { le: '2026-12-11', module: 'H02', reco: ['reco-telerupteur-poussoirs', 'reco-lampe-toujours-allumee', 'reco-va-et-vient-navette'] },
+  { le: '2026-12-11', module: 'H03', reco: ['reco-irve-prise-renforcee'], panne: ['irve-prise-rallonge', 'pv-onduleur-remplacement'] }
 ]);

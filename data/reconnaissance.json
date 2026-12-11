@@ -2752,5 +2752,33 @@
     "norme": "IEC 61008-1",
     "risque": "Un différentiel jamais testé peut rester grippé des années : le jour d'un défaut, il ne coupe pas, et la personne qui touche la masse reste sous tension.",
     "relecture": true
+  },
+  {
+    "id": "reco-irve-prise-renforcee",
+    "niveau": 1,
+    "type": "materiel",
+    "image": "img/reco/mat-prise.svg",
+    "question": "Sans borne, on recharge chaque nuit une voiture avec le câble fourni. Sur quelle prise ?",
+    "nom": "Une prise renforcée, circuit dédié",
+    "faux": [
+      "Une prise standard, avec une rallonge",
+      "N'importe quelle prise du garage",
+      "Une prise standard sur un circuit 20 A"
+    ],
+    "pourquoiPas": {
+      "Une prise standard, avec une rallonge": "Une recharge dure des heures : la prise standard chauffe, et la rallonge ajoute des contacts. Enroulée, elle n'évacue plus sa chaleur et son isolant fond.",
+      "N'importe quelle prise du garage": "Le circuit des prises du garage alimente d'autres appareils, et ses prises standard ne sont pas faites pour un courant fort pendant des heures.",
+      "Une prise standard sur un circuit 20 A": "Le calibre du circuit protège le câble, pas la prise : un socle standard n'est pas fait pour un courant fort pendant des heures, ses contacts chauffent."
+    },
+    "explication": "Sans borne, une recharge occasionnelle se fait sur une prise renforcée, alimentée par son propre circuit depuis le tableau : ses contacts sont faits pour un courant élevé pendant des heures. Jamais de rallonge ni de multiprise.",
+    "reperage": "Prise renforcée : prévue par son fabricant pour la recharge d'un véhicule ; circuit étiqueté au tableau.",
+    "role": "Recharger un véhicule de temps en temps, sans borne, sans faire chauffer une prise ordinaire.",
+    "domaines": [
+      "mono-bt",
+      "securite"
+    ],
+    "norme": "NF C 15-100 · IEC 60364-7-722",
+    "risque": "Une prise standard chargée pendant des heures : contacts qui chauffent, prise qui fond, incendie de garage pendant la nuit.",
+    "relecture": true
   }
 ]

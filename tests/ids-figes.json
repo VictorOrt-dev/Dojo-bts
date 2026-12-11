@@ -103,7 +103,8 @@
     "reco-tn-defaut-masse",
     "reco-ddr-sensibilite-prises",
     "reco-ddr-recherche-depart",
-    "reco-ddr-bouton-test"
+    "reco-ddr-bouton-test",
+    "reco-irve-prise-renforcee"
   ],
   "calcul": [
     "ohm",
@@ -176,7 +177,9 @@
     "verif-continuite-pe",
     "verif-differentiel",
     "prises-surcharge-bureau",
-    "cuisson-calibre-surdimensionne"
+    "cuisson-calibre-surdimensionne",
+    "irve-prise-rallonge",
+    "pv-onduleur-remplacement"
   ],
   "banc-circuit": [
     "depart-moteur",
@@ -562,6 +565,9 @@
     "reco:reco-ddr-bouton-test",
     "panne:prises-surcharge-bureau",
     "panne:cuisson-calibre-surdimensionne",
-    "memo:tableau-logement"
+    "memo:tableau-logement",
+    "reco:reco-irve-prise-renforcee",
+    "panne:irve-prise-rallonge",
+    "panne:pv-onduleur-remplacement"
   ]
 }

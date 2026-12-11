@@ -666,6 +666,14 @@
         "statut": "en-relecture"
       }
     },
+    "reco:reco-irve-prise-renforcee": {
+      "pedagogique": {
+        "statut": "en-relecture"
+      },
+      "technique": {
+        "statut": "en-relecture"
+      }
+    },
     "reco:reco-consignation-identification": {
       "pedagogique": {
         "statut": "en-relecture"
@@ -1379,6 +1387,22 @@
       }
     },
     "panne:cuisson-calibre-surdimensionne": {
+      "pedagogique": {
+        "statut": "en-relecture"
+      },
+      "technique": {
+        "statut": "en-relecture"
+      }
+    },
+    "panne:irve-prise-rallonge": {
+      "pedagogique": {
+        "statut": "en-relecture"
+      },
+      "technique": {
+        "statut": "en-relecture"
+      }
+    },
+    "panne:pv-onduleur-remplacement": {
       "pedagogique": {
         "statut": "en-relecture"
       },

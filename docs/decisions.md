@@ -227,6 +227,9 @@ ces modules les voyait repasser « en cours », et les modules qui en dépendent
   appelé par `contenu.js` › `assurerMigration`, comme la migration v2 → v3) : la maîtrise est enregistrée dans la
   sauvegarde (`acquis`, `depuis`), et ne dépend plus du journal des séances. Nouveau champ de sauvegarde `ajoutsModules`
   (nombre d'ajouts déjà pris en compte). Tests : U24 de `tests/progression.mjs`.
+- **Étendue le 2026-12-11 (V1 · 4, application de la règle, sans nouveau choix)** : un ajout peut aussi porter des cas
+  de panne, des pannes de banc ou des mesures. Le premier cas d'un module qui n'avait aucune mise en pratique (H03) ne la
+  rend pas exigible pour la maîtrise d'avant ; seules les questions ajoutées sont « à découvrir ».
 - **Hors règle** : un module « à revoir » (erreurs de révision ou erreur critique après la maîtrise) le reste ; un acquis
   antérieur (migration v2 → v3) le reste aussi, sans rien enregistrer de plus.
 

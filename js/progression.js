@@ -65,9 +65,9 @@ export function comptesMaitrise(etat) {
 /** Questions rapides d'un module (ce qui est tiré dans ses séances). */
 export const questionsRapides = m => RAPIDES.flatMap(mode => m[mode].map(id => ({ mode, id })));
 
-// D6 : questions rapides ajoutées à un module (ajouts-modules.js), sous la forme « mode:id ».
+// D6 : contenu ajouté à un module (ajouts-modules.js : questions, cas, pannes, mesures), sous la forme « mode:id ».
 const ajoutesDe = (m, ajouts = AJOUTS_MODULES) => new Set(ajouts.filter(a => a.module === m.id)
-  .flatMap(a => RAPIDES.flatMap(mode => (a[mode] ?? []).map(id => `${mode}:${id}`))));
+  .flatMap(a => MODES_MODULE.flatMap(mode => (a[mode] ?? []).map(id => `${mode}:${id}`))));
 
 /**
  * État détaillé d'un module, sans le déblocage (voir carte()).
@@ -263,7 +263,8 @@ export function appliquerAjouts(etat, maintenant = Date.now()) {
   const modules = { ...(etat.modules ?? {}) };
   for (const m of MODULES.filter(x => enAttente.some(a => a.module === x.id))) {
     const ajoutes = ajoutesDe(m, enAttente);
-    const avant = { ...m, ...Object.fromEntries(RAPIDES.map(mode => [mode, m[mode].filter(id => !ajoutes.has(`${mode}:${id}`))])) };
+    // Contenu d'avant : sans les questions ajoutées, ni la mise en pratique ajoutée (un premier cas la rendrait exigible).
+    const avant = { ...m, ...Object.fromEntries(MODES_MODULE.map(mode => [mode, m[mode].filter(id => !ajoutes.has(`${mode}:${id}`))])) };
     const e = etatModule(etat, avant);
     if (e.maitrise && !etatModule(etat, m).maitrise) modules[m.id] = { ...(modules[m.id] ?? { seances: [] }), acquis: 'anterieur', depuis: e.maitriseLe ?? maintenant };
   }

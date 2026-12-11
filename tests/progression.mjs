@@ -184,7 +184,7 @@ export default async function ({ t }) {
   // vues, deux séances réussies espacées, première mise en pratique réussie, à partir de `debut`.
   const { MODULES: AVANT } = await import('./maitrise/modules-figes.js');
   const { AJOUTS_MODULES } = await import('../js/ajouts-modules.js');
-  const horsModule = AJOUTS_MODULES.flatMap(a => ['reco', 'calcul'].flatMap(mode => (a[mode] ?? []).filter(id => !M(a.module)?.[mode].includes(id)).map(id => `${a.module} ${mode}:${id}`)));
+  const horsModule = AJOUTS_MODULES.flatMap(a => P.MODES_MODULE.flatMap(mode => (a[mode] ?? []).filter(id => !M(a.module)?.[mode].includes(id)).map(id => `${a.module} ${mode}:${id}`)));
   t.ok(AJOUTS_MODULES.length >= 4 && AJOUTS_MODULES.every(a => /^\d{4}-\d{2}-\d{2}$/.test(a.le) && Number.isFinite(Date.parse(a.le))) && horsModule.length === 0,
     `ajouts-modules.js : ${AJOUTS_MODULES.length} ajouts datés (AAAA-MM-JJ), chaque identifiant présent dans son module${horsModule.length ? ` — absents : ${horsModule.join(', ')}` : ''}`);
   const surContenuAvant = (debut, sauf = []) => {
@@ -207,6 +207,12 @@ export default async function ({ t }) {
     && P.texteManque(s03Ajout) === 'Maîtrisé (acquis antérieur). 4 questions nouvelles à découvrir.'
     && P.texteManque(ajoutAvant.find(x => x.module.id === 'H02')) === 'Maîtrisé (acquis antérieur). 3 questions nouvelles à découvrir.',
     `maîtrisés avant l'ajout : les 14 modules restent maîtrisés (${ajoutAvant.filter(x => x.statut !== 'maitrise').map(x => `${x.module.id} ${x.statut}`).join(', ') || 'aucun écart'}) ; S03 « ${P.texteManque(s03Ajout)} » (${s03Ajout.vus}/${s03Ajout.total}), daté de sa 2e séance`);
+  // H03 n'avait aucune mise en pratique : ses premiers cas (ajout) ne la rendent pas exigible pour la maîtrise d'avant.
+  const h03 = ajoutAvant.find(x => x.module.id === 'H03');
+  const casH03 = AJOUTS_MODULES.find(a => a.module === 'H03')?.panne ?? [];
+  t.ok(AVANT.find(x => x.id === 'H03').panne.length === 0 && casH03.length === 2 && casH03.every(id => M('H03').panne.includes(id))
+    && converti.modules.H03.acquis === 'anterieur' && h03.statut === 'maitrise' && P.texteManque(h03) === 'Maîtrisé (acquis antérieur). 1 question nouvelle à découvrir.',
+    `premiers cas ajoutés à un module sans pratique : H03 reste maîtrisé (${h03.statut}), « ${P.texteManque(h03)} » ; les cas ne sont pas « à découvrir »`);
   const sansS07 = P.carte(ouvrir(surContenuAvant(T0, ['S07', 'I04']))).filter(x => ['S07', 'I04'].includes(x.module.id)).map(x => x.statut);
   t.ok(isDeepStrictEqual(sansS07, ['ouvert', 'ouvert']), `aucun module ne se reverrouille : S07 (après S03 et S05) et I04 (après S03), pas encore commencés, restent ouverts (${sansS07.join(', ')})`);
   const dejaPris = etat({ ...surContenuAvant(T0), ajoutsModules: AJOUTS_MODULES.length });
@@ -242,7 +248,7 @@ export default async function ({ t }) {
   t.ok(uneVue === 'Maîtrisé (acquis antérieur). 3 questions nouvelles à découvrir.' && toutesVues === 'Maîtrisé.',
     `découverte des nouvelles questions de S03 : « ${uneVue} », puis toutes vues : « ${toutesVues} »`);
   const contenuEntier = surContenuAvant(T0);
-  for (const a of AJOUTS_MODULES) for (const id of a.reco ?? []) contenuEntier.stats.reco.elements[id] = { essais: 1, reussites: 1, recents: '1' };
+  for (const a of AJOUTS_MODULES) for (const mode of P.MODES_MODULE) for (const id of a[mode] ?? []) (contenuEntier.stats[mode] ??= { elements: {} }).elements[id] = { essais: 1, reussites: 1, recents: '1' };
   t.ok(isDeepStrictEqual(P.appliquerAjouts(etat(contenuEntier)), contenuEntier.modules),
     'contenu actuel déjà maîtrisé en entier à l\'ouverture : rien n\'est enregistré comme acquis antérieur');
   const controle = v => controler({ ...etatParDefaut(), ajoutsModules: v });
