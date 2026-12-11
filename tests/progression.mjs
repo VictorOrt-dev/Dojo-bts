@@ -177,4 +177,86 @@ export default async function ({ t }) {
   t.ok(jumeaux && new Set(tirages.flat().map(q => q.type)).size === 4, 'les 4 types de questions apparaissent ; jamais deux appareils au même symbole (voyant / lampe) l\'un contre l\'autre');
   t.ok(tirages.flat().filter(q => q.type === 'symbole-aspect').every(q => q.choix.every(c => existe(c.image))) && !S.typesPossibles(APPAREILS.find(a => a.id === 'telerupteur')).some(t => t.startsWith('symbole')),
     'symbole → aspect : 4 images au choix ; télérupteur sans symbole (à fournir par le formateur) : aucune question sur son symbole');
+
+  // ---------------------------------------------------------------------------------------------------------------
+  t.section('U24. Contenu ajouté à un module (D6) : une maîtrise acquise avant l\'ajout reste, rien ne se reverrouille');
+  // Apprenant qui a tout fait sur les modules d'avant l'ajout du 2026-12-11 (instantané de tests/maitrise) : questions
+  // vues, deux séances réussies espacées, première mise en pratique réussie, à partir de `debut`.
+  const { MODULES: AVANT } = await import('./maitrise/modules-figes.js');
+  const { AJOUTS_MODULES } = await import('../js/ajouts-modules.js');
+  const horsModule = AJOUTS_MODULES.flatMap(a => ['reco', 'calcul'].flatMap(mode => (a[mode] ?? []).filter(id => !M(a.module)?.[mode].includes(id)).map(id => `${a.module} ${mode}:${id}`)));
+  t.ok(AJOUTS_MODULES.length >= 4 && AJOUTS_MODULES.every(a => /^\d{4}-\d{2}-\d{2}$/.test(a.le) && Number.isFinite(Date.parse(a.le))) && horsModule.length === 0,
+    `ajouts-modules.js : ${AJOUTS_MODULES.length} ajouts datés (AAAA-MM-JJ), chaque identifiant présent dans son module${horsModule.length ? ` — absents : ${horsModule.join(', ')}` : ''}`);
+  const surContenuAvant = (debut, sauf = []) => {
+    const e = { stats: {}, modules: {} };
+    const mettre = (mode, id) => { ((e.stats[mode] ??= { sessions: 1, meilleurScore: 9, derniereSession: debut, elements: {} }).elements)[id] = { essais: 1, reussites: 1, recents: '1' }; };
+    for (const m of AVANT.filter(x => !sauf.includes(x.id))) {
+      for (const mode of ['reco', 'calcul']) for (const id of m[mode]) mettre(mode, id);
+      const pratique = ['panne', 'banc', 'isolement'].find(mode => m[mode].length);
+      if (pratique) mettre(pratique, m[pratique][0]);
+      e.modules[m.id] = { seances: [{ t: debut, score: 9, total: 10, mode: 'reco' }, { t: debut + 25 * H, score: 9, total: 10, mode: 'calcul' }] };
+    }
+    return e;
+  };
+  // Première ouverture de la version qui apporte les ajouts (contenu.js › assurerMigration).
+  const ouvrir = e => { const x = etat(e); return { ...x, modules: P.appliquerAjouts(x), ajoutsModules: AJOUTS_MODULES.length }; };
+  const converti = ouvrir(surContenuAvant(T0));
+  const ajoutAvant = P.carte(converti);
+  const s03Ajout = ajoutAvant.find(x => x.module.id === 'S03');
+  t.ok(ajoutAvant.every(x => x.statut === 'maitrise') && s03Ajout.vus === 4 && s03Ajout.total === 8 && s03Ajout.maitriseLe === T0 + 25 * H
+    && P.texteManque(s03Ajout) === 'Maîtrisé (acquis antérieur). 4 questions nouvelles à découvrir.'
+    && P.texteManque(ajoutAvant.find(x => x.module.id === 'H02')) === 'Maîtrisé (acquis antérieur). 3 questions nouvelles à découvrir.',
+    `maîtrisés avant l'ajout : les 14 modules restent maîtrisés (${ajoutAvant.filter(x => x.statut !== 'maitrise').map(x => `${x.module.id} ${x.statut}`).join(', ') || 'aucun écart'}) ; S03 « ${P.texteManque(s03Ajout)} » (${s03Ajout.vus}/${s03Ajout.total}), daté de sa 2e séance`);
+  const sansS07 = P.carte(ouvrir(surContenuAvant(T0, ['S07', 'I04']))).filter(x => ['S07', 'I04'].includes(x.module.id)).map(x => x.statut);
+  t.ok(isDeepStrictEqual(sansS07, ['ouvert', 'ouvert']), `aucun module ne se reverrouille : S07 (après S03 et S05) et I04 (après S03), pas encore commencés, restent ouverts (${sansS07.join(', ')})`);
+  const dejaPris = etat({ ...surContenuAvant(T0), ajoutsModules: AJOUTS_MODULES.length });
+  const ajoutApres = P.carte(dejaPris).filter(x => ['S03', 'S04', 'S05', 'H02'].includes(x.module.id)).map(x => x.statut);
+  t.ok(isDeepStrictEqual(P.appliquerAjouts(dejaPris), dejaPris.modules) && isDeepStrictEqual(ajoutApres, ['en-cours', 'en-cours', 'en-cours', 'en-cours']),
+    `ajouts déjà pris en compte : rien n'est réenregistré, S03, S04, S05 et H02 demandent tout leur contenu actuel (${ajoutApres.join(', ')})`);
+  const avecCritique = surContenuAvant(T0);
+  avecCritique.stats.reco.elements['reco-cadenas-pancarte'].critique = T0 + H;   // erreur de sécurité avant la maîtrise (D2)
+  const critiqueS03 = P.carte(ouvrir(avecCritique)).find(x => x.module.id === 'S03');
+  t.ok(critiqueS03.statut === 'en-cours' && critiqueS03.critiques.length === 1,
+    `sécurité non compensable (D2) : une erreur critique d'avant la maîtrise empêche aussi la maîtrise d'avant l'ajout (S03 ${critiqueS03.statut})`);
+  // Revue de la PR #24 : ce qui est fait après l'ajout (ici la mise en pratique) ne complète pas le contenu d'avant.
+  const sansPratique = surContenuAvant(T0);
+  const panneS03 = AVANT.find(x => x.id === 'S03').panne[0];
+  delete sansPratique.stats.panne.elements[panneS03];
+  const pratiqueApres = ouvrir(sansPratique);
+  pratiqueApres.stats.panne.elements[panneS03] = { essais: 1, reussites: 1, recents: '1' };
+  const s03Pratique = P.carte(pratiqueApres).find(x => x.module.id === 'S03');
+  t.ok(pratiqueApres.modules.S03.acquis === undefined && s03Pratique.statut === 'en-cours' && s03Pratique.vus === 4,
+    `mise en pratique réussie après l'ajout : S03 n'était pas maîtrisé avant, il demande ses nouvelles questions (${s03Pratique.statut}, ${s03Pratique.vus}/${s03Pratique.total})`);
+  // Revue de la PR #24 : la maîtrise enregistrée ne dépend plus du journal des séances (60 au plus, les plus anciennes évincées).
+  const evince = structuredClone(converti);
+  evince.modules.S03.seances = [];
+  const s03Evince = P.carte(evince).find(x => x.module.id === 'S03');
+  t.ok(s03Evince.statut === 'maitrise' && s03Evince.maitriseLe === T0 + 25 * H,
+    `séances d'avant l'ajout évincées du journal : S03 reste maîtrisé depuis sa 2e séance (${s03Evince.statut})`);
+  const decouverte = structuredClone(converti);
+  const [nouvelle, ...autres] = AJOUTS_MODULES.find(a => a.module === 'S03').reco;
+  decouverte.stats.reco.elements[nouvelle] = { essais: 1, reussites: 1, recents: '1' };
+  const uneVue = P.texteManque(P.carte(decouverte).find(x => x.module.id === 'S03'));
+  for (const id of autres) decouverte.stats.reco.elements[id] = { essais: 1, reussites: 0, recents: '0' };
+  const toutesVues = P.texteManque(P.carte(decouverte).find(x => x.module.id === 'S03'));
+  t.ok(uneVue === 'Maîtrisé (acquis antérieur). 3 questions nouvelles à découvrir.' && toutesVues === 'Maîtrisé.',
+    `découverte des nouvelles questions de S03 : « ${uneVue} », puis toutes vues : « ${toutesVues} »`);
+  const contenuEntier = surContenuAvant(T0);
+  for (const a of AJOUTS_MODULES) for (const id of a.reco ?? []) contenuEntier.stats.reco.elements[id] = { essais: 1, reussites: 1, recents: '1' };
+  t.ok(isDeepStrictEqual(P.appliquerAjouts(etat(contenuEntier)), contenuEntier.modules),
+    'contenu actuel déjà maîtrisé en entier à l\'ouverture : rien n\'est enregistré comme acquis antérieur');
+  const controle = v => controler({ ...etatParDefaut(), ajoutsModules: v });
+  t.ok(etatParDefaut().ajoutsModules === 0 && controle(4).etat.ajoutsModules === 4 && controle(4).anomalies.length === 0
+    && [-1, 1.5, '4'].every(v => controle(v).etat.ajoutsModules === 0 && controle(v).anomalies.length === 1),
+    'sauvegarde : ajoutsModules vaut 0 par défaut, un entier positif est gardé, -1, 1,5 ou « 4 » sont refusés et signalés');
+  // Branchement : assurerMigration (accueil, carte) applique les ajouts une seule fois, sur la sauvegarde en mémoire.
+  const stockage = await import('../js/storage.js');
+  const { assurerMigration } = await import('../js/contenu.js');
+  stockage.modifier(e => { Object.assign(e, etat(surContenuAvant(T0))); });
+  await assurerMigration();
+  const branche = structuredClone(stockage.lire());
+  const brancheS03 = P.carte(branche).find(x => x.module.id === 'S03');
+  stockage.modifier(e => { for (const k of Object.keys(e)) delete e[k]; Object.assign(e, etatParDefaut()); });
+  t.ok(branche.ajoutsModules === AJOUTS_MODULES.length && branche.modules.S03.acquis === 'anterieur' && brancheS03.statut === 'maitrise',
+    `assurerMigration : ajouts pris en compte (${branche.ajoutsModules}/${AJOUTS_MODULES.length}), S03 ${brancheS03.statut}`);
 }

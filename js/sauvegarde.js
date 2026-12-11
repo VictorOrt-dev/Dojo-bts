@@ -37,6 +37,7 @@ export function etatParDefaut() {
     acquisAncienneRegle: null, // migration v1 → v2 : { reco, calcul, casNiveaux: [niveaux], cas: [ids], banc } validés avant
     modules: {},              // v3 : { S01: { seances: [{ t, score, total, mode }], acquis?: 'anterieur', depuis?: date } }
     migrationModules: false,  // v3 : acquis antérieurs à convertir en modules dès que le contenu est chargé (progression.js)
+    ajoutsModules: 0,         // D6 : nombre d'ajouts de contenu (ajouts-modules.js) déjà pris en compte (progression.js)
     parcoursChoisi: null,     // v3 : 'habitat' | 'industrie' | 'les-deux' ; null = pas encore choisi (les deux)
     objectif: { quotidien: 2, atteints: [] }, // v3 : séances par jour visées (1 à 5), jours où l'objectif a été atteint
     quotidien: null,          // v3 : { jour: « AAAA-MM-JJ », seances } : les séances du jour
@@ -298,6 +299,10 @@ export function controler(donnees) {
   if (donnees.migrationModules !== undefined) {
     if (typeof donnees.migrationModules === 'boolean') etat.migrationModules = donnees.migrationModules;
     else anomalies.push('migrationModules doit être vrai ou faux');
+  }
+  if (donnees.ajoutsModules !== undefined) {
+    if (estEntierPositif(donnees.ajoutsModules)) etat.ajoutsModules = donnees.ajoutsModules;
+    else anomalies.push('ajoutsModules doit être un nombre entier positif');
   }
   if (donnees.parcoursChoisi !== undefined && donnees.parcoursChoisi !== null) {
     if (['habitat', 'industrie', 'les-deux'].includes(donnees.parcoursChoisi)) etat.parcoursChoisi = donnees.parcoursChoisi;

@@ -21,6 +21,7 @@ import { SEUILS } from './seuils.js';
 import { seancesEspacees, etatNiveau, etatCas, etatBanc } from './validation.js';
 import { statutDe } from './statuts.js';
 import { reussiSeul } from './reussites.js';
+import { AJOUTS_MODULES } from './ajouts-modules.js';
 
 /** @typedef {typeof MODULES[number]} Module */
 /** @typedef {'verrouille' | 'ouvert' | 'en-cours' | 'maitrise' | 'a-revoir'} Statut */
@@ -29,7 +30,8 @@ import { reussiSeul } from './reussites.js';
  * @typedef {{ module: Module, vus: number, total: number, seancesReussies: number, seancesRequises: number,
  *   pratiqueRequise: boolean, pratiqueReussie: boolean, maitrise: boolean, maitriseLe: number | null, ancien: boolean,
  *   aRevoir: boolean, etoiles: number, ouvert: boolean, statut: Statut, prochaineLe: number | null,
- *   confirme: boolean, aValider: number, critiques: Critique[], bloqueSecurite: boolean, pratiqueAssistee: boolean }} EtatModule
+ *   confirme: boolean, aValider: number, critiques: Critique[], bloqueSecurite: boolean, pratiqueAssistee: boolean,
+ *   aDecouvrir: number }} EtatModule
  */
 
 const H = 3_600_000;
@@ -62,6 +64,10 @@ export function comptesMaitrise(etat) {
 
 /** Questions rapides d'un module (ce qui est tiré dans ses séances). */
 export const questionsRapides = m => RAPIDES.flatMap(mode => m[mode].map(id => ({ mode, id })));
+
+// D6 : questions rapides ajoutées à un module (ajouts-modules.js), sous la forme « mode:id ».
+const ajoutesDe = (m, ajouts = AJOUTS_MODULES) => new Set(ajouts.filter(a => a.module === m.id)
+  .flatMap(a => RAPIDES.flatMap(mode => (a[mode] ?? []).map(id => `${mode}:${id}`))));
 
 /**
  * État détaillé d'un module, sans le déblocage (voir carte()).
@@ -99,13 +105,16 @@ export function etatModule(etat, m) {
   // Fiabilité (lot 1) : les critères ci-dessus décident de la maîtrise ; elle n'est « confirmée » que si tout le contenu
   // du module (objectifs compris) est validé sur les deux dimensions, pédagogique et technique (data/statuts.json).
   const aValider = contenusModule(m).filter(k => !statutDe(k).valide).length;
+  // D6 : questions ajoutées au module (ajouts-modules.js) pas encore vues (texteManque les annonce une fois maîtrisé).
+  const ajoutes = ajoutesDe(m);
+  const aDecouvrir = rapides.filter(q => ajoutes.has(`${q.mode}:${q.id}`) && !vu(etat, q.mode, q.id)).length;
   return {
     module: m, vus, total: rapides.length, seancesReussies: Math.min(comptees.length, S.seances), seancesRequises: S.seances,
     pratiqueRequise, pratiqueReussie, maitrise, maitriseLe, ancien: ancien && !nouveau, aRevoir, etoiles,
     ouvert: true, statut: /** @type {Statut} */ (aRevoir ? 'a-revoir' : maitrise ? 'maitrise' : commence ? 'en-cours' : 'ouvert'),
     prochaineLe: comptees.length && comptees.length < S.seances ? comptees.at(-1) + S.ecartHeures * H : null,
     confirme: maitrise && aValider === 0, aValider,
-    critiques, bloqueSecurite: criteres && !maitrise, pratiqueAssistee
+    critiques, bloqueSecurite: criteres && !maitrise, pratiqueAssistee, aDecouvrir
   };
 }
 
@@ -160,7 +169,10 @@ export function texteManque(e) {
   const n = e.critiques?.length ?? 0;
   if (e.aRevoir && n) return `À revoir : ${texteCritiques(n)} depuis la maîtrise. Réussis de nouveau l'exercice concerné, sans erreur ; ta maîtrise et tes récompenses restent acquises.`;
   if (e.aRevoir) return 'À revoir : des erreurs de révision depuis la maîtrise. Une séance du module le remet d\'aplomb.';
-  if (e.maitrise) return e.ancien ? 'Maîtrisé (acquis antérieur).' : 'Maîtrisé.';
+  if (e.maitrise) {
+    const n = e.aDecouvrir ?? 0, s = n > 1 ? 's' : '';
+    return (e.ancien ? 'Maîtrisé (acquis antérieur).' : 'Maîtrisé.') + (n ? ` ${n} question${s} nouvelle${s} à découvrir.` : '');
+  }
   const parts = [];
   if (n) parts.push(`${texteCritiques(n)} à corriger (exercice à réussir de nouveau, sans erreur)`);
   if (e.total) parts.push(`${e.vus}/${e.total} questions vues`);
@@ -234,6 +246,26 @@ export function migrerModules(etat, contenu, maintenant = Date.now()) {
     const bancOk = !m.banc.length || etatBanc(etat).valide || m.banc.some(id => reussi(etat, 'banc', id));
     const pratiqueOk = !PRATIQUE.some(mode => m[mode].length) || casOk || bancOk || m.isolement.some(id => reussi(etat, 'isolement', id));
     if (niveauxOk && pratiqueOk) modules[m.id] = { ...(modules[m.id] ?? { seances: [] }), acquis: 'anterieur', depuis: maintenant };
+  }
+  return modules;
+}
+
+/**
+ * D6 (porteur, 2026-12-11) : du contenu ajouté à un module ne retire pas sa maîtrise. Appliqué une seule fois par
+ * ajout, à la première ouverture de la version qui l'apporte (contenu.js › assurerMigration ; `ajoutsModules` compte
+ * les ajouts déjà pris en compte) : un module maîtrisé sur son contenu d'avant, mais plus sur son contenu actuel,
+ * devient « maîtrisé (acquis antérieur) », daté de sa maîtrise ; ses nouvelles questions sont « à découvrir ».
+ * Ce qui est fait ensuite (mise en pratique, questions d'avant) ne compte plus pour ce contenu d'avant.
+ * @param {any} etat @param {number} [maintenant]
+ */
+export function appliquerAjouts(etat, maintenant = Date.now()) {
+  const enAttente = AJOUTS_MODULES.slice(etat.ajoutsModules ?? 0);
+  const modules = { ...(etat.modules ?? {}) };
+  for (const m of MODULES.filter(x => enAttente.some(a => a.module === x.id))) {
+    const ajoutes = ajoutesDe(m, enAttente);
+    const avant = { ...m, ...Object.fromEntries(RAPIDES.map(mode => [mode, m[mode].filter(id => !ajoutes.has(`${mode}:${id}`))])) };
+    const e = etatModule(etat, avant);
+    if (e.maitrise && !etatModule(etat, m).maitrise) modules[m.id] = { ...(modules[m.id] ?? { seances: [] }), acquis: 'anterieur', depuis: e.maitriseLe ?? maintenant };
   }
   return modules;
 }

@@ -2283,5 +2283,474 @@
     "norme": "IEC 61008-1 · IEC 61557-6",
     "risque": "Se fier au seul bouton test : il prouve que le mécanisme bouge, pas que l'appareil coupe à 30 mA. Un différentiel paresseux laisse passer un courant dangereux.",
     "relecture": true
+  },
+  {
+    "id": "reco-vat-essai-source",
+    "niveau": 1,
+    "type": "materiel",
+    "image": "img/reco/mat-vat.svg",
+    "question": "Juste avant et juste après la vérification d'absence de tension, tu essaies ce détecteur sur une source connue. Pourquoi ?",
+    "nom": "Prouver qu'il marchait pendant la mesure",
+    "faux": [
+      "Régler son calibre sur la tension attendue",
+      "Décharger les condensateurs du circuit",
+      "Mesurer la tension exacte du réseau"
+    ],
+    "pourquoiPas": {
+      "Régler son calibre sur la tension attendue": "Un détecteur de tension n'a pas de calibre à régler : il indique la présence d'une tension, sans réglage possible.",
+      "Décharger les condensateurs du circuit": "Un détecteur ne décharge rien : il indique seulement si une tension est présente.",
+      "Mesurer la tension exacte du réseau": "Un détecteur de tension indique si une tension est présente, il ne la mesure pas. L'essai sert à prouver qu'il réagit."
+    },
+    "explication": "Un « pas de tension » ne vaut que si le détecteur fonctionnait. L'essai d'avant prouve qu'il marche ; l'essai d'après prouve qu'il n'a pas lâché pendant la vérification (pointe cassée, cordon coupé). Sans l'un des deux, l'absence de tension n'est pas démontrée.",
+    "reperage": "Source connue : une prise d'un autre circuit, restée sous tension, ou un vérificateur prévu pour les détecteurs de tension.",
+    "role": "Rendre la vérification d'absence de tension probante : le même détecteur fonctionne avant, pendant et après.",
+    "domaines": [
+      "securite"
+    ],
+    "norme": "NF C 18-510 · NF EN 61243-3",
+    "risque": "Un détecteur dont le cordon s'est coupé n'allume plus rien : sans essai après, tu prends un circuit sous 230 V pour un circuit hors tension, et tu le touches.",
+    "relecture": true
+  },
+  {
+    "id": "reco-vat-points",
+    "niveau": 2,
+    "type": "materiel",
+    "image": "img/reco/mat-vat.svg",
+    "question": "Circuit monophasé séparé, condamné et identifié : entre quels points fais-tu la vérification d'absence de tension ?",
+    "nom": "Phase-neutre, phase-terre et neutre-terre",
+    "faux": [
+      "Entre la phase et le neutre seulement",
+      "Entre la phase et la terre seulement",
+      "Aux bornes amont de l'appareil ouvert"
+    ],
+    "pourquoiPas": {
+      "Entre la phase et le neutre seulement": "Un conducteur peut être sous tension par rapport à la terre sans que rien n'apparaisse entre phase et neutre (inversion phase-neutre, pôle non coupé) : chaque conducteur se vérifie aussi par rapport à la terre.",
+      "Entre la phase et la terre seulement": "Le neutre est un conducteur actif : inversé en amont, le fil repéré « neutre » porte la tension. Tous les conducteurs actifs se vérifient.",
+      "Aux bornes amont de l'appareil ouvert": "En amont de l'appareil ouvert, la tension est normale. La VAT se fait en aval, au plus près de l'endroit où tu vas travailler."
+    },
+    "explication": "La VAT porte sur tous les conducteurs actifs, neutre compris : entre eux, et entre chacun et la terre, au plus près du lieu de travail. Un neutre inversé avec la phase, ou un pôle resté fermé, peut porter la tension du réseau.",
+    "reperage": "Trois mesures en monophasé. En triphasé avec neutre : entre phases, entre chaque phase et le neutre, et chaque conducteur par rapport à la terre.",
+    "role": "Prouver qu'aucun conducteur actif ne porte plus de tension, quel que soit le défaut de câblage en amont.",
+    "domaines": [
+      "securite",
+      "mono-bt"
+    ],
+    "norme": "NF C 18-510",
+    "risque": "Phase et neutre inversés, seul un pôle coupé : entre les deux fils, le détecteur peut ne rien indiquer, alors que le fil repéré neutre est à 230 V par rapport à la terre. Tu le touches, tu es électrisé.",
+    "relecture": true
+  },
+  {
+    "id": "reco-double-alimentation",
+    "niveau": 3,
+    "type": "materiel",
+    "image": "img/reco/mat-sectionneur.svg",
+    "question": "Tu as ouvert et condamné ce sectionneur. Le tableau qu'il alimente est aussi secouru par un groupe électrogène. Que fais-tu avant la VAT ?",
+    "nom": "Je sépare et condamne aussi l'arrivée du groupe",
+    "faux": [
+      "Rien : le groupe ne démarre qu'en cas de coupure",
+      "Je me fie à la VAT, elle verra la tension",
+      "J'arrête le groupe depuis son pupitre"
+    ],
+    "pourquoiPas": {
+      "Rien : le groupe ne démarre qu'en cas de coupure": "Justement : ouvrir le sectionneur ressemble à une coupure du réseau. Un groupe à démarrage automatique peut démarrer et réalimenter le tableau.",
+      "Je me fie à la VAT, elle verra la tension": "La VAT vaut pour l'instant où elle est faite ; le groupe peut démarrer une minute après. Elle ne remplace pas la séparation de chaque source.",
+      "J'arrête le groupe depuis son pupitre": "Un arrêt au pupitre n'est ni une séparation ni une condamnation : un redémarrage automatique, ou quelqu'un d'autre, le relance."
+    },
+    "explication": "La consignation sépare toutes les sources qui peuvent alimenter l'ouvrage : réseau, groupe, onduleur, photovoltaïque (côté panneaux, le câblage reste sous tension au jour). Chaque organe de séparation est ouvert et condamné, puis la VAT confirme. Une seule source oubliée, et la consignation ne protège plus.",
+    "reperage": "Inverseur de source, coffret « secours », étiquette « double alimentation » sur le tableau, schéma unifilaire.",
+    "role": "Repérer toute réalimentation possible avant de séparer : l'étape « séparer » de la consignation s'applique à chaque source.",
+    "domaines": [
+      "securite"
+    ],
+    "norme": "NF C 18-510",
+    "risque": "Un groupe électrogène qui démarre seul sur perte du réseau réalimente le tableau pendant que tu y travailles : électrocution, sans aucun signe avant-coureur.",
+    "relecture": true
+  },
+  {
+    "id": "reco-condamnation-bloqueur",
+    "niveau": 2,
+    "type": "materiel",
+    "image": "img/reco/mat-disjoncteur-modulaire.svg",
+    "question": "Ce disjoncteur, apte au sectionnement, doit être condamné ouvert, mais il n'a pas de trou pour un cadenas. Que poses-tu ?",
+    "nom": "Un bloqueur de manette, puis mon cadenas",
+    "faux": [
+      "Du ruban adhésif sur la manette, bien serré",
+      "Une pancarte seule, accrochée à la manette",
+      "Rien : je débranche son fil de sortie"
+    ],
+    "pourquoiPas": {
+      "Du ruban adhésif sur la manette, bien serré": "Un ruban s'arrache d'un geste : il ne condamne pas. La condamnation exige un dispositif qu'on ne retire pas sans clé ni outil.",
+      "Une pancarte seule, accrochée à la manette": "La pancarte signale, elle n'empêche rien : quelqu'un qui ne la voit pas, ou ne la lit pas, remonte la manette.",
+      "Rien : je débranche son fil de sortie": "Débrancher un fil, c'est déjà toucher l'ouvrage avant la VAT, et rien n'empêche de le rebrancher."
+    },
+    "explication": "Condamner, c'est immobiliser l'organe de séparation en position ouverte avec un dispositif qu'on ne retire pas sans clé : sur un disjoncteur modulaire, un bloqueur de manette reçoit le cadenas. La pancarte s'y ajoute, pour dire pourquoi et qui intervient.",
+    "reperage": "Bloqueur de manette en plastique isolant, fixé sur la manette, avec un trou pour l'anse du cadenas.",
+    "role": "Empêcher la refermeture de l'appareil pendant l'intervention, même par quelqu'un qui n'a pas vu la pancarte.",
+    "domaines": [
+      "securite",
+      "mono-bt"
+    ],
+    "norme": "NF C 18-510",
+    "risque": "Un ruban ou une pancarte seule n'arrêtent pas un collègue pressé : il remonte la manette, et le circuit sur lequel tu travailles revient sous 230 V.",
+    "relecture": true
+  },
+  {
+    "id": "reco-fusible-am",
+    "niveau": 2,
+    "type": "materiel",
+    "image": "img/reco/mat-fusible.svg",
+    "question": "Sur un départ moteur, cette cartouche porte le marquage « aM ». Contre quoi protège-t-elle ?",
+    "nom": "Contre les courts-circuits seulement",
+    "faux": [
+      "Contre les surcharges et les courts-circuits",
+      "Contre les surcharges seulement",
+      "Contre les défauts d'isolement à la terre"
+    ],
+    "pourquoiPas": {
+      "Contre les surcharges et les courts-circuits": "Ça, c'est la cartouche gG (usage général). La aM laisse passer le démarrage et les surcharges : la surcharge, c'est le relais thermique qui la gère.",
+      "Contre les surcharges seulement": "C'est l'inverse : la aM ne réagit qu'aux forts courants, ceux d'un court-circuit.",
+      "Contre les défauts d'isolement à la terre": "Un fusible ne détecte pas une fuite à la terre : il ne fond que si le courant est assez fort. Les petites fuites, c'est le différentiel."
+    },
+    "explication": "« a » : pouvoir de coupure partiel, contre les courts-circuits seulement ; « M » : accompagnement moteur. La cartouche aM tient le courant de démarrage du moteur sans fondre, mais ne protège pas contre la surcharge : une protection contre la surcharge (relais thermique) l'accompagne toujours.",
+    "reperage": "Marquage « aM » ou « gG » imprimé sur la cartouche, avec le calibre et la tension.",
+    "role": "Protéger le câble et l'appareillage d'un départ moteur contre les courts-circuits, sans fondre au démarrage.",
+    "domaines": [
+      "tri"
+    ],
+    "norme": "IEC 60269 · IEC 60947-4-1",
+    "risque": "Un départ moteur protégé par des aM seules, sans relais thermique : le moteur en surcharge chauffe jusqu'à griller ses enroulements, voire prendre feu, sans que rien ne coupe.",
+    "relecture": true
+  },
+  {
+    "id": "reco-fusible-fondu",
+    "niveau": 1,
+    "type": "symbole",
+    "image": "img/reco/sym-fusible.svg",
+    "question": "Sur le schéma, ce fusible protège un départ. Il a fondu sur un court-circuit : par quoi le remplaces-tu ?",
+    "nom": "À l'identique, une fois le défaut trouvé",
+    "faux": [
+      "Un calibre au-dessus, pour qu'il tienne",
+      "Un fil de cuivre, le temps de chercher",
+      "Rien : je le réarme, comme un disjoncteur"
+    ],
+    "pourquoiPas": {
+      "Un calibre au-dessus, pour qu'il tienne": "Le calibre est choisi pour protéger le câble : un calibre au-dessus le laisse chauffer sans couper.",
+      "Un fil de cuivre, le temps de chercher": "Un fil à la place du fusible ne protège plus rien : au prochain court-circuit, c'est le câble qui fond, ou l'armoire qui brûle.",
+      "Rien : je le réarme, comme un disjoncteur": "Un fusible fondu ne se réarme pas : son élément a fondu, la cartouche se remplace."
+    },
+    "explication": "Un fusible coupe un court-circuit une seule fois. On cherche et on supprime d'abord la cause, puis on remplace la cartouche hors tension (porte-fusible ouvert ou départ consigné, absence de tension vérifiée), à l'identique : même calibre, même classe (gG ou aM), même taille, même tension.",
+    "reperage": "Calibre, classe et taille lus sur la cartouche fondue ou sur le schéma. Remplacement par une personne habilitée, BS au minimum.",
+    "role": "Remettre la protection d'origine, celle qui a été choisie pour le câble et le récepteur.",
+    "domaines": [
+      "mono-bt",
+      "securite"
+    ],
+    "norme": "IEC 60269 · NF C 15-100 · NF C 18-510",
+    "risque": "Un fusible surcalibré, ou remplacé par un fil, laisse passer un courant que le câble ne supporte pas : il chauffe, son isolant fond, et l'incendie part dans la goulotte.",
+    "relecture": true
+  },
+  {
+    "id": "reco-selectivite",
+    "niveau": 2,
+    "type": "materiel",
+    "image": "img/reco/mat-disjoncteur-modulaire.svg",
+    "question": "Court-circuit sur un départ prises protégé par ce disjoncteur 16 A, placé sous un général de 63 A. Lequel devrait couper ?",
+    "nom": "Le 16 A seul, juste en amont du défaut",
+    "faux": [
+      "Les deux à la fois, pour plus de sûreté",
+      "Le général, qui protège tout le tableau",
+      "Le premier qui réagit, peu importe lequel"
+    ],
+    "pourquoiPas": {
+      "Les deux à la fois, pour plus de sûreté": "Si le général coupe aussi, tout le tableau s'éteint pour un défaut sur un seul départ : c'est un défaut de sélectivité, pas un gain de sûreté.",
+      "Le général, qui protège tout le tableau": "Le général protège l'arrivée ; s'il coupe pour un défaut de départ, toute l'installation est privée de courant.",
+      "Le premier qui réagit, peu importe lequel": "Ça ne doit justement pas être le hasard : la sélectivité se vérifie à l'avance, dans les tables du constructeur."
+    },
+    "explication": "Sélectivité : seul l'appareil juste en amont du défaut coupe, le reste de l'installation reste alimenté. Elle se vérifie dans les tables du constructeur, pour le couple d'appareils et le courant de court-circuit en jeu.",
+    "reperage": "Tables de sélectivité du constructeur : appareil amont, appareil aval, et limite de sélectivité en kA.",
+    "role": "Limiter la coupure au seul départ en défaut, et garder l'éclairage, le froid ou la production sur les autres.",
+    "domaines": [
+      "mono-bt"
+    ],
+    "norme": "NF C 15-100 (§ 535, sélectivité)",
+    "risque": "Sans sélectivité, un défaut sur une prise plonge tout le bâtiment dans le noir, et pousse à « monter » le calibre du général, ce qui laisse le câble d'arrivée sans protection.",
+    "relecture": true
+  },
+  {
+    "id": "reco-pouvoir-coupure",
+    "niveau": 2,
+    "type": "materiel",
+    "image": "img/reco/mat-disjoncteur-modulaire.svg",
+    "question": "Sur la face d'un disjoncteur modulaire, le nombre « 6000 » est imprimé dans un rectangle. Que signifie-t-il ?",
+    "nom": "Son pouvoir de coupure : 6 000 A",
+    "faux": [
+      "Le nombre de manœuvres qu'il garantit",
+      "Sa tension d'isolement : 6 000 V",
+      "Son courant de déclenchement magnétique"
+    ],
+    "pourquoiPas": {
+      "Le nombre de manœuvres qu'il garantit": "L'endurance figure dans la documentation du constructeur, pas dans un rectangle sur la face avant.",
+      "Sa tension d'isolement : 6 000 V": "Le nombre encadré est le pouvoir de coupure, en ampères ; la tension assignée est marquée à part (230/400 V).",
+      "Son courant de déclenchement magnétique": "Le seuil magnétique se déduit de la courbe et du calibre (C16 : 80 à 160 A), pas de ce nombre."
+    },
+    "explication": "Le nombre dans le rectangle est le pouvoir de coupure assigné (Icn), en ampères : le plus fort courant de court-circuit que l'appareil sait couper en sécurité. Il doit être au moins égal au courant de court-circuit présumé là où il est posé, sauf association vérifiée avec l'appareil amont.",
+    "reperage": "Nombre dans un rectangle sur la face avant (3000, 4500, 6000, 10000), à comparer au courant de court-circuit présumé au tableau.",
+    "role": "Garantir que l'appareil coupe le plus fort court-circuit possible à cet endroit, sans éclater.",
+    "domaines": [
+      "mono-bt",
+      "securite"
+    ],
+    "norme": "IEC 60898-1",
+    "risque": "Un disjoncteur au pouvoir de coupure trop faible face au court-circuit présumé peut ne pas couper : arc entretenu, boîtier qui éclate, incendie dans le tableau.",
+    "relecture": true
+  },
+  {
+    "id": "reco-contacteur-court-circuit",
+    "niveau": 2,
+    "type": "materiel",
+    "image": "img/reco/mat-contacteur.svg",
+    "question": "Ce contacteur commande un moteur. Peut-il couper un courant de court-circuit ?",
+    "nom": "Non, c'est le fusible ou le disjoncteur",
+    "faux": [
+      "Oui, c'est l'appareil le plus rapide du départ",
+      "Oui, s'il est de calibre suffisant",
+      "Non : seul le relais thermique le peut"
+    ],
+    "pourquoiPas": {
+      "Oui, c'est l'appareil le plus rapide du départ": "Le contacteur coupe le courant de service. Un courant de court-circuit dépasse de loin son pouvoir de coupure : ses contacts se soudent ou l'appareil éclate.",
+      "Oui, s'il est de calibre suffisant": "Son calibre dit le courant du moteur qu'il coupe en service ; un court-circuit vaut des dizaines de fois plus.",
+      "Non : seul le relais thermique le peut": "Le relais thermique détecte une surcharge lente et fait ouvrir le contacteur. Il ne coupe pas de court-circuit : il est bien trop lent."
+    },
+    "explication": "Le contacteur est fait pour couper souvent le courant de service du moteur, pas un court-circuit. Le court-circuit est coupé par les fusibles ou le disjoncteur placés en amont ; la surcharge, détectée par le relais thermique, fait ouvrir le contacteur.",
+    "reperage": "Départ moteur : sectionneur-fusibles aM, contacteur, relais thermique ; ou disjoncteur moteur magnéto-thermique, puis contacteur.",
+    "role": "Commander le moteur, marche et arrêt, des milliers de fois, à son courant de service.",
+    "domaines": [
+      "tri"
+    ],
+    "norme": "IEC 60947-4-1",
+    "risque": "Un contacteur qui doit couper un court-circuit peut souder ses pôles ou éclater : le moteur reste alimenté, et l'arc brûle l'armoire et celui qui l'ouvre.",
+    "relecture": true
+  },
+  {
+    "id": "reco-telerupteur-poussoirs",
+    "niveau": 2,
+    "type": "materiel",
+    "image": "img/reco/mat-telerupteur.svg",
+    "question": "Trois boutons-poussoirs commandent cet appareil : un appui allume, l'appui suivant éteint. Comment les poussoirs sont-ils câblés entre eux ?",
+    "nom": "En parallèle, tous sur la bobine",
+    "faux": [
+      "En série, sur l'alimentation de la bobine",
+      "En va-et-vient, comme des interrupteurs",
+      "En série avec la lampe, sans la bobine"
+    ],
+    "pourquoiPas": {
+      "En série, sur l'alimentation de la bobine": "En série, il faudrait appuyer sur tous les poussoirs à la fois pour que la bobine reçoive une impulsion.",
+      "En va-et-vient, comme des interrupteurs": "Le va-et-vient commande une lampe sans télérupteur. Avec un télérupteur, chaque poussoir envoie juste une impulsion à la bobine.",
+      "En série avec la lampe, sans la bobine": "Les poussoirs commandent la bobine, pas la lampe : c'est le contact du télérupteur qui alimente la lampe."
+    },
+    "explication": "Chaque appui sur un poussoir envoie une impulsion à la bobine, qui fait basculer le contact du télérupteur : allumé, puis éteint à l'appui suivant. Les poussoirs sont donc tous en parallèle sur la commande de la bobine : on ajoute autant de poussoirs simples qu'on veut ; les poussoirs lumineux sont limités (voir la notice).",
+    "reperage": "Bornes A1 et A2 de la bobine sur le télérupteur ; les poussoirs, tous en parallèle, sur le fil de commande.",
+    "role": "Commander un éclairage depuis autant d'endroits qu'on veut, avec des poussoirs simples.",
+    "domaines": [
+      "mono-bt"
+    ],
+    "norme": "IEC 60669-2-2 · NF C 15-100",
+    "risque": "Un poussoir bloqué laisse la bobine alimentée en continu : elle bourdonne, chauffe et peut brûler dans le tableau.",
+    "relecture": true
+  },
+  {
+    "id": "reco-lampe-toujours-allumee",
+    "niveau": 2,
+    "type": "materiel",
+    "image": "img/reco/mat-lampe.svg",
+    "question": "Après des travaux dans la boîte de dérivation, cette lampe à incandescence reste allumée à pleine puissance, quelle que soit la position de l'interrupteur. Cause la plus probable ?",
+    "nom": "Retour lampe relié en direct à la phase",
+    "faux": [
+      "Couplage capacitif sur un long câble",
+      "Neutre coupé dans la boîte de dérivation",
+      "Interrupteur qui coupe le neutre"
+    ],
+    "pourquoiPas": {
+      "Couplage capacitif sur un long câble": "Le couplage capacitif fait luire faiblement une LED ; il n'allume pas une lampe à incandescence à pleine puissance.",
+      "Neutre coupé dans la boîte de dérivation": "Sans neutre, aucun courant ne circule : la lampe resterait éteinte. Et côté lampe, ce neutre coupé est porté à 230 V.",
+      "Interrupteur qui coupe le neutre": "Un interrupteur sur le neutre allume et éteint quand même la lampe. Son danger est ailleurs : la douille reste sous tension, lampe éteinte."
+    },
+    "explication": "Si la lampe brille à pleine puissance quelle que soit la position de l'interrupteur, le courant ne passe plus par lui : le retour lampe est relié à la phase en amont, par une erreur de câblage dans la boîte ou un interrupteur soudé. On le cherche après consignation et VAT, en suivant le retour lampe.",
+    "reperage": "Boîte de dérivation : phase, neutre et retour lampe repérés ; le retour lampe ne doit arriver que de l'interrupteur.",
+    "role": "Diagnostiquer une lampe qui ne s'éteint plus, avant de toucher à la douille.",
+    "domaines": [
+      "mono-bt",
+      "securite"
+    ],
+    "norme": "NF C 15-100 · NF C 18-510",
+    "risque": "Une douille alimentée en permanence reste sous 230 V interrupteur ouvert : celui qui change la lampe en se fiant à l'interrupteur touche une pièce sous tension.",
+    "relecture": true
+  },
+  {
+    "id": "reco-va-et-vient-navette",
+    "niveau": 2,
+    "type": "materiel",
+    "image": "img/reco/mat-interrupteur.svg",
+    "question": "Va-et-vient : la lampe ne s'allume plus que pour une seule combinaison des deux interrupteurs. Cause probable ?",
+    "nom": "Une navette coupée entre les interrupteurs",
+    "faux": [
+      "Une lampe en fin de vie, qui lâche par moments",
+      "Phase et neutre inversés au tableau",
+      "Un disjoncteur de calibre trop faible"
+    ],
+    "pourquoiPas": {
+      "Une lampe en fin de vie, qui lâche par moments": "Une lampe en fin de vie lâche au hasard, pas selon la position des interrupteurs.",
+      "Phase et neutre inversés au tableau": "L'inversion ne change pas la commande : la lampe s'allume et s'éteint normalement, mais la douille reste sous tension lampe éteinte.",
+      "Un disjoncteur de calibre trop faible": "Un disjoncteur trop faible déclencherait ; il ne choisit pas les positions qui allument."
+    },
+    "explication": "Le va-et-vient relie les deux interrupteurs par deux navettes. Si l'une est coupée (borne desserrée, fil abîmé), ou si un contact interne d'un interrupteur lâche, une seule combinaison sur quatre allume. On cherche après consignation et VAT, à l'ohmmètre : rallonge de mesure, ou navette voisine pontée à l'autre bout.",
+    "reperage": "Deux navettes entre les bornes de va-et-vient des deux interrupteurs ; la phase arrive sur la borne commune de l'un, le retour lampe part de la borne commune de l'autre.",
+    "role": "Localiser une navette coupée sans démonter toute l'installation.",
+    "domaines": [
+      "mono-bt"
+    ],
+    "norme": "NF C 15-100 · NF C 18-510",
+    "risque": "Chercher la navette sous tension, borne par borne, c'est toucher une phase dans la boîte d'interrupteur : la recherche se fait circuit consigné, à l'ohmmètre.",
+    "relecture": true
+  },
+  {
+    "id": "reco-slt-tt",
+    "niveau": 1,
+    "type": "materiel",
+    "image": "img/reco/mat-borne-terre.svg",
+    "question": "Dans ce tableau de logement, la borne de terre relie les masses à un piquet propre au bâtiment ; le neutre du réseau est mis à la terre au poste. Quel schéma ?",
+    "nom": "TT : neutre et masses à deux terres",
+    "faux": [
+      "TN-S : masses reliées au neutre par le PE",
+      "TN-C : PEN commun au neutre et au PE",
+      "IT : neutre isolé ou impédant"
+    ],
+    "pourquoiPas": {
+      "TN-S : masses reliées au neutre par le PE": "En TN, les masses rejoignent le neutre du transformateur par le conducteur PE. Ici, elles vont à un piquet séparé.",
+      "TN-C : PEN commun au neutre et au PE": "En TN-C, un seul conducteur PEN sert de neutre et de PE. Ici, les masses ont leur propre prise de terre.",
+      "IT : neutre isolé ou impédant": "En IT, le neutre du transformateur est isolé de la terre, ou relié par une forte impédance. Ici, il est mis à la terre au poste."
+    },
+    "explication": "Première lettre : le neutre du transformateur est à la terre (T). Seconde lettre : les masses vont à une terre (T) propre à l'installation, distincte de celle du poste. En France, c'est le schéma des logements raccordés au réseau public : un défaut d'isolement y est coupé par un différentiel.",
+    "reperage": "Barrette de terre au pied du tableau, conducteur de terre vers le piquet, différentiels en tête des circuits.",
+    "role": "Savoir quelle protection coupe un défaut d'isolement : en TT, le différentiel, car le courant de défaut est trop faible pour un disjoncteur.",
+    "domaines": [
+      "mono-bt",
+      "securite"
+    ],
+    "norme": "IEC 60364-4-41 (§ 411.5, schéma TT)",
+    "risque": "Se croire en TN dans un logement en TT, c'est compter sur le disjoncteur pour couper un défaut à la masse : il ne coupe pas, et la carcasse reste sous tension.",
+    "relecture": true
+  },
+  {
+    "id": "reco-tn-defaut-masse",
+    "niveau": 2,
+    "type": "materiel",
+    "image": "img/reco/mat-moteur.svg",
+    "question": "La phase touche la carcasse de ce moteur, raccordé en schéma TN-S. Que se passe-t-il ?",
+    "nom": "Un court-circuit par le PE : la protection coupe",
+    "faux": [
+      "Une petite fuite que seul un différentiel voit",
+      "Rien ne coupe, un contrôleur d'isolement alerte",
+      "Le courant part par le piquet de terre du bâtiment"
+    ],
+    "pourquoiPas": {
+      "Une petite fuite que seul un différentiel voit": "C'est le cas du TT : le défaut, de quelques ampères, y est trop faible pour le magnétique. En TN, le PE ramène le défaut au neutre : le courant est celui d'un court-circuit.",
+      "Rien ne coupe, un contrôleur d'isolement alerte": "C'est le premier défaut en schéma IT. En TN, le défaut est un court-circuit, coupé par la protection.",
+      "Le courant part par le piquet de terre du bâtiment": "En TN, le courant de défaut revient au neutre du transformateur par le conducteur PE, pas par la terre."
+    },
+    "explication": "En TN, les masses sont reliées au neutre du transformateur par le PE : un défaut franc entre phase et masse devient un court-circuit. Le disjoncteur ou le fusible doit couper dans le temps imposé, ce qui limite la longueur des câbles.",
+    "reperage": "Conducteur PE vert-jaune de bout en bout, relié au neutre du transformateur ; en TN-S, neutre et PE séparés.",
+    "role": "Comprendre pourquoi, en TN, c'est la protection contre les courts-circuits qui protège les personnes, à condition que le câble ne soit pas trop long.",
+    "domaines": [
+      "tri",
+      "securite"
+    ],
+    "norme": "IEC 60364-4-41 (§ 411.4, schéma TN)",
+    "risque": "Si le câble est trop long, le courant de défaut est trop faible pour faire déclencher le magnétique à temps : la carcasse reste sous tension, et celui qui la touche est électrisé.",
+    "relecture": true
+  },
+  {
+    "id": "reco-ddr-sensibilite-prises",
+    "niveau": 1,
+    "type": "materiel",
+    "image": "img/reco/mat-differentiel.svg",
+    "question": "Ce différentiel protège les circuits de prises d'un logement. Quelle sensibilité doit-il avoir ?",
+    "nom": "30 mA, pour protéger les personnes",
+    "faux": [
+      "300 mA, contre les risques d'incendie",
+      "500 mA, comme le disjoncteur de branchement",
+      "100 mA, si la prise de terre est bonne"
+    ],
+    "pourquoiPas": {
+      "300 mA, contre les risques d'incendie": "Un 300 mA limite le risque d'incendie, mais il laisse passer un courant mortel dans le corps : les prises demandent un 30 mA.",
+      "500 mA, comme le disjoncteur de branchement": "Le 500 mA du branchement protège la tête de l'installation, pas une personne qui touche une masse en défaut.",
+      "100 mA, si la prise de terre est bonne": "Une bonne prise de terre ne remplace pas le 30 mA : sur les prises, il protège aussi, en complément, d'un contact direct entre une phase et la terre."
+    },
+    "explication": "Les circuits de prises d'un logement sont protégés par un différentiel de 30 mA. Il coupe un défaut d'isolement avant que le courant dans le corps ne devienne mortel, et protège en complément d'un contact direct entre une phase et la terre. Il ne voit pas un contact entre phase et neutre : aucun courant ne part à la terre.",
+    "reperage": "« 30 mA » ou « IΔn 0,03 A » marqué sur la face avant, avec le type (AC, A, F) et le calibre.",
+    "role": "Protéger les personnes contre un défaut d'isolement, et en complément contre un contact direct.",
+    "domaines": [
+      "mono-bt",
+      "securite"
+    ],
+    "norme": "IEC 60364-4-41 (§ 411.3.3, différentiel 30 mA) · NF C 15-100",
+    "risque": "Avec un 300 mA sur les prises, un courant de 100 mA peut traverser un enfant qui touche une phase sans que rien ne coupe : fibrillation cardiaque, mort.",
+    "relecture": true
+  },
+  {
+    "id": "reco-ddr-recherche-depart",
+    "niveau": 2,
+    "type": "materiel",
+    "image": "img/reco/mat-differentiel.svg",
+    "question": "Ce différentiel 30 mA redéclenche dès que tu le réarmes. Comment trouves-tu le circuit en cause, sans ouvrir le tableau ?",
+    "nom": "Ouvrir tous les départs, refermer un à un",
+    "faux": [
+      "Le remplacer par un 300 mA, pour voir s'il tient",
+      "Le shunter, le temps de chercher la panne",
+      "Le réarmer en tenant la manette levée"
+    ],
+    "pourquoiPas": {
+      "Le remplacer par un 300 mA, pour voir s'il tient": "Un 300 mA ne protège plus en cas de contact direct : la fuite reste là, et celui qui touchera une phase n'est plus protégé.",
+      "Le shunter, le temps de chercher la panne": "Shunter un différentiel supprime la protection des personnes sur toute la rangée, alors que le défaut est toujours là.",
+      "Le réarmer en tenant la manette levée": "Un différentiel coupe même manette tenue. Forcer ainsi, c'est remettre le défaut sous tension, encore et encore."
+    },
+    "explication": "Tous les disjoncteurs sous ce différentiel ouverts, on le réarme. S'il tient, on referme les départs un à un : celui qui le fait déclencher porte le plus souvent le défaut. Sur ce départ, on débranche les appareils sur prise, puis on réessaie. Un appareil raccordé en fixe, une prise, une boîte ou le tableau à ouvrir : seulement consigné, après VAT au détecteur bipolaire, par une personne habilitée.",
+    "reperage": "Disjoncteurs divisionnaires sous le même différentiel, repérés sur le schéma du tableau. S'il déclenche tous départs ouverts : défaut dans le tableau, ou neutre non coupé ou partagé, à confier à un électricien habilité.",
+    "role": "Isoler le circuit en défaut sans ouvrir le tableau et sans supprimer la protection des personnes.",
+    "domaines": [
+      "mono-bt",
+      "securite"
+    ],
+    "norme": "IEC 60364-4-41 (§ 411.3.3, différentiel 30 mA) · NF C 18-510",
+    "risque": "Shunter ou surcalibrer le différentiel « pour que ça tienne » laisse une masse sous tension sans protection : le prochain qui la touche peut être électrocuté.",
+    "relecture": true
+  },
+  {
+    "id": "reco-ddr-bouton-test",
+    "niveau": 1,
+    "type": "materiel",
+    "image": "img/reco/mat-differentiel.svg",
+    "question": "À quoi sert le bouton « T » (test) de ce différentiel ?",
+    "nom": "Vérifier que son mécanisme déclenche",
+    "faux": [
+      "Mesurer la résistance de la prise de terre",
+      "Réarmer l'appareil après un défaut",
+      "Mesurer son seuil de déclenchement exact"
+    ],
+    "pourquoiPas": {
+      "Mesurer la résistance de la prise de terre": "Le bouton crée un courant de fuite à l'intérieur de l'appareil : il ne passe pas par la terre et n'en mesure rien.",
+      "Réarmer l'appareil après un défaut": "On réarme avec la manette, une fois le défaut trouvé. Le bouton test fait déclencher l'appareil.",
+      "Mesurer son seuil de déclenchement exact": "Le bouton dit seulement « déclenche » ou « ne déclenche pas ». Le seuil et le temps se mesurent au testeur de différentiel."
+    },
+    "explication": "Le bouton test fait passer un petit courant qui traverse le tore à l'aller et le contourne au retour : ce déséquilibre doit faire déclencher le différentiel. Il prouve que le mécanisme fonctionne, pas que la sensibilité est bonne ni que la prise de terre est correcte. On l'appuie régulièrement, selon la notice du fabricant.",
+    "reperage": "Bouton marqué « T » ou « Test » sur la face avant, à côté de la manette.",
+    "role": "Vérifier simplement qu'un différentiel n'est pas grippé, sans appareil de mesure.",
+    "domaines": [
+      "mono-bt",
+      "securite"
+    ],
+    "norme": "IEC 61008-1",
+    "risque": "Un différentiel jamais testé peut rester grippé des années : le jour d'un défaut, il ne coupe pas, et la personne qui touche la masse reste sous tension.",
+    "relecture": true
   }
 ]

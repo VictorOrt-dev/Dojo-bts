@@ -95,7 +95,11 @@ export const MODULES = [
       "reco-cadenas-pancarte",
       "sym-sectionneur",
       "reco-sectionneur-charge",
-      "reco-consignation-identification"
+      "reco-consignation-identification",
+      "reco-vat-essai-source",
+      "reco-vat-points",
+      "reco-double-alimentation",
+      "reco-condamnation-bloqueur"
     ],
     calcul: [],
     panne: [
@@ -125,7 +129,12 @@ export const MODULES = [
     reco: [
       "sym-fusible",
       "mat-disjoncteur-modulaire",
-      "sym-disjoncteur"
+      "sym-disjoncteur",
+      "reco-fusible-am",
+      "reco-fusible-fondu",
+      "reco-selectivite",
+      "reco-pouvoir-coupure",
+      "reco-contacteur-court-circuit"
     ],
     calcul: [
       "magnetique-courbe",
@@ -159,7 +168,12 @@ export const MODULES = [
     reco: [
       "sym-differentiel",
       "reco-tn-c-ddr",
-      "reco-ddr-type-f"
+      "reco-ddr-type-f",
+      "reco-slt-tt",
+      "reco-tn-defaut-masse",
+      "reco-ddr-sensibilite-prises",
+      "reco-ddr-recherche-depart",
+      "reco-ddr-bouton-test"
     ],
     calcul: [
       "contact-tt",
@@ -319,7 +333,10 @@ export const MODULES = [
       "reco-led-allumee",
       "reco-driver-led",
       "reco-telerupteur-materiel",
-      "reco-va-et-vient"
+      "reco-va-et-vient",
+      "reco-telerupteur-poussoirs",
+      "reco-lampe-toujours-allumee",
+      "reco-va-et-vient-navette"
     ],
     calcul: [],
     panne: [
