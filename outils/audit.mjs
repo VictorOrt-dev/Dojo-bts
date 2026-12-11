@@ -16,7 +16,7 @@
 //                   cas, pannes du banc, guide du banc) a sa définition dans js/lexique.js.
 // La fonction auditer() est aussi appelée par tests/unitaires.mjs : la CI échoue si le contenu dérive.
 
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { EDITIONS, annoterNorme } from '../js/normes.js';
 import { LEXIQUE, termePour } from '../js/lexique.js';
@@ -27,6 +27,7 @@ import { moduleDe, MODES_MODULE } from '../js/progression.js';
 import { SEUILS } from '../js/seuils.js';
 import { controlerStatuts, statutDe, definirStatuts, compterStatuts } from '../js/statuts.js';
 import { APPAREILS } from '../js/schema-donnees.js';
+import { etatV1, resumeV1, V1 } from './v1.mjs';
 
 const lire = f => JSON.parse(readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'));
 const RISQUE_MIN = 60;
@@ -65,7 +66,7 @@ async function auditerContenu() {
   const reco = lire('data/reconnaissance.json');
   const cas = lire('data/pannes.json');
   const iso = lire('data/isolement.json');
-  const bancs = ['data/banc-depart-moteur.json', 'data/banc-eclairage.json', 'data/banc-etoile-triangle.json', 'data/banc-tableau-logement.json'].map(lire);
+  const bancs = readdirSync(new URL('../data/', import.meta.url)).filter(f => /^banc-.*\.json$/.test(f)).sort().map(f => lire(`data/${f}`));
 
   const lignes = [];      // { famille, id, niveau, norme, controles, anomalies[] }
   const ligne = (famille, id, niveau, norme) => { const l = { famille, id, niveau, norme, controles: 0, anomalies: [] }; lignes.push(l); return l; };
@@ -234,9 +235,13 @@ async function auditerContenu() {
   const signalements = couverture.flatMap(c => [
     ...(c.rapides < seuil ? [`${c.id} : ${c.rapides} questions rapides (seuil ${seuil})`] : []),
     ...(c.pratique === 0 ? [`${c.id} : aucun cas, aucune panne de banc, aucune mesure`] : [])]);
+  // V1 « bâtiment complet » (outils/v1.mjs) : signalée, sans bloquer.
+  const pannesBanc = bancs.flatMap(b => b.pannes);
+  const memos = lire('data/memos.json');
+  const v1 = etatV1(MODULES, (mode, id) => (mode === 'panne' ? cas.find(c => c.id === id) : pannesBanc.find(p => p.id === id))?.niveau,
+    id => (Array.isArray(memos) ? memos : memos.memos).some(f => f.id === id));
   // ---------- Statuts des contenus (bloquant) : validé, en relecture, à vérifier ; validation traçable ----------
   const registreStatuts = lire('data/statuts.json').elements;
-  const memos = lire('data/memos.json');
   const cles = [...tousElements.map(([mode, id]) => `${mode}:${id}`), ...(Array.isArray(memos) ? memos : memos.memos).map(m => `memo:${m.id}`),
     ...APPAREILS.map(a => `appareil:${a.id}`), ...MODULES.map(m => `module:${m.id}`)];
   const ls = ligne('Statuts', 'registre-des-statuts', 0, '');
@@ -254,10 +259,10 @@ async function auditerContenu() {
     ...bancs.flatMap(b => b.pannes.filter(p => p.relecture).map(p => `Banc · ${b.id} · ${p.id}`))];
 
   const anomalies = lignes.flatMap(l => l.anomalies.map(a => `${l.famille} · ${l.id} : ${a}`));
-  return { lignes, anomalies, controles: lignes.reduce((t, l) => t + l.controles, 0), couverture, signalements, relecture, statuts };
+  return { lignes, anomalies, controles: lignes.reduce((t, l) => t + l.controles, 0), couverture, signalements, relecture, statuts, v1 };
 }
 
-function rapport({ lignes, anomalies, controles, couverture, signalements, relecture, statuts }) {
+function rapport({ lignes, anomalies, controles, couverture, signalements, relecture, statuts, v1 }) {
   const R = ['', 'I', 'II', 'III'];
   const familles = [...new Set(lignes.map(l => l.famille))];
   const cellule = s => String(s ?? '').replace(/\|/g, '\\|');
@@ -296,6 +301,14 @@ Seuil (js/seuils.js) : ${SEUILS.audit.questionsRapides} questions rapides (recon
 ${couverture.map(c => `| ${c.id} | ${cellule(c.titre)} | ${c.reco} | ${c.calcul} | ${c.rapides < SEUILS.audit.questionsRapides ? `**${c.rapides}**` : c.rapides} | ${c.panne} | ${c.banc} | ${c.isolement} | ${c.relecture} |`).join('\n')}
 
 ${signalements.length ? `**Signalements (non bloquants)** :\n\n${signalements.map(s => `- ${s}`).join('\n')}\n` : 'Aucun signalement.\n'}
+## V1 · bâtiment complet (outils/v1.mjs)
+
+Par module du socle et de l'habitat : au moins ${V1.reco} questions de reconnaissance, ${V1.depannage} dépannages (cas de panne ou banc) dont un de niveau I ou II, ${V1.memos} fiche mémo. **${resumeV1(v1).replace(/ \(manque.*$/, '')}.**
+
+| Module | Reco. | Dépannages | Dont niveau I-II | Mémos | Manque |
+|---|---:|---:|---:|---:|---|
+${v1.map(e => `| ${e.id} | ${e.reco} | ${e.depannage} | ${e.facile} | ${e.memos} | ${e.complet ? '✔' : e.manque.join(', ')} |`).join('\n')}
+
 ## Statuts de validation (data/statuts.json)
 
 ${statuts.valide} validé${statuts.valide > 1 ? 's' : ''} · ${statuts['en-relecture']} en relecture · ${statuts['a-verifier']} à vérifier. Aucun contenu n'est présenté comme validé sans une validation humaine nommée et datée.
@@ -320,6 +333,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   console.log(`docs/audit-conformite.md : ${r.lignes.length} éléments, ${r.controles} contrôles, ${r.anomalies.length} anomalie(s).`);
   r.anomalies.forEach(a => console.log(`  ✘ ${a}`));
   if (r.signalements.length) console.log(`Signalements (non bloquants) : ${r.signalements.join(' ; ')}`);
+  console.log(`V1 bâtiment : ${resumeV1(r.v1)}`);
   console.log(`Contenu en relecture : ${r.relecture.length} élément(s). Statuts : ${r.statuts.valide} validé(s), ${r.statuts['en-relecture']} en relecture, ${r.statuts['a-verifier']} à vérifier.`);
   process.exit(r.anomalies.length ? 1 : 0);
 }

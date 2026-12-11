@@ -19,6 +19,7 @@ import { fileURLToPath } from 'node:url';
 const charger = async m => { try { return await import(m); } catch { return {}; } };
 const { definirStatuts, compterStatuts } = await charger('../js/statuts.js');
 const { MODULES } = await charger('../js/modules-donnees.js');
+const { etatV1, resumeV1 } = await charger('./v1.mjs');
 // Même lecture des validations que le garde-fou de Claude Code (règle 4), pour que les deux comptent pareil.
 const { compterValidations } = await charger('../.claude/hooks/garde-fous.mjs');
 
@@ -76,6 +77,7 @@ export function lignes(i) {
     L.push(`- Registre des statuts : ${r.total} contenus · ${r.valide} validé${r.valide > 1 ? 's' : ''} · ${r['en-relecture']} en relecture · ${r['a-verifier']} à vérifier`);
   } else L.push('- Contenu et registre : inconnus (data/statuts.json illisible)');
   const d = i.decisions;
+  L.push(`- V1 bâtiment : ${i.v1 ?? 'inconnu (données du contenu illisibles)'}`);
   L.push(`- Règles pédagogiques (docs/decisions.md) : ${d ? `${d.total} (${d.ids.join(', ')}), dont ${d.validees} validée${d.validees > 1 ? 's' : ''} par un formateur` : 'inconnu'}`);
   L.push(`- Suites de tests : ${ou(i.suites)} (node tests/lancer.mjs) · décisions et prochaine étape : docs/etat.md`);
   return L;
@@ -112,6 +114,13 @@ export async function recueillir({ horsLigne = false, maintenant = Date.now() } 
   };
   try { infos.registre = compterRegistre(JSON.parse(lireFichier('data/statuts.json')).elements); } catch { infos.registre = null; }
   infos.modules = Array.isArray(MODULES) ? { nombre: MODULES.length, elements: MODULES.reduce((n, m) => n + ['reco', 'calcul', 'panne', 'banc', 'isolement'].reduce((s, mode) => s + (m[mode]?.length ?? 0), 0), 0) } : null;
+  try {
+    const cas = JSON.parse(lireFichier('data/pannes.json'));
+    const pannesBanc = fs.readdirSync(path.join(RACINE, 'data')).filter(f => /^banc-.*\.json$/.test(f)).flatMap(f => JSON.parse(lireFichier(`data/${f}`)).pannes ?? []);
+    const memos = JSON.parse(lireFichier('data/memos.json'));
+    infos.v1 = resumeV1(etatV1(MODULES, (mode, id) => (mode === 'panne' ? cas.find(c => c.id === id) : pannesBanc.find(p => p.id === id))?.niveau,
+      id => memos.some(f => f.id === id)), false);
+  } catch { infos.v1 = null; }
   const decisions = lireFichier('docs/decisions.md');
   infos.decisions = decisions === null || !compterValidations ? null : compterDecisions(decisions);
   const lanceur = lireFichier('tests/lancer.mjs');

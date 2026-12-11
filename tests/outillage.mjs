@@ -9,12 +9,14 @@
 //      plantent jamais (graphify absent compris), rappel de priorité de CLAUDE.md, graphify-out/ ignoré et jamais publié.
 // O6 : bonnes pratiques BP1 à BP8 : détail dans les skills etape-lot et bilan-etape, une ligne de renvoi dans CLAUDE.md.
 // O7 : délégation : fusion seulement après la fin de la revue de Sourcery.
+// O8 : V1 « bâtiment complet » (outils/v1.mjs) : critères par module, audit et tableau de bord.
 
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
+import { isDeepStrictEqual } from 'node:util';
 import { RACINE } from './outils.mjs';
 
 const lire = f => fs.readFileSync(path.join(RACINE, f), 'utf8');
@@ -71,8 +73,9 @@ export default async function ({ t }) {
   t.ok(d.total === 5 && d.validees === 2 && d.ids.join(',') === 'D1,D2,D3,D4,D5',
     'décisions : 5 règles comptées, 2 avec un nom après « Validé par : » (en gras compris), lues comme par le garde-fou (« — », gabarit [nom du formateur] et « non validé par un formateur » ne comptent pas)');
   const vide = TB.lignes({ horsLigne: false }).join('\n');
-  t.ok(vide.includes('Branche : inconnue') && vide.includes('main sur GitHub : inconnu') && vide.includes('Règles pédagogiques (docs/decisions.md) : inconnu'),
-    'informations manquantes (ni git, ni réseau, ni fichiers) : « inconnu », sans erreur');
+  t.ok(vide.includes('Branche : inconnue') && vide.includes('main sur GitHub : inconnu') && vide.includes('Règles pédagogiques (docs/decisions.md) : inconnu')
+    && vide.includes('V1 bâtiment : inconnu'),
+    'informations manquantes (ni git, ni réseau, ni fichiers) : « inconnu », V1 bâtiment compris, sans erreur');
   const retard = TB.lignes({ main: 'aaaaaaaaaaaa1234', production: 'bbbbbbbbbbbb', registre: r, decisions: d }).join('\n');
   const ajour = TB.lignes({ main: 'aaaaaaaaaaaa1234', production: 'aaaaaaaaaaaa', registre: r, decisions: d }).join('\n');
   t.ok(retard.includes('différente de main') && ajour.includes('(à jour)') && !ajour.includes('différente'),
@@ -322,4 +325,35 @@ export default async function ({ t }) {
   t.ok(/les fusions, quand la CI est verte et que la revue Sourcery est finie, les deux sur le dernier commit poussé \(remarques triées : BP4/.test(delegation)
     && abregees.length === 2 && abregees.every(f => f.includes('Sourcery')),
     `CLAUDE.md › Délégation : fusion seulement CI verte ET revue de Sourcery terminée, remarques triées (BP4), sur le dernier commit ; formes abrégées (invariant 6, mode auto) alignées (${abregees.length} trouvées)`);
+
+  // ---------------------------------------------------------------------------------------------------------------
+  t.section('O8. V1 « bâtiment complet » (outils/v1.mjs) : critères par module, audit et tableau de bord');
+  const { V1, etatV1, resumeV1 } = await import('../outils/v1.mjs');
+  const fabrique = (id, reco, panne, memos) => ({ id, reco: Array.from({ length: reco }, (_, i) => `r${i}`), panne: panne.map((_, i) => `${id}-p${i}`), banc: [], memos: Array(memos).fill('m') });
+  const niveaux = { S01: [1, 3], S02: [1, 3], S03: [1], S04: [3, 3], S05: [2, 3], S06: [undefined, 3], S07: [2, 0, null, '1'] };
+  // S07 : doublons (4 questions distinctes sur 8, un cas répété), niveaux invalides (0, null, « 1 ») et fiche mémo inexistante.
+  const S07 = { id: 'S07', reco: Array.from({ length: 8 }, (_, i) => `r${i % 4}`), panne: ['S07-p0', 'S07-p0', 'S07-p1', 'S07-p2', 'S07-p3'], banc: [], memos: ['fantome'] };
+  const essai = [fabrique('S01', 8, niveaux.S01, 1), fabrique('S02', 7, niveaux.S02, 1), fabrique('S03', 8, niveaux.S03, 1),
+    fabrique('S04', 8, niveaux.S04, 1), fabrique('S05', 8, niveaux.S05, 0), fabrique('S06', 8, niveaux.S06, 1), S07];
+  const parId = Object.fromEntries(etatV1(essai, (mode, x) => niveaux[x.split('-')[0]][Number(x.split('-p')[1])], id => id === 'm').map(e => [e.id, e]));
+  t.ok(isDeepStrictEqual([...V1.modules], ['S01', 'S02', 'S03', 'S04', 'S05', 'S06', 'S07', 'H01', 'H02', 'H03']) && parId.S01.complet && isDeepStrictEqual(parId.S02.manque, ['1 question']) && isDeepStrictEqual(parId.S03.manque, ['1 dépannage'])
+    && isDeepStrictEqual(parId.S04.manque, ['un dépannage de niveau I ou II']) && isDeepStrictEqual(parId.S05.manque, ['une fiche mémo'])
+    && isDeepStrictEqual(parId.S06.manque, ['1 dépannage', 'un dépannage de niveau I ou II']) && isDeepStrictEqual(parId.S07.manque, ['4 questions', '1 dépannage', 'une fiche mémo'])
+    && isDeepStrictEqual(parId.H03.manque, ['module absent', '8 questions', '2 dépannages', 'un dépannage de niveau I ou II', 'une fiche mémo']),
+    'critères : les 10 modules S01 à S07 et H01 à H03, ≥ 8 questions, ≥ 2 dépannages dont un de niveau I ou II, ≥ 1 mémo ; chaque manque nommé, module absent compris ; ni doublon, ni niveau inconnu ou invalide (0, null, « 1 »), ni fiche mémo inexistante ne comptent');
+  const resume = resumeV1(Object.values(parId));
+  t.ok(resume.startsWith('1/10 modules complets (manque : S02 1 question ; S03 1 dépannage ;') && resumeV1(Object.values(parId), false).startsWith('1/10 modules complets (à compléter : S02, S03, S04,')
+    && resumeV1([parId.S01]) === '1/1 modules complets',
+    `résumé : « ${resume.slice(0, 70)}… », version courte pour le tableau de bord`);
+  const { MODULES } = await import('../js/modules-donnees.js');
+  const cas = JSON.parse(lire('data/pannes.json'));
+  const pannesBanc = fs.readdirSync(path.join(RACINE, 'data')).filter(f => f.startsWith('banc-')).flatMap(f => JSON.parse(lire(`data/${f}`)).pannes);
+  const fiches = JSON.parse(lire('data/memos.json'));
+  const reel = etatV1(MODULES, (mode, x) => (mode === 'panne' ? cas.find(c => c.id === x) : pannesBanc.find(p => p.id === x))?.niveau, id => fiches.some(f => f.id === id));
+  const recompte = reel.every(e => { const m = MODULES.find(x => x.id === e.id); return e.reco === m.reco.length && e.depannage === m.panne.length + m.banc.length && e.memos === m.memos.length; });
+  const audit = lire('docs/audit-conformite.md');
+  const tableau = execFileSync(process.execPath, [path.join(RACINE, 'outils/tableau-de-bord.mjs'), '--hors-ligne'], { cwd: RACINE, encoding: 'utf8', timeout: 15_000 });
+  t.ok(recompte && audit.includes('## V1 · bâtiment complet') && audit.includes(`**${resumeV1(reel).replace(/ \(manque.*$/, '')}.**`)
+    && reel.every(e => audit.includes(`| ${e.id} | ${e.reco} | ${e.depannage} | ${e.facile} | ${e.memos} | ${e.complet ? '✔' : e.manque.join(', ')} |`)) && tableau.includes(`V1 bâtiment : ${resumeV1(reel, false)}`),
+    `contenu réel : ${resumeV1(reel, false)} ; même état dans docs/audit-conformite.md et le tableau de bord`);
 }
