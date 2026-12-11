@@ -15,7 +15,7 @@ Mis à jour en fin de session (skill `clore-session`), 40 lignes au plus. Récap
   avec main, ni suppression ni push forcé. Échec passager de Pages : deux nouvelles tentatives automatiques ; si les
   trois échouent, relancer tout le workflow sur main (`workflow_dispatch`), jamais le seul job (« Multiple artifacts »).
 
-## En attente de tes décisions (délégation du 10 décembre : voir CLAUDE.md ; doutes mineurs : `docs/doutes-contenu.md`)
+## En attente de tes décisions (délégation du 11 décembre : voir CLAUDE.md ; doutes mineurs : `docs/doutes-contenu.md`)
 - Rien. Tranché le 11 : D2 (Carnet 2 → 3, Q3 de `tests/reussites.mjs`), BP1 à BP8, garde S01 (`tests/socle.mjs:71`).
 
 ## Garde-fou : gelé par le porteur le 2026-12-08, sauf défaut bloquant. 5 défauts mineurs connus

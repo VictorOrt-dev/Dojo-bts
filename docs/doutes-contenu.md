@@ -2,7 +2,8 @@
 
 Section « Délégation » de `CLAUDE.md` : chaque doute de contenu non critique (texte imprécis, nuance manquante,
 référence à vérifier) s'ajoute ici au lieu de bloquer l'étape en cours. Ils seront traités au lot 6. Un doute critique en
-sécurité, lui, s'arrête et se pose au porteur tout de suite. Rien ici ne vaut validation : les valeurs citées « de
+sécurité, lui, va dans les questions du jour au porteur : le contenu concerné n'est pas publié avant sa réponse, le
+reste du travail continue. Rien ici ne vaut validation : les valeurs citées « de
 mémoire » restent à vérifier dans la norme.
 
 | Date | Contenu | Doute | Gravité | Source |
