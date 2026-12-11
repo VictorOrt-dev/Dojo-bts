@@ -1,7 +1,10 @@
 // Ce que la progression dit d'une sauvegarde : état des 14 modules, texte de ce qui manque, prochaine séance.
 // Partagé par generer.mjs (référence) et tests/securite.mjs (comparaison).
 import { createHash } from 'node:crypto';
-import { carte, texteManque, prochaineSeance } from '../../js/progression.js';
+import { chargerFige } from './fige.mjs';
+
+// Code actuel de la progression, évalué sur les modules figés (fige.mjs).
+const { carte, texteManque, prochaineSeance } = await chargerFige('progression.js');
 
 export const MAINTENANT = Date.UTC(2026, 6, 1);   // fixe : la sortie ne dépend pas du jour où le test tourne
 const CHAMPS = ['statut', 'maitrise', 'maitriseLe', 'aRevoir', 'etoiles', 'vus', 'total', 'seancesReussies', 'pratiqueRequise', 'pratiqueReussie', 'ancien', 'confirme', 'aValider', 'ouvert', 'prochaineLe'];

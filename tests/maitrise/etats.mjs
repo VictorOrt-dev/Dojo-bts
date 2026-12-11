@@ -1,6 +1,9 @@
 // Sauvegardes de caractérisation (lot 2 · étape 2.2) : tirées avec une graine fixe, donc identiques à chaque exécution.
 // Partagé par generer.mjs (qui écrit la référence) et tests/securite.mjs (qui la vérifie).
-import { MODULES } from '../../js/modules-donnees.js';
+// Modules figés (fige.mjs) : un ajout de contenu ne change ni les sauvegardes tirées ni la référence.
+import { chargerFige } from './fige.mjs';
+
+const { MODULES } = await chargerFige('modules-donnees.js');
 
 export const GRAINE = 20261205;
 export const NOMBRE = 300;

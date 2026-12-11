@@ -1,7 +1,8 @@
 // Lot 2 · étape 2.2 — la sécurité non compensable (js/securite.js, js/progression.js).
 // S1 (Node) : caractérisation. Les 300 sauvegardes de tests/maitrise (aucune erreur critique) donnent exactement ce que
 //     le code donnait AVANT l'étape 2.2 (référence tests/maitrise/reference.json, écrite sur ef9d8f3) : statut des
-//     14 modules, champs, texte de ce qui manque, prochaine séance.
+//     14 modules, champs, texte de ce qui manque, prochaine séance. Le tout sur les modules figés de
+//     tests/maitrise/modules-figes.js (fige.mjs) : un ajout de contenu ne change pas la référence.
 // S2 (Node) : quelles erreurs sont critiques ; enregistrement et effacement ; contrôle des sauvegardes ; règle non
 //     compensable sur les modules (maîtrise bloquée avant, « à revoir » après, sans rien retirer) ; textes.
 // S3 (navigateur) : les écrans enregistrent l'erreur critique (cas de panne, banc, isolement, questions, examen) et
