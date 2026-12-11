@@ -28,7 +28,8 @@ export const MODULES = [
       "reco-decouverte-terre",
       "reco-decouverte-multimetre",
       "reco-couleur-neutre",
-      "sym-terre-protection"
+      "sym-terre-protection",
+      "reco-ohmmetre-hors-tension"
     ],
     calcul: [
       "ohm",
@@ -36,7 +37,10 @@ export const MODULES = [
       "tension-attendue",
       "kilovolts"
     ],
-    panne: [],
+    panne: [
+      "radiateur-resistance-coupee",
+      "multimetre-fusible-borne-a"
+    ],
     banc: [],
     isolement: [],
     memos: [
@@ -64,12 +68,16 @@ export const MODULES = [
       "reco-cat-fusibles",
       "reco-epi-vat",
       "reco-domaine-hta",
-      "reco-habilitation-b1v"
+      "reco-habilitation-b1v",
+      "reco-habilitation-bs"
     ],
     calcul: [
       "courant-corps"
     ],
-    panne: [],
+    panne: [
+      "victime-electrisation",
+      "habilitation-prise"
+    ],
     banc: [],
     isolement: [],
     memos: [
@@ -142,7 +150,8 @@ export const MODULES = [
     ],
     panne: [
       "selectivite-tgbt",
-      "tgbt-reenclenchement"
+      "tgbt-reenclenchement",
+      "sectionneur-courroie"
     ],
     banc: [],
     isolement: [],
@@ -221,7 +230,9 @@ export const MODULES = [
       "reco-moteur-81346"
     ],
     calcul: [],
-    panne: [],
+    panne: [
+      "schema-auto-maintien"
+    ],
     banc: [
       "cable-pupitre"
     ],
@@ -249,7 +260,11 @@ export const MODULES = [
       "reco-megohmmetre-prep",
       "reco-isolement-tension",
       "reco-isolement-seuil",
-      "reco-ddr-essai"
+      "reco-ddr-essai",
+      "reco-terre-mesureur",
+      "reco-terre-tt-100",
+      "reco-continuite-200ma",
+      "reco-ddr-temps-300ms"
     ],
     calcul: [
       "continuite-pe",

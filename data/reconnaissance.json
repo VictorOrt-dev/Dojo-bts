@@ -2780,5 +2780,173 @@
     "norme": "NF C 15-100 · IEC 60364-7-722",
     "risque": "Une prise standard chargée pendant des heures : contacts qui chauffent, prise qui fond, incendie de garage pendant la nuit.",
     "relecture": true
+  },
+  {
+    "id": "reco-ohmmetre-hors-tension",
+    "niveau": 1,
+    "type": "materiel",
+    "image": "img/reco/mat-multimetre.svg",
+    "question": "Tu veux mesurer la résistance d'un radiateur au multimètre, sur Ω. Dans quel état doit-il être ?",
+    "nom": "Fiche débranchée de la prise",
+    "faux": [
+      "Disjoncteur du circuit coupé",
+      "Branché, thermostat au minimum",
+      "Interrupteur de l'appareil coupé"
+    ],
+    "pourquoiPas": {
+      "Disjoncteur du circuit coupé": "L'appareil reste relié au circuit : tu mesures aussi ce qui y est branché, et quelqu'un peut réarmer. Fiche débranchée, tu ne mesures que le radiateur.",
+      "Branché, thermostat au minimum": "Le thermostat ne coupe souvent qu'un seul conducteur : l'appareil reste relié au réseau. Un ohmmètre se branche hors tension, fiche débranchée.",
+      "Interrupteur de l'appareil coupé": "Un interrupteur d'appareil peut ne couper qu'un conducteur : l'autre reste sous tension. Débrancher la fiche, c'est la seule coupure que tu vois."
+    },
+    "explication": "L'ohmmètre mesure en envoyant son propre petit courant : l'appareil doit être hors tension et séparé du réseau. Fiche débranchée, tu mesures entre ses deux broches. Un radiateur de 2 000 W en 230 V fait environ 26 Ω (R = U² / P).",
+    "reperage": "Sélecteur sur Ω, cordons dans COM et V/Ω, pointes sur les deux broches de la fiche débranchée.",
+    "role": "Vérifier qu'un appareil chauffant n'est pas coupé, sans risque pour toi ni pour le multimètre.",
+    "domaines": [
+      "mono-bt",
+      "securite"
+    ],
+    "norme": "IEC 61010-1 · NF C 18-510",
+    "risque": "Mesurer une résistance sur un appareil branché : lecture fausse, et des pointes de mesure au contact de pièces peut-être sous tension. Un appareil sain jeté, ou un appareil défectueux gardé.",
+    "relecture": true
+  },
+  {
+    "id": "reco-habilitation-bs",
+    "niveau": 2,
+    "type": "materiel",
+    "image": "img/reco/mat-prise.svg",
+    "question": "Au travail, remplacer à l'identique une prise de courant cassée, sans autre travail électrique : quelle habilitation au minimum ?",
+    "nom": "BS : intervention élémentaire",
+    "faux": [
+      "Aucune : il suffit de couper",
+      "B0 : travaux non électriques",
+      "H0 : accès aux locaux HTA"
+    ],
+    "pourquoiPas": {
+      "Aucune : il suffit de couper": "Au travail, l'employeur doit habiliter pour toute opération électrique : couper ne suffit pas, il faut savoir séparer, condamner et vérifier l'absence de tension.",
+      "B0 : travaux non électriques": "B0 autorise des travaux non électriques (peinture, maçonnerie) dans un environnement électrique, jamais de toucher un conducteur.",
+      "H0 : accès aux locaux HTA": "H0 concerne la haute tension et les travaux non électriques. Une prise de bureau est en basse tension, et la remplacer est une opération électrique."
+    },
+    "explication": "BS permet des interventions élémentaires en basse tension, hors tension, sur un circuit terminal : remplacer à l'identique une prise, un interrupteur, un fusible ou une lampe, après avoir consigné et vérifié l'absence de tension. Au-delà : BR, ou B1, B2, BC pour des travaux.",
+    "reperage": "Le titre d'habilitation, signé par l'employeur, liste les symboles et les limites (ici « BS »).",
+    "role": "Savoir ce que ton habilitation t'autorise, avant de toucher à quoi que ce soit.",
+    "domaines": [
+      "securite",
+      "mono-bt"
+    ],
+    "norme": "NF C 18-510",
+    "risque": "Intervenir sans la formation qui va avec : on coupe « un » disjoncteur au lieu de consigner, la prise reste peut-être alimentée, et c'est l'électrisation.",
+    "relecture": true
+  },
+  {
+    "id": "reco-terre-mesureur",
+    "niveau": 1,
+    "type": "materiel",
+    "image": "img/reco/mat-borne-terre.svg",
+    "question": "Tu dois mesurer la résistance de la prise de terre d'une maison. Avec quel appareil ?",
+    "nom": "Un mesureur de terre",
+    "faux": [
+      "Un mégohmmètre sous 500 V",
+      "Un multimètre sur Ω",
+      "Un contrôleur de continuité"
+    ],
+    "pourquoiPas": {
+      "Un mégohmmètre sous 500 V": "Le mégohmmètre mesure des isolements de plusieurs mégohms, entre conducteurs isolés. Une prise de terre fait quelques ohms à quelques dizaines d'ohms : ce n'est pas son domaine.",
+      "Un multimètre sur Ω": "Il injecte du continu : le sol se polarise et la valeur lue est fausse. La mesure de terre se fait en alternatif, avec deux piquets auxiliaires bien éloignés.",
+      "Un contrôleur de continuité": "Il vérifie qu'un conducteur relie bien deux points (le PE jusqu'à la prise). Il ne mesure pas la résistance entre la prise de terre et le sol."
+    },
+    "explication": "Le mesureur de terre (telluromètre) injecte un courant alternatif dans le sol, par la prise de terre et deux piquets auxiliaires. Installation hors tension, barrette de coupure ouverte : la mesure ne passe que par la prise de terre. Ensuite, barrette refermée et serrée à l'outil.",
+    "reperage": "Appareil à trois bornes (prise de terre et deux piquets) ; mesure à la barrette de coupure, installation hors tension.",
+    "role": "Vérifier que la prise de terre est assez basse pour que le différentiel coupe avant qu'une masse devienne dangereuse.",
+    "domaines": [
+      "securite",
+      "mono-bt"
+    ],
+    "norme": "IEC 60364-6 · IEC 61557-5",
+    "risque": "Une prise de terre trop résistante, non mesurée : en cas de défaut, la carcasse d'un appareil monte à une tension dangereuse avant que la protection ne coupe.",
+    "relecture": true
+  },
+  {
+    "id": "reco-terre-tt-100",
+    "niveau": 2,
+    "type": "materiel",
+    "image": "img/reco/mat-borne-terre.svg",
+    "question": "Maison en schéma TT, disjoncteur de branchement différentiel 500 mA : résistance de terre maximale ?",
+    "nom": "100 Ω au plus",
+    "faux": [
+      "1 000 Ω au plus",
+      "10 Ω au plus",
+      "1 Ω au plus"
+    ],
+    "pourquoiPas": {
+      "1 000 Ω au plus": "Avec 1 000 Ω, un défaut de 500 mA porterait les masses à 500 V. La condition Ra × IΔn ≤ 50 V donne 50 / 0,5 = 100 Ω au plus.",
+      "10 Ω au plus": "10 Ω convient, mais ce n'est pas le maximum : 50 V / 0,5 A = 100 Ω. Exiger 10 Ω ferait refuser bien des terres correctes.",
+      "1 Ω au plus": "C'est l'ordre de grandeur d'une liaison de continuité, pas d'une prise de terre de maison, qui fait souvent plusieurs dizaines d'ohms."
+    },
+    "explication": "En schéma TT, la tension de contact ne doit pas dépasser 50 V : Ra × IΔn ≤ 50 V. Avec le différentiel de 500 mA du branchement, Ra ≤ 50 / 0,5 = 100 Ω. La limite dépend du différentiel : ce n'est pas une valeur fixe.",
+    "reperage": "Valeur mesurée au mesureur de terre, installation hors tension, barrette ouverte ; calibre différentiel lu sur le disjoncteur de branchement.",
+    "role": "Juger si la prise de terre permet au différentiel de couper avant qu'une masse en défaut devienne dangereuse.",
+    "domaines": [
+      "securite",
+      "mono-bt"
+    ],
+    "norme": "IEC 60364-4-41 (§ 411.5, schéma TT) · NF C 15-100 (§ 542)",
+    "risque": "Une terre trop résistante : en défaut, les masses montent au-delà de 50 V, et la personne qui touche un appareil est électrisée avant la coupure.",
+    "relecture": true
+  },
+  {
+    "id": "reco-continuite-200ma",
+    "niveau": 2,
+    "type": "materiel",
+    "image": "img/reco/mat-conducteurs.svg",
+    "question": "Mesure de continuité du conducteur de protection, circuit consigné : quel courant d'essai, au minimum ?",
+    "nom": "200 mA, au minimum",
+    "faux": [
+      "0,2 mA, au minimum",
+      "30 mA, au minimum",
+      "10 A, au minimum"
+    ],
+    "pourquoiPas": {
+      "0,2 mA, au minimum": "Trop faible pour éprouver une liaison : un brin seul ou une borne lâche laisse passer 0,2 mA, mais ne tiendrait pas un courant de défaut.",
+      "30 mA, au minimum": "30 mA, c'est la sensibilité d'un différentiel, pas le courant d'essai de continuité : trop faible pour éprouver les connexions.",
+      "10 A, au minimum": "Ce n'est pas l'exigence : la norme demande au moins 200 mA, ce que fournissent les contrôleurs d'installation courants."
+    },
+    "explication": "La continuité du PE se mesure circuit consigné, sous au moins 200 mA : un courant assez fort pour révéler un mauvais contact. On mesure de la barrette de terre jusqu'à chaque prise ; la valeur se compare à R = ρ × L / S.",
+    "reperage": "Fonction « continuité » ou « RLO » du contrôleur d'installation, courant d'essai affiché ; cordons compensés avant la mesure.",
+    "role": "Prouver que chaque masse est reliée à la terre par une liaison capable de porter un courant de défaut.",
+    "domaines": [
+      "securite",
+      "mono-bt"
+    ],
+    "norme": "IEC 60364-6 · IEC 61557-4",
+    "risque": "Un PE jugé bon sous un courant trop faible, alors qu'une connexion est oxydée : au défaut, la carcasse reste sous tension et le différentiel ne voit rien.",
+    "relecture": true
+  },
+  {
+    "id": "reco-ddr-temps-300ms",
+    "niveau": 2,
+    "type": "materiel",
+    "image": "img/reco/mat-differentiel.svg",
+    "question": "Différentiel 30 mA de type général, testé au contrôleur à 30 mA : en combien de temps doit-il couper ?",
+    "nom": "En 300 ms au plus",
+    "faux": [
+      "En 40 ms au plus",
+      "En 1 seconde au plus",
+      "En 5 secondes au plus"
+    ],
+    "pourquoiPas": {
+      "En 40 ms au plus": "40 ms, c'est le temps maximal à 5 × IΔn, soit 150 mA pour un 30 mA. À IΔn, il a jusqu'à 300 ms.",
+      "En 1 seconde au plus": "Trop long pour un différentiel de type général : à IΔn, il doit couper en 300 ms au plus. Un temps d'une seconde signale un appareil défaillant.",
+      "En 5 secondes au plus": "5 s, c'est un temps de coupure admis pour certains circuits de distribution, pas le déclenchement d'un différentiel 30 mA à son seuil."
+    },
+    "explication": "Un différentiel de type général doit couper en 300 ms au plus à IΔn, et en 40 ms au plus à 5 × IΔn. Le contrôleur mesure ce temps : au-delà, l'appareil est à remplacer, même si le bouton T le fait déclencher.",
+    "reperage": "Fonction « RCD » du contrôleur d'installation, réglée sur 30 mA et × 1 ; temps affiché en millisecondes.",
+    "role": "Vérifier qu'un différentiel coupe assez vite pour protéger une personne, pas seulement qu'il déclenche.",
+    "domaines": [
+      "securite",
+      "mono-bt"
+    ],
+    "norme": "IEC 61008-1 · IEC 60364-6",
+    "risque": "Un différentiel qui déclenche, mais trop lentement : le courant traverse la personne assez longtemps pour déclencher une fibrillation cardiaque.",
+    "relecture": true
   }
 ]

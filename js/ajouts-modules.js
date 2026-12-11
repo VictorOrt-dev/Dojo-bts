@@ -10,5 +10,8 @@ export const AJOUTS_MODULES = Object.freeze([
   { le: '2026-12-11', module: 'S04', reco: ['reco-fusible-am', 'reco-fusible-fondu', 'reco-selectivite', 'reco-pouvoir-coupure', 'reco-contacteur-court-circuit'] },
   { le: '2026-12-11', module: 'S05', reco: ['reco-slt-tt', 'reco-tn-defaut-masse', 'reco-ddr-sensibilite-prises', 'reco-ddr-recherche-depart', 'reco-ddr-bouton-test'] },
   { le: '2026-12-11', module: 'H02', reco: ['reco-telerupteur-poussoirs', 'reco-lampe-toujours-allumee', 'reco-va-et-vient-navette'] },
-  { le: '2026-12-11', module: 'H03', reco: ['reco-irve-prise-renforcee'], panne: ['irve-prise-rallonge', 'pv-onduleur-remplacement'] }
+  { le: '2026-12-11', module: 'H03', reco: ['reco-irve-prise-renforcee'], panne: ['irve-prise-rallonge', 'pv-onduleur-remplacement'] },
+  { le: '2026-12-11', module: 'S01', reco: ['reco-ohmmetre-hors-tension'], panne: ['radiateur-resistance-coupee', 'multimetre-fusible-borne-a'] },
+  { le: '2026-12-11', module: 'S02', reco: ['reco-habilitation-bs'], panne: ['victime-electrisation', 'habilitation-prise'] },
+  { le: '2026-12-11', module: 'S07', reco: ['reco-terre-mesureur', 'reco-terre-tt-100', 'reco-continuite-200ma', 'reco-ddr-temps-300ms'] }
 ]);
