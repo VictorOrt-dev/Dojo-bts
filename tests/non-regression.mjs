@@ -71,13 +71,16 @@ export default async function ({ t, url: U, navigateur }) {
         case 'neutre-coupe': { const R1 = 230 ** 2 / d.P1, R2 = 230 ** 2 / d.P2; return 400 * R1 / (R1 + R2); }
         case 'transfo': { const In = d.S * 1000 / (r3 * 400); return d.demande === 'In' ? In : In * 100 / d.ucc / 1000; }
       } };
+    // Fin du calcul posé de reglage-ir, à sa place : « × In = Ir A ; contrôle : Ib ≤ Ir ≤ Iz A ».
+    const f1 = x => x.toLocaleString('fr-FR', { maximumFractionDigits: 1 });
+    const irPose = ex => ex.solution.endsWith(`× ${ex.donnees.In} = ${f1(ex.reponse)} A ; contrôle : ${f1(ex.donnees.Ib)} ≤ ${f1(ex.reponse)} ≤ ${ex.donnees.Iz} A`);
     for (const g of c.GENERATEURS) { const pb = [];
       for (let i = 0; i < 300; i++) { const ex = g.creer(), a = att(g.id, ex);
         const textes = [ex.enonce, ex.solution, ex.explication, ex.piege].join(' ');
         if (!ex.explication || !ex.piege || !ex.solution || /NaN|undefined|Infinity/.test(textes)) pb.push('texte');
         else if (ex.choix ? ex.reponse !== a : Math.abs(ex.reponse - a) > 1e-9 * Math.abs(a)) pb.push(`valeur ${ex.reponse} ≠ ${a}`);
         // Le calcul posé affiche la valeur attendue telle quelle (Ir = 112,5 A, pas 113 A : relecture du 2026-12-11).
-        else if (g.id === 'reglage-ir' && !ex.solution.includes(`= ${ex.reponse.toLocaleString('fr-FR', { maximumFractionDigits: 1 })} A`)) pb.push(`solution arrondie (${ex.solution})`);
+        else if (g.id === 'reglage-ir' && !irPose(ex)) pb.push(`solution arrondie (${ex.solution})`);
         else if (!ex.choix) {
           const t = ex.tolerance ?? c.TOLERANCE;
           if (!c.estJuste(ex.reponse * (1 + t * 0.95), ex.reponse, t) || c.estJuste(ex.reponse * (1 + t * 1.05), ex.reponse, t)) pb.push('tolérance');
