@@ -544,10 +544,10 @@ export default async function ({ t }) {
     const commandes = Object.values(reglages.hooks).flat().flatMap(e => e.hooks).map(h => h.command);
     const attendu = `CLAUDE_PROJECT_DIR="${RACINE}" node "${RACINE}/.claude/hooks/garde-fous.mjs"`;
     const pre = reglages.hooks.PreToolUse?.[0]; const post = reglages.hooks.PostToolUse?.[0];
-    t.ok(r1.etat === 'active' && r1.ajoutes === 3 && pre?.matcher === 'Bash|Edit|Write|MultiEdit|NotebookEdit' && pre.hooks[0].command === attendu
+    t.ok(r1.etat === 'active' && r1.ajoutes === 7 && pre?.matcher === 'Bash|Edit|Write|MultiEdit|NotebookEdit' && pre.hooks[0].command === attendu
       && post?.matcher === 'Bash' && post.hooks[0].command === attendu && reglages.hooks.SessionStart?.[0]?.hooks[0].command.includes(`${RACINE}/outils/tableau-de-bord.mjs`)
       && commandes.every(c => !c.includes('$CLAUDE_PROJECT_DIR')),
-      'activation : les 3 hooks du dépôt (SessionStart, PreToolUse, PostToolUse) recopiés dans les réglages du dossier de départ, chemins absolus et CLAUDE_PROJECT_DIR fixé');
+      'activation : les 7 hooks du dépôt (SessionStart ×3, UserPromptSubmit, SubagentStart, PreToolUse, PostToolUse) recopiés dans les réglages du dossier de départ, chemins absolus et CLAUDE_PROJECT_DIR fixé');
 
     const avant = fs.readFileSync(fichier, 'utf8');
     const r2 = A.activer(depart, RACINE);

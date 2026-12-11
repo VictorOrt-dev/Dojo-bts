@@ -1,7 +1,6 @@
 # État du projet : mis à jour le 2026-12-10
 
-Mis à jour en fin de session (skill `clore-session`), 40 lignes au plus. Récapitulatif pour un nouvel arrivant :
-https://claude.ai/artifact/G6pxZQu2cE2WmCHkvQwVGY (5 décembre 2026).
+Mis à jour en fin de session (skill `clore-session`), 40 lignes au plus. Récapitulatif : https://claude.ai/artifact/G6pxZQu2cE2WmCHkvQwVGY
 
 ## En production
 - Commit de main, version en ligne, contenu, registre, pull requests : `node outils/tableau-de-bord.mjs`, lancé à
@@ -17,7 +16,8 @@ https://claude.ai/artifact/G6pxZQu2cE2WmCHkvQwVGY (5 décembre 2026).
   trois échouent, relancer tout le workflow sur main (`workflow_dispatch`), jamais le seul job (« Multiple artifacts »).
 
 ## En attente de tes décisions (délégation du 10 décembre : voir CLAUDE.md ; doutes mineurs : `docs/doutes-contenu.md`)
-- D5 bis : révision en tête seulement après une 1re séance (garde `tests/socle.mjs:71`) : dès la fin du socle ?
+- Rien. Tranché le 11 : révision en tête seulement après une 1re séance (garde S01, `tests/socle.mjs:71`) ; outils
+  tiers acceptés (`.claude/OUTILS-TIERS.md`, 7 hooks recopiés par l'activation, rappel et MCP de Graphify exclus).
 
 ## Garde-fou : gelé par le porteur le 2026-12-08, sauf défaut bloquant. 5 défauts mineurs connus
 - un alias git qui fait un add (`git -c alias.x=add x f`) n'est pas vu ; la sonde lancée dans `$(…)` non plus ;

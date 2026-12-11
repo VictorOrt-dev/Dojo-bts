@@ -3,7 +3,8 @@ import js from '@eslint/js';
 import globals from 'globals';
 
 export default [
-  { ignores: ['node_modules/**', 'docs/**'] },
+  // .claude/ponytail/ : code tiers copié tel quel (CommonJS, voir .claude/OUTILS-TIERS.md) ; graphify-out/ : généré.
+  { ignores: ['node_modules/**', 'docs/**', '.claude/ponytail/**', 'graphify-out/**'] },
   js.configs.recommended,
   { rules: { 'no-irregular-whitespace': ['error', { skipRegExps: true, skipStrings: true, skipTemplates: true }] } },
   {

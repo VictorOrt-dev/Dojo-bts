@@ -5,6 +5,8 @@
 // O3 : lanceur parallèle (tests/lancer-parallele.mjs, point B1) : toutes les suites et rien qu'elles, journal dans
 //      l'ordre habituel, échec et plantage d'une suite comptés, marche sous Node 18, même journal que la série selon
 //      comparer.mjs.
+// O5 : outils tiers (Ponytail, Graphify, Agent skills) : garde-fous toujours branchés, hooks sans téléchargement qui ne
+//      plantent jamais (graphify absent compris), rappel de priorité de CLAUDE.md, graphify-out/ ignoré et jamais publié.
 
 import fs from 'node:fs';
 import os from 'node:os';
@@ -202,4 +204,90 @@ export default async function ({ t }) {
   // comptés), sans --jobs : autant de processus que de cœurs du runner.
   t.ok(lancements.length === 1 && dansTests[0] === 'run: node tests/lancer-parallele.mjs',
     'CI (B3) : suites lancées en parallèle par tests/lancer-parallele.mjs, sans --jobs (un processus par cœur du runner)');
+
+  t.section('O5. Outils tiers : Ponytail, Graphify, Agent skills (.claude/OUTILS-TIERS.md)');
+  const hooks = reglages.hooks ?? {};
+  const commandes = evt => (hooks[evt] ?? []).flatMap(e => (e.hooks ?? []).map(h => ({ matcher: e.matcher ?? '', commande: h.command ?? '' })));
+  const garde = commandes('PreToolUse').filter(h => /garde-fous\.mjs/.test(h.commande)), gardeApres = commandes('PostToolUse').filter(h => /garde-fous\.mjs/.test(h.commande));
+  t.ok(garde.length === 1 && garde[0].matcher === 'Bash|Edit|Write|MultiEdit|NotebookEdit' && gardeApres.length === 1 && gardeApres[0].matcher === 'Bash',
+    'garde-fous toujours branchés avant Bash, Edit, Write, MultiEdit, NotebookEdit et après Bash, à côté des outils tiers');
+  const toutes = Object.keys(hooks).flatMap(commandes).map(h => h.commande);
+  const fichiers = toutes.map(c => (c.match(/\$CLAUDE_PROJECT_DIR\/([^"]+)"/) ?? [])[1]);
+  t.ok(fichiers.every(f => f && fs.existsSync(path.join(RACINE, f))) && !toutes.some(c => /\b(uvx|npx|pip|curl|wget)\b/.test(c))
+      && toutes.filter(c => /ponytail\.mjs/.test(c)).length === 3 && toutes.filter(c => /graphify-garde\.sh/.test(c)).length === 1
+      && commandes('SessionStart').some(h => h.matcher === 'compact' && /graphify-garde\.sh" compact$/.test(h.commande)),
+    `hooks du dépôt : ${toutes.length} commandes, toutes vers un fichier du dépôt, aucune ne télécharge (ni uvx, npx, pip, curl, wget) ; Ponytail ×3, Graphify ×1 (après compaction)`);
+  const provenance = fs.existsSync(path.join(RACINE, '.claude/OUTILS-TIERS.md')) ? lire('.claude/OUTILS-TIERS.md') : '';
+  const commandesAS = fs.readdirSync(path.join(RACINE, '.claude/commands'));
+  t.ok(['DietrichGebert/ponytail', 'Graphify-Labs/graphify', 'addyosmani/agent-skills'].every(d => provenance.includes(d))
+      && ['ponytail-LICENSE.txt', 'graphify-LICENSE.txt', 'graphify-NOTICE.txt', 'agent-skills-LICENSE.txt'].every(f => fs.existsSync(path.join(RACINE, '.claude/licences', f)))
+      && JSON.parse(lire('.claude/ponytail/package.json')).type === 'commonjs'
+      && commandesAS.length === 10 && commandesAS.every(f => /^agent-skills-[\w-]+\.md$/.test(f)),
+    'copies tracées (dépôt et commit dans OUTILS-TIERS.md, licences), hooks Ponytail en CommonJS, les 10 commandes d\'Agent skills préfixées (pas de /plan ni /review en double)');
+
+  // Ponytail : la vraie enveloppe, sur une copie de ses scripts (son état ne touche pas celui de la session en cours) ;
+  // HOME temporaire : rien ne doit y être écrit (l'original écrit dans ~/.claude et ~/.config/ponytail).
+  const P5 = await import('../.claude/hooks/ponytail.mjs');
+  const bac = fs.mkdtempSync(path.join(os.tmpdir(), 'outils-tiers-'));
+  try {
+    const copie = path.join(bac, 'projet'), maison = path.join(bac, 'maison'), vide = path.join(bac, 'vide');
+    fs.mkdirSync(path.join(copie, '.claude/skills/ponytail'), { recursive: true });
+    fs.mkdirSync(maison); fs.mkdirSync(vide);
+    fs.cpSync(path.join(RACINE, '.claude/ponytail'), path.join(copie, '.claude/ponytail'), { recursive: true, filter: s => !s.includes('.etat') });
+    fs.copyFileSync(path.join(RACINE, '.claude/skills/ponytail/SKILL.md'), path.join(copie, '.claude/skills/ponytail/SKILL.md'));
+    const enveloppe = (evt, entree, projet = copie) => spawnSync(process.execPath, [path.join(RACINE, '.claude/hooks/ponytail.mjs'), evt],
+      { input: JSON.stringify(entree), encoding: 'utf8', timeout: 20_000, env: { ...process.env, HOME: maison, CLAUDE_PROJECT_DIR: projet, CLAUDE_CONFIG_DIR: '', XDG_CONFIG_HOME: '' } });
+    const ouverture = enveloppe('session', { source: 'startup' });
+    t.ok(ouverture.status === 0 && ouverture.stdout.startsWith(P5.PRIORITE) && /CLAUDE\.md.*passent avant Ponytail/.test(P5.PRIORITE)
+        && /jamais les tests, les vérifications de sécurité ni les mutations/.test(P5.PRIORITE)
+        && ouverture.stdout.includes('PONYTAIL MODE ACTIVE — level: full') && !ouverture.stdout.includes('STATUSLINE')
+        && fs.readdirSync(maison).length === 0 && fs.existsSync(path.join(copie, '.claude/ponytail/.etat/.ponytail-active')),
+      `Ponytail à l'ouverture : rappel de priorité en tête, règles niveau full, sans invitation à la barre d'état, état dans .claude/ponytail/.etat, rien dans HOME (code ${ouverture.status})`);
+    const message = enveloppe('prompt', { prompt: '/ponytail lite' }), banal = enveloppe('prompt', { prompt: 'bonjour' });
+    const general = enveloppe('sous-agent', { agent_type: 'general-purpose' }), debutant = enveloppe('sous-agent', { agent_type: 'avocat-debutant' }), relecteur = enveloppe('sous-agent', { agent_type: 'relecteur-technique' });
+    let contexteGeneral = '';
+    try { contexteGeneral = JSON.parse(general.stdout).hookSpecificOutput.additionalContext; } catch {}
+    t.ok(message.status === 0 && message.stdout === 'PONYTAIL MODE CHANGED — level: lite' && banal.status === 0 && banal.stdout === ''
+        && contexteGeneral.startsWith(P5.PRIORITE) && contexteGeneral.includes('level: lite')
+        && debutant.status === 0 && debutant.stdout === '' && relecteur.status === 0 && relecteur.stdout === '' && fs.readdirSync(maison).length === 0,
+      'Ponytail : « /ponytail lite » change le niveau, un message ordinaire n\'ajoute rien ; injecté dans un sous-agent ordinaire avec le rappel de priorité, jamais dans avocat-debutant ni relecteur-technique');
+    const sansScripts = ['session', 'prompt', 'sous-agent', 'inconnu'].map(e => enveloppe(e, { source: 'startup' }, vide));
+    t.ok(sansScripts.every(r => r.status === 0 && r.stdout === '') && P5.sansBarreEtat('règles\n\nSTATUSLINE SETUP NEEDED: ajoute ceci.') === 'règles'
+        && P5.contexte('sous-agent', 'pas du json') === '' && P5.contexte('session', '  ') === '',
+      'Ponytail ne plante jamais : scripts absents ou événement inconnu → rien, code 0 ; invitation à la barre d\'état retirée ; sortie illisible ignorée');
+
+    // Graphify : le vrai hook, sans graphe, puis avec un graphe et un faux « graphify » (qui échoue, code 3).
+    const gardeGraphify = (arg, projet, chemin) => spawnSync('sh', [path.join(RACINE, '.claude/hooks/graphify-garde.sh'), arg],
+      { input: '{"hook_event_name":"SessionStart","source":"compact","session_id":"essai"}', encoding: 'utf8', timeout: 20_000, env: { ...process.env, CLAUDE_PROJECT_DIR: projet, PATH: chemin } });
+    const outils = path.join(bac, 'bin');
+    fs.mkdirSync(outils);
+    fs.writeFileSync(path.join(outils, 'graphify'), '#!/bin/sh\ncat >/dev/null\necho "rappel $2 depuis $(pwd)"\nexit 3\n', { mode: 0o755 });
+    const systeme = '/usr/bin:/bin', avecFaux = `${outils}:${systeme}`;
+    const debutG = Date.now();
+    const sansGraphe = gardeGraphify('compact', copie, avecFaux);
+    const dureeSansGraphe = Date.now() - debutG;
+    fs.mkdirSync(path.join(copie, 'graphify-out'));
+    fs.writeFileSync(path.join(copie, 'graphify-out/graph.json'), '{}');
+    const sansGraphify = gardeGraphify('compact', copie, systeme), relaye = gardeGraphify('compact', copie, avecFaux), autre = gardeGraphify('read', copie, avecFaux);
+    t.ok(sansGraphe.status === 0 && sansGraphe.stdout === '' && sansGraphe.stderr === '' && dureeSansGraphe < 2000
+        && sansGraphify.status === 0 && sansGraphify.stdout === '' && sansGraphify.stderr === ''
+        && relaye.status === 0 && relaye.stdout.trim() === `rappel compact depuis ${copie}` && autre.status === 0 && autre.stdout === '',
+      `hook Graphify : sans graphe ou sans graphify installé (session cloud qui démarre), rien et code 0 (${dureeSansGraphe} ms) ; avec les deux, son rappel est relayé, lancé à la racine, et son échec ne bloque rien ; autre argument : rien`);
+  } finally {
+    fs.rmSync(bac, { recursive: true, force: true });
+  }
+
+  // graphify-out/ : ignoré par git et hors du site publié (le déploiement copie une liste fermée de fichiers).
+  const ignore = spawnSync('git', ['check-ignore', '-q', 'graphify-out/graph.json'], { cwd: RACINE });
+  const assemblage = (jobs.deploiement ?? '').split('\n').find(l => /^\s*cp -r .* _site\/$/.test(l)) ?? '';
+  const publies = assemblage.trim().replace(/^cp -r /, '').replace(/ _site\/$/, '').split(/\s+/);
+  t.ok(ignore.status === 0 && lire('.gitignore').split('\n').includes('graphify-out/')
+      && publies.join() === 'index.html,manifest.webmanifest,sw.js,.nojekyll,css,js,data,fonts,img' && !/graphify/.test(lire('sw.js')),
+    `graphify-out/ ignoré par git et jamais publié : le site n'assemble que ${publies.join(', ')}, et le service worker ne le cite pas`);
+
+  const regles = lire('CLAUDE.md');
+  t.ok(/## Outils tiers : Ponytail, Graphify, Agent skills/.test(regles) && /ce fichier et les règles du projet passent avant ces outils/.test(regles)
+      && /jamais pour les tests, les vérifications de sécurité ni les mutations/.test(regles) && /ne remplacent ni `\/etape-lot`\s+ni la délégation/.test(regles)
+      && /`graphify-out\/` est ignoré par git\s+et jamais publié/.test(regles),
+    'CLAUDE.md : priorité du projet sur les outils tiers ; Ponytail ne réduit ni tests, ni sécurité, ni mutations ; Agent skills ne remplace ni /etape-lot ni la délégation ; graphify-out jamais publié');
 }

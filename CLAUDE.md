@@ -151,3 +151,18 @@ Elle prime sur les consignes contraires de la méthode ci-dessous et des skills 
 `/ajouter-contenu` (exercice ou mémo), `/clore-session` (fin de session, met à jour `docs/etat.md`).
 Sous-agents (`.claude/agents/`) : `avocat-debutant` (joue l'app comme un débutant complet et seul),
 `relecteur-technique` (liste les erreurs techniques probables, lecture seule, ne valide jamais rien).
+
+## Outils tiers : Ponytail, Graphify, Agent skills (installés le 2026-12-10 ; détails : `.claude/OUTILS-TIERS.md`)
+
+- **Priorité** : ce fichier et les règles du projet passent avant ces outils. En cas de conflit, la règle du projet
+  s'applique d'office, sans demander.
+- **Ponytail** (actif à chaque session, `/ponytail lite|full|ultra`, « stop ponytail ») : « le plus petit changement »
+  vaut pour le code de l'app, jamais pour les tests, les vérifications de sécurité ni les mutations. Il ne retire,
+  n'élargit ni ne regroupe aucune assertion, ne saute aucune mutation, ne raccourcit pas `npm run verifier` ; son « un
+  petit test » est un minimum, la règle 1 et la méthode (caractérisation, mutation) s'appliquent en entier.
+- **Agent skills** (26 skills, 5 agents, commandes `/agent-skills-…`) : des aides, qui ne remplacent ni `/etape-lot`
+  ni la délégation. Pas de SPEC.md, `tasks/`, CONSTRAINTS.md ni flux git à elles ; un doute non critique se tranche
+  seul et va au bilan ; `/agent-skills-build auto` ou `/agent-skills-ship` ne valent jamais accord de fusion.
+- **Graphify** (facultatif) : absent au démarrage d'une session cloud, son hook ne fait rien. Pour s'en servir :
+  `/graphify` (installe `graphifyy`) ou `graphify update .` (code seul, sans LLM). `graphify-out/` est ignoré par git
+  et jamais publié. Pas de sous-agents d'extraction sans demande du porteur.
