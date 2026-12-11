@@ -174,7 +174,9 @@
     "pompe-thermique-rearme",
     "tgbt-reenclenchement",
     "verif-continuite-pe",
-    "verif-differentiel"
+    "verif-differentiel",
+    "prises-surcharge-bureau",
+    "cuisson-calibre-surdimensionne"
   ],
   "banc-circuit": [
     "depart-moteur",
@@ -237,7 +239,8 @@
     "isolement",
     "variateurs",
     "irve-pv",
-    "verifications-installation"
+    "verifications-installation",
+    "tableau-logement"
   ],
   "module": [
     "S01",
@@ -556,6 +559,9 @@
     "reco:reco-tn-defaut-masse",
     "reco:reco-ddr-sensibilite-prises",
     "reco:reco-ddr-recherche-depart",
-    "reco:reco-ddr-bouton-test"
+    "reco:reco-ddr-bouton-test",
+    "panne:prises-surcharge-bureau",
+    "panne:cuisson-calibre-surdimensionne",
+    "memo:tableau-logement"
   ]
 }
