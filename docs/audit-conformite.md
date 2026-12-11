@@ -63,6 +63,23 @@ Seuil (js/seuils.js) : 8 questions rapides (reconnaissance + calculs) par module
 - H03 : 7 questions rapides (seuil 8)
 - H03 : aucun cas, aucune panne de banc, aucune mesure
 
+## V1 · bâtiment complet (outils/v1.mjs)
+
+Par module du socle et de l'habitat : au moins 8 questions de reconnaissance, 2 dépannages (cas de panne ou banc) dont un de niveau I ou II, 1 fiche mémo. **3/10 modules complets.**
+
+| Module | Reco. | Dépannages | Dont niveau I-II | Mémos | Manque |
+|---|---:|---:|---:|---:|---|
+| S01 | 7 | 0 | 0 | 2 | 1 question, 2 dépannages, un dépannage de niveau I ou II |
+| S02 | 7 | 0 | 0 | 3 | 1 question, 2 dépannages, un dépannage de niveau I ou II |
+| S03 | 8 | 3 | 3 | 1 | ✔ |
+| S04 | 8 | 2 | 0 | 2 | un dépannage de niveau I ou II |
+| S05 | 8 | 4 | 2 | 2 | ✔ |
+| S06 | 12 | 1 | 0 | 2 | 1 dépannage, un dépannage de niveau I ou II |
+| S07 | 4 | 4 | 4 | 2 | 4 questions |
+| H01 | 8 | 3 | 3 | 0 | une fiche mémo |
+| H02 | 8 | 7 | 6 | 1 | ✔ |
+| H03 | 7 | 0 | 0 | 1 | 1 question, 2 dépannages, un dépannage de niveau I ou II |
+
 ## Statuts de validation (data/statuts.json)
 
 0 validé · 47 en relecture · 212 à vérifier. Aucun contenu n'est présenté comme validé sans une validation humaine nommée et datée.
