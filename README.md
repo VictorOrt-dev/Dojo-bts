@@ -608,7 +608,7 @@ la cause, la démarche d'un pro et le piège du cas.
   `transfert` (date), `derniere` (date de la dernière tentative), `aide` (date de la dernière aide reçue sur une mise en
   pratique, D4 : au banc, notée dès l'indice affiché, hors guide ; une date future est ignorée). Pas de changement de
   version ni de migration ; une
-  valeur invalide est écartée au contrôle (`sauvegarde.js`).
+  valeur invalide est écartée au contrôle (`sauvegarde.js`), de même qu'un transfert sans réussite autonome ou hors mise en pratique.
 - **Non rétroactif** : les réussites d'avant l'étape comptent comme autonomes (l'aide n'était pas notée) ; les réussites
   différées et les transferts ne sont comptés qu'à partir de l'étape.
 - **Effet sur la maîtrise** (`progression.js`) : la mise en pratique exigée doit être réussie sans aide. Une panne réparée

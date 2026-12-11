@@ -25,7 +25,7 @@ Mis à jour en fin de session (skill `clore-session`), 40 lignes au plus. Récap
 - « pas encore validée par un formateur » compte comme une validation (seul « non » est lu comme une négation).
 
 ## Après D2 (faux acquis après indices : une autre panne ou 24 h, D4 de `docs/decisions.md`)
-- À suivre : 2.4 · journal d'erreurs ; correctif : import (`controler()`). Reportés : B2, exemples guidés, `attendreAnimations` (#13).
+- À suivre : modules minces S03, S04, S05, H02 (≥ 8 questions, D3 de l'audit), puis 2.4. Reportés : B2, exemples guidés, #13.
 - Lot 3 : deux onglets ouverts s'écrasent (Sourcery, PR #19) ; `controler()` qui garderait les champs inconnus (PR #20, BP8).
 
 ## Feuille de route (directive de pilotage)

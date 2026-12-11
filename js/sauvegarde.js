@@ -69,7 +69,11 @@ function filtrerEntrees(objet, chemin, anomalies, valider) {
 
 // ---------- Contrôle des stats d'un mode ----------
 
-function controlerElement(valeur, chemin, anomalies) {
+// Modes de mise en pratique, seuls à porter un transfert : la liste MODES_TRANSFERT de reussites.js, recopiée pour que
+// sauvegarde.js n'importe pas reussites.js (tests/reussites.mjs vérifie que les deux listes restent identiques).
+export const MODES_PRATIQUE = Object.freeze(['panne', 'banc', 'isolement']);
+
+function controlerElement(valeur, chemin, anomalies, mode) {
   if (!estObjet(valeur) || !estEntierPositif(valeur.essais) || !estEntierPositif(valeur.reussites) || valeur.reussites > valeur.essais) {
     anomalies.push(`${chemin} : attendu { essais, reussites } entiers, avec reussites ≤ essais`);
     return undefined;
@@ -98,8 +102,12 @@ function controlerElement(valeur, chemin, anomalies) {
   const NOMS_DATES = { transfert: 'réussite de transfert', derniere: 'dernière tentative', aide: 'dernière aide reçue' };
   for (const [champ, nom] of Object.entries(NOMS_DATES)) {
     if (valeur[champ] === undefined) continue;
-    if (estHorodatage(valeur[champ])) base[champ] = valeur[champ];
-    else anomalies.push(`${chemin} : ${nom} attendue sous forme de date`);
+    if (!estHorodatage(valeur[champ])) anomalies.push(`${chemin} : ${nom} attendue sous forme de date`);
+    // Un transfert est une mise en pratique réussie sans aide du premier coup (reussites.js) : jamais sans réussite
+    // autonome, ni ailleurs.
+    else if (champ === 'transfert' && !(valeur.reussites - (base.assistees ?? 0) > 0 && MODES_PRATIQUE.includes(mode))) {
+      anomalies.push(`${chemin} : réussite de transfert incohérente (il faut une réussite sans aide, sur un cas de panne, le banc ou une mesure d'isolement)`);
+    } else base[champ] = valeur[champ];
   }
   // Erreur critique en attente (lot 2 · 2.2, securite.js) : la date de l'erreur de sécurité, effacée par une réussite.
   if (valeur.critique !== undefined) {
@@ -131,7 +139,7 @@ function controlerSeances(valeur, chemin, anomalies) {
   return undefined;
 }
 
-function controlerMode(m, chemin, anomalies) {
+function controlerMode(m, chemin, anomalies, mode) {
   if (!estObjet(m)) { anomalies.push(`${chemin} n'est pas un objet`); return undefined; }
   const propre = { sessions: 0, meilleurScore: 0, derniereSession: null, elements: {} };
   if (m.sessions !== undefined) {
@@ -156,7 +164,7 @@ function controlerMode(m, chemin, anomalies) {
     const seances = controlerSeances(m.seances, `${chemin}.seances`, anomalies);
     if (seances) propre.seances = seances;
   }
-  propre.elements = filtrerEntrees(m.elements, `${chemin}.elements`, anomalies, (v, c) => controlerElement(v, c, anomalies));
+  propre.elements = filtrerEntrees(m.elements, `${chemin}.elements`, anomalies, (v, c) => controlerElement(v, c, anomalies, mode));
   return propre;
 }
 
@@ -181,7 +189,7 @@ export function controler(donnees) {
   etat.stats = filtrerEntrees(donnees.stats, 'stats', anomalies, (v, c) => {
     const mode = c.slice('stats.'.length);
     if (!MODES.includes(mode)) { anomalies.push(`stats : mode inconnu « ${mode} »`); return undefined; }
-    return controlerMode(v, c, anomalies);
+    return controlerMode(v, c, anomalies, mode);
   });
 
   if (donnees.derniereSauvegarde !== undefined && donnees.derniereSauvegarde !== null) {
