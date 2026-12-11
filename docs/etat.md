@@ -20,7 +20,7 @@ Mis à jour en fin de session (skill `clore-session`), 40 lignes au plus. Récap
   martin » ; à tort : `git commit -m x f` refusé si un autre fichier hors index porte une validation, « pas encore
   validée par un formateur » compté comme validation (seul « non » est lu comme une négation).
 
-## V1 · bâtiment complet (validée par le porteur le 2026-12-11 ; enchaînée seule, délégation)
+## V1 · bâtiment complet (proposée et acceptée le 2026-12-11 ; enchaînée seule, délégation)
 - But : un débutant seul va de S01 à H03 et maîtrise chaque module. Critères (`outils/v1.mjs`, audit, tableau de bord) :
   ≥ 8 questions, ≥ 2 dépannages (cas ou banc) dont un de niveau I-II, ≥ 1 mémo, pour S01 à S07 et H01 à H03.
 - Étapes : 1 mesure · 2 journal d'erreurs (2.4) · 3 H01 · 4 H03 · 5 socle (S01, S02, S04, S06, S07) · 6 H02 · 7 relecture

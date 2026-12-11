@@ -16,15 +16,19 @@ const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;
 /**
  * État V1 de chaque module du bâtiment.
  * @param {ReadonlyArray<{ id: string, reco: string[], panne: string[], banc: string[], memos?: string[] }>} modules
+ * Seul compte ce qui existe : identifiants distincts, dépannage de niveau 1 à 3 connu, fiche mémo présente.
  * @param {(mode: 'panne' | 'banc', id: string) => number | undefined} niveauDe niveau (1 à 3) d'un cas ou d'une panne de banc
+ * @param {(id: string) => boolean} memoExiste vrai si la fiche figure dans data/memos.json
  */
-export function etatV1(modules, niveauDe) {
+export function etatV1(modules, niveauDe, memoExiste) {
+  const distincts = l => [...new Set(l ?? [])];
+  const niveauValide = n => Number.isInteger(n) && n >= 1 && n <= 3;
   return V1.modules.map(id => {
     const m = modules.find(x => x.id === id);
-    const depannage = m ? [...m.panne.map(x => niveauDe('panne', x)), ...m.banc.map(x => niveauDe('banc', x))] : [];
+    const depannage = m ? [...distincts(m.panne).map(x => niveauDe('panne', x)), ...distincts(m.banc).map(x => niveauDe('banc', x))].filter(niveauValide) : [];
     const e = {
-      id, reco: m?.reco.length ?? 0, depannage: depannage.length,
-      facile: depannage.filter(n => n <= V1.niveauFacile).length, memos: m?.memos?.length ?? 0
+      id, reco: distincts(m?.reco).length, depannage: depannage.length,
+      facile: depannage.filter(n => n <= V1.niveauFacile).length, memos: distincts(m?.memos).filter(memoExiste).length
     };
     const manque = [
       ...(m ? [] : ['module absent']),

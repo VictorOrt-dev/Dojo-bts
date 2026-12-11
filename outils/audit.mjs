@@ -16,7 +16,7 @@
 //                   cas, pannes du banc, guide du banc) a sa définition dans js/lexique.js.
 // La fonction auditer() est aussi appelée par tests/unitaires.mjs : la CI échoue si le contenu dérive.
 
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { EDITIONS, annoterNorme } from '../js/normes.js';
 import { LEXIQUE, termePour } from '../js/lexique.js';
@@ -66,7 +66,7 @@ async function auditerContenu() {
   const reco = lire('data/reconnaissance.json');
   const cas = lire('data/pannes.json');
   const iso = lire('data/isolement.json');
-  const bancs = ['data/banc-depart-moteur.json', 'data/banc-eclairage.json', 'data/banc-etoile-triangle.json', 'data/banc-tableau-logement.json'].map(lire);
+  const bancs = readdirSync(new URL('../data/', import.meta.url)).filter(f => /^banc-.*\.json$/.test(f)).sort().map(f => lire(`data/${f}`));
 
   const lignes = [];      // { famille, id, niveau, norme, controles, anomalies[] }
   const ligne = (famille, id, niveau, norme) => { const l = { famille, id, niveau, norme, controles: 0, anomalies: [] }; lignes.push(l); return l; };
@@ -237,10 +237,11 @@ async function auditerContenu() {
     ...(c.pratique === 0 ? [`${c.id} : aucun cas, aucune panne de banc, aucune mesure`] : [])]);
   // V1 « bâtiment complet » (outils/v1.mjs) : signalée, sans bloquer.
   const pannesBanc = bancs.flatMap(b => b.pannes);
-  const v1 = etatV1(MODULES, (mode, id) => (mode === 'panne' ? cas.find(c => c.id === id) : pannesBanc.find(p => p.id === id))?.niveau);
+  const memos = lire('data/memos.json');
+  const v1 = etatV1(MODULES, (mode, id) => (mode === 'panne' ? cas.find(c => c.id === id) : pannesBanc.find(p => p.id === id))?.niveau,
+    id => (Array.isArray(memos) ? memos : memos.memos).some(f => f.id === id));
   // ---------- Statuts des contenus (bloquant) : validé, en relecture, à vérifier ; validation traçable ----------
   const registreStatuts = lire('data/statuts.json').elements;
-  const memos = lire('data/memos.json');
   const cles = [...tousElements.map(([mode, id]) => `${mode}:${id}`), ...(Array.isArray(memos) ? memos : memos.memos).map(m => `memo:${m.id}`),
     ...APPAREILS.map(a => `appareil:${a.id}`), ...MODULES.map(m => `module:${m.id}`)];
   const ls = ligne('Statuts', 'registre-des-statuts', 0, '');
