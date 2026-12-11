@@ -76,8 +76,8 @@ Elle prime sur les consignes contraires de la méthode ci-dessous et des skills 
   - un test adapté sans changer d'assertion (par exemple un toucher ajouté) ;
   - une correction de contenu qui rend un texte plus prudent ou plus exact, avec le statut « à vérifier » ;
   - un faux positif de Sourcery ou d'un garde-fou ;
-  - la fusion d'une branche quand la CI est verte et que tu n'as touché aucun invariant (puis la CI de main et la
-    vérification de la production).
+  - la fusion d'une branche quand la CI est verte, la revue de Sourcery terminée et ses remarques triées (BP4), et que
+    tu n'as touché aucun invariant (puis la CI de main et la vérification de la production).
 - **Tu t'arrêtes et tu demandes seulement pour :**
   - modifier ou supprimer une assertion existante ;
   - une nouvelle règle pédagogique ou un changement de seuil ;
