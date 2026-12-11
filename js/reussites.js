@@ -18,8 +18,13 @@
 //
 // Effet sur la maîtrise des modules (progression.js) : la mise en pratique exigée doit être une réussite AUTONOME. Une
 // réussite avec indices valide toujours l'étape « Banc » du parcours (validation.js, inchangée), pas la maîtrise.
+//
+// D4 (docs/decisions.md, tranchée par le porteur) : sur une mise en pratique (MODES_TRANSFERT), l'aide reçue compte
+// encore SEUILS.module.aideHeures après la dernière tentative aidée, réussie ou ratée (champ `aide` : sa date). La même
+// pratique réussie sans aide dans ce délai est donc « avec aide » ; une autre pratique du module, jamais aidée, compte.
 
 import { derniereReponse } from './leitner.js';
+import { SEUILS } from './seuils.js';
 
 const HEURE = 3_600_000;
 export const ECART_DIFFERE_HEURES = 24;
@@ -27,7 +32,7 @@ export const MODES_TRANSFERT = Object.freeze(['panne', 'banc', 'isolement']);
 
 /**
  * @typedef {{ essais?: number, reussites?: number, boite?: number, revoir?: number, assistees?: number,
- *   differees?: number, transfert?: number, derniere?: number }} Element
+ *   differees?: number, transfert?: number, derniere?: number, aide?: number }} Element
  * @typedef {{ autonome: boolean, assistee: boolean, differee: boolean, transfert: boolean }} Qualite
  */
 
@@ -46,28 +51,42 @@ export function derniereTentative(/** @type {Element | undefined} */ element) {
  * @returns {Qualite}
  */
 export function qualifier(mode, avant, { reussi, assiste = false, inedit = true, maintenant }) {
-  const autonome = reussi && !assiste;
+  const aide = assiste || aideRecente(mode, avant, maintenant);
+  const autonome = reussi && !aide;
   const precedente = derniereTentative(avant);
   return {
     autonome,
-    assistee: reussi && assiste,
+    assistee: reussi && aide,
     differee: autonome && precedente !== null && maintenant - precedente >= ECART_DIFFERE_HEURES * HEURE,
     transfert: autonome && inedit && MODES_TRANSFERT.includes(mode) && !((avant?.essais ?? 0) > 0)
   };
 }
 
 /**
+ * L'aide reçue sur cette mise en pratique compte-t-elle encore (D4) ? Faux hors mise en pratique ou sans aide notée.
+ * @param {string} mode @param {Element | undefined} element @param {number} maintenant
+ */
+export function aideRecente(mode, element, maintenant) {
+  return MODES_TRANSFERT.includes(mode) && Number.isFinite(element?.aide)
+    && maintenant - /** @type {number} */ (element?.aide) < SEUILS.module.aideHeures * HEURE;
+}
+
+/**
  * Champs de qualité de l'exercice après la réponse (à ajouter aux compteurs de leitner.appliquerResultat).
  * @param {Element | undefined} avant @param {Qualite} q @param {number} maintenant
+ * @param {{ mode?: string, assiste?: boolean }} [tentative] aide reçue pendant cette tentative, réussie ou non : sur
+ *   une mise en pratique, sa date est notée (`aide`, D4).
  */
-export function champsApres(avant, q, maintenant) {
+export function champsApres(avant, q, maintenant, { mode = '', assiste = false } = {}) {
   const assistees = (avant?.assistees ?? 0) + (q.assistee ? 1 : 0);
   const differees = (avant?.differees ?? 0) + (q.differee ? 1 : 0);
   const transfert = q.transfert ? maintenant : avant?.transfert;
+  const aide = assiste && MODES_TRANSFERT.includes(mode) ? maintenant : avant?.aide;
   return {
     ...(assistees ? { assistees } : {}),
     ...(differees ? { differees } : {}),
     ...(Number.isFinite(transfert) ? { transfert } : {}),
+    ...(Number.isFinite(aide) ? { aide } : {}),
     derniere: maintenant
   };
 }

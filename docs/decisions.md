@@ -135,17 +135,26 @@ différées et les transferts ne sont comptés qu'à partir de l'étape 2.3.
 
 ## D4 · Pas de maîtrise sur une panne refaite juste après les indices
 
-**Statut : tranchée par le porteur le 2026-12-06, pas encore appliquée (prochaine étape) ; non validée par un
-formateur.** Origine : audit du 6 décembre 2026 (`docs/audits/2026-12-06.md`, D2).
+**Statut : tranchée par le porteur le 2026-12-06, appliquée le 2026-12-11 ; non validée par un formateur.** Origine :
+audit du 6 décembre 2026 (`docs/audits/2026-12-06.md`, D2).
 
 - **Constat** : une panne réussie avec indices, refaite quelques minutes plus tard sans indice, compte aujourd'hui
   comme une réussite sans aide et donne la maîtrise du module ; le test Q3 de `tests/reussites.mjs` le vérifie.
 - **Règle décidée** : pour la maîtrise d'un module, la mise en pratique réussie sans aide doit être une autre panne du
   module, ou bien la même, réussie au moins 24 h après l'aide reçue.
-- **Interprétation proposée pour le codage** (à confirmer par le porteur à cette étape) : « une autre panne » = une
-  mise en pratique du module (cas, panne de banc, mesure) sur laquelle aucune aide n'a été reçue ; les 24 h se comptent
-  depuis la dernière tentative avec aide sur cette même panne.
-- **Test** : le porteur autorise la modification de l'assertion Q3 qui vérifie l'ancienne règle (2026-12-06).
+- **Interprétation appliquée** (le porteur a précisé : « même vus sur une tentative ratée ») : « une autre panne » =
+  une mise en pratique du module (cas, panne de banc, mesure) sur laquelle aucune aide n'a été reçue ; les 24 h se
+  comptent depuis la dernière tentative avec aide sur cette même panne, réussie ou ratée. Seules les mises en pratique
+  sont concernées : le mini-quiz du socle et les questions gardent leurs règles (D1).
+- **Appliquée le 2026-12-11** :
+  - seuil `SEUILS.module.aideHeures` (24 h, `js/seuils.js`) ; règle dans `js/reussites.js` (`aideRecente`, `qualifier`) ;
+  - chaque exercice de mise en pratique garde la date de sa dernière tentative aidée (champ `aide`, contrôlé par
+    `js/sauvegarde.js`, sans changer de version ni migrer) : une réussite sans aide dans les 24 h compte « avec aide » ;
+  - le rapport du banc l'explique (« Réparée sans indice, mais tu as vu les indices de cette panne il y a moins de
+    24 h… ») et le Carnet le précise sous « Avec aide » ;
+  - sauvegardes existantes : sans date d'aide, rien ne change ; non rétroactif.
+- **Test** : le porteur autorise la modification de l'assertion Q3 qui vérifie l'ancienne règle (2026-12-06) ; elle
+  vérifie maintenant la nouvelle (`tests/reussites.mjs`, Q2 bis et Q3).
 - **Question au formateur** : 24 h suffisent-elles, ou faut-il une autre panne dans tous les cas ?
 
 ### Validation

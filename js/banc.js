@@ -6,6 +6,7 @@
 import { tension, resistance } from './circuit.js';
 import { gagnerXP, noterReponse, noterSession } from './xp.js';
 import { estCritique } from './securite.js';
+import { SEUILS } from './seuils.js';
 import { chargerBanc } from './donnees.js';
 import { typo as typoBase } from './mise-en-page.js';
 import { parmi } from './hasard.js';
@@ -662,7 +663,9 @@ function demarrer(vue, banc, panne, { tuto = false, libre = false, retour = null
     const reussie = etat.resolu && !etat.dangers.length;
     // Qualité (reussites.js) : avec indices, la réussite est « avec aide » ; la panne du guide n'est jamais une situation
     // nouvelle (transfert), le guide l'a déjà montrée.
-    noterReponse('banc', panne.id, reussie, { critique: estCritique('banc', { alertes: etat.dangers.length }), assiste: etat.indices > 0, inedit: panne.id !== T.PANNE_TUTO });
+    const qualite = noterReponse('banc', panne.id, reussie, { critique: estCritique('banc', { alertes: etat.dangers.length }), assiste: etat.indices > 0, inedit: panne.id !== T.PANNE_TUTO });
+    // D4 (docs/decisions.md) : sans indice cette fois, mais ceux de cette panne ont été vus il y a moins de 24 h.
+    const aideRecue = reussie && !etat.indices && qualite?.assistee;
     noterSession('banc', etat.resolu ? 1 : 0);
     const etapeBanc = progressionNiveau(stockage.lire(), 'banc');
     const message = !etat.resolu ? 'Intervention abandonnée.' : parfait ? 'Diagnostic de pro.' : etat.dangers.length ? 'Réparé, mais pas en sécurité.' : 'Panne réparée.';
@@ -686,6 +689,7 @@ function demarrer(vue, banc, panne, { tuto = false, libre = false, retour = null
       ${reussie && !parfait ? `<div class="lecon objectif-suivant"><p class="lecon-titre">Intervention validée</p><p>${etat.indices
         ? `Réparée sans alerte de sécurité, avec ${etat.indices} indice${etat.indices > 1 ? 's' : ''} : l'étape du parcours compte, mais c'est une réussite avec aide. Pour la maîtrise du module, il faut une panne réparée sans indice. Objectif suivant : la même panne sans indice, pour le bonus « sans faute » (+20 XP).`
         : 'Réparée sans alerte de sécurité : l\'intervention compte. Pour le « sans faute » (+20 XP) : aucune pièce changée pour rien, dans les temps du technicien confirmé.'}</p></div>` : ''}
+      ${aideRecue ? `<div class="lecon aide-recente"><p class="lecon-titre">Pour la maîtrise du module</p><p>Réparée sans indice, mais tu as vu les indices de cette panne il y a moins de ${SEUILS.module.aideHeures} h : elle compte encore comme une réussite avec aide. Répare une autre panne du module sans indice, ou celle-ci de nouveau ${SEUILS.module.aideHeures} h après les indices.</p></div>` : ''}
       ${etat.resolu && etat.dangers.length ? `<div class="diagnostic"><p class="lecon-titre">Pas encore validée</p><p>La panne est réparée, mais avec une alerte de sécurité : refais une intervention sans geste dangereux pour la valider.</p></div>` : ''}
       ${etat.dangers.length ? `<div class="alerte-securite"><p class="lecon-titre">Gestes dangereux</p><p>${etat.dangers.map(d => esc(d)).join(' · ')}</p></div>` : ''}
       ${inutiles.length ? `<div class="diagnostic"><p class="lecon-titre">Fausses pistes payées en pièces</p><p>${inutiles.map(r => esc(r.libelle)).join(' · ')}</p></div>` : ''}
