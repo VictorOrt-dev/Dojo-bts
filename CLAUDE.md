@@ -52,7 +52,8 @@ locales. En ligne : https://victorort-dev.github.io/Dojo-bts/ (dépôt `VictorOr
    présente l'ancienne, la nouvelle, la raison et la couverture perdue, puis attends son accord. Une nouvelle
    fonction appelle une nouvelle vérification. Seule exception, prévue par le README : quand on ajoute du contenu, un
    compteur (242 statuts, 178 éléments…) prend la nouvelle valeur exacte, et chaque compteur modifié est listé dans
-   le bilan.
+   le bilan. La délégation ci-dessous permet aussi d'adapter ou de régénérer une vérification quand c'est la
+   conséquence voulue d'un changement, sans couverture perdue, expliqué au bilan.
 2. **Identifiants des contenus figés** : questions, cas, pannes, scénarios, modules, mémos, insignes, clés du registre
    des statuts. Un libellé peut changer, son `id` jamais (les sauvegardes en dépendent).
 3. **`js/circuit.js` figé** : la physique du solveur du banc ne se modifie pas.
@@ -64,29 +65,29 @@ locales. En ligne : https://victorort-dev.github.io/Dojo-bts/ (dépôt `VictorOr
 6. **Rien sur main sans son accord.** Travaille sur une branche, pousse-la, attends « accord pour fusionner ». Une
    fusion dans main déploie en production. La délégation ci-dessous vaut cet accord quand la CI est verte, la revue
    de Sourcery terminée sur le dernier commit et ses remarques triées, et qu'aucun invariant n'est touché.
-7. Aucun contenu pédagogique existant modifié sans demande, sauf une correction plus prudente ou plus exacte prévue
-   par la délégation ; fonctions d'accessibilité préservées.
+7. Aucun contenu pédagogique existant modifié sans demande, sauf une correction plus prudente ou plus exacte (statut
+   « à vérifier », notée au bilan) ; fonctions d'accessibilité préservées.
 
-## Délégation (décidée par le porteur le 2026-12-10, appliquée dès ce jour)
+## Délégation (décidée par le porteur le 2026-12-11, remplace celle du 2026-12-10)
 
-Elle prime sur les consignes contraires de la méthode ci-dessous et des skills (`etape-lot`, `bilan-etape`,
-`verifier-production`).
+Travail en autonomie, comme un ingénieur expert. Elle prime sur les consignes contraires de la méthode ci-dessous et des
+skills (`etape-lot`, `bilan-etape`, `verifier-production`) ; les invariants ci-dessus restent.
 
-- **Tu décides seul, et tu le dis seulement dans le bilan :**
-  - un test adapté sans changer d'assertion (par exemple un toucher ajouté) ;
-  - une correction de contenu qui rend un texte plus prudent ou plus exact, avec le statut « à vérifier » ;
-  - un faux positif de Sourcery ou d'un garde-fou ;
-  - la fusion d'une branche quand la CI est verte, la revue de Sourcery terminée et ses remarques triées (BP4), les
-    deux sur le dernier commit poussé (un nouveau push relance l'attente), et que tu n'as touché aucun invariant (puis
-    la CI de main et la vérification de la production).
-- **Tu t'arrêtes et tu demandes seulement pour :**
-  - modifier ou supprimer une assertion existante ;
-  - une nouvelle règle pédagogique ou un changement de seuil ;
-  - un invariant de ce fichier ;
-  - un choix qui change de façon importante ce que voit l'apprenant ;
-  - un doute critique en sécurité.
-- **Doutes de contenu non critiques** : dans `docs/doutes-contenu.md`, traités au lot 6, sans bloquer l'étape en cours.
-- **Bilans** : 5 lignes au plus ; toutes les questions regroupées à la fin.
+- **Tu décides seul, et tu le notes dans le bilan :**
+  - tous les choix techniques ;
+  - les tests : tu peux adapter ou régénérer une vérification quand c'est la conséquence voulue d'un changement, à
+    condition qu'aucune couverture ne soit perdue, et tu l'expliques au bilan ;
+  - les nouveaux contenus, relus par relecteur-technique, statut « en relecture » ;
+  - l'ordre des étapes à l'intérieur de la feuille de route validée ;
+  - les fusions, quand la CI est verte et que la revue Sourcery est finie, les deux sur le dernier commit poussé
+    (remarques triées : BP4 ; puis la CI de main et la vérification de la production).
+- **Tu t'arrêtes et tu me demandes seulement pour :**
+  - un choix de goût ou de vision : style, ton, nouvelle fonctionnalité visible ;
+  - tout ce qui coûte de l'argent ou passe par un service extérieur.
+- **Questions** : toutes regroupées dans un seul message, une fois par jour au maximum. Un doute critique en sécurité y
+  va aussi ; le contenu concerné n'est pas publié avant la réponse, le reste du travail continue.
+- **Doutes de contenu non critiques** : dans `docs/doutes-contenu.md`, sans bloquer l'étape en cours.
+- **Bilan** : 5 lignes par étape ; le bilan complet va dans la pull request.
 
 ## Méthode de travail par étapes (lots 1 à 7, une étape à la fois)
 

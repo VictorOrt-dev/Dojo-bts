@@ -9,7 +9,7 @@ argument-hint: "<numéro d'étape, ex. 2.4>"
 Le porteur décide de la fusion sur ce bilan : il doit pouvoir le faire sans ouvrir le code. Écrire en français, en le
 tutoyant, avec des phrases complètes et des chiffres exacts, sans enjoliver. Tout ce qui a raté se dit, même corrigé.
 
-Longueur (délégation du 2026-12-10, CLAUDE.md, qui prime) : au porteur, 5 lignes au plus, questions regroupées à la fin.
+Longueur (délégation du 2026-12-11, CLAUDE.md, qui prime) : au porteur, 5 lignes au plus par étape ; questions regroupées dans un seul message, une fois par jour au plus.
 Le bilan complet, selon le plan ci-dessous, va dans la description de la pull request ; les 5 lignes y renvoient.
 
 ## Avant d'écrire : rassembler des faits vérifiés

@@ -96,8 +96,8 @@ git push -u origin lot<N>-etape-<x.y>
 
 - **Une remarque n'est retenue qu'avec un cas concret** (BP4) : Sourcery, relecteur ou revue, il faut « telle entrée
   ou telle situation → tel mauvais résultat », vérifié dans le code. Sans cas concret : faux positif, tranché seul
-  (délégation), cité au bilan avec la raison. Exception : un doute critique en sécurité remonte toujours au porteur,
-  même sans cas concret (CLAUDE.md › Délégation).
+  (délégation), cité au bilan avec la raison. Exception : un doute critique en sécurité remonte toujours au porteur
+  (questions du jour), même sans cas concret (CLAUDE.md › Délégation).
 - **Relecture du diff avant une fusion déléguée** (BP5) : `/ponytail-review` sur `git diff main...HEAD` (sans
   sous-agent). Ce qui est « à corriger » l'est avant la fusion ; le reste va au bilan.
 

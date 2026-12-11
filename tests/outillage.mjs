@@ -318,7 +318,8 @@ export default async function ({ t }) {
   // O7 (porteur, 2026-12-11) : la délégation n'autorise une fusion qu'après la fin de la revue de Sourcery.
   const delegation = plat(regles.slice(regles.indexOf('## Délégation'), regles.indexOf('## Méthode de travail')));
   const abregees = plat(regles).match(/vaut cet accord quand[^.]*\.|fusion sur CI verte[^)]*\)/g) ?? [];
-  t.ok(/la fusion d'une branche quand la CI est verte, la revue de Sourcery terminée et ses remarques triées \(BP4\), les deux sur le dernier commit poussé/.test(delegation)
+  // Délégation du 2026-12-11 (porteur) : même exigence, nouveau libellé.
+  t.ok(/les fusions, quand la CI est verte et que la revue Sourcery est finie, les deux sur le dernier commit poussé \(remarques triées : BP4/.test(delegation)
     && abregees.length === 2 && abregees.every(f => f.includes('Sourcery')),
     `CLAUDE.md › Délégation : fusion seulement CI verte ET revue de Sourcery terminée, remarques triées (BP4), sur le dernier commit ; formes abrégées (invariant 6, mode auto) alignées (${abregees.length} trouvées)`);
 }
