@@ -327,16 +327,18 @@ export default async function ({ t, url: U, navigateur }) {
     };
     const NOTE = 'tu as vu les indices de cette panne il y a moins de 24 h';
 
-    // Un indice affiché, puis le banc quitté sans réparer ni abandonner (pas de débrief).
+    // Un indice affiché, puis le banc quitté sans réparer ni abandonner (pas de débrief), et l'app relancée : le contrôle
+    // de la sauvegarde au démarrage garde l'élément à 0 essai.
     await ouvrir('fu1-fondu');
     await p.click('.bouton-indice');
     await p.goto(U + '#/entrainement'); await p.waitForSelector('.tableau-bord', { state: 'detached' });
+    await p.reload();
     const quitte = (await statsDe(p)).banc?.elements?.['fu1-fondu'];
     const apresQuitte = await sansIndice();
     t.ok(quitte?.essais === 0 && quitte.reussites === 0 && recent(quitte.aide)
       && apresQuitte.element.reussites === 1 && apresQuitte.element.assistees === 1 && apresQuitte.element.aide === quitte.aide
       && !('transfert' in apresQuitte.element) && apresQuitte.note.includes(NOTE),
-      `indice affiché puis banc quitté sans débrief : aide notée (${JSON.stringify(quitte)}) ; la même panne réparée sans indice juste après : « avec aide », note au rapport`);
+      `indice affiché, banc quitté sans débrief, app relancée : aide notée (${JSON.stringify(quitte)}) ; la même panne réparée sans indice juste après : « avec aide », note au rapport`);
 
     // Un indice, puis « Abandonner et voir la panne » : tentative aidée ratée, par le chemin de l'app.
     await oublierBanc();
@@ -349,14 +351,22 @@ export default async function ({ t, url: U, navigateur }) {
       && apresAbandon.element.reussites === 1 && apresAbandon.element.assistees === 1 && apresAbandon.element.aide === abandon.aide && apresAbandon.note.includes(NOTE),
       'indice affiché puis « Abandonner et voir la panne » : tentative ratée, aide notée ; la même panne réparée sans indice juste après : « avec aide », note au rapport');
 
-    // Un indice de plus sur cette panne déjà travaillée : ses compteurs restent, seule la date de l'aide avance.
+    // Un indice de plus sur cette panne déjà travaillée, 23 h après l'aide précédente : ses compteurs restent, la date de
+    // l'aide devient celle de ce nouvel indice (les 24 h repartent de lui, pas de l'aide précédente).
+    await p.evaluate(() => {
+      const e = JSON.parse(localStorage.getItem('elec-learning:v1'));
+      e.stats.banc.elements['fu1-fondu'].aide -= 23 * 3_600_000;
+      localStorage.setItem('elec-learning:v1', JSON.stringify(e));
+    });
+    await p.reload();
+    const { aide: aideAvant, ...compteurs } = (await statsDe(p)).banc.elements['fu1-fondu'];
     await ouvrir('fu1-fondu');
     await p.click('.bouton-indice');
     await p.goto(U + '#/entrainement'); await p.waitForSelector('.tableau-bord', { state: 'detached' });
-    const { aide: aideAvant, ...compteurs } = apresAbandon.element;
     const { aide: aideApres, ...gardes } = (await statsDe(p)).banc.elements['fu1-fondu'];
-    t.ok(isDeepStrictEqual(gardes, compteurs) && aideApres > aideAvant && recent(aideApres),
-      `indice affiché sur une panne déjà travaillée, puis banc quitté : compteurs et révision gardés (${JSON.stringify(gardes)}), date de l'aide avancée (les ${SEUILS.module.aideHeures} h repartent du dernier indice)`);
+    t.ok(isDeepStrictEqual(gardes, compteurs) && isDeepStrictEqual({ ...compteurs, aide: apresAbandon.element.aide }, apresAbandon.element)
+      && aideApres > aideAvant && recent(aideApres) && !recent(aideAvant),
+      `indice affiché sur une panne déjà travaillée, 23 h après l'aide précédente : compteurs et révision gardés (${JSON.stringify(gardes)}), date de l'aide = ce nouvel indice (les ${SEUILS.module.aideHeures} h repartent de lui)`);
 
     // Le guide du banc ne compte rien (ergonomie.mjs), ses indices non plus.
     await oublierBanc();

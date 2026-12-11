@@ -94,7 +94,7 @@ function controlerElement(valeur, chemin, anomalies) {
     if (estEntierPositif(valeur.differees) && valeur.differees <= valeur.reussites - (base.assistees ?? 0)) { if (valeur.differees) base.differees = valeur.differees; }
     else anomalies.push(`${chemin} : réussites différées attendues (entier, au plus le nombre de réussites autonomes)`);
   }
-  // aide (D4, reussites.js) : date de la dernière tentative aidée sur une mise en pratique.
+  // aide (D4, reussites.js) : date de la dernière aide reçue sur une mise en pratique (indice affiché ou tentative aidée).
   const NOMS_DATES = { transfert: 'réussite de transfert', derniere: 'dernière tentative', aide: 'dernière aide reçue' };
   for (const [champ, nom] of Object.entries(NOMS_DATES)) {
     if (valeur[champ] === undefined) continue;

@@ -148,7 +148,7 @@ audit du 6 décembre 2026 (`docs/audits/2026-12-06.md`, D2).
   sont concernées : le mini-quiz du socle et les questions gardent leurs règles (D1).
 - **Appliquée le 2026-12-11** :
   - seuil `SEUILS.module.aideHeures` (24 h, `js/seuils.js`) ; règle dans `js/reussites.js` (`aideRecente`, `qualifier`) ;
-  - chaque exercice de mise en pratique garde la date de sa dernière tentative aidée (champ `aide`, contrôlé par
+  - chaque exercice de mise en pratique garde la date de la dernière aide reçue (champ `aide`, contrôlé par
     `js/sauvegarde.js`, sans changer de version ni migrer) : une réussite sans aide dans les 24 h compte « avec aide » ;
   - le rapport du banc l'explique (« Réparée sans indice, mais tu as vu les indices de cette panne il y a moins de
     24 h… ») et le Carnet le précise sous « Avec aide » ;
