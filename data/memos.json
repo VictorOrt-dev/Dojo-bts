@@ -496,5 +496,17 @@
       ]
     },
     "texte": "**Continuité du PE** : circuit consigné, contrôleur 200 mA, de la barrette de terre à chaque prise. `R ≈ ρ × L / S` ; **OL** = PE coupé.\n\n**Différentiel** : le bouton T ne suffit pas. Au contrôleur :\n\n- ne coupe **pas** sous **50 %** de IΔn\n- coupe **au plus tard** à **100 %** de IΔn\n\n**Terre (schéma TT)** : au telluromètre. Condition : `Ra × IΔn ≤ 50 V` (moins dans certains emplacements spéciaux).\n\n> On note chaque valeur : c'est la comparaison d'une année sur l'autre qui révèle la dérive."
+  },
+  {
+    "id": "tableau-logement",
+    "titre": "Tableau du logement : un câble, un calibre",
+    "domaine": "mono-bt",
+    "cibles": {
+      "panne": [
+        "prises-surcharge-bureau",
+        "cuisson-calibre-surdimensionne"
+      ]
+    },
+    "texte": "**Le disjoncteur protège le câble**, pas l'appareil : son calibre se choisit d'après la section.\n\n- Éclairage : 1,5 mm² → 16 A\n- Prises : 1,5 mm² → 16 A · 2,5 mm² → 20 A\n- Lave-linge, four : 2,5 mm² → 20 A, circuit dédié\n- Plaque de cuisson (monophasé) : 6 mm² → **32 A**\n\nCalibres de disjoncteur (fusibles : autres valeurs).\n\nCoupe **au bout d'un moment** = surcharge : on répartit les appareils, on ne dépasse **jamais** le calibre permis par la section.\n\n> Trop gros pour son câble, un disjoncteur ne coupe pas avant que le câble chauffe."
   }
 ]

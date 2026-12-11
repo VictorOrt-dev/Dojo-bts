@@ -2785,5 +2785,202 @@
       "risque": "Un différentiel qui ne coupe qu'à 38 mA laisse traverser le corps un courant capable de bloquer la respiration avant de déclencher.",
       "norme": "IEC 61008-1 · IEC 61557-6 · IEC 60364-6"
     }
+  },
+  {
+    "id": "prises-surcharge-bureau",
+    "niveau": 1,
+    "domaines": [
+      "mono-bt"
+    ],
+    "relecture": true,
+    "titre": "Le disjoncteur des prises du bureau saute au bout d'un moment",
+    "contexte": "Logement, pièce aménagée en bureau. Le circuit des prises est en 1,5 mm², protégé par un disjoncteur 16 A courbe C. Pendant une vague de froid, l'occupant y branche deux radiateurs d'appoint de 2 000 W, un radiateur soufflant de 1 000 W et son ordinateur. Le disjoncteur saute entre un quart d'heure et une demi-heure après la mise en marche des radiateurs. Tu es habilité BR.",
+    "etapes": [
+      {
+        "situation": "Tout refonctionne après réarmement, jusqu'au prochain déclenchement, toujours au bout d'un moment.",
+        "question": "Que soupçonnes-tu d'abord ?",
+        "choix": [
+          {
+            "texte": "Une surcharge : trop d'appareils sur ce circuit",
+            "verdict": "bon",
+            "explication": "2 000 + 2 000 + 1 000 W : 5 000 W, soit près de 22 A pour un disjoncteur de 16 A. Il coupe au bout d'un moment : c'est son déclenchement thermique, d'autant plus lent que la surcharge est faible."
+          },
+          {
+            "texte": "Un court-circuit dans un radiateur",
+            "verdict": "mauvais",
+            "explication": "Un court-circuit fait couper le disjoncteur instantanément, par son déclencheur magnétique. Ici, il tient de longues minutes : le courant est trop fort, mais pas énorme."
+          },
+          {
+            "texte": "Un défaut d'isolement vers la terre",
+            "verdict": "mauvais",
+            "explication": "Une fuite vers la terre fait couper le différentiel 30 mA, qui coupe en général toute une rangée de circuits. Ici, seul ce disjoncteur saute, et seulement quand tout chauffe en même temps."
+          },
+          {
+            "texte": "Le disjoncteur est usé, il coupe trop tôt",
+            "verdict": "mauvais",
+            "explication": "C'est rare, et on ne soupçonne l'appareil qu'après avoir écarté la cause simple. Additionne les puissances branchées : elles expliquent déjà le déclenchement."
+          }
+        ]
+      },
+      {
+        "situation": "Tu veux confirmer la surcharge avant de conclure.",
+        "question": "Comment la confirmes-tu ?",
+        "choix": [
+          {
+            "texte": "Pince ampèremétrique sur la phase du circuit, au tableau",
+            "verdict": "bon",
+            "explication": "Gants isolants et écran facial, plastron retiré : la pince se referme autour du conducteur de phase, à la sortie du disjoncteur, sans toucher aucune pièce nue. Radiateurs en marche, tu lis le courant réel. Au-dessus de 16 A, la surcharge est prouvée."
+          },
+          {
+            "texte": "Additionner les puissances des plaques signalétiques",
+            "verdict": "acceptable",
+            "explication": "C'est une bonne estimation, et souvent suffisante. Mais une plaque donne une puissance maximale : seule la pince mesure ce que le circuit porte vraiment."
+          },
+          {
+            "texte": "Multimètre en série dans la prise, sur le calibre 10 A",
+            "verdict": "danger",
+            "explication": "Ouvrir le circuit sous tension pour y insérer l'appareil, avec plus de 20 A sur un calibre de 10 A : le fusible du multimètre fond, un arc peut se former dans tes mains. Le courant d'un circuit se mesure à la pince."
+          },
+          {
+            "texte": "Remplacer le disjoncteur et attendre de voir",
+            "verdict": "mauvais",
+            "explication": "Changer une pièce au hasard ne prouve rien. Le disjoncteur neuf sautera de la même façon, puisque le courant n'a pas changé."
+          }
+        ]
+      },
+      {
+        "situation": "La pince affiche 22 A quand tout chauffe.",
+        "question": "Ta solution ?",
+        "choix": [
+          {
+            "texte": "Brancher un radiateur sur un autre circuit",
+            "verdict": "bon",
+            "explication": "On répartit les radiateurs sur d'autres circuits, et on crée un circuit dédié si le chauffage d'appoint doit durer tout l'hiver. Le circuit retrouve un courant sous 16 A."
+          },
+          {
+            "texte": "Remplacer le disjoncteur 16 A par un 20 A",
+            "verdict": "danger",
+            "explication": "En 1,5 mm², le câble est protégé par 16 A au plus. Avec 20 A, il porte 22 A pendant des heures sans que rien ne coupe : il chauffe dans la cloison, l'isolant se dégrade, c'est le départ de feu."
+          },
+          {
+            "texte": "Remplacer le disjoncteur par un 16 A courbe D",
+            "verdict": "mauvais",
+            "explication": "La courbe règle le déclenchement magnétique, celui du court-circuit. Le déclenchement thermique d'un 16 A reste le même : la surcharge le fera toujours couper."
+          },
+          {
+            "texte": "Utiliser une multiprise de meilleure qualité",
+            "verdict": "mauvais",
+            "explication": "Une multiprise ne change rien au courant total : il passe toujours par le même câble et le même disjoncteur."
+          }
+        ]
+      }
+    ],
+    "conclusion": {
+      "cause": "Surcharge : 5 000 W de chauffage d'appoint branchés sur un circuit de prises protégé par 16 A, soit près de 22 A appelés.",
+      "remede": "Radiateurs répartis sur d'autres circuits, circuit dédié pour un chauffage d'appoint durable. Disjoncteur 16 A conservé.",
+      "lecon": "Le disjoncteur protège le câble, pas l'appareil : en 1,5 mm², 16 A au plus. Une surcharge se règle en répartissant les appareils, jamais en dépassant le calibre que la section permet.",
+      "piege": "Il coupe « au bout d'un moment », de quelques minutes à une heure : c'est la signature d'une surcharge (déclenchement thermique). Un court-circuit, lui, fait couper instantanément.",
+      "risque": "Un calibre surdimensionné laisse le câble chauffer sans couper : isolant dégradé dans la cloison, départ de feu.",
+      "norme": "NF C 15-100 (§ 433, surcharges ; § 771, locaux d'habitation)"
+    }
+  },
+  {
+    "id": "cuisson-calibre-surdimensionne",
+    "niveau": 2,
+    "domaines": [
+      "mono-bt",
+      "securite"
+    ],
+    "relecture": true,
+    "titre": "Odeur de plastique chaud derrière la plaque de cuisson",
+    "contexte": "Logement rénové par l'ancien propriétaire. Plaque à induction de 7 200 W en monophasé. À pleine puissance, une odeur de plastique chaud sort du placard sous la plaque ; le câble y est chaud au toucher. Le disjoncteur du circuit n'a jamais déclenché. Tu es habilité BR.",
+    "etapes": [
+      {
+        "situation": "La plaque est en marche à pleine puissance quand tu arrives.",
+        "question": "Ta première action ?",
+        "choix": [
+          {
+            "texte": "Arrêter la plaque, puis couper son disjoncteur",
+            "verdict": "bon",
+            "explication": "Un câble qui chauffe au point de sentir, c'est un départ de feu possible. On arrête la charge, on coupe le circuit, et on ne le remet pas en service avant d'avoir trouvé la cause."
+          },
+          {
+            "texte": "Ouvrir la boîte de connexion de la plaque pour regarder",
+            "verdict": "danger",
+            "explication": "La boîte est sous tension et le câble chauffe : tu mets les doigts près de bornes à 230 V parcourues par plus de 30 A. On coupe, on consigne, puis on ouvre."
+          },
+          {
+            "texte": "Laisser cuire : le disjoncteur coupera si c'est grave",
+            "verdict": "danger",
+            "explication": "Le disjoncteur protège le câble seulement si son calibre convient à la section. Ici, il n'a jamais coupé alors que le câble chauffe : c'est justement ce qu'il faut vérifier."
+          },
+          {
+            "texte": "Mesurer le courant à la pince pendant la cuisson",
+            "verdict": "mauvais",
+            "explication": "La mesure servira plus tard, mais elle ne presse pas : en attendant, le câble continue de chauffer. On met d'abord le circuit hors tension."
+          }
+        ]
+      },
+      {
+        "situation": "Le circuit est coupé. Tu cherches pourquoi rien n'a déclenché.",
+        "question": "Que contrôles-tu d'abord ?",
+        "choix": [
+          {
+            "texte": "Le calibre du disjoncteur face à la section du câble",
+            "verdict": "bon",
+            "explication": "Le disjoncteur doit couper avant que le câble ne chauffe : son calibre dépend de la section. Tu lis le calibre sur la façade du disjoncteur, sans rien ouvrir, et la section sur la gaine du câble, dans le placard."
+          },
+          {
+            "texte": "Le bon fonctionnement du différentiel, par son bouton test",
+            "verdict": "mauvais",
+            "explication": "Le différentiel détecte les fuites vers la terre, pas les surcharges. Il peut être parfait et laisser un câble chauffer."
+          },
+          {
+            "texte": "La courbe du disjoncteur, B, C ou D",
+            "verdict": "mauvais",
+            "explication": "La courbe règle le déclenchement magnétique, celui du court-circuit. L'échauffement d'un câble relève du déclenchement thermique, fixé par le calibre."
+          },
+          {
+            "texte": "Le réglage du limiteur de puissance du compteur",
+            "verdict": "mauvais",
+            "explication": "Le compteur limite la puissance de tout le logement : dépassée, il coupe tout. Il ne dit rien de ce qu'un câble supporte, ni du calibre qui le protège."
+          }
+        ]
+      },
+      {
+        "situation": "Le disjoncteur est un 32 A, le câble est en 2,5 mm². La plaque peut appeler environ 31 A.",
+        "question": "Ta correction ?",
+        "choix": [
+          {
+            "texte": "Câble neuf en 6 mm² sur un circuit dédié, disjoncteur 32 A",
+            "verdict": "bon",
+            "explication": "Une plaque de cuisson en monophasé a son circuit dédié en 6 mm², protégé par 32 A, avec sa sortie de câble. Le câble de 2,5 mm² qui a chauffé est retiré."
+          },
+          {
+            "texte": "Remplacer le 32 A par un 20 A sur le câble existant",
+            "verdict": "mauvais",
+            "explication": "Le câble a chauffé au point de sentir : son isolant est peut-être abîmé, on ne le remet pas sous tension. Et à pleine puissance, la plaque ferait couper le 20 A : quelqu'un finirait par remettre un 32 A."
+          },
+          {
+            "texte": "Garder le 32 A et tout le câble : la plaque est neuve",
+            "verdict": "danger",
+            "explication": "La plaque n'y est pour rien : c'est le câble qui n'est pas protégé. Il continuera de chauffer sans que rien ne coupe, jusqu'au départ de feu."
+          },
+          {
+            "texte": "Remplacer le disjoncteur par un 32 A courbe B",
+            "verdict": "mauvais",
+            "explication": "La courbe ne change pas le déclenchement thermique : un 32 A, quelle que soit sa courbe, laisse passer 31 A en permanence dans un câble qui n'est pas fait pour ça."
+          }
+        ]
+      }
+    ],
+    "conclusion": {
+      "cause": "Circuit de la plaque refait en 2,5 mm² et protégé par un disjoncteur 32 A : la plaque appelle environ 31 A, le câble chauffe, et le disjoncteur, trop gros, ne coupe pas.",
+      "remede": "Circuit dédié en 6 mm² avec sa sortie de câble, disjoncteur 32 A conservé. Câble de 2,5 mm² retiré, autres circuits refaits par le même intervenant contrôlés.",
+      "lecon": "Le calibre du disjoncteur se choisit d'après la section du câble qu'il protège, jamais d'après l'appareil branché.",
+      "piege": "Le disjoncteur ne déclenche jamais : on croit le circuit sain. Trop gros pour son câble, il ne coupe pas avant que le câble chauffe : c'est précisément le défaut.",
+      "risque": "Câble en surcharge permanente dans un placard de cuisine : isolant qui fond, départ de feu derrière les meubles, invisible jusqu'à la fumée.",
+      "norme": "NF C 15-100 (§ 433, surcharges ; § 523, courants admissibles ; § 771, locaux d'habitation)"
+    }
   }
 ]

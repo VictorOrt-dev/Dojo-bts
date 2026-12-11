@@ -1370,6 +1370,22 @@
         "statut": "a-verifier"
       }
     },
+    "panne:prises-surcharge-bureau": {
+      "pedagogique": {
+        "statut": "en-relecture"
+      },
+      "technique": {
+        "statut": "en-relecture"
+      }
+    },
+    "panne:cuisson-calibre-surdimensionne": {
+      "pedagogique": {
+        "statut": "en-relecture"
+      },
+      "technique": {
+        "statut": "en-relecture"
+      }
+    },
     "banc:fu1-fondu": {
       "pedagogique": {
         "statut": "a-verifier"
@@ -1776,6 +1792,14 @@
       },
       "technique": {
         "statut": "a-verifier"
+      }
+    },
+    "memo:tableau-logement": {
+      "pedagogique": {
+        "statut": "en-relecture"
+      },
+      "technique": {
+        "statut": "en-relecture"
       }
     },
     "appareil:disjoncteur-modulaire": {

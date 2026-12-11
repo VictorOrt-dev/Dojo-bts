@@ -306,14 +306,19 @@ export const MODULES = [
     calcul: [
       "chute-mono"
     ],
-    panne: [],
+    panne: [
+      "prises-surcharge-bureau",
+      "cuisson-calibre-surdimensionne"
+    ],
     banc: [
       "interrupteur-hs",
       "neutre-prise",
       "radiateur-isolement"
     ],
     isolement: [],
-    memos: []
+    memos: [
+      "tableau-logement"
+    ]
   },
   {
     id: "H02",

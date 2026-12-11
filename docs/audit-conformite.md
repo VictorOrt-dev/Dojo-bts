@@ -2,22 +2,22 @@
 
 *Généré par `node outils/audit.mjs` (aussi exécuté par la CI à chaque envoi) : ne pas modifier à la main.*
 
-**243 éléments, 4566 contrôles automatiques, 0 anomalie.**
+**245 éléments, 4635 contrôles automatiques, 0 anomalie.**
 
 | Famille | Éléments | Contrôles | Anomalies |
 |---|---|---|---|
 | Reconnaissance | 103 | 1012 | 0 |
 | Calcul | 37 | 349 | 0 |
-| Cas de panne | 30 | 505 | 0 |
+| Cas de panne | 32 | 535 | 0 |
 | Banc · Départ moteur direct | 5 | 101 | 0 |
 | Banc · Éclairage de couloir par télérupteur | 5 | 101 | 0 |
 | Banc · Démarrage étoile-triangle | 4 | 78 | 0 |
 | Banc · Tableau d'un logement | 3 | 59 | 0 |
 | Mesure d'isolement | 8 | 103 | 0 |
 | Couleurs | 7 | 14 | 0 |
-| Lexique | 39 | 1271 | 0 |
-| Modules | 1 | 419 | 0 |
-| Statuts | 1 | 554 | 0 |
+| Lexique | 39 | 1298 | 0 |
+| Modules | 1 | 423 | 0 |
+| Statuts | 1 | 562 | 0 |
 
 ## Ce qui est contrôlé
 
@@ -48,7 +48,7 @@ Seuil (js/seuils.js) : 8 questions rapides (reconnaissance + calculs) par module
 | S05 | Schémas de liaison à la terre et différentiels | 8 | 2 | 10 | 4 | 0 | 0 | 5 |
 | S06 | Schéma électrique : symbole, appareil, fonction | 12 | 0 | 12 | 0 | 1 | 0 | 0 |
 | S07 | Mesure d'isolement et vérifications d'installation | 4 | 4 | 8 | 4 | 0 | 8 | 3 |
-| H01 | Tableau et circuits du logement | 8 | 1 | 9 | 0 | 3 | 0 | 6 |
+| H01 | Tableau et circuits du logement | 8 | 1 | 9 | 2 | 3 | 0 | 8 |
 | H02 | Éclairage et commandes | 8 | 0 | 8 | 2 | 5 | 0 | 5 |
 | H03 | Recharge de véhicules et photovoltaïque | 7 | 0 | **7** | 0 | 0 | 0 | 4 |
 | I01 | Commande TBT, capteurs et automates | 9 | 4 | 13 | 5 | 3 | 0 | 0 |
@@ -65,7 +65,7 @@ Seuil (js/seuils.js) : 8 questions rapides (reconnaissance + calculs) par module
 
 ## V1 · bâtiment complet (outils/v1.mjs)
 
-Par module du socle et de l'habitat : au moins 8 questions de reconnaissance, 2 dépannages (cas de panne ou banc) dont un de niveau I ou II, 1 fiche mémo. **3/10 modules complets.**
+Par module du socle et de l'habitat : au moins 8 questions de reconnaissance, 2 dépannages (cas de panne ou banc) dont un de niveau I ou II, 1 fiche mémo. **4/10 modules complets.**
 
 | Module | Reco. | Dépannages | Dont niveau I-II | Mémos | Manque |
 |---|---:|---:|---:|---:|---|
@@ -76,17 +76,17 @@ Par module du socle et de l'habitat : au moins 8 questions de reconnaissance, 2 
 | S05 | 8 | 4 | 2 | 2 | ✔ |
 | S06 | 12 | 1 | 0 | 2 | 1 dépannage, un dépannage de niveau I ou II |
 | S07 | 4 | 4 | 4 | 2 | 4 questions |
-| H01 | 8 | 3 | 3 | 0 | une fiche mémo |
+| H01 | 8 | 5 | 5 | 1 | ✔ |
 | H02 | 8 | 7 | 6 | 1 | ✔ |
 | H03 | 7 | 0 | 0 | 1 | 1 question, 2 dépannages, un dépannage de niveau I ou II |
 
 ## Statuts de validation (data/statuts.json)
 
-0 validé · 47 en relecture · 212 à vérifier. Aucun contenu n'est présenté comme validé sans une validation humaine nommée et datée.
+0 validé · 50 en relecture · 212 à vérifier. Aucun contenu n'est présenté comme validé sans une validation humaine nommée et datée.
 
 ## Contenu en relecture
 
-36 éléments nouveaux, affichés « En relecture » dans l'app, à valider avec le formateur :
+38 éléments nouveaux, affichés « En relecture » dans l'app, à valider avec le formateur :
 
 - Reconnaissance · reco-tableau-differentiel
 - Reconnaissance · reco-eclairage-15
@@ -121,6 +121,8 @@ Par module du socle et de l'habitat : au moins 8 questions de reconnaissance, 2 
 - Reconnaissance · reco-ddr-sensibilite-prises
 - Reconnaissance · reco-ddr-recherche-depart
 - Reconnaissance · reco-ddr-bouton-test
+- Cas · prises-surcharge-bureau
+- Cas · cuisson-calibre-surdimensionne
 - Banc · tableau-logement · interrupteur-hs
 - Banc · tableau-logement · neutre-prise
 - Banc · tableau-logement · radiateur-isolement
@@ -299,6 +301,8 @@ Par module du socle et de l'habitat : au moins 8 questions de reconnaissance, 2 
 | Cas de panne | `tgbt-reenclenchement` | III | NF C 18-510:2012+A1:2020 · NF C 15-100 (édition à vérifier) (§ 434) · IEC 60947-2:2016 | 21 | ✔ |
 | Cas de panne | `verif-continuite-pe` | I | IEC 60364-6:2016 · IEC 61557-4:2007 | 16 | ✔ |
 | Cas de panne | `verif-differentiel` | II | IEC 61008-1:2010 · IEC 61557-6:2019 · IEC 60364-6:2016 | 17 | ✔ |
+| Cas de panne | `prises-surcharge-bureau` | I | NF C 15-100 (édition à vérifier) (§ 433, surcharges ; § 771, locaux d'habitation) | 15 | ✔ |
+| Cas de panne | `cuisson-calibre-surdimensionne` | II | NF C 15-100 (édition à vérifier) (§ 433, surcharges ; § 523, courants admissibles ; § 771, locaux d'habitation) | 15 | ✔ |
 | Banc · Départ moteur direct | `fu1-fondu` | I | NF EN 60204-1:2018 (§ 7.2.4) | 19 | ✔ |
 | Banc · Départ moteur direct | `contact-95-96` | II | IEC 60947-4-1:2018 | 19 | ✔ |
 | Banc · Départ moteur direct | `bobine-coupee` | I | NF EN 61243-3:2014 (VAT) | 20 | ✔ |
@@ -369,6 +373,6 @@ Par module du socle et de l'habitat : au moins 8 questions de reconnaissance, 2 
 | Lexique | `pv` | — |  | 3 | ✔ |
 | Lexique | `onduleur` | — |  | 3 | ✔ |
 | Lexique | `surcharge` | — |  | 3 | ✔ |
-| Lexique | `couverture-niveau-I` | I |  | 1157 | ✔ |
-| Modules | `rattachement-et-structure` |  |  | 419 | ✔ |
-| Statuts | `registre-des-statuts` |  |  | 554 | ✔ |
+| Lexique | `couverture-niveau-I` | I |  | 1184 | ✔ |
+| Modules | `rattachement-et-structure` |  |  | 423 | ✔ |
+| Statuts | `registre-des-statuts` |  |  | 562 | ✔ |
