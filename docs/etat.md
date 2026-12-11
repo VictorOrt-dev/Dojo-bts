@@ -16,8 +16,8 @@ Mis à jour en fin de session (skill `clore-session`), 40 lignes au plus. Récap
   trois échouent, relancer tout le workflow sur main (`workflow_dispatch`), jamais le seul job (« Multiple artifacts »).
 
 ## En attente de tes décisions (délégation du 10 décembre : voir CLAUDE.md ; doutes mineurs : `docs/doutes-contenu.md`)
-- D2 (D4 de `docs/decisions.md`) prête : total « avec aide » du Carnet 2 → 3 (Q3, `tests/reussites.mjs`), puis fusion ?
-  Bonnes pratiques de Ponytail et d'Agent skills : lesquelles adopter ? Tranché le 11 : garde S01 maintenue (socle:71).
+- Rien. Tranché le 11 : D2 acceptée (Carnet 2 → 3, Q3 de `tests/reussites.mjs`) ; 8 bonnes pratiques de Ponytail et
+  d'Agent skills adoptées (skills `etape-lot`, `bilan-etape`) ; garde S01 maintenue (`tests/socle.mjs:71`).
 
 ## Garde-fou : gelé par le porteur le 2026-12-08, sauf défaut bloquant. 5 défauts mineurs connus
 - un alias git qui fait un add (`git -c alias.x=add x f`) n'est pas vu ; la sonde lancée dans `$(…)` non plus ;
@@ -25,9 +25,8 @@ Mis à jour en fin de session (skill `clore-session`), 40 lignes au plus. Récap
 - `git commit -m x f` (chemins nommés) refusé à tort si un autre fichier porte hors index une validation du formateur ;
 - « pas encore validée par un formateur » compte comme une validation (seul « non » est lu comme une négation).
 
-## Étape en cours : D2 (audit du 6 décembre), puis la suite choisie par le porteur
-- D2 : faux acquis après indices, même vus sur une tentative ratée (une autre panne ou 24 h). Puis 2.4 · journal
-  d'erreurs ; correctif à part : import (`controler()`). Reportés : B2, exemples guidés, plafond d'`attendreAnimations` (#13).
+## Après D2 (faux acquis après indices : une autre panne ou 24 h, D4 de `docs/decisions.md`)
+- À suivre : 2.4 · journal d'erreurs ; correctif : import (`controler()`). Reportés : B2, exemples guidés, `attendreAnimations` (#13).
 
 ## Feuille de route (directive de pilotage)
 - Lot 3 · persistance : interface de stockage, IndexedDB pour l'historique et le journal, onglets sans écrasement.
@@ -38,3 +37,4 @@ Mis à jour en fin de session (skill `clore-session`), 40 lignes au plus. Récap
 ## Décisions ouvertes (au porteur, sauf mention)
 - Mise en pratique différée pour maîtriser un module ? (recommandé : non) · « Acquis » des dimensions : seulement sans
   aide ? (recommandé : oui, 2.4 ou lot 7) · XP et insignes : autonomie, rétention, transfert (lot 7) ; `#annonce` (Y3).
+- Lot 7 (porteur, 11 déc.) : le bonus « sans faute » (+20 XP) reste acquis sur une panne refaite juste après ses indices.

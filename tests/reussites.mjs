@@ -285,7 +285,7 @@ export default async function ({ t, url: U, navigateur }) {
     const attendu = bilanReussites(sauvegarde);
     const note = net(await p.textContent('.reussites'));
     t.ok(vu.autonomes === attendu.autonomes && vu.assistees === attendu.assistees && vu.differees === attendu.differees && vu.transferts === attendu.transferts
-      && attendu.assistees === 2 && attendu.differees === 1 && attendu.transferts === 1
+      && attendu.assistees === 3 && attendu.differees === 1 && attendu.transferts === 1
       && note.includes('la mise en pratique doit être réussie sans aide') && note.includes('à valider avec ton formateur'),
       `Carnet › Qualité des réussites : sans aide ${vu.autonomes}, avec aide ${vu.assistees}, différées ${vu.differees}, transferts ${vu.transferts} — identique au calcul ; règles présentées comme à valider`);
     const detailAide = net(await p.textContent('.reussites-liste li[data-reussite="assistees"] .reussite-detail'));
