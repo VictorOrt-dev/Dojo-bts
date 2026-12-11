@@ -362,10 +362,10 @@ export default async function ({ t, url: U, navigateur }) {
     await oublierBanc();
     await p.goto(U + '#/entrainement'); await p.goto(U + '#/entrainement/banc?tuto=1'); await p.waitForSelector('.tuto-carte');
     await p.click('.bouton-indice');
-    const indiceGuide = net(await p.textContent('main'));
+    const indicesGuide = await p.evaluate(async () => (await import('/js/banc.js')).interventionEnCours().indices);
     await p.goto(U + '#/entrainement'); await p.waitForSelector('.tuto-carte', { state: 'detached' });
-    t.ok(!(await statsDe(p)).banc && indiceGuide.includes('Indice'),
-      'guide du banc : un indice affiché n\'est pas noté (aucune statistique du banc)');
+    t.ok(!(await statsDe(p)).banc && indicesGuide === 1,
+      `guide du banc : un indice affiché (${indicesGuide} compté par le guide) n'est pas noté (aucune statistique du banc)`);
     t.ok(p.erreurs.length === 0, `Q4 : aucune erreur dans la console${p.erreurs.length ? ` — ${p.erreurs.join(' | ')}` : ''}`);
     await contexte.close();
   }
