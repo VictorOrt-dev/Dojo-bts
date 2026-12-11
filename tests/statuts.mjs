@@ -17,7 +17,7 @@ export default async function ({ t, url: U, navigateur }) {
   const cles = Object.keys(registre);
   S.definirStatuts(registre);
   const c = S.compterStatuts(cles);
-  t.ok(cles.length === 265 && c.valide === 0 && c['en-relecture'] === 53 && c['a-verifier'] === 212,
+  t.ok(cles.length === 277 && c.valide === 0 && c['en-relecture'] === 65 && c['a-verifier'] === 212,
     `registre : ${cles.length} contenus, 0 validé, ${c['en-relecture']} en relecture, ${c['a-verifier']} à vérifier (aucun contenu présenté comme validé)`);
   const audit = await auditer();
   const ligneStatuts = audit.lignes.find(l => l.id === 'registre-des-statuts');

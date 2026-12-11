@@ -56,8 +56,11 @@ export default async function ({ t }) {
   const unSeance = { ...toutVu(s01), modules: seances('S01', [0]) };
   t.ok(statut(unSeance, 'S01').etoiles === 2 && !statut(unSeance, 'S01').maitrise, 'tout vu et une séance réussie : deux étoiles, pas encore maîtrisé');
   t.ok(!statut({ ...toutVu(s01), modules: seances('S01', [0, 20]) }, 'S01').maitrise, 'deux séances réussies à 20 h d\'écart : pas encore maîtrisé (24 h)');
-  const ok01 = maitriser('S01');
-  t.ok(statut(ok01, 'S01').maitrise && statut(ok01, 'S01').etoiles === 3 && statut(ok01, 'S01').statut === 'maitrise', 'tout vu + deux séances réussies à 30 h d\'écart : maîtrisé, trois étoiles');
+  const sansCas01 = maitriser('S01');
+  t.ok(!statut(sansCas01, 'S01').maitrise && statut(sansCas01, 'S01').pratiqueRequise, 'S01 (depuis ses cas de panne) : tout vu et deux séances ne suffisent pas, un cas réussi est requis');
+  const ok01 = structuredClone(sansCas01);
+  ok01.stats.panne = { sessions: 1, meilleurScore: 3, derniereSession: T0, elements: { [s01.panne[0]]: { essais: 1, reussites: 1 } } };
+  t.ok(statut(ok01, 'S01').maitrise && statut(ok01, 'S01').etoiles === 3 && statut(ok01, 'S01').statut === 'maitrise', 'tout vu + deux séances réussies à 30 h d\'écart + un cas réussi : maîtrisé, trois étoiles');
   t.ok(!statut({ ...toutVu(s01), modules: seances('S01', [0, 30], 7) }, 'S01').maitrise && !statut({ ...toutVu(s01), modules: seances('S01', [0, 30], 2, 2) }, 'S01').maitrise,
     'séances à 70 %, ou de moins de 3 questions : elles ne comptent pas');
   t.ok(['S02', 'S04', 'S06'].every(id => statut(ok01, id).statut === 'ouvert') && statut(ok01, 'S03').statut === 'verrouille', 'S01 maîtrisé : S02, S04 et S06 se débloquent ; S03 attend S02');
@@ -123,7 +126,7 @@ export default async function ({ t }) {
   t.ok(reserveNeuve.modules === 0 && reserveNeuve.questions.length === reco.length && reserve.modules >= 3
     && reserve.questions.every(q => ['S06', 'I01', 'I02'].includes(P.moduleDe('reco', q.id))) && reserve.questions.length + reserve.generateurs.length >= 15,
     `examen d'entraînement : pioche dans les modules en cours ou maîtrisés (${reserve.modules} modules, ${reserve.questions.length + reserve.generateurs.length} éléments), tout le contenu sinon`);
-  const insignes = badgesMerites(etat(maitriser('S01')));
+  const insignes = badgesMerites(etat(ok01));
   t.ok(insignes.includes('premier-module') && !insignes.includes('socle-complet') && badgesMerites(etat({ objectif: { quotidien: 2, atteints: ['2026-11-01', '2026-11-02', '2026-11-03', '2026-11-04', '2026-11-05'] } })).includes('objectif-tenu'),
     'nouveaux insignes : « Premier module », « Objectif tenu » (5 jours) ; « Socle solide » demande les 7 modules du socle');
 
