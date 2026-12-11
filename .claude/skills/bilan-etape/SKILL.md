@@ -33,8 +33,8 @@ git diff main...HEAD -- js/circuit.js data/ js/modules-donnees.js js/seuils.js  
 
 ## Plan du bilan (titres en gras, dans cet ordre)
 
-1. **Statut** : une phrase. « Étape x.y prête sur la branche `…` (commits `…`), en attente de ton accord. Rien n'est
-   fusionné ni déployé. »
+1. **Statut** : une phrase. « Étape x.y fusionnée par délégation (pull request `…`, commit `…`) », ou, hors
+   délégation : « prête sur la branche `…`, en attente de ton accord ; rien n'est fusionné ni déployé. »
 2. **Règles appliquées** : les définitions ou décisions retenues (avec les choix d'interprétation annoncés), et les
    invariants respectés (24 h, 80 %, prérequis, option A ; `circuit.js` ; identifiants ; statuts).
 3. **Ce qui change pour l'apprenant** : écrans et textes visibles, avant / après. Ce qui ne change PAS (maîtrise des
@@ -55,8 +55,8 @@ git diff main...HEAD -- js/circuit.js data/ js/modules-donnees.js js/seuils.js  
    inutile, listé (BP3). Ce que perdrait un retour en arrière : champs de sauvegarde ajoutés, effacés par une version
    antérieure (BP8) ; « rien » si l'étape n'en ajoute pas.
 8. **Décisions pour toi** : questions numérotées, chacune avec ses options et ma recommandation.
-9. **Suite** : « Après ton accord : fusion (pull request), CI, vérification de production, puis je te propose
-   l'étape suivante sans la commencer. »
+9. **Suite** : la fusion (par délégation ou après ton accord), la CI, la vérification de production, puis
+   l'étape suivante de la feuille de route validée (hors feuille de route : proposée, pas commencée).
 
 ## Après la vérification de production (bilan final)
 

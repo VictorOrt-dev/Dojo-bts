@@ -10,7 +10,7 @@ Script commun : `.claude/skills/verifier-production/production.mjs` (Playwright,
 de travail du scratchpad, noté `<D>` ci-dessous (par exemple `<scratchpad>/prod`), jamais dans le dépôt. Le relevé
 « avant » et le profil persistant de `<D>` doivent être ceux de cette session.
 
-## 1. Avant la fusion (une fois l'accord reçu)
+## 1. Avant la fusion (accord reçu, ou dans le cadre de la délégation)
 
 ```bash
 node .claude/skills/verifier-production/production.mjs avant <D>
@@ -74,7 +74,7 @@ l'erreur critique sur la fiche du module I01, la refaire sans faute, voir l'erre
 - Chaque contrôle ✔ / ✘ avec ce qu'il prouve. Un ✘ ne se tait jamais :
   - en chercher la cause (capture, `p.textContent('body')`) ;
   - dire si c'est la production ou le script ;
-  - pour une régression en production, prévenir tout de suite et proposer un retour en arrière par pull request,
-    avec son accord.
+  - pour une régression en production, prévenir tout de suite et revenir en arrière par pull request (délégation :
+    fusion sur CI verte et revue de Sourcery finie).
 - Un changement attendu de la sauvegarde (nouveau champ écrit par l'étape) s'explique champ par champ.
 - Ensuite : skill `bilan-etape` (bilan final) et mise à jour de `docs/etat.md`.

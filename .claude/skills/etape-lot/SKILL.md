@@ -7,12 +7,14 @@ argument-hint: "<numéro d'étape, ex. 2.4>"
 # Mener l'étape $ARGUMENTS
 
 Règles absolues : CLAUDE.md › Invariants. Bonnes pratiques BP1 à BP8 (adoptées le 2026-12-11, tirées de Ponytail et
-d'Agent skills) aux sections 2, 3, 5 et 6. Une étape à la fois. Ne jamais commencer l'étape suivante, fusionner ni
-déployer sans l'accord explicite du porteur. Au moindre problème, s'arrêter et le dire tel quel.
+d'Agent skills) aux sections 2, 3, 5 et 6. Une étape à la fois. Fusionner, déployer et enchaîner l'étape suivante :
+dans le cadre de CLAUDE.md › Délégation (feuille de route validée, CI verte, revue de Sourcery finie), sinon jamais sans
+l'accord explicite du porteur. Au moindre problème, ne pas enchaîner et le dire tel quel.
 
 ## 0. Cadrer
 
-1. Lire `docs/etat.md` : l'étape est-elle bien la prochaine, et a-t-elle reçu son accord ? Sinon, demander.
+1. Lire `docs/etat.md` : l'étape est-elle bien la prochaine de la feuille de route validée (ou a-t-elle reçu son
+   accord) ? Sinon, la poser dans les questions du jour.
 2. Relire les consignes du porteur pour ce lot (message de la session, directive) et la section du README sur le sujet.
 3. Lire le CODE RÉEL concerné (Grep, Read), pas seulement le plan. Noter ce qui existe déjà, ce qui manque et ce qui
    risque de régresser.
@@ -101,6 +103,7 @@ git push -u origin lot<N>-etape-<x.y>
 - **Relecture du diff avant une fusion déléguée** (BP5) : `/ponytail-review` sur `git diff main...HEAD` (sans
   sous-agent). Ce qui est « à corriger » l'est avant la fusion ; le reste va au bilan.
 
-Puis rédiger le bilan avec la skill `bilan-etape` et ATTENDRE. Ne pas fusionner : un `git push` vers main est refusé
-par les garde-fous. Après l'accord seulement : pull request vers main puis fusion (confirmation demandée ; commandes
-dans la skill `verifier-production`), suivi de la CI, puis skill `verifier-production`. Mettre à jour `docs/etat.md` (skill `clore-session`).
+Puis rédiger le bilan avec la skill `bilan-etape`. Fusion : dans le cadre de la délégation (CI verte, revue de Sourcery
+finie et triée, sur le dernier commit poussé), sinon après l'accord seulement. Jamais de `git push` vers main (refusé
+par les garde-fous) : pull request vers main puis fusion (confirmation demandée par le hook ; commandes dans la skill
+`verifier-production`), suivi de la CI, puis skill `verifier-production`. Mettre à jour `docs/etat.md` (skill `clore-session`).

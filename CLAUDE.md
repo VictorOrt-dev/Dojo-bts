@@ -83,7 +83,8 @@ skills (`etape-lot`, `bilan-etape`, `verifier-production`) ; les invariants ci-d
     (remarques triées : BP4 ; puis la CI de main et la vérification de la production).
 - **Tu t'arrêtes et tu me demandes seulement pour :**
   - un choix de goût ou de vision : style, ton, nouvelle fonctionnalité visible ;
-  - tout ce qui coûte de l'argent ou passe par un service extérieur.
+  - tout ce qui coûte de l'argent ou passe par un service extérieur (hors GitHub et ce que le dépôt y utilise déjà :
+    pull requests, CI, Sourcery, fusions, Pages).
 - **Questions** : toutes regroupées dans un seul message, une fois par jour au maximum. Un doute critique en sécurité y
   va aussi ; le contenu concerné n'est pas publié avant la réponse, le reste du travail continue.
 - **Doutes de contenu non critiques** : dans `docs/doutes-contenu.md`, sans bloquer l'étape en cours.
