@@ -560,9 +560,10 @@ la cause, la démarche d'un pro et le piège du cas.
 - **Carte** (`#/entrainement/carte`) et **fiche de module** (`#/entrainement/module?m=S01`).
 - **Migration v2 → v3** (option A, validée) : un module dont tout le contenu était vu et dont les niveaux étaient validés devient
   « maîtrisé (acquis antérieur) » ; appliquée une fois, dès que le contenu est chargé (`contenu.js`). Rien n'est perdu.
-- **Contenu ajouté à un module** (D6, `js/ajouts-modules.js`) : un module maîtrisé sur son contenu d'avant l'ajout (deuxième
-  séance avant sa date) le reste, et sa fiche annonce les questions nouvelles « à découvrir » ; rien ne se reverrouille.
-  Après la date de l'ajout, la maîtrise demande tout le contenu. Tests : U24 de `tests/progression.mjs`.
+- **Contenu ajouté à un module** (D6, `js/ajouts-modules.js`) : à la première ouverture de la version qui apporte l'ajout
+  (une seule fois, `contenu.js`, champ de sauvegarde `ajoutsModules`), un module maîtrisé sur son contenu d'avant devient
+  « maîtrisé (acquis antérieur) », et sa fiche annonce les questions nouvelles « à découvrir » ; rien ne se reverrouille.
+  Sinon, la maîtrise demande tout le contenu. Tests : U24 de `tests/progression.mjs`.
 - **Examen d'entraînement** : tiré des modules en cours ou maîtrisés (tout le contenu tant qu'ils sont moins de 15 éléments).
 
 ## Quatre dimensions de la compétence (lot 2 · 2.1 : `js/dimensions.js`)

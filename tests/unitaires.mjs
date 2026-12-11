@@ -118,7 +118,7 @@ function controleDesSauvegardes(t) {
     badges: { 'habilite-banc': 1761900000000 },
     acquisAncienneRegle: { reco: [1], calcul: [], casNiveaux: [], cas: ['vat-avant-intervention'], banc: true },
     modules: { S01: { seances: [{ t: 1761900000000, score: 9, total: 10, mode: 'reco' }] }, S02: { seances: [], acquis: 'anterieur', depuis: 1761900000000 } },
-    migrationModules: false, parcoursChoisi: 'habitat', objectif: { quotidien: 3, atteints: ['2026-10-31'] },
+    migrationModules: false, ajoutsModules: 2, parcoursChoisi: 'habitat', objectif: { quotidien: 3, atteints: ['2026-10-31'] },
     quotidien: { jour: '2026-11-01', seances: 1 }, jokers: ['2026-10-29'], celebres: { 'module-S02': 1761900000000 }
   };
   const r = controler(valide);

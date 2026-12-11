@@ -215,16 +215,20 @@ Origine : ajout de questions de reconnaissance à S03, S04, S05 et H02 (point D3
 chaque ouverture et exige d'avoir vu toutes les questions du module : sans cette règle, un apprenant qui avait maîtrisé
 ces modules les voyait repasser « en cours », et les modules qui en dépendent, pas encore commencés, se reverrouiller.
 
-- **Règle** : un module dont les critères de maîtrise étaient remplis sur son contenu d'avant un ajout (questions vues,
-  deux séances réussies espacées, mise en pratique sans aide), avec la deuxième séance avant la date de l'ajout et sans
-  erreur critique antérieure (D2), reste maîtrisé. Les questions ajoutées sont « à découvrir » : la fiche du module
-  l'annonce (« Maîtrisé. 4 questions nouvelles à découvrir. »). Aucun module ne se reverrouille.
-- **Après la date de l'ajout**, la maîtrise demande tout le contenu actuel du module, nouvelles questions comprises.
-- **Mise en œuvre** : chaque ajout est inscrit, daté, dans `js/ajouts-modules.js` (jamais modifié ni retiré) ; règle dans
-  `js/progression.js` (`maitriseAvantAjout`) ; aucun nouveau champ dans la sauvegarde. Tests : U24 de
-  `tests/progression.mjs`.
+- **Règle** : un module dont les critères de maîtrise sont remplis sur son contenu d'avant un ajout (questions vues,
+  deux séances réussies espacées, mise en pratique sans aide, sans erreur critique antérieure : D2) au moment où
+  l'apprenant reçoit l'ajout reste maîtrisé : il devient « maîtrisé (acquis antérieur) », daté de sa deuxième séance.
+  Les questions ajoutées sont « à découvrir » : la fiche du module l'annonce (« Maîtrisé (acquis antérieur). 4 questions
+  nouvelles à découvrir. »). Aucun module ne se reverrouille.
+- **Sinon**, la maîtrise demande tout le contenu actuel du module, nouvelles questions comprises : ce qui est fait après
+  l'ajout (une mise en pratique, une question d'avant) ne complète pas le contenu d'avant (revue de la PR #24).
+- **Mise en œuvre** : chaque ajout est inscrit, daté, dans `js/ajouts-modules.js` (jamais modifié ni retiré). Il est
+  appliqué une seule fois, à la première ouverture de la version qui l'apporte (`appliquerAjouts` de `js/progression.js`,
+  appelé par `contenu.js` › `assurerMigration`, comme la migration v2 → v3) : la maîtrise est enregistrée dans la
+  sauvegarde (`acquis`, `depuis`), et ne dépend plus du journal des séances. Nouveau champ de sauvegarde `ajoutsModules`
+  (nombre d'ajouts déjà pris en compte). Tests : U24 de `tests/progression.mjs`.
 - **Hors règle** : un module « à revoir » (erreurs de révision ou erreur critique après la maîtrise) le reste ; un acquis
-  antérieur (migration v2 → v3) n'est pas concerné.
+  antérieur (migration v2 → v3) le reste aussi, sans rien enregistrer de plus.
 
 ### Validation
 

@@ -65,22 +65,9 @@ export function comptesMaitrise(etat) {
 /** Questions rapides d'un module (ce qui est tiré dans ses séances). */
 export const questionsRapides = m => RAPIDES.flatMap(mode => m[mode].map(id => ({ mode, id })));
 
-/**
- * D6 (porteur, 2026-12-11) : date de maîtrise d'un module sur son contenu d'avant un ajout (ajouts-modules.js), si ses
- * critères y étaient remplis avant la date de l'ajout, sans erreur critique antérieure ; null sinon.
- * @param {any} etat @param {Module} m @param {number[]} comptees séances réussies espacées
- * @param {boolean} pratiqueOk mise en pratique réussie, ou non requise @param {Critique[]} critiques
- */
-function maitriseAvantAjout(etat, m, comptees, pratiqueOk, critiques) {
-  const date = comptees.length >= SEUILS.module.seances ? comptees[SEUILS.module.seances - 1] : null;
-  if (date === null) return null;
-  const ajoutes = new Set(AJOUTS_MODULES.filter(a => a.module === m.id && date < Date.parse(a.le))
-    .flatMap(a => RAPIDES.flatMap(mode => (a[mode] ?? []).map(id => `${mode}:${id}`))));
-  if (!ajoutes.size) return null;
-  const rapides = questionsRapides(m).filter(q => !ajoutes.has(`${q.mode}:${q.id}`));
-  const criteres = rapides.length > 0 && rapides.every(q => vu(etat, q.mode, q.id)) && pratiqueOk;
-  return criteres && !critiques.some(c => c.t <= date) ? date : null;
-}
+// D6 : questions rapides ajoutées à un module (ajouts-modules.js), sous la forme « mode:id ».
+const ajoutesDe = (m, ajouts = AJOUTS_MODULES) => new Set(ajouts.filter(a => a.module === m.id)
+  .flatMap(a => RAPIDES.flatMap(mode => (a[mode] ?? []).map(id => `${mode}:${id}`))));
 
 /**
  * État détaillé d'un module, sans le déblocage (voir carte()).
@@ -106,10 +93,8 @@ export function etatModule(etat, m) {
   const dateCriteres = criteres && comptees.length >= S.seances ? comptees[S.seances - 1] : null;
   // Une erreur critique antérieure à la date où les critères sont remplis (ou sans date de maîtrise) l'empêche.
   const nouveau = criteres && !critiques.some(c => dateCriteres === null || c.t <= dateCriteres);
-  // D6 : du contenu ajouté au module après une maîtrise sur son contenu d'alors ne la retire pas (questions « à découvrir »).
-  const avantAjout = ancien || nouveau ? null : maitriseAvantAjout(etat, m, comptees, !pratiqueRequise || pratiqueReussie, critiques);
-  const maitrise = ancien || nouveau || avantAjout !== null;
-  const maitriseLe = !maitrise ? null : nouveau && comptees.length >= S.seances ? comptees[S.seances - 1] : avantAjout ?? suivi.depuis ?? null;
+  const maitrise = ancien || nouveau;
+  const maitriseLe = !maitrise ? null : nouveau && comptees.length >= S.seances ? comptees[S.seances - 1] : suivi.depuis ?? null;
   // À revoir : des erreurs de révision sur ce module après la date de maîtrise, ou une erreur critique en attente
   // (pour un module maîtrisé, elle est forcément postérieure à la maîtrise, ou porte sur un acquis antérieur).
   const erreursApres = maitriseLe === null ? 0 : MODES_MODULE.flatMap(mode => m[mode].map(id => element(etat, mode, id)))
@@ -120,13 +105,16 @@ export function etatModule(etat, m) {
   // Fiabilité (lot 1) : les critères ci-dessus décident de la maîtrise ; elle n'est « confirmée » que si tout le contenu
   // du module (objectifs compris) est validé sur les deux dimensions, pédagogique et technique (data/statuts.json).
   const aValider = contenusModule(m).filter(k => !statutDe(k).valide).length;
+  // D6 : questions ajoutées au module (ajouts-modules.js) pas encore vues (texteManque les annonce une fois maîtrisé).
+  const ajoutes = ajoutesDe(m);
+  const aDecouvrir = rapides.filter(q => ajoutes.has(`${q.mode}:${q.id}`) && !vu(etat, q.mode, q.id)).length;
   return {
     module: m, vus, total: rapides.length, seancesReussies: Math.min(comptees.length, S.seances), seancesRequises: S.seances,
     pratiqueRequise, pratiqueReussie, maitrise, maitriseLe, ancien: ancien && !nouveau, aRevoir, etoiles,
     ouvert: true, statut: /** @type {Statut} */ (aRevoir ? 'a-revoir' : maitrise ? 'maitrise' : commence ? 'en-cours' : 'ouvert'),
     prochaineLe: comptees.length && comptees.length < S.seances ? comptees.at(-1) + S.ecartHeures * H : null,
     confirme: maitrise && aValider === 0, aValider,
-    critiques, bloqueSecurite: criteres && !maitrise, pratiqueAssistee, aDecouvrir: avantAjout !== null ? rapides.length - vus : 0
+    critiques, bloqueSecurite: criteres && !maitrise, pratiqueAssistee, aDecouvrir
   };
 }
 
@@ -258,6 +246,26 @@ export function migrerModules(etat, contenu, maintenant = Date.now()) {
     const bancOk = !m.banc.length || etatBanc(etat).valide || m.banc.some(id => reussi(etat, 'banc', id));
     const pratiqueOk = !PRATIQUE.some(mode => m[mode].length) || casOk || bancOk || m.isolement.some(id => reussi(etat, 'isolement', id));
     if (niveauxOk && pratiqueOk) modules[m.id] = { ...(modules[m.id] ?? { seances: [] }), acquis: 'anterieur', depuis: maintenant };
+  }
+  return modules;
+}
+
+/**
+ * D6 (porteur, 2026-12-11) : du contenu ajouté à un module ne retire pas sa maîtrise. Appliqué une seule fois par
+ * ajout, à la première ouverture de la version qui l'apporte (contenu.js › assurerMigration ; `ajoutsModules` compte
+ * les ajouts déjà pris en compte) : un module maîtrisé sur son contenu d'avant, mais plus sur son contenu actuel,
+ * devient « maîtrisé (acquis antérieur) », daté de sa maîtrise ; ses nouvelles questions sont « à découvrir ».
+ * Ce qui est fait ensuite (mise en pratique, questions d'avant) ne compte plus pour ce contenu d'avant.
+ * @param {any} etat @param {number} [maintenant]
+ */
+export function appliquerAjouts(etat, maintenant = Date.now()) {
+  const enAttente = AJOUTS_MODULES.slice(etat.ajoutsModules ?? 0);
+  const modules = { ...(etat.modules ?? {}) };
+  for (const m of MODULES.filter(x => enAttente.some(a => a.module === x.id))) {
+    const ajoutes = ajoutesDe(m, enAttente);
+    const avant = { ...m, ...Object.fromEntries(RAPIDES.map(mode => [mode, m[mode].filter(id => !ajoutes.has(`${mode}:${id}`))])) };
+    const e = etatModule(etat, avant);
+    if (e.maitrise && !etatModule(etat, m).maitrise) modules[m.id] = { ...(modules[m.id] ?? { seances: [] }), acquis: 'anterieur', depuis: e.maitriseLe ?? maintenant };
   }
   return modules;
 }
