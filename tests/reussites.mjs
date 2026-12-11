@@ -35,7 +35,7 @@ export default async function ({ t, url: U, navigateur }) {
   globalThis.localStorage ??= { getItem: () => null, setItem: () => {}, removeItem: () => {} };
   const R = await import('../js/reussites.js');
   const P = await import('../js/progression.js');
-  const { controler } = await import('../js/sauvegarde.js');
+  const { controler, MODES_PRATIQUE } = await import('../js/sauvegarde.js');
   const { SEUILS } = await import('../js/seuils.js');
   const { etatsDeReference } = await import('./maitrise/etats.mjs');
   const { decrire, resumer } = await import('./maitrise/decrire.mjs');
@@ -194,8 +194,9 @@ export default async function ({ t, url: U, navigateur }) {
   const coherents = R.MODES_TRANSFERT.map(mode => avecTransfert(mode, { essais: 1, reussites: 1, transfert: T0 }));
   t.ok(sansReussite.anomalies.some(a => a.includes('transfert')) && !('transfert' in sansReussite.etat.stats.banc.elements.x) && sansReussite.etat.stats.banc.elements.x.essais === 1
     && horsPratique.anomalies.some(a => a.includes('transfert')) && !('transfert' in horsPratique.etat.stats.reco.elements.x) && horsPratique.etat.stats.reco.elements.x.reussites === 1
-    && coherents.every((r, i) => r.anomalies.length === 0 && r.etat.stats[R.MODES_TRANSFERT[i]].elements.x.transfert === T0),
-    `sauvegarde : transfert sans réussite (${sansReussite.anomalies.join(' ; ') || 'accepté'}) ou sur une question (${horsPratique.anomalies.join(' ; ') || 'accepté'}) : signalé et écarté, le reste gardé ; transfert réussi en panne, banc, isolement : gardé`);
+    && coherents.every((r, i) => r.anomalies.length === 0 && r.etat.stats[R.MODES_TRANSFERT[i]].elements.x.transfert === T0)
+    && isDeepStrictEqual([...MODES_PRATIQUE], [...R.MODES_TRANSFERT]),
+    `sauvegarde : transfert sans réussite (${sansReussite.anomalies.join(' ; ') || 'accepté'}) ou sur une question (${horsPratique.anomalies.join(' ; ') || 'accepté'}) : signalé et écarté, le reste gardé ; transfert réussi en panne, banc, isolement : gardé ; modes de sauvegarde.js = MODES_TRANSFERT de reussites.js`);
 
   // ---------------------------------------------------------------------------------------------------------------
   t.section('Q3. Écrans (navigateur) : réussite avec aide au banc, sans aide, transfert, différée, socle, Carnet');
