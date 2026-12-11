@@ -2393,5 +2393,142 @@
     "norme": "NF C 18-510",
     "risque": "Un ruban ou une pancarte seule n'arrêtent pas un collègue pressé : il remonte la manette, et le circuit sur lequel tu travailles revient sous 230 V.",
     "relecture": true
+  },
+  {
+    "id": "reco-fusible-am",
+    "niveau": 2,
+    "type": "materiel",
+    "image": "img/reco/mat-fusible.svg",
+    "question": "Sur un départ moteur, cette cartouche porte le marquage « aM ». Contre quoi protège-t-elle ?",
+    "nom": "Contre les courts-circuits seulement",
+    "faux": [
+      "Contre les surcharges et les courts-circuits",
+      "Contre les surcharges seulement",
+      "Contre les défauts d'isolement à la terre"
+    ],
+    "pourquoiPas": {
+      "Contre les surcharges et les courts-circuits": "Ça, c'est la cartouche gG (usage général). La aM laisse passer le démarrage et les surcharges : la surcharge, c'est le relais thermique qui la gère.",
+      "Contre les surcharges seulement": "C'est l'inverse : la aM ne réagit qu'aux forts courants, ceux d'un court-circuit.",
+      "Contre les défauts d'isolement à la terre": "Un fusible ne détecte pas une fuite à la terre : il ne fond que si le courant est assez fort. Les petites fuites, c'est le différentiel."
+    },
+    "explication": "« a » : pouvoir de coupure partiel, contre les courts-circuits seulement ; « M » : accompagnement moteur. La cartouche aM tient le courant de démarrage du moteur sans fondre, mais ne protège pas contre la surcharge : une protection contre la surcharge (relais thermique) l'accompagne toujours.",
+    "reperage": "Marquage « aM » ou « gG » imprimé sur la cartouche, avec le calibre et la tension.",
+    "role": "Protéger le câble et l'appareillage d'un départ moteur contre les courts-circuits, sans fondre au démarrage.",
+    "domaines": [
+      "tri"
+    ],
+    "norme": "IEC 60269 · IEC 60947-4-1",
+    "risque": "Un départ moteur protégé par des aM seules, sans relais thermique : le moteur en surcharge chauffe jusqu'à griller ses enroulements, voire prendre feu, sans que rien ne coupe.",
+    "relecture": true
+  },
+  {
+    "id": "reco-fusible-fondu",
+    "niveau": 1,
+    "type": "symbole",
+    "image": "img/reco/sym-fusible.svg",
+    "question": "Sur le schéma, ce fusible protège un départ. Il a fondu sur un court-circuit : par quoi le remplaces-tu ?",
+    "nom": "À l'identique, une fois le défaut trouvé",
+    "faux": [
+      "Un calibre au-dessus, pour qu'il tienne",
+      "Un fil de cuivre, le temps de chercher",
+      "Rien : je le réarme, comme un disjoncteur"
+    ],
+    "pourquoiPas": {
+      "Un calibre au-dessus, pour qu'il tienne": "Le calibre est choisi pour protéger le câble : un calibre au-dessus le laisse chauffer sans couper.",
+      "Un fil de cuivre, le temps de chercher": "Un fil à la place du fusible ne protège plus rien : au prochain court-circuit, c'est le câble qui fond, ou l'armoire qui brûle.",
+      "Rien : je le réarme, comme un disjoncteur": "Un fusible fondu ne se réarme pas : son élément a fondu, la cartouche se remplace."
+    },
+    "explication": "Un fusible coupe un court-circuit une seule fois. On cherche et on supprime d'abord la cause, puis on remplace la cartouche hors tension (porte-fusible ouvert ou départ consigné, absence de tension vérifiée), à l'identique : même calibre, même classe (gG ou aM), même taille, même tension.",
+    "reperage": "Calibre, classe et taille lus sur la cartouche fondue ou sur le schéma. Remplacement par une personne habilitée, BS au minimum.",
+    "role": "Remettre la protection d'origine, celle qui a été choisie pour le câble et le récepteur.",
+    "domaines": [
+      "mono-bt",
+      "securite"
+    ],
+    "norme": "IEC 60269 · NF C 15-100 · NF C 18-510",
+    "risque": "Un fusible surcalibré, ou remplacé par un fil, laisse passer un courant que le câble ne supporte pas : il chauffe, son isolant fond, et l'incendie part dans la goulotte.",
+    "relecture": true
+  },
+  {
+    "id": "reco-selectivite",
+    "niveau": 2,
+    "type": "materiel",
+    "image": "img/reco/mat-disjoncteur-modulaire.svg",
+    "question": "Court-circuit sur un départ prises protégé par ce disjoncteur 16 A, placé sous un général de 63 A. Lequel devrait couper ?",
+    "nom": "Le 16 A seul, juste en amont du défaut",
+    "faux": [
+      "Les deux à la fois, pour plus de sûreté",
+      "Le général, qui protège tout le tableau",
+      "Le premier qui réagit, peu importe lequel"
+    ],
+    "pourquoiPas": {
+      "Les deux à la fois, pour plus de sûreté": "Si le général coupe aussi, tout le tableau s'éteint pour un défaut sur un seul départ : c'est un défaut de sélectivité, pas un gain de sûreté.",
+      "Le général, qui protège tout le tableau": "Le général protège l'arrivée ; s'il coupe pour un défaut de départ, toute l'installation est privée de courant.",
+      "Le premier qui réagit, peu importe lequel": "Ça ne doit justement pas être le hasard : la sélectivité se vérifie à l'avance, dans les tables du constructeur."
+    },
+    "explication": "Sélectivité : seul l'appareil juste en amont du défaut coupe, le reste de l'installation reste alimenté. Elle se vérifie dans les tables du constructeur, pour le couple d'appareils et le courant de court-circuit en jeu.",
+    "reperage": "Tables de sélectivité du constructeur : appareil amont, appareil aval, et limite de sélectivité en kA.",
+    "role": "Limiter la coupure au seul départ en défaut, et garder l'éclairage, le froid ou la production sur les autres.",
+    "domaines": [
+      "mono-bt"
+    ],
+    "norme": "NF C 15-100 (§ 535, sélectivité)",
+    "risque": "Sans sélectivité, un défaut sur une prise plonge tout le bâtiment dans le noir, et pousse à « monter » le calibre du général, ce qui laisse le câble d'arrivée sans protection.",
+    "relecture": true
+  },
+  {
+    "id": "reco-pouvoir-coupure",
+    "niveau": 2,
+    "type": "materiel",
+    "image": "img/reco/mat-disjoncteur-modulaire.svg",
+    "question": "Sur la face d'un disjoncteur modulaire, le nombre « 6000 » est imprimé dans un rectangle. Que signifie-t-il ?",
+    "nom": "Son pouvoir de coupure : 6 000 A",
+    "faux": [
+      "Le nombre de manœuvres qu'il garantit",
+      "Sa tension d'isolement : 6 000 V",
+      "Son courant de déclenchement magnétique"
+    ],
+    "pourquoiPas": {
+      "Le nombre de manœuvres qu'il garantit": "L'endurance figure dans la documentation du constructeur, pas dans un rectangle sur la face avant.",
+      "Sa tension d'isolement : 6 000 V": "Le nombre encadré est le pouvoir de coupure, en ampères ; la tension assignée est marquée à part (230/400 V).",
+      "Son courant de déclenchement magnétique": "Le seuil magnétique se déduit de la courbe et du calibre (C16 : 80 à 160 A), pas de ce nombre."
+    },
+    "explication": "Le nombre dans le rectangle est le pouvoir de coupure assigné (Icn), en ampères : le plus fort courant de court-circuit que l'appareil sait couper en sécurité. Il doit être au moins égal au courant de court-circuit présumé là où il est posé, sauf association vérifiée avec l'appareil amont.",
+    "reperage": "Nombre dans un rectangle sur la face avant (3000, 4500, 6000, 10000), à comparer au courant de court-circuit présumé au tableau.",
+    "role": "Garantir que l'appareil coupe le plus fort court-circuit possible à cet endroit, sans éclater.",
+    "domaines": [
+      "mono-bt",
+      "securite"
+    ],
+    "norme": "IEC 60898-1",
+    "risque": "Un disjoncteur au pouvoir de coupure trop faible face au court-circuit présumé peut ne pas couper : arc entretenu, boîtier qui éclate, incendie dans le tableau.",
+    "relecture": true
+  },
+  {
+    "id": "reco-contacteur-court-circuit",
+    "niveau": 2,
+    "type": "materiel",
+    "image": "img/reco/mat-contacteur.svg",
+    "question": "Ce contacteur commande un moteur. Peut-il couper un courant de court-circuit ?",
+    "nom": "Non, c'est le fusible ou le disjoncteur",
+    "faux": [
+      "Oui, c'est l'appareil le plus rapide du départ",
+      "Oui, s'il est de calibre suffisant",
+      "Non : seul le relais thermique le peut"
+    ],
+    "pourquoiPas": {
+      "Oui, c'est l'appareil le plus rapide du départ": "Le contacteur coupe le courant de service. Un courant de court-circuit dépasse de loin son pouvoir de coupure : ses contacts se soudent ou l'appareil éclate.",
+      "Oui, s'il est de calibre suffisant": "Son calibre dit le courant du moteur qu'il coupe en service ; un court-circuit vaut des dizaines de fois plus.",
+      "Non : seul le relais thermique le peut": "Le relais thermique détecte une surcharge lente et fait ouvrir le contacteur. Il ne coupe pas de court-circuit : il est bien trop lent."
+    },
+    "explication": "Le contacteur est fait pour couper souvent le courant de service du moteur, pas un court-circuit. Le court-circuit est coupé par les fusibles ou le disjoncteur placés en amont ; la surcharge, détectée par le relais thermique, fait ouvrir le contacteur.",
+    "reperage": "Départ moteur : sectionneur-fusibles aM, contacteur, relais thermique ; ou disjoncteur moteur magnéto-thermique, puis contacteur.",
+    "role": "Commander le moteur, marche et arrêt, des milliers de fois, à son courant de service.",
+    "domaines": [
+      "tri"
+    ],
+    "norme": "IEC 60947-4-1",
+    "risque": "Un contacteur qui doit couper un court-circuit peut souder ses pôles ou éclater : le moteur reste alimenté, et l'arc brûle l'armoire et celui qui l'ouvre.",
+    "relecture": true
   }
 ]

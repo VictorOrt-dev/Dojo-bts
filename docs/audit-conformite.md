@@ -2,11 +2,11 @@
 
 *Généré par `node outils/audit.mjs` (aussi exécuté par la CI à chaque envoi) : ne pas modifier à la main.*
 
-**230 éléments, 4320 contrôles automatiques, 0 anomalie.**
+**235 éléments, 4408 contrôles automatiques, 0 anomalie.**
 
 | Famille | Éléments | Contrôles | Anomalies |
 |---|---|---|---|
-| Reconnaissance | 90 | 885 | 0 |
+| Reconnaissance | 95 | 935 | 0 |
 | Calcul | 37 | 349 | 0 |
 | Cas de panne | 30 | 505 | 0 |
 | Banc · Départ moteur direct | 5 | 101 | 0 |
@@ -15,9 +15,9 @@
 | Banc · Tableau d'un logement | 3 | 59 | 0 |
 | Mesure d'isolement | 8 | 103 | 0 |
 | Couleurs | 7 | 14 | 0 |
-| Lexique | 39 | 1217 | 0 |
-| Modules | 1 | 393 | 0 |
-| Statuts | 1 | 515 | 0 |
+| Lexique | 39 | 1230 | 0 |
+| Modules | 1 | 403 | 0 |
+| Statuts | 1 | 530 | 0 |
 
 ## Ce qui est contrôlé
 
@@ -44,7 +44,7 @@ Seuil (js/seuils.js) : 8 questions rapides (reconnaissance + calculs) par module
 | S01 | Bases de l'électricité | 7 | 4 | 11 | 0 | 0 | 0 | 0 |
 | S02 | Risque électrique, mesure et habilitation | 7 | 1 | 8 | 0 | 0 | 0 | 0 |
 | S03 | Consignation et vérification d'absence de tension | 8 | 0 | 8 | 3 | 0 | 0 | 5 |
-| S04 | Appareils de protection et de coupure | 3 | 2 | **5** | 2 | 0 | 0 | 0 |
+| S04 | Appareils de protection et de coupure | 8 | 2 | 10 | 2 | 0 | 0 | 5 |
 | S05 | Schémas de liaison à la terre et différentiels | 3 | 2 | **5** | 4 | 0 | 0 | 0 |
 | S06 | Schéma électrique : symbole, appareil, fonction | 12 | 0 | 12 | 0 | 1 | 0 | 0 |
 | S07 | Mesure d'isolement et vérifications d'installation | 4 | 4 | 8 | 4 | 0 | 8 | 3 |
@@ -60,7 +60,6 @@ Seuil (js/seuils.js) : 8 questions rapides (reconnaissance + calculs) par module
 
 - S01 : aucun cas, aucune panne de banc, aucune mesure
 - S02 : aucun cas, aucune panne de banc, aucune mesure
-- S04 : 5 questions rapides (seuil 8)
 - S05 : 5 questions rapides (seuil 8)
 - H02 : 5 questions rapides (seuil 8)
 - H03 : 7 questions rapides (seuil 8)
@@ -68,11 +67,11 @@ Seuil (js/seuils.js) : 8 questions rapides (reconnaissance + calculs) par module
 
 ## Statuts de validation (data/statuts.json)
 
-0 validé · 34 en relecture · 212 à vérifier. Aucun contenu n'est présenté comme validé sans une validation humaine nommée et datée.
+0 validé · 39 en relecture · 212 à vérifier. Aucun contenu n'est présenté comme validé sans une validation humaine nommée et datée.
 
 ## Contenu en relecture
 
-23 éléments nouveaux, affichés « En relecture » dans l'app, à valider avec le formateur :
+28 éléments nouveaux, affichés « En relecture » dans l'app, à valider avec le formateur :
 
 - Reconnaissance · reco-tableau-differentiel
 - Reconnaissance · reco-eclairage-15
@@ -94,6 +93,11 @@ Seuil (js/seuils.js) : 8 questions rapides (reconnaissance + calculs) par module
 - Reconnaissance · reco-vat-points
 - Reconnaissance · reco-double-alimentation
 - Reconnaissance · reco-condamnation-bloqueur
+- Reconnaissance · reco-fusible-am
+- Reconnaissance · reco-fusible-fondu
+- Reconnaissance · reco-selectivite
+- Reconnaissance · reco-pouvoir-coupure
+- Reconnaissance · reco-contacteur-court-circuit
 - Banc · tableau-logement · interrupteur-hs
 - Banc · tableau-logement · neutre-prise
 - Banc · tableau-logement · radiateur-isolement
@@ -192,6 +196,11 @@ Seuil (js/seuils.js) : 8 questions rapides (reconnaissance + calculs) par module
 | Reconnaissance | `reco-vat-points` | II | NF C 18-510:2012+A1:2020 | 9 | ✔ |
 | Reconnaissance | `reco-double-alimentation` | III | NF C 18-510:2012+A1:2020 | 9 | ✔ |
 | Reconnaissance | `reco-condamnation-bloqueur` | II | NF C 18-510:2012+A1:2020 | 10 | ✔ |
+| Reconnaissance | `reco-fusible-am` | II | IEC 60269 (série) · IEC 60947-4-1:2018 | 10 | ✔ |
+| Reconnaissance | `reco-fusible-fondu` | I | IEC 60269 (série) · NF C 15-100 (édition à vérifier) · NF C 18-510:2012+A1:2020 | 11 | ✔ |
+| Reconnaissance | `reco-selectivite` | II | NF C 15-100 (édition à vérifier) (§ 535, sélectivité) | 10 | ✔ |
+| Reconnaissance | `reco-pouvoir-coupure` | II | IEC 60898-1:2015 | 10 | ✔ |
+| Reconnaissance | `reco-contacteur-court-circuit` | II | IEC 60947-4-1:2018 | 9 | ✔ |
 | Calcul | `ohm` | I | IEC 80000-6:2022 (grandeurs et unités électriques) | 9 | ✔ |
 | Calcul | `puissance` | I | IEC 80000-6:2022 (puissance et énergie) | 9 | ✔ |
 | Calcul | `tension-attendue` | I | NF C 15-100 (édition à vérifier) (§ 525) | 9 | ✔ |
@@ -329,6 +338,6 @@ Seuil (js/seuils.js) : 8 questions rapides (reconnaissance + calculs) par module
 | Lexique | `pv` | — |  | 3 | ✔ |
 | Lexique | `onduleur` | — |  | 3 | ✔ |
 | Lexique | `surcharge` | — |  | 3 | ✔ |
-| Lexique | `couverture-niveau-I` | I |  | 1103 | ✔ |
-| Modules | `rattachement-et-structure` |  |  | 393 | ✔ |
-| Statuts | `registre-des-statuts` |  |  | 515 | ✔ |
+| Lexique | `couverture-niveau-I` | I |  | 1116 | ✔ |
+| Modules | `rattachement-et-structure` |  |  | 403 | ✔ |
+| Statuts | `registre-des-statuts` |  |  | 530 | ✔ |

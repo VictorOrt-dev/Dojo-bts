@@ -35,7 +35,7 @@ export default async function ({ t, url: U, navigateur }) {
   const index = new Map(D.MODES_DIMENSION.flatMap(m => contenu[m].map(e => [`${m}:${e.id}`, e])));
   const absents = elements.filter(e => !index.has(`${e.mode}:${e.id}`)).map(e => `${e.mode}:${e.id}`);
   const parMode = D.MODES_DIMENSION.map(m => `${m} ${elements.filter(e => e.mode === m).length}`).join(', ');
-  t.ok(elements.length === 182 && absents.length === 0,
+  t.ok(elements.length === 187 && absents.length === 0,
     `${elements.length} éléments dans les 14 modules (${parMode}), tous retrouvés dans les données${absents.length ? ` — absents : ${absents.join(', ')}` : ''}`);
 
   const classes = elements.map(e => ({ ...e, ...D.dimensionsDe(e.mode, index.get(`${e.mode}:${e.id}`)) }));

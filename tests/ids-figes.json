@@ -90,7 +90,12 @@
     "reco-vat-essai-source",
     "reco-vat-points",
     "reco-double-alimentation",
-    "reco-condamnation-bloqueur"
+    "reco-condamnation-bloqueur",
+    "reco-fusible-am",
+    "reco-fusible-fondu",
+    "reco-selectivite",
+    "reco-pouvoir-coupure",
+    "reco-contacteur-court-circuit"
   ],
   "calcul": [
     "ohm",
@@ -530,6 +535,11 @@
     "reco:reco-vat-essai-source",
     "reco:reco-vat-points",
     "reco:reco-double-alimentation",
-    "reco:reco-condamnation-bloqueur"
+    "reco:reco-condamnation-bloqueur",
+    "reco:reco-fusible-am",
+    "reco:reco-fusible-fondu",
+    "reco:reco-selectivite",
+    "reco:reco-pouvoir-coupure",
+    "reco:reco-contacteur-court-circuit"
   ]
 }

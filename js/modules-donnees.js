@@ -129,7 +129,12 @@ export const MODULES = [
     reco: [
       "sym-fusible",
       "mat-disjoncteur-modulaire",
-      "sym-disjoncteur"
+      "sym-disjoncteur",
+      "reco-fusible-am",
+      "reco-fusible-fondu",
+      "reco-selectivite",
+      "reco-pouvoir-coupure",
+      "reco-contacteur-court-circuit"
     ],
     calcul: [
       "magnetique-courbe",

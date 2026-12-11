@@ -72,7 +72,11 @@
         "sym-disjoncteur",
         "reco-sectionneur-charge",
         "sym-fusible",
-        "mat-disjoncteur-modulaire"
+        "mat-disjoncteur-modulaire",
+        "reco-fusible-am",
+        "reco-fusible-fondu",
+        "reco-pouvoir-coupure",
+        "reco-contacteur-court-circuit"
       ]
     },
     "texte": "Pour chaque appareil : coupe en charge ? · coupe un court-circuit ? · assure la séparation ?\n\n- **Sectionneur** : non · non · **oui** (trait perpendiculaire au bout du contact)\n- **Interrupteur** : **oui** · non · selon modèle\n- **Disjoncteur** : **oui** · **oui** (croix ×) · selon modèle\n- **Contacteur** : oui · non · **non**\n- **Fusible** : coupe le court-circuit **une fois**, à remplacer à l'identique (calibre, gG / aM, taille)\n\nRègle : on coupe d'abord la charge, **puis** on ouvre le sectionneur. Jamais l'inverse."
@@ -88,7 +92,8 @@
         "reco-eclairage-15",
         "reco-cuisson-6",
         "reco-prises-nombre",
-        "reco-lave-linge"
+        "reco-lave-linge",
+        "reco-selectivite"
       ],
       "calcul": [
         "magnetique-courbe",
