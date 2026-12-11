@@ -201,6 +201,7 @@ const depart = (() => {
 let etat = depart.etat;
 const protection = depart.protection;   // non nul : rien n'est écrit pendant cette session (sauvegarde d'origine protégée)
 let restaurationEnCours = false;      // entre une restauration et le rechargement : plus aucune écriture
+let plusRecente = false;              // un autre onglet, d'une version plus récente de l'app, a écrit : plus aucune écriture
 
 /** Arrêt du démarrage protégé (cause et message), ou null. */
 export const etatProtection = () => protection;
@@ -210,7 +211,7 @@ export const etatProtection = () => protection;
 // le vérifie dans le code source et dans le navigateur). Pendant un arrêt protégé, ou entre une restauration et le
 // rechargement, elles sont refusées ; seule la restauration manuelle de l'instantané passe, et seulement quand la
 // sauvegarde présente n'est pas sûre (RESTAURATION_PERMISE).
-const verrouille = ({ restauration = false } = {}) => restaurationEnCours || (!!protection && !(restauration && RESTAURATION_PERMISE.has(protection.cause)));
+const verrouille = ({ restauration = false } = {}) => restaurationEnCours || plusRecente || (!!protection && !(restauration && RESTAURATION_PERMISE.has(protection.cause)));
 /** true si les écritures sont refusées pendant cette session. */
 export const ecrituresVerrouillees = () => verrouille();
 function ecrire(cle, valeur, options) {
@@ -235,9 +236,41 @@ function signalerEchecEcriture(err) {
   emettre('stockage:echec', echec);
 }
 
+// ---------- Plusieurs onglets ----------
+// Chaque onglet garde la progression en mémoire et l'écrit en entier. Avant chaque modification, il relit donc la
+// sauvegarde : si un autre onglet l'a changée depuis, il repart de celle-ci (rien de ce que l'autre a enregistré n'est
+// effacé). Une sauvegarde d'une version plus récente de l'app n'est jamais réécrite en ancien format : écritures
+// verrouillées jusqu'au rechargement, 'stockage:plus-recente' émis une fois (bandeau dans alertes-stockage.js).
+let vu = (() => { try { return localStorage.getItem(CLE); } catch { return null; } })();   // dernier texte lu ou écrit ici
+/** true si une version plus récente de l'app a écrit dans un autre onglet (écritures verrouillées ici). */
+export const versionPlusRecente = () => plusRecente;
+function rafraichir() {
+  if (verrouille()) return;
+  let brut = null;
+  try { brut = localStorage.getItem(CLE); } catch { return; }
+  if (brut === null || brut === vu) return;
+  let d = null;
+  try { d = JSON.parse(brut); } catch { return; }   // illisible : remplacée par la nôtre, comme avant
+  if (Number.isSafeInteger(d?.version) && d.version > VERSION) {
+    plusRecente = true;
+    emettre('stockage:plus-recente', {});
+    return;
+  }
+  if (d?.version !== VERSION) return;   // ancien format (onglet resté sur une version antérieure) : la nôtre le remplace
+  const { etat: autre, anomalies } = migrer(d);
+  if (anomalies.length) return;         // jamais adoptée sans contrôle : la nôtre la remplace
+  etat = autre;
+  vu = brut;
+}
+// Un autre onglet vient d'écrire : celui-ci se met à jour sans attendre sa prochaine modification (écrans suivants à jour).
+globalThis.addEventListener?.('storage', ev => { if (ev.key === CLE) rafraichir(); });
+
 function enregistrer() {
   try {
-    return ecrire(CLE, JSON.stringify(etat));   // false pendant un arrêt protégé : rien n'est écrit
+    const texte = JSON.stringify(etat);
+    const ok = ecrire(CLE, texte);   // false pendant un arrêt protégé : rien n'est écrit
+    if (ok) vu = texte;
+    return ok;
   } catch (err) {
     console.error('Écriture du stockage impossible (navigation privée ou quota plein ?).', err);
     signalerEchecEcriture(err);
@@ -252,6 +285,7 @@ export function lire() {
 
 // Exemple : modifier(e => { e.xp += 10; });
 export function modifier(fonction) {
+  rafraichir();
   fonction(etat);
   return enregistrer();
 }

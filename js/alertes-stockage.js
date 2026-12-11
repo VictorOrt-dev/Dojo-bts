@@ -1,5 +1,5 @@
 // Bandeaux du stockage (interface) : arrêt du démarrage protégé, échec d'écriture. storage.js, service sans DOM,
-// expose l'état (etatProtection, echecEcriture) et émet 'stockage:echec' ; ce module l'affiche. Jamais bloquant,
+// expose l'état (etatProtection, echecEcriture) et émet 'stockage:echec' et 'stockage:plus-recente' ; ce module l'affiche. Jamais bloquant,
 // un seul bandeau à la fois par cause, fermé par « Compris ».
 
 import * as stockage from './storage.js';
@@ -24,11 +24,18 @@ function afficherEchec({ plein }) {
     : 'Le navigateur refuse l\'enregistrement (navigation privée ?).'} Exporte ta sauvegarde depuis le Carnet pour ne rien perdre.`]);
 }
 
+// Une version plus récente de l'app a écrit dans un autre onglet : cet onglet n'enregistre plus rien (storage.js).
+function afficherPlusRecente() {
+  bandeau('alerte-stockage alerte-protection', [gras('Progression non enregistrée dans cet onglet.'),
+    ' Une version plus récente de l\'app est ouverte dans un autre onglet et y a enregistré ta progression. Recharge cette page, ou ferme cet onglet : rien n\'est enregistré ici d\'ici là.']);
+}
+
 // À appeler au démarrage, avant le premier écran (app.js).
 export function brancherAlertesStockage() {
   const protection = stockage.etatProtection();
   if (protection) bandeau('alerte-stockage alerte-protection', [gras('Progression protégée.'), ' ', protection.message]);
   const deja = stockage.echecEcriture();
   if (deja) afficherEchec(deja);
-  return ecouter('stockage:echec', afficherEchec);
+  const fin = [ecouter('stockage:echec', afficherEchec), ecouter('stockage:plus-recente', afficherPlusRecente)];
+  return () => fin.forEach(f => f());
 }

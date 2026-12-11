@@ -31,6 +31,10 @@ export default async function ({ t, url: U, navigateur }) {
     `A gagne 10 XP, puis B, ouvert avant, en gagne 5 : sauvegarde à ${apres.xp - xp0} XP de plus (15 attendus), B en mémoire à ${(await memoire(b)).xp - xp0}`);
   await gagner(a, 1);
   t.ok((await stocke(b)).xp === xp0 + 16 && (await memoire(a)).xp === xp0 + 16, 'A écrit de nouveau après B : il repart de ce que B a enregistré (16 XP de plus)');
+  await gagner(a, 2);   // B n'écrit rien : il est prévenu par l'événement « storage » du navigateur
+  let vuParB = false;
+  for (let i = 0; i < 30 && !vuParB; i++) { vuParB = (await memoire(b)).xp === xp0 + 18; if (!vuParB) await b.waitForTimeout(100); }
+  t.ok(vuParB, `B, sans rien écrire, se met à jour quand A enregistre (${(await memoire(b)).xp - xp0} XP de plus en mémoire, 18 attendus)`);
 
   // ---------- Par l'interface : thème choisi dans A, profil changé dans B ----------
   await a.goto(U + '#/profil'); await a.waitForSelector('.selecteur-theme'); await attendreAnimations(a);
@@ -38,8 +42,36 @@ export default async function ({ t, url: U, navigateur }) {
   await a.click('.selecteur-theme [data-theme="porcelaine"]'); await a.waitForTimeout(200);
   await b.click('.selecteur-profil [data-profil="debutant"]'); await b.waitForTimeout(200);
   const ui = await stocke(a);
-  t.ok(ui.preferences?.matiere === 'porcelaine' && ui.profil === 'debutant' && ui.xp === xp0 + 16,
+  t.ok(ui.preferences?.matiere === 'porcelaine' && ui.profil === 'debutant' && ui.xp === xp0 + 18 && (await memoire(a)).xp === xp0 + 18,
     `Carnet : thème « porcelaine » choisi dans A, puis profil « débutant » dans B, ouvert avant : les deux sont enregistrés (thème ${ui.preferences?.matiere}, profil ${ui.profil}), XP intacts`);
+
+  // ---------- Relecture avant d'écrire, même sans l'événement « storage » (il arrive après coup) ----------
+  const c = await contexte.newPage();
+  c.erreurs = [];
+  c.on('pageerror', e => c.erreurs.push(e.message));
+  await c.addInitScript(() => {   // C ne reçoit jamais l'événement : seule la relecture dans modifier() le protège
+    const o = EventTarget.prototype.addEventListener;
+    EventTarget.prototype.addEventListener = function (type, ...r) { return type === 'storage' ? undefined : o.call(this, type, ...r); };
+  });
+  await c.goto(U + '#/profil'); await c.waitForSelector('.tabbar');
+  await gagner(a, 3); await c.waitForTimeout(300);
+  const avantC = (await memoire(c)).xp;
+  const okC = await gagner(c, 4);
+  t.ok(avantC === xp0 + 18 && okC && (await stocke(a)).xp === xp0 + 25 && (await memoire(c)).xp === xp0 + 25,
+    `C, sans l'événement « storage » (encore à ${avantC - xp0} XP de plus en mémoire), relit avant d'écrire : 3 XP de A + 4 de C = ${(await stocke(a)).xp - xp0 - 18} (7 attendus)`);
+  await c.close();
+
+  // ---------- Sauvegarde abîmée ou illisible écrite à côté : jamais adoptée sans contrôle ----------
+  const abimes = [];
+  for (const [nom, fabriquer] of [['xp en texte', d => JSON.stringify({ ...d, xp: 'beaucoup' })], ['illisible', () => '{pas du json'],
+    ['ancien format (v2, onglet resté sur une version antérieure)', d => JSON.stringify({ ...d, version: 2, xp: d.xp + 50 })]]) {
+    const xpB = (await memoire(b)).xp;
+    const brut = fabriquer(await stocke(a));
+    await a.evaluate(([c, v]) => localStorage.setItem(c, v), [CLE, brut]);   // écrite directement, comme par un onglet fautif
+    const ok = await gagner(b, 1), m = await memoire(b), s2 = await stocke(b).catch(() => null);
+    abimes.push(`${nom} : ${ok && m.xp === xpB + 1 && s2?.xp === m.xp && s2?.version === 3 && m.profil === 'debutant' ? 'remplacée par celle de B' : `adoptée ou perdue (xp ${m.xp})`}`);
+  }
+  t.ok(abimes.every(x => x.endsWith('remplacée par celle de B')), `sauvegarde abîmée par l'autre onglet : B n'adopte ni une sauvegarde abîmée ni un ancien format (une conversion en cours de session est évitée) et réécrit la sienne, valide (${abimes.join(' ; ')})`);
 
   // ---------- Une version plus récente de l'app a écrit dans l'autre onglet ----------
   const recente = await a.evaluate(c => {
