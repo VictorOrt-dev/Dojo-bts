@@ -95,7 +95,10 @@
     "reco-fusible-fondu",
     "reco-selectivite",
     "reco-pouvoir-coupure",
-    "reco-contacteur-court-circuit"
+    "reco-contacteur-court-circuit",
+    "reco-telerupteur-poussoirs",
+    "reco-lampe-toujours-allumee",
+    "reco-va-et-vient-navette"
   ],
   "calcul": [
     "ohm",
@@ -540,6 +543,9 @@
     "reco:reco-fusible-fondu",
     "reco:reco-selectivite",
     "reco:reco-pouvoir-coupure",
-    "reco:reco-contacteur-court-circuit"
+    "reco:reco-contacteur-court-circuit",
+    "reco:reco-telerupteur-poussoirs",
+    "reco:reco-lampe-toujours-allumee",
+    "reco:reco-va-et-vient-navette"
   ]
 }

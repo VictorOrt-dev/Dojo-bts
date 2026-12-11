@@ -2530,5 +2530,87 @@
     "norme": "IEC 60947-4-1",
     "risque": "Un contacteur qui doit couper un court-circuit peut souder ses pôles ou éclater : le moteur reste alimenté, et l'arc brûle l'armoire et celui qui l'ouvre.",
     "relecture": true
+  },
+  {
+    "id": "reco-telerupteur-poussoirs",
+    "niveau": 2,
+    "type": "materiel",
+    "image": "img/reco/mat-telerupteur.svg",
+    "question": "Trois boutons-poussoirs commandent cet appareil : un appui allume, l'appui suivant éteint. Comment les poussoirs sont-ils câblés entre eux ?",
+    "nom": "En parallèle, tous sur la bobine",
+    "faux": [
+      "En série, sur l'alimentation de la bobine",
+      "En va-et-vient, comme des interrupteurs",
+      "En série avec la lampe, sans la bobine"
+    ],
+    "pourquoiPas": {
+      "En série, sur l'alimentation de la bobine": "En série, il faudrait appuyer sur tous les poussoirs à la fois pour que la bobine reçoive une impulsion.",
+      "En va-et-vient, comme des interrupteurs": "Le va-et-vient commande une lampe sans télérupteur. Avec un télérupteur, chaque poussoir envoie juste une impulsion à la bobine.",
+      "En série avec la lampe, sans la bobine": "Les poussoirs commandent la bobine, pas la lampe : c'est le contact du télérupteur qui alimente la lampe."
+    },
+    "explication": "Chaque appui sur un poussoir envoie une impulsion à la bobine, qui fait basculer le contact du télérupteur : allumé, puis éteint à l'appui suivant. Les poussoirs sont donc tous en parallèle sur la commande de la bobine : on ajoute autant de poussoirs simples qu'on veut ; les poussoirs lumineux sont limités (voir la notice).",
+    "reperage": "Bornes A1 et A2 de la bobine sur le télérupteur ; les poussoirs, tous en parallèle, sur le fil de commande.",
+    "role": "Commander un éclairage depuis autant d'endroits qu'on veut, avec des poussoirs simples.",
+    "domaines": [
+      "mono-bt"
+    ],
+    "norme": "IEC 60669-2-2 · NF C 15-100",
+    "risque": "Un poussoir bloqué laisse la bobine alimentée en continu : elle bourdonne, chauffe et peut brûler dans le tableau.",
+    "relecture": true
+  },
+  {
+    "id": "reco-lampe-toujours-allumee",
+    "niveau": 2,
+    "type": "materiel",
+    "image": "img/reco/mat-lampe.svg",
+    "question": "Après des travaux dans la boîte de dérivation, cette lampe à incandescence reste allumée à pleine puissance, quelle que soit la position de l'interrupteur. Cause la plus probable ?",
+    "nom": "Retour lampe relié en direct à la phase",
+    "faux": [
+      "Couplage capacitif sur un long câble",
+      "Neutre coupé dans la boîte de dérivation",
+      "Interrupteur qui coupe le neutre"
+    ],
+    "pourquoiPas": {
+      "Couplage capacitif sur un long câble": "Le couplage capacitif fait luire faiblement une LED ; il n'allume pas une lampe à incandescence à pleine puissance.",
+      "Neutre coupé dans la boîte de dérivation": "Sans neutre, aucun courant ne circule : la lampe resterait éteinte. Et côté lampe, ce neutre coupé est porté à 230 V.",
+      "Interrupteur qui coupe le neutre": "Un interrupteur sur le neutre allume et éteint quand même la lampe. Son danger est ailleurs : la douille reste sous tension, lampe éteinte."
+    },
+    "explication": "Si la lampe brille à pleine puissance quelle que soit la position de l'interrupteur, le courant ne passe plus par lui : le retour lampe est relié à la phase en amont, par une erreur de câblage dans la boîte ou un interrupteur soudé. On le cherche après consignation et VAT, en suivant le retour lampe.",
+    "reperage": "Boîte de dérivation : phase, neutre et retour lampe repérés ; le retour lampe ne doit arriver que de l'interrupteur.",
+    "role": "Diagnostiquer une lampe qui ne s'éteint plus, avant de toucher à la douille.",
+    "domaines": [
+      "mono-bt",
+      "securite"
+    ],
+    "norme": "NF C 15-100 · NF C 18-510",
+    "risque": "Une douille alimentée en permanence reste sous 230 V interrupteur ouvert : celui qui change la lampe en se fiant à l'interrupteur touche une pièce sous tension.",
+    "relecture": true
+  },
+  {
+    "id": "reco-va-et-vient-navette",
+    "niveau": 2,
+    "type": "materiel",
+    "image": "img/reco/mat-interrupteur.svg",
+    "question": "Va-et-vient : la lampe ne s'allume plus que pour une seule combinaison des deux interrupteurs. Cause probable ?",
+    "nom": "Une navette coupée entre les interrupteurs",
+    "faux": [
+      "Une lampe en fin de vie, qui lâche par moments",
+      "Phase et neutre inversés au tableau",
+      "Un disjoncteur de calibre trop faible"
+    ],
+    "pourquoiPas": {
+      "Une lampe en fin de vie, qui lâche par moments": "Une lampe en fin de vie lâche au hasard, pas selon la position des interrupteurs.",
+      "Phase et neutre inversés au tableau": "L'inversion ne change pas la commande : la lampe s'allume et s'éteint normalement, mais la douille reste sous tension lampe éteinte.",
+      "Un disjoncteur de calibre trop faible": "Un disjoncteur trop faible déclencherait ; il ne choisit pas les positions qui allument."
+    },
+    "explication": "Le va-et-vient relie les deux interrupteurs par deux navettes. Si l'une est coupée (borne desserrée, fil abîmé), ou si un contact interne d'un interrupteur lâche, une seule combinaison sur quatre allume. On cherche après consignation et VAT, à l'ohmmètre : rallonge de mesure, ou navette voisine pontée à l'autre bout.",
+    "reperage": "Deux navettes entre les bornes de va-et-vient des deux interrupteurs ; la phase arrive sur la borne commune de l'un, le retour lampe part de la borne commune de l'autre.",
+    "role": "Localiser une navette coupée sans démonter toute l'installation.",
+    "domaines": [
+      "mono-bt"
+    ],
+    "norme": "NF C 15-100 · NF C 18-510",
+    "risque": "Chercher la navette sous tension, borne par borne, c'est toucher une phase dans la boîte d'interrupteur : la recherche se fait circuit consigné, à l'ohmmètre.",
+    "relecture": true
   }
 ]

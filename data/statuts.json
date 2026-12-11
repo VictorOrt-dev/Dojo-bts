@@ -770,6 +770,30 @@
         "statut": "en-relecture"
       }
     },
+    "reco:reco-telerupteur-poussoirs": {
+      "pedagogique": {
+        "statut": "en-relecture"
+      },
+      "technique": {
+        "statut": "en-relecture"
+      }
+    },
+    "reco:reco-lampe-toujours-allumee": {
+      "pedagogique": {
+        "statut": "en-relecture"
+      },
+      "technique": {
+        "statut": "en-relecture"
+      }
+    },
+    "reco:reco-va-et-vient-navette": {
+      "pedagogique": {
+        "statut": "en-relecture"
+      },
+      "technique": {
+        "statut": "en-relecture"
+      }
+    },
     "calcul:ohm": {
       "pedagogique": {
         "statut": "a-verifier"

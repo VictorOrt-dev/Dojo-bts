@@ -328,7 +328,10 @@ export const MODULES = [
       "reco-led-allumee",
       "reco-driver-led",
       "reco-telerupteur-materiel",
-      "reco-va-et-vient"
+      "reco-va-et-vient",
+      "reco-telerupteur-poussoirs",
+      "reco-lampe-toujours-allumee",
+      "reco-va-et-vient-navette"
     ],
     calcul: [],
     panne: [

@@ -2,11 +2,11 @@
 
 *Généré par `node outils/audit.mjs` (aussi exécuté par la CI à chaque envoi) : ne pas modifier à la main.*
 
-**235 éléments, 4408 contrôles automatiques, 0 anomalie.**
+**238 éléments, 4453 contrôles automatiques, 0 anomalie.**
 
 | Famille | Éléments | Contrôles | Anomalies |
 |---|---|---|---|
-| Reconnaissance | 95 | 935 | 0 |
+| Reconnaissance | 98 | 965 | 0 |
 | Calcul | 37 | 349 | 0 |
 | Cas de panne | 30 | 505 | 0 |
 | Banc · Départ moteur direct | 5 | 101 | 0 |
@@ -16,8 +16,8 @@
 | Mesure d'isolement | 8 | 103 | 0 |
 | Couleurs | 7 | 14 | 0 |
 | Lexique | 39 | 1230 | 0 |
-| Modules | 1 | 403 | 0 |
-| Statuts | 1 | 530 | 0 |
+| Modules | 1 | 409 | 0 |
+| Statuts | 1 | 539 | 0 |
 
 ## Ce qui est contrôlé
 
@@ -49,7 +49,7 @@ Seuil (js/seuils.js) : 8 questions rapides (reconnaissance + calculs) par module
 | S06 | Schéma électrique : symbole, appareil, fonction | 12 | 0 | 12 | 0 | 1 | 0 | 0 |
 | S07 | Mesure d'isolement et vérifications d'installation | 4 | 4 | 8 | 4 | 0 | 8 | 3 |
 | H01 | Tableau et circuits du logement | 8 | 1 | 9 | 0 | 3 | 0 | 6 |
-| H02 | Éclairage et commandes | 5 | 0 | **5** | 2 | 5 | 0 | 2 |
+| H02 | Éclairage et commandes | 8 | 0 | 8 | 2 | 5 | 0 | 5 |
 | H03 | Recharge de véhicules et photovoltaïque | 7 | 0 | **7** | 0 | 0 | 0 | 4 |
 | I01 | Commande TBT, capteurs et automates | 9 | 4 | 13 | 5 | 3 | 0 | 0 |
 | I02 | Moteur asynchrone, départ moteur et variateur | 12 | 5 | 17 | 5 | 5 | 0 | 0 |
@@ -61,17 +61,16 @@ Seuil (js/seuils.js) : 8 questions rapides (reconnaissance + calculs) par module
 - S01 : aucun cas, aucune panne de banc, aucune mesure
 - S02 : aucun cas, aucune panne de banc, aucune mesure
 - S05 : 5 questions rapides (seuil 8)
-- H02 : 5 questions rapides (seuil 8)
 - H03 : 7 questions rapides (seuil 8)
 - H03 : aucun cas, aucune panne de banc, aucune mesure
 
 ## Statuts de validation (data/statuts.json)
 
-0 validé · 39 en relecture · 212 à vérifier. Aucun contenu n'est présenté comme validé sans une validation humaine nommée et datée.
+0 validé · 42 en relecture · 212 à vérifier. Aucun contenu n'est présenté comme validé sans une validation humaine nommée et datée.
 
 ## Contenu en relecture
 
-28 éléments nouveaux, affichés « En relecture » dans l'app, à valider avec le formateur :
+31 éléments nouveaux, affichés « En relecture » dans l'app, à valider avec le formateur :
 
 - Reconnaissance · reco-tableau-differentiel
 - Reconnaissance · reco-eclairage-15
@@ -98,6 +97,9 @@ Seuil (js/seuils.js) : 8 questions rapides (reconnaissance + calculs) par module
 - Reconnaissance · reco-selectivite
 - Reconnaissance · reco-pouvoir-coupure
 - Reconnaissance · reco-contacteur-court-circuit
+- Reconnaissance · reco-telerupteur-poussoirs
+- Reconnaissance · reco-lampe-toujours-allumee
+- Reconnaissance · reco-va-et-vient-navette
 - Banc · tableau-logement · interrupteur-hs
 - Banc · tableau-logement · neutre-prise
 - Banc · tableau-logement · radiateur-isolement
@@ -201,6 +203,9 @@ Seuil (js/seuils.js) : 8 questions rapides (reconnaissance + calculs) par module
 | Reconnaissance | `reco-selectivite` | II | NF C 15-100 (édition à vérifier) (§ 535, sélectivité) | 10 | ✔ |
 | Reconnaissance | `reco-pouvoir-coupure` | II | IEC 60898-1:2015 | 10 | ✔ |
 | Reconnaissance | `reco-contacteur-court-circuit` | II | IEC 60947-4-1:2018 | 9 | ✔ |
+| Reconnaissance | `reco-telerupteur-poussoirs` | II | IEC 60669-2-2:2006 · NF C 15-100 (édition à vérifier) | 10 | ✔ |
+| Reconnaissance | `reco-lampe-toujours-allumee` | II | NF C 15-100 (édition à vérifier) · NF C 18-510:2012+A1:2020 | 10 | ✔ |
+| Reconnaissance | `reco-va-et-vient-navette` | II | NF C 15-100 (édition à vérifier) · NF C 18-510:2012+A1:2020 | 10 | ✔ |
 | Calcul | `ohm` | I | IEC 80000-6:2022 (grandeurs et unités électriques) | 9 | ✔ |
 | Calcul | `puissance` | I | IEC 80000-6:2022 (puissance et énergie) | 9 | ✔ |
 | Calcul | `tension-attendue` | I | NF C 15-100 (édition à vérifier) (§ 525) | 9 | ✔ |
@@ -339,5 +344,5 @@ Seuil (js/seuils.js) : 8 questions rapides (reconnaissance + calculs) par module
 | Lexique | `onduleur` | — |  | 3 | ✔ |
 | Lexique | `surcharge` | — |  | 3 | ✔ |
 | Lexique | `couverture-niveau-I` | I |  | 1116 | ✔ |
-| Modules | `rattachement-et-structure` |  |  | 403 | ✔ |
-| Statuts | `registre-des-statuts` |  |  | 530 | ✔ |
+| Modules | `rattachement-et-structure` |  |  | 409 | ✔ |
+| Statuts | `registre-des-statuts` |  |  | 539 | ✔ |
