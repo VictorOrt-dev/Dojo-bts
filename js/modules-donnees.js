@@ -380,10 +380,14 @@ export const MODULES = [
       "reco-irve-circuit",
       "reco-irve-courant",
       "reco-pv-sectionneur",
-      "reco-pv-onduleur"
+      "reco-pv-onduleur",
+      "reco-irve-prise-renforcee"
     ],
     calcul: [],
-    panne: [],
+    panne: [
+      "irve-prise-rallonge",
+      "pv-onduleur-remplacement"
+    ],
     banc: [],
     isolement: [],
     memos: [

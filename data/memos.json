@@ -472,7 +472,12 @@
         "reco-irve-circuit",
         "reco-irve-courant",
         "reco-pv-sectionneur",
-        "reco-pv-onduleur"
+        "reco-pv-onduleur",
+        "reco-irve-prise-renforcee"
+      ],
+      "panne": [
+        "irve-prise-rallonge",
+        "pv-onduleur-remplacement"
       ]
     },
     "texte": "**Borne de recharge (IRVE)**\n\n- Plus de 3,7 kW : pose par un installateur **qualifié IRVE**\n- Circuit **dédié**, dimensionné pour des heures à pleine charge\n- Différentiel **30 mA type B**, ou type A + détection **6 mA DC** dans la borne\n\n**Photovoltaïque (PV)**\n\n- Au jour, les panneaux produisent **toujours** : des centaines de volts **continus**\n- Couper l'onduleur n'isole pas les câbles des panneaux\n- Jamais de connecteur débranché **en charge** : l'arc continu ne s'éteint pas\n\n> Deux sources de tension : on consigne les deux."
