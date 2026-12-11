@@ -2936,7 +2936,7 @@
             "explication": "Le différentiel détecte les fuites vers la terre, pas les surcharges. Il peut être parfait et laisser un câble chauffer."
           },
           {
-            "texte": "La courbe du disjoncteur, B, C ou D",
+            "texte": "La courbe du disjoncteur, marquée B, C ou D",
             "verdict": "mauvais",
             "explication": "La courbe règle le déclenchement magnétique, celui du court-circuit. L'échauffement d'un câble relève du déclenchement thermique, fixé par le calibre."
           },
