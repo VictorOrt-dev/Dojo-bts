@@ -2,11 +2,11 @@
 
 *Généré par `node outils/audit.mjs` (aussi exécuté par la CI à chaque envoi) : ne pas modifier à la main.*
 
-**238 éléments, 4453 contrôles automatiques, 0 anomalie.**
+**243 éléments, 4566 contrôles automatiques, 0 anomalie.**
 
 | Famille | Éléments | Contrôles | Anomalies |
 |---|---|---|---|
-| Reconnaissance | 98 | 965 | 0 |
+| Reconnaissance | 103 | 1012 | 0 |
 | Calcul | 37 | 349 | 0 |
 | Cas de panne | 30 | 505 | 0 |
 | Banc · Départ moteur direct | 5 | 101 | 0 |
@@ -15,9 +15,9 @@
 | Banc · Tableau d'un logement | 3 | 59 | 0 |
 | Mesure d'isolement | 8 | 103 | 0 |
 | Couleurs | 7 | 14 | 0 |
-| Lexique | 39 | 1230 | 0 |
-| Modules | 1 | 409 | 0 |
-| Statuts | 1 | 539 | 0 |
+| Lexique | 39 | 1271 | 0 |
+| Modules | 1 | 419 | 0 |
+| Statuts | 1 | 554 | 0 |
 
 ## Ce qui est contrôlé
 
@@ -45,7 +45,7 @@ Seuil (js/seuils.js) : 8 questions rapides (reconnaissance + calculs) par module
 | S02 | Risque électrique, mesure et habilitation | 7 | 1 | 8 | 0 | 0 | 0 | 0 |
 | S03 | Consignation et vérification d'absence de tension | 8 | 0 | 8 | 3 | 0 | 0 | 5 |
 | S04 | Appareils de protection et de coupure | 8 | 2 | 10 | 2 | 0 | 0 | 5 |
-| S05 | Schémas de liaison à la terre et différentiels | 3 | 2 | **5** | 4 | 0 | 0 | 0 |
+| S05 | Schémas de liaison à la terre et différentiels | 8 | 2 | 10 | 4 | 0 | 0 | 5 |
 | S06 | Schéma électrique : symbole, appareil, fonction | 12 | 0 | 12 | 0 | 1 | 0 | 0 |
 | S07 | Mesure d'isolement et vérifications d'installation | 4 | 4 | 8 | 4 | 0 | 8 | 3 |
 | H01 | Tableau et circuits du logement | 8 | 1 | 9 | 0 | 3 | 0 | 6 |
@@ -60,17 +60,16 @@ Seuil (js/seuils.js) : 8 questions rapides (reconnaissance + calculs) par module
 
 - S01 : aucun cas, aucune panne de banc, aucune mesure
 - S02 : aucun cas, aucune panne de banc, aucune mesure
-- S05 : 5 questions rapides (seuil 8)
 - H03 : 7 questions rapides (seuil 8)
 - H03 : aucun cas, aucune panne de banc, aucune mesure
 
 ## Statuts de validation (data/statuts.json)
 
-0 validé · 42 en relecture · 212 à vérifier. Aucun contenu n'est présenté comme validé sans une validation humaine nommée et datée.
+0 validé · 47 en relecture · 212 à vérifier. Aucun contenu n'est présenté comme validé sans une validation humaine nommée et datée.
 
 ## Contenu en relecture
 
-31 éléments nouveaux, affichés « En relecture » dans l'app, à valider avec le formateur :
+36 éléments nouveaux, affichés « En relecture » dans l'app, à valider avec le formateur :
 
 - Reconnaissance · reco-tableau-differentiel
 - Reconnaissance · reco-eclairage-15
@@ -100,6 +99,11 @@ Seuil (js/seuils.js) : 8 questions rapides (reconnaissance + calculs) par module
 - Reconnaissance · reco-telerupteur-poussoirs
 - Reconnaissance · reco-lampe-toujours-allumee
 - Reconnaissance · reco-va-et-vient-navette
+- Reconnaissance · reco-slt-tt
+- Reconnaissance · reco-tn-defaut-masse
+- Reconnaissance · reco-ddr-sensibilite-prises
+- Reconnaissance · reco-ddr-recherche-depart
+- Reconnaissance · reco-ddr-bouton-test
 - Banc · tableau-logement · interrupteur-hs
 - Banc · tableau-logement · neutre-prise
 - Banc · tableau-logement · radiateur-isolement
@@ -206,6 +210,11 @@ Seuil (js/seuils.js) : 8 questions rapides (reconnaissance + calculs) par module
 | Reconnaissance | `reco-telerupteur-poussoirs` | II | IEC 60669-2-2:2006 · NF C 15-100 (édition à vérifier) | 10 | ✔ |
 | Reconnaissance | `reco-lampe-toujours-allumee` | II | NF C 15-100 (édition à vérifier) · NF C 18-510:2012+A1:2020 | 10 | ✔ |
 | Reconnaissance | `reco-va-et-vient-navette` | II | NF C 15-100 (édition à vérifier) · NF C 18-510:2012+A1:2020 | 10 | ✔ |
+| Reconnaissance | `reco-slt-tt` | I | IEC 60364-4-41:2005 (§ 411.5, schéma TT) | 9 | ✔ |
+| Reconnaissance | `reco-tn-defaut-masse` | II | IEC 60364-4-41:2005 (§ 411.4, schéma TN) | 9 | ✔ |
+| Reconnaissance | `reco-ddr-sensibilite-prises` | I | IEC 60364-4-41:2005 (§ 411.3.3, différentiel 30 mA) · NF C 15-100 (édition à vérifier) | 10 | ✔ |
+| Reconnaissance | `reco-ddr-recherche-depart` | II | IEC 60364-4-41:2005 (§ 411.3.3, différentiel 30 mA) · NF C 18-510:2012+A1:2020 | 10 | ✔ |
+| Reconnaissance | `reco-ddr-bouton-test` | I | IEC 61008-1:2010 | 9 | ✔ |
 | Calcul | `ohm` | I | IEC 80000-6:2022 (grandeurs et unités électriques) | 9 | ✔ |
 | Calcul | `puissance` | I | IEC 80000-6:2022 (puissance et énergie) | 9 | ✔ |
 | Calcul | `tension-attendue` | I | NF C 15-100 (édition à vérifier) (§ 525) | 9 | ✔ |
@@ -343,6 +352,6 @@ Seuil (js/seuils.js) : 8 questions rapides (reconnaissance + calculs) par module
 | Lexique | `pv` | — |  | 3 | ✔ |
 | Lexique | `onduleur` | — |  | 3 | ✔ |
 | Lexique | `surcharge` | — |  | 3 | ✔ |
-| Lexique | `couverture-niveau-I` | I |  | 1116 | ✔ |
-| Modules | `rattachement-et-structure` |  |  | 409 | ✔ |
-| Statuts | `registre-des-statuts` |  |  | 539 | ✔ |
+| Lexique | `couverture-niveau-I` | I |  | 1157 | ✔ |
+| Modules | `rattachement-et-structure` |  |  | 419 | ✔ |
+| Statuts | `registre-des-statuts` |  |  | 554 | ✔ |

@@ -98,7 +98,12 @@
     "reco-contacteur-court-circuit",
     "reco-telerupteur-poussoirs",
     "reco-lampe-toujours-allumee",
-    "reco-va-et-vient-navette"
+    "reco-va-et-vient-navette",
+    "reco-slt-tt",
+    "reco-tn-defaut-masse",
+    "reco-ddr-sensibilite-prises",
+    "reco-ddr-recherche-depart",
+    "reco-ddr-bouton-test"
   ],
   "calcul": [
     "ohm",
@@ -546,6 +551,11 @@
     "reco:reco-contacteur-court-circuit",
     "reco:reco-telerupteur-poussoirs",
     "reco:reco-lampe-toujours-allumee",
-    "reco:reco-va-et-vient-navette"
+    "reco:reco-va-et-vient-navette",
+    "reco:reco-slt-tt",
+    "reco:reco-tn-defaut-masse",
+    "reco:reco-ddr-sensibilite-prises",
+    "reco:reco-ddr-recherche-depart",
+    "reco:reco-ddr-bouton-test"
   ]
 }

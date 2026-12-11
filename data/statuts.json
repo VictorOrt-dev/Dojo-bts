@@ -794,6 +794,46 @@
         "statut": "en-relecture"
       }
     },
+    "reco:reco-slt-tt": {
+      "pedagogique": {
+        "statut": "en-relecture"
+      },
+      "technique": {
+        "statut": "en-relecture"
+      }
+    },
+    "reco:reco-tn-defaut-masse": {
+      "pedagogique": {
+        "statut": "en-relecture"
+      },
+      "technique": {
+        "statut": "en-relecture"
+      }
+    },
+    "reco:reco-ddr-sensibilite-prises": {
+      "pedagogique": {
+        "statut": "en-relecture"
+      },
+      "technique": {
+        "statut": "en-relecture"
+      }
+    },
+    "reco:reco-ddr-recherche-depart": {
+      "pedagogique": {
+        "statut": "en-relecture"
+      },
+      "technique": {
+        "statut": "en-relecture"
+      }
+    },
+    "reco:reco-ddr-bouton-test": {
+      "pedagogique": {
+        "statut": "en-relecture"
+      },
+      "technique": {
+        "statut": "en-relecture"
+      }
+    },
     "calcul:ohm": {
       "pedagogique": {
         "statut": "a-verifier"

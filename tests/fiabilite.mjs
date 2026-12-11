@@ -37,10 +37,10 @@ export default async function ({ t, url: U, navigateur }) {
   t.section('F1. Fiabilité : maîtrise provisoire / confirmée, rangs et insignes, aucune validation automatique');
   S.definirStatuts(registre);
 
-  // Registre : 254 contenus, deux statuts chacun ; un contenu absent reste « à vérifier ».
+  // Registre : 259 contenus, deux statuts chacun ; un contenu absent reste « à vérifier ».
   const cles = Object.keys(registre);
   const deuxStatuts = cles.filter(k => Object.keys(S.DIMENSIONS).every(d => S.STATUTS[registre[k][d]?.statut]));
-  t.ok(cles.length === 254 && deuxStatuts.length === 254, `registre : ${deuxStatuts.length}/${cles.length} contenus ont un statut pédagogique ET un statut technique et normatif`);
+  t.ok(cles.length === 259 && deuxStatuts.length === 259, `registre : ${deuxStatuts.length}/${cles.length} contenus ont un statut pédagogique ET un statut technique et normatif`);
   t.ok(['reco:inexistant', 'module:Z99', ''].every(k => S.statutDe(k).global === 'a-verifier' && !S.statutDe(k).valide) && S.compterStatuts(['x:absent']).valide === 0,
     'un contenu absent du registre reste « À vérifier » (jamais « Validé » par défaut)');
 

@@ -168,7 +168,12 @@ export const MODULES = [
     reco: [
       "sym-differentiel",
       "reco-tn-c-ddr",
-      "reco-ddr-type-f"
+      "reco-ddr-type-f",
+      "reco-slt-tt",
+      "reco-tn-defaut-masse",
+      "reco-ddr-sensibilite-prises",
+      "reco-ddr-recherche-depart",
+      "reco-ddr-bouton-test"
     ],
     calcul: [
       "contact-tt",

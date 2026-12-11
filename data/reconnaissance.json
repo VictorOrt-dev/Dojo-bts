@@ -2612,5 +2612,145 @@
     "norme": "NF C 15-100 · NF C 18-510",
     "risque": "Chercher la navette sous tension, borne par borne, c'est toucher une phase dans la boîte d'interrupteur : la recherche se fait circuit consigné, à l'ohmmètre.",
     "relecture": true
+  },
+  {
+    "id": "reco-slt-tt",
+    "niveau": 1,
+    "type": "materiel",
+    "image": "img/reco/mat-borne-terre.svg",
+    "question": "Dans ce tableau de logement, la borne de terre relie les masses à un piquet propre au bâtiment ; le neutre du réseau est mis à la terre au poste. Quel schéma ?",
+    "nom": "TT : neutre et masses à deux terres",
+    "faux": [
+      "TN-S : masses reliées au neutre par le PE",
+      "TN-C : PEN commun au neutre et au PE",
+      "IT : neutre isolé ou impédant"
+    ],
+    "pourquoiPas": {
+      "TN-S : masses reliées au neutre par le PE": "En TN, les masses rejoignent le neutre du transformateur par le conducteur PE. Ici, elles vont à un piquet séparé.",
+      "TN-C : PEN commun au neutre et au PE": "En TN-C, un seul conducteur PEN sert de neutre et de PE. Ici, les masses ont leur propre prise de terre.",
+      "IT : neutre isolé ou impédant": "En IT, le neutre du transformateur est isolé de la terre, ou relié par une forte impédance. Ici, il est mis à la terre au poste."
+    },
+    "explication": "Première lettre : le neutre du transformateur est à la terre (T). Seconde lettre : les masses vont à une terre (T) propre à l'installation, distincte de celle du poste. En France, c'est le schéma des logements raccordés au réseau public : un défaut d'isolement y est coupé par un différentiel.",
+    "reperage": "Barrette de terre au pied du tableau, conducteur de terre vers le piquet, différentiels en tête des circuits.",
+    "role": "Savoir quelle protection coupe un défaut d'isolement : en TT, le différentiel, car le courant de défaut est trop faible pour un disjoncteur.",
+    "domaines": [
+      "mono-bt",
+      "securite"
+    ],
+    "norme": "IEC 60364-4-41 (§ 411.5, schéma TT)",
+    "risque": "Se croire en TN dans un logement en TT, c'est compter sur le disjoncteur pour couper un défaut à la masse : il ne coupe pas, et la carcasse reste sous tension.",
+    "relecture": true
+  },
+  {
+    "id": "reco-tn-defaut-masse",
+    "niveau": 2,
+    "type": "materiel",
+    "image": "img/reco/mat-moteur.svg",
+    "question": "La phase touche la carcasse de ce moteur, raccordé en schéma TN-S. Que se passe-t-il ?",
+    "nom": "Un court-circuit par le PE : la protection coupe",
+    "faux": [
+      "Une petite fuite que seul un différentiel voit",
+      "Rien ne coupe, un contrôleur d'isolement alerte",
+      "Le courant part par le piquet de terre du bâtiment"
+    ],
+    "pourquoiPas": {
+      "Une petite fuite que seul un différentiel voit": "C'est le cas du TT : le défaut, de quelques ampères, y est trop faible pour le magnétique. En TN, le PE ramène le défaut au neutre : le courant est celui d'un court-circuit.",
+      "Rien ne coupe, un contrôleur d'isolement alerte": "C'est le premier défaut en schéma IT. En TN, le défaut est un court-circuit, coupé par la protection.",
+      "Le courant part par le piquet de terre du bâtiment": "En TN, le courant de défaut revient au neutre du transformateur par le conducteur PE, pas par la terre."
+    },
+    "explication": "En TN, les masses sont reliées au neutre du transformateur par le PE : un défaut franc entre phase et masse devient un court-circuit. Le disjoncteur ou le fusible doit couper dans le temps imposé, ce qui limite la longueur des câbles.",
+    "reperage": "Conducteur PE vert-jaune de bout en bout, relié au neutre du transformateur ; en TN-S, neutre et PE séparés.",
+    "role": "Comprendre pourquoi, en TN, c'est la protection contre les courts-circuits qui protège les personnes, à condition que le câble ne soit pas trop long.",
+    "domaines": [
+      "tri",
+      "securite"
+    ],
+    "norme": "IEC 60364-4-41 (§ 411.4, schéma TN)",
+    "risque": "Si le câble est trop long, le courant de défaut est trop faible pour faire déclencher le magnétique à temps : la carcasse reste sous tension, et celui qui la touche est électrisé.",
+    "relecture": true
+  },
+  {
+    "id": "reco-ddr-sensibilite-prises",
+    "niveau": 1,
+    "type": "materiel",
+    "image": "img/reco/mat-differentiel.svg",
+    "question": "Ce différentiel protège les circuits de prises d'un logement. Quelle sensibilité doit-il avoir ?",
+    "nom": "30 mA, pour protéger les personnes",
+    "faux": [
+      "300 mA, contre les risques d'incendie",
+      "500 mA, comme le disjoncteur de branchement",
+      "100 mA, si la prise de terre est bonne"
+    ],
+    "pourquoiPas": {
+      "300 mA, contre les risques d'incendie": "Un 300 mA limite le risque d'incendie, mais il laisse passer un courant mortel dans le corps : les prises demandent un 30 mA.",
+      "500 mA, comme le disjoncteur de branchement": "Le 500 mA du branchement protège la tête de l'installation, pas une personne qui touche une masse en défaut.",
+      "100 mA, si la prise de terre est bonne": "Une bonne prise de terre ne remplace pas le 30 mA : sur les prises, il protège aussi, en complément, d'un contact direct entre une phase et la terre."
+    },
+    "explication": "Les circuits de prises d'un logement sont protégés par un différentiel de 30 mA. Il coupe un défaut d'isolement avant que le courant dans le corps ne devienne mortel, et protège en complément d'un contact direct entre une phase et la terre. Il ne voit pas un contact entre phase et neutre : aucun courant ne part à la terre.",
+    "reperage": "« 30 mA » ou « IΔn 0,03 A » marqué sur la face avant, avec le type (AC, A, F) et le calibre.",
+    "role": "Protéger les personnes contre un défaut d'isolement, et en complément contre un contact direct.",
+    "domaines": [
+      "mono-bt",
+      "securite"
+    ],
+    "norme": "IEC 60364-4-41 (§ 411.3.3, différentiel 30 mA) · NF C 15-100",
+    "risque": "Avec un 300 mA sur les prises, un courant de 100 mA peut traverser un enfant qui touche une phase sans que rien ne coupe : fibrillation cardiaque, mort.",
+    "relecture": true
+  },
+  {
+    "id": "reco-ddr-recherche-depart",
+    "niveau": 2,
+    "type": "materiel",
+    "image": "img/reco/mat-differentiel.svg",
+    "question": "Ce différentiel 30 mA redéclenche dès que tu le réarmes. Comment trouves-tu le circuit en cause, sans ouvrir le tableau ?",
+    "nom": "Ouvrir tous les départs, refermer un à un",
+    "faux": [
+      "Le remplacer par un 300 mA, pour voir s'il tient",
+      "Le shunter, le temps de chercher la panne",
+      "Le réarmer en tenant la manette levée"
+    ],
+    "pourquoiPas": {
+      "Le remplacer par un 300 mA, pour voir s'il tient": "Un 300 mA ne protège plus en cas de contact direct : la fuite reste là, et celui qui touchera une phase n'est plus protégé.",
+      "Le shunter, le temps de chercher la panne": "Shunter un différentiel supprime la protection des personnes sur toute la rangée, alors que le défaut est toujours là.",
+      "Le réarmer en tenant la manette levée": "Un différentiel coupe même manette tenue. Forcer ainsi, c'est remettre le défaut sous tension, encore et encore."
+    },
+    "explication": "Tous les disjoncteurs sous ce différentiel ouverts, on le réarme. S'il tient, on referme les départs un à un : celui qui le fait déclencher porte le plus souvent le défaut. Sur ce départ, on débranche les appareils sur prise, puis on réessaie. Un appareil raccordé en fixe, une prise, une boîte ou le tableau à ouvrir : seulement consigné, après VAT au détecteur bipolaire, par une personne habilitée.",
+    "reperage": "Disjoncteurs divisionnaires sous le même différentiel, repérés sur le schéma du tableau. S'il déclenche tous départs ouverts : défaut dans le tableau, ou neutre non coupé ou partagé, à confier à un électricien habilité.",
+    "role": "Isoler le circuit en défaut sans ouvrir le tableau et sans supprimer la protection des personnes.",
+    "domaines": [
+      "mono-bt",
+      "securite"
+    ],
+    "norme": "IEC 60364-4-41 (§ 411.3.3, différentiel 30 mA) · NF C 18-510",
+    "risque": "Shunter ou surcalibrer le différentiel « pour que ça tienne » laisse une masse sous tension sans protection : le prochain qui la touche peut être électrocuté.",
+    "relecture": true
+  },
+  {
+    "id": "reco-ddr-bouton-test",
+    "niveau": 1,
+    "type": "materiel",
+    "image": "img/reco/mat-differentiel.svg",
+    "question": "À quoi sert le bouton « T » (test) de ce différentiel ?",
+    "nom": "Vérifier que son mécanisme déclenche",
+    "faux": [
+      "Mesurer la résistance de la prise de terre",
+      "Réarmer l'appareil après un défaut",
+      "Mesurer son seuil de déclenchement exact"
+    ],
+    "pourquoiPas": {
+      "Mesurer la résistance de la prise de terre": "Le bouton crée un courant de fuite à l'intérieur de l'appareil : il ne passe pas par la terre et n'en mesure rien.",
+      "Réarmer l'appareil après un défaut": "On réarme avec la manette, une fois le défaut trouvé. Le bouton test fait déclencher l'appareil.",
+      "Mesurer son seuil de déclenchement exact": "Le bouton dit seulement « déclenche » ou « ne déclenche pas ». Le seuil et le temps se mesurent au testeur de différentiel."
+    },
+    "explication": "Le bouton test fait passer un petit courant qui traverse le tore à l'aller et le contourne au retour : ce déséquilibre doit faire déclencher le différentiel. Il prouve que le mécanisme fonctionne, pas que la sensibilité est bonne ni que la prise de terre est correcte. On l'appuie régulièrement, selon la notice du fabricant.",
+    "reperage": "Bouton marqué « T » ou « Test » sur la face avant, à côté de la manette.",
+    "role": "Vérifier simplement qu'un différentiel n'est pas grippé, sans appareil de mesure.",
+    "domaines": [
+      "mono-bt",
+      "securite"
+    ],
+    "norme": "IEC 61008-1",
+    "risque": "Un différentiel jamais testé peut rester grippé des années : le jour d'un défaut, il ne coupe pas, et la personne qui touche la masse reste sous tension.",
+    "relecture": true
   }
 ]

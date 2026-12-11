@@ -181,7 +181,9 @@
     "cibles": {
       "reco": [
         "reco-tn-c-ddr",
-        "sym-terre-protection"
+        "sym-terre-protection",
+        "reco-slt-tt",
+        "reco-tn-defaut-masse"
       ],
       "calcul": [
         "contact-tt",
@@ -201,7 +203,10 @@
     "cibles": {
       "reco": [
         "reco-ddr-type-f",
-        "reco-tableau-differentiel"
+        "reco-tableau-differentiel",
+        "reco-ddr-sensibilite-prises",
+        "reco-ddr-recherche-depart",
+        "reco-ddr-bouton-test"
       ],
       "panne": [
         "differentiel-variateurs",
