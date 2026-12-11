@@ -1506,6 +1506,14 @@
         "statut": "en-relecture"
       }
     },
+    "panne:va-et-vient-commun-inverse": {
+      "pedagogique": {
+        "statut": "en-relecture"
+      },
+      "technique": {
+        "statut": "en-relecture"
+      }
+    },
     "banc:fu1-fondu": {
       "pedagogique": {
         "statut": "a-verifier"

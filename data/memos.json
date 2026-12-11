@@ -424,7 +424,8 @@
       ],
       "panne": [
         "retour-lampe-neutre",
-        "telerupteur-couloir"
+        "telerupteur-couloir",
+        "va-et-vient-commun-inverse"
       ]
     },
     "texte": "- L'interrupteur coupe **la phase**, jamais le neutre (sinon la douille reste sous 230 V)\n- **Retour lampe** : phase commutée, repérée, jamais bleue ni vert-jaune\n- Couleurs : **bleu clair** = neutre · **vert-jaune** = PE, et rien d'autre\n- LED qui luit interrupteur ouvert : **couplage capacitif** sur un long retour lampe\n- **Télérupteur** qui bourdonne : bobine alimentée en continu → un **poussoir bloqué**\n\n> Une erreur de câblage qui ne se voit pas à l'essai se vérifie **au VAT**, interrupteur ouvert."
