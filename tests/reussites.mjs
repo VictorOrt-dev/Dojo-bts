@@ -7,6 +7,9 @@
 // Q3 (navigateur) : banc avec indices → réussite avec aide, signalée au rapport et sur la fiche du module ; la même panne
 //     sans indice juste après reste « avec aide » (D4, note au rapport), autonome 25 h après ; cas réussi sans aide ;
 //     transfert, réussite différée, socle ; Carnet › Qualité des réussites.
+// Q4 (navigateur, D2 bis : remarques de Sourcery sur la PR #19) : l'aide est notée dès l'indice affiché, même si
+//     l'apprenant quitte le banc sans débrief ; indices puis abandon ; le guide du banc ne note rien. Date d'aide dans le
+//     futur ignorée : Q2 bis.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -151,6 +154,13 @@ export default async function ({ t, url: U, navigateur }) {
     && !R.aideRecente('banc', {}, M) && !R.aideRecente('banc', undefined, M) && !R.aideRecente('reco', { aide: M - 1 }, M),
     `qualification D4 (seuil ${AIDE} h, js/seuils.js) : ${casD4.map(c => c[0]).join(' ; ')}${fauxD4.length ? ` — faux : ${fauxD4.map(c => `${c[0]} ${JSON.stringify(c[1])}`).join(' | ')}` : ''}`);
 
+  // D2 bis (remarque de Sourcery sur la PR #19) : une date d'aide dans le futur (horloge de l'appareil reculée, sauvegarde
+  // importée d'un autre appareil) ne bloque pas la maîtrise jusqu'à cette date : elle n'est pas une aide récente.
+  const futur = R.qualifier('banc', { essais: 1, reussites: 0, aide: M + 48 * H, derniere: M - H }, { reussi: true, maintenant: M });
+  t.ok(!R.aideRecente('banc', { aide: M + 1 }, M) && !R.aideRecente('banc', { aide: M + 48 * H }, M) && R.aideRecente('banc', { aide: M }, M)
+    && isDeepStrictEqual(futur, { autonome: true, assistee: false, differee: false, transfert: false }),
+    `D4, date de l'aide dans le futur (horloge reculée, sauvegarde importée) : pas une aide récente, la réussite reste autonome (${JSON.stringify(futur)}) ; aide à l'instant même : récente`);
+
   // Le chemin de l'app (xp.noterReponse) : qualifier, puis champsApres avec le mode et l'aide de la tentative.
   const jouerD4 = (mode, el, reussi, assiste, quand) => ({ essais: (el?.essais ?? 0) + 1, reussites: (el?.reussites ?? 0) + (reussi ? 1 : 0),
     ...R.champsApres(el, R.qualifier(mode, el, { reussi, assiste, maintenant: quand }), quand, { mode, assiste }) });
@@ -181,7 +191,8 @@ export default async function ({ t, url: U, navigateur }) {
   const pannes = lire('data/pannes.json');
   const statsDe = p => p.evaluate(() => JSON.parse(localStorage.getItem('elec-learning:v1')).stats ?? {});
   const recent = v => Number.isFinite(v) && Math.abs(Date.now() - v) < 10 * 60_000;
-  {
+  // Page au banc, guide déjà vu (Q3, Q4), et ses gestes.
+  const pageBanc = async () => {
     const { contexte, page: p } = await nouvellePage(navigateur);
     await p.addInitScript(() => {
       const e = JSON.parse(localStorage.getItem('elec-learning:v1') ?? '{"version":1}');
@@ -198,6 +209,10 @@ export default async function ({ t, url: U, navigateur }) {
       await p.click(`[data-action="${a}"]`);
     };
     const ouvrir = async id => { await p.goto(U + '#/entrainement'); await p.goto(U + `#/entrainement/banc?panne=${id}`); await p.waitForSelector('.tableau-bord'); };
+    return { contexte, p, action, ouvrir };
+  };
+  {
+    const { contexte, p, action, ouvrir } = await pageBanc();
 
     // Banc avec indices : fu1-fondu réparée en suivant les indices.
     await ouvrir('fu1-fondu');
@@ -292,6 +307,57 @@ export default async function ({ t, url: U, navigateur }) {
     t.ok(detailAide.includes('indices au banc') && detailAide.includes(`la même panne dans les ${SEUILS.module.aideHeures} h qui suivent`),
       `Carnet › « Avec aide » : « ${detailAide} » (D4)`);
     t.ok(p.erreurs.length === 0, `aucune erreur dans la console${p.erreurs.length ? ` — ${p.erreurs.join(' | ')}` : ''}`);
+    await contexte.close();
+  }
+
+  // ---------------------------------------------------------------------------------------------------------------
+  // Page à part : le Carnet de Q3 n'en voit rien.
+  t.section('Q4. D2 bis (navigateur) : aide notée dès l\'indice, même sans débrief ; indices puis abandon ; guide du banc');
+  {
+    const { contexte, p, action, ouvrir } = await pageBanc();
+    const sansIndice = async () => {
+      await ouvrir('fu1-fondu');
+      await action('consigner'); await action('controlerFusible', 'fu1'); await action('remplacer', 'fu1'); await action('consigner'); await action('essai');
+      await p.waitForSelector('.bilan');
+      return { element: (await statsDe(p)).banc.elements['fu1-fondu'], note: await p.$('.aide-recente') ? net(await p.textContent('.aide-recente')) : '' };
+    };
+    const oublierBanc = async () => {
+      await p.evaluate(() => { const e = JSON.parse(localStorage.getItem('elec-learning:v1')); delete e.stats.banc; localStorage.setItem('elec-learning:v1', JSON.stringify(e)); });
+      await p.reload();
+    };
+    const NOTE = 'tu as vu les indices de cette panne il y a moins de 24 h';
+
+    // Un indice affiché, puis le banc quitté sans réparer ni abandonner (pas de débrief).
+    await ouvrir('fu1-fondu');
+    await p.click('.bouton-indice');
+    await p.goto(U + '#/entrainement'); await p.waitForSelector('.tableau-bord', { state: 'detached' });
+    const quitte = (await statsDe(p)).banc?.elements?.['fu1-fondu'];
+    const apresQuitte = await sansIndice();
+    t.ok(quitte?.essais === 0 && quitte.reussites === 0 && recent(quitte.aide)
+      && apresQuitte.element.reussites === 1 && apresQuitte.element.assistees === 1 && apresQuitte.element.aide === quitte.aide
+      && !('transfert' in apresQuitte.element) && apresQuitte.note.includes(NOTE),
+      `indice affiché puis banc quitté sans débrief : aide notée (${JSON.stringify(quitte)}) ; la même panne réparée sans indice juste après : « avec aide », note au rapport`);
+
+    // Un indice, puis « Abandonner et voir la panne » : tentative aidée ratée, par le chemin de l'app.
+    await oublierBanc();
+    await ouvrir('fu1-fondu');
+    await p.click('.bouton-indice');
+    await action('abandonner'); await p.waitForSelector('.bilan');
+    const abandon = (await statsDe(p)).banc.elements['fu1-fondu'];
+    const apresAbandon = await sansIndice();
+    t.ok(abandon.essais === 1 && abandon.reussites === 0 && recent(abandon.aide)
+      && apresAbandon.element.reussites === 1 && apresAbandon.element.assistees === 1 && apresAbandon.element.aide === abandon.aide && apresAbandon.note.includes(NOTE),
+      'indice affiché puis « Abandonner et voir la panne » : tentative ratée, aide notée ; la même panne réparée sans indice juste après : « avec aide », note au rapport');
+
+    // Le guide du banc ne compte rien (ergonomie.mjs), ses indices non plus.
+    await oublierBanc();
+    await p.goto(U + '#/entrainement'); await p.goto(U + '#/entrainement/banc?tuto=1'); await p.waitForSelector('.tuto-carte');
+    await p.click('.bouton-indice');
+    const indiceGuide = net(await p.textContent('main'));
+    await p.goto(U + '#/entrainement'); await p.waitForSelector('.tuto-carte', { state: 'detached' });
+    t.ok(!(await statsDe(p)).banc && indiceGuide.includes('Indice'),
+      'guide du banc : un indice affiché n\'est pas noté (aucune statistique du banc)');
+    t.ok(p.erreurs.length === 0, `Q4 : aucune erreur dans la console${p.erreurs.length ? ` — ${p.erreurs.join(' | ')}` : ''}`);
     await contexte.close();
   }
 }
