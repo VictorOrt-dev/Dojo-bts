@@ -62,8 +62,8 @@ locales. En ligne : https://victorort-dev.github.io/Dojo-bts/ (dépôt `VictorOr
    validation humaine. Un audit, un script ou une IA ne valide jamais. Nouveau contenu : `en-relecture` sur les
    deux dimensions (`a-verifier` est réservé au contenu existant ; skill `ajouter-contenu`).
 6. **Rien sur main sans son accord.** Travaille sur une branche, pousse-la, attends « accord pour fusionner ». Une
-   fusion dans main déploie en production. La délégation ci-dessous vaut cet accord quand la CI est verte et
-   qu'aucun invariant n'est touché.
+   fusion dans main déploie en production. La délégation ci-dessous vaut cet accord quand la CI est verte, la revue
+   de Sourcery terminée sur le dernier commit et ses remarques triées, et qu'aucun invariant n'est touché.
 7. Aucun contenu pédagogique existant modifié sans demande, sauf une correction plus prudente ou plus exacte prévue
    par la délégation ; fonctions d'accessibilité préservées.
 
@@ -76,8 +76,9 @@ Elle prime sur les consignes contraires de la méthode ci-dessous et des skills 
   - un test adapté sans changer d'assertion (par exemple un toucher ajouté) ;
   - une correction de contenu qui rend un texte plus prudent ou plus exact, avec le statut « à vérifier » ;
   - un faux positif de Sourcery ou d'un garde-fou ;
-  - la fusion d'une branche quand la CI est verte, la revue de Sourcery terminée et ses remarques triées (BP4), et que
-    tu n'as touché aucun invariant (puis la CI de main et la vérification de la production).
+  - la fusion d'une branche quand la CI est verte, la revue de Sourcery terminée et ses remarques triées (BP4), les
+    deux sur le dernier commit poussé (un nouveau push relance l'attente), et que tu n'as touché aucun invariant (puis
+    la CI de main et la vérification de la production).
 - **Tu t'arrêtes et tu demandes seulement pour :**
   - modifier ou supprimer une assertion existante ;
   - une nouvelle règle pédagogique ou un changement de seuil ;
@@ -116,7 +117,7 @@ Elle prime sur les consignes contraires de la méthode ci-dessous et des skills 
   relancer la sonde et prévenir le porteur. Le porteur, lui, ouvre chaque session avec le dépôt sélectionné.
 - En mode auto, une « demande de confirmation » ne remonte pas au porteur : le mode auto la tranche seul. Pour ces cas
   (fusion, garde-fous, contenu existant), n'agir qu'avec son accord écrit dans la conversation, ou dans le cadre de la
-  section « Délégation » (fusion sur CI verte, correction plus prudente ou plus exacte).
+  section « Délégation » (fusion sur CI verte et revue de Sourcery terminée, correction plus prudente ou plus exacte).
 - Refusé avant d'agir : modifier `js/circuit.js` (y compris par fusion ou cherry-pick qui le changerait) ; `git push`
   vers main ; supprimer, vider ou sortir un fichier de `tests/` ; réduire le nombre de `t.ok(` d'une suite ou de suites
   dans `tests/lancer.mjs` ; écrire un statut `valide` ou une ligne qui déclare une validation (« Validé par : <nom> »,
