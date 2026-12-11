@@ -3772,5 +3772,104 @@
       "risque": "Ponter Marche pour dépanner : démarrage intempestif à la remise sous tension, et un convoyeur qui happe la main d'un opérateur.",
       "norme": "NF EN 60204-1 · IEC 61082-1"
     }
+  },
+  {
+    "id": "va-et-vient-commun-inverse",
+    "niveau": 2,
+    "domaines": [
+      "mono-bt",
+      "securite"
+    ],
+    "relecture": true,
+    "titre": "Le va-et-vient ne marche plus depuis le changement d'interrupteur",
+    "contexte": "Logement. La lampe du couloir est commandée en va-et-vient, depuis l'entrée et depuis le fond du couloir. Circuit d'éclairage 230 V, disjoncteur 10 A, différentiel 30 mA. Hier, le client a remplacé lui-même l'interrupteur de l'entrée. Tu es habilité BR.",
+    "etapes": [
+      {
+        "situation": "Depuis le remplacement, la lampe ne s'allume plus que pour une seule des quatre combinaisons des deux interrupteurs.",
+        "question": "Que soupçonnes-tu d'abord ?",
+        "choix": [
+          {
+            "texte": "Le câblage de l'interrupteur remplacé hier",
+            "verdict": "bon",
+            "explication": "Ce qui a changé hier est la première piste. Un commun raccordé à la place d'une navette donne exactement ce symptôme : une seule combinaison sur quatre allume."
+          },
+          {
+            "texte": "Une navette coupée dans la gaine encastrée",
+            "verdict": "acceptable",
+            "explication": "Une navette coupée donne le même symptôme, mais personne n'a touché la gaine. On commence par ce qui a changé hier ; les navettes se contrôleront ensuite."
+          },
+          {
+            "texte": "Une lampe qui lâche selon les positions",
+            "verdict": "mauvais",
+            "explication": "Une lampe usée lâche au hasard, pas selon la position des interrupteurs."
+          },
+          {
+            "texte": "Le disjoncteur du circuit d'éclairage",
+            "verdict": "mauvais",
+            "explication": "Un disjoncteur est enclenché ou déclenché : il ne choisit pas les positions qui allument."
+          }
+        ]
+      },
+      {
+        "situation": "Tu vas démonter l'interrupteur de l'entrée.",
+        "question": "Avant d'ouvrir son boîtier ?",
+        "choix": [
+          {
+            "texte": "Consigner le disjoncteur, puis VAT au boîtier",
+            "verdict": "bon",
+            "explication": "Disjoncteur ouvert, condamné (bloqueur, cadenas et pancarte). VAT essayé avant et après, entre chaque conducteur du boîtier et la terre : une phase peut rester présente dans le boîtier, lampe éteinte."
+          },
+          {
+            "texte": "Mettre sur éteint, puis ouvrir le boîtier",
+            "verdict": "danger",
+            "explication": "Lampe éteinte ne veut pas dire hors tension : en va-et-vient, une phase reste présente dans le boîtier, quelle que soit la position."
+          },
+          {
+            "texte": "Couper le disjoncteur, sans vérifier après",
+            "verdict": "danger",
+            "explication": "Sans VAT, rien ne prouve que tu as coupé le bon circuit : les étiquettes du tableau sont souvent fausses. Disjoncteur ouvert, puis absence de tension vérifiée."
+          },
+          {
+            "texte": "Couper et condamner le général, puis VAT",
+            "verdict": "acceptable",
+            "explication": "Sûr, mais tu coupes tout le logement (congélateur, box). Condamner le seul disjoncteur du circuit suffit."
+          }
+        ]
+      },
+      {
+        "situation": "Circuit consigné, VAT faite. À l'ohmmètre, les deux navettes sont continues d'un boîtier à l'autre. L'interrupteur neuf n'a pas ses bornes au même endroit que l'ancien.",
+        "question": "Ta correction ?",
+        "choix": [
+          {
+            "texte": "Remettre chaque fil selon le repère du commun",
+            "verdict": "bon",
+            "explication": "Les deux conducteurs continus jusqu'à l'autre boîtier sont les navettes : elles vont sur les bornes de navette. Le troisième va sur la borne commune, repérée sur l'appareil ou sa notice. Après remise sous tension, essai des quatre combinaisons."
+          },
+          {
+            "texte": "Remplacer encore l'interrupteur, défectueux",
+            "verdict": "mauvais",
+            "explication": "L'interrupteur n'est pas en cause, c'est son raccordement : un neuf câblé de la même façon donnerait la même panne."
+          },
+          {
+            "texte": "Tirer une nouvelle navette entre les boîtiers",
+            "verdict": "mauvais",
+            "explication": "Les deux navettes sont continues à l'ohmmètre : en tirer une neuve ne change rien au raccordement de l'interrupteur."
+          },
+          {
+            "texte": "Ponter deux bornes pour que tout marche",
+            "verdict": "mauvais",
+            "explication": "Un pont change le schéma sans le comprendre : la lampe ne se commanderait plus depuis les deux endroits. On remet chaque fil sur sa borne."
+          }
+        ]
+      }
+    ],
+    "conclusion": {
+      "cause": "Sur l'interrupteur remplacé, un conducteur de navette est raccordé sur la borne commune, et le conducteur du commun sur une borne de navette : les bornes du modèle neuf ne sont pas placées comme celles de l'ancien.",
+      "remede": "Circuit consigné, VAT ; navettes identifiées à l'ohmmètre, sur les bornes de navette ; le troisième conducteur sur la borne commune repérée de l'appareil ; essai des quatre combinaisons.",
+      "lecon": "Navette coupée ou commun inversé : même symptôme, une seule combinaison allume. Navettes continues à l'ohmmètre, on vérifie le raccordement des communs.",
+      "piege": "Recâbler « à la même place que l'ancien » : d'un modèle à l'autre, la borne commune change de position. On lit le repère de l'appareil.",
+      "risque": "Ouvrir un boîtier de va-et-vient en se fiant à la lampe éteinte : une phase peut rester présente dans le boîtier, quelle que soit la position.",
+      "norme": "NF C 15-100 · NF C 18-510"
+    }
   }
 ]

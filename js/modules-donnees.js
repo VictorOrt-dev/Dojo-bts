@@ -361,7 +361,8 @@ export const MODULES = [
     calcul: [],
     panne: [
       "retour-lampe-neutre",
-      "telerupteur-couloir"
+      "telerupteur-couloir",
+      "va-et-vient-commun-inverse"
     ],
     banc: [
       "lampe-h2",

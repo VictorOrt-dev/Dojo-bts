@@ -191,7 +191,8 @@
     "victime-electrisation",
     "habilitation-prise",
     "sectionneur-courroie",
-    "schema-auto-maintien"
+    "schema-auto-maintien",
+    "va-et-vient-commun-inverse"
   ],
   "banc-circuit": [
     "depart-moteur",
@@ -592,6 +593,7 @@
     "panne:victime-electrisation",
     "panne:habilitation-prise",
     "panne:sectionneur-courroie",
-    "panne:schema-auto-maintien"
+    "panne:schema-auto-maintien",
+    "panne:va-et-vient-commun-inverse"
   ]
 }
