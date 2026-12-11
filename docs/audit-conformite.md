@@ -2,11 +2,11 @@
 
 *Généré par `node outils/audit.mjs` (aussi exécuté par la CI à chaque envoi) : ne pas modifier à la main.*
 
-**261 éléments, 4966 contrôles automatiques, 0 anomalie.**
+**261 éléments, 4970 contrôles automatiques, 0 anomalie.**
 
 | Famille | Éléments | Contrôles | Anomalies |
 |---|---|---|---|
-| Reconnaissance | 110 | 1082 | 0 |
+| Reconnaissance | 110 | 1083 | 0 |
 | Calcul | 37 | 349 | 0 |
 | Cas de panne | 41 | 680 | 0 |
 | Banc · Départ moteur direct | 5 | 101 | 0 |
@@ -15,7 +15,7 @@
 | Banc · Tableau d'un logement | 3 | 59 | 0 |
 | Mesure d'isolement | 8 | 103 | 0 |
 | Couleurs | 7 | 14 | 0 |
-| Lexique | 39 | 1334 | 0 |
+| Lexique | 39 | 1337 | 0 |
 | Modules | 1 | 455 | 0 |
 | Statuts | 1 | 610 | 0 |
 
@@ -155,7 +155,7 @@ Par module du socle et de l'habitat : au moins 8 questions de reconnaissance, 2 
 | Reconnaissance | `mat-relais-thermique` | II | IEC 60947-4-1:2018 | 10 | ✔ |
 | Reconnaissance | `mat-disjoncteur-moteur` | II | IEC 60947-2:2016 · IEC 60947-4-1:2018 | 10 | ✔ |
 | Reconnaissance | `sym-sectionneur` | II | IEC 60617 (base en ligne) · NF C 18-510:2012+A1:2020 | 10 | ✔ |
-| Reconnaissance | `sym-disjoncteur` | II | IEC 60617 (base en ligne) · IEC 60947-2:2016 | 10 | ✔ |
+| Reconnaissance | `sym-disjoncteur` | II | IEC 60617 (base en ligne) · IEC 60947-2:2016 · NF EN 60898-1:2019 | 11 | ✔ |
 | Reconnaissance | `sym-bp-no` | II | IEC 60617 (base en ligne) · NF EN 60204-1:2018 (§ 10.2) | 10 | ✔ |
 | Reconnaissance | `sym-bp-nf` | II | IEC 60617 (base en ligne) · NF EN 60204-1:2018 | 10 | ✔ |
 | Reconnaissance | `sym-thermique` | II | IEC 60617 (base en ligne) · IEC 60947-4-1:2018 | 10 | ✔ |
@@ -400,6 +400,6 @@ Par module du socle et de l'habitat : au moins 8 questions de reconnaissance, 2 
 | Lexique | `pv` | — |  | 3 | ✔ |
 | Lexique | `onduleur` | — |  | 3 | ✔ |
 | Lexique | `surcharge` | — |  | 3 | ✔ |
-| Lexique | `couverture-niveau-I` | I |  | 1220 | ✔ |
+| Lexique | `couverture-niveau-I` | I |  | 1223 | ✔ |
 | Modules | `rattachement-et-structure` |  |  | 455 | ✔ |
 | Statuts | `registre-des-statuts` |  |  | 610 | ✔ |
