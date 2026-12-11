@@ -42,6 +42,17 @@ export default async function ({ t, url: U, navigateur }) {
   // ---------------------------------------------------------------------------------------------------------------
   t.section('X2. Le statut est visible partout où le contenu apparaît (exercices, corrections, révision, examen, fiches, banc)');
   const { contexte, page: p } = await nouvellePage(navigateur);
+  // Les questions de niveau 1 qui ne sont pas « à vérifier » (en relecture depuis le 2026-12-11) sont marquées vues : la
+  // première question tirée (jamais vue d'abord) est alors « à vérifier », quel que soit le tirage.
+  const pasAVerifier = JSON.parse(fs.readFileSync(path.join(RACINE, 'data/reconnaissance.json'), 'utf8'))
+    .filter(q => q.niveau === 1 && !S.badgeStatut(`reco:${q.id}`).includes('À vérifier')).map(q => q.id);
+  await contexte.addInitScript(ids => {
+    if (sessionStorage.getItem('elec-learning:test-statuts')) return;
+    sessionStorage.setItem('elec-learning:test-statuts', '1');
+    const e = JSON.parse(localStorage.getItem('elec-learning:v1') ?? '{}');
+    e.stats = { reco: { sessions: 0, meilleurScore: 0, derniereSession: null, elements: Object.fromEntries(ids.map(id => [id, { essais: 1, reussites: 1 }])) } };
+    localStorage.setItem('elec-learning:v1', JSON.stringify(e));
+  }, pasAVerifier);
 
   await p.goto(U + '#/entrainement/reco?n=1'); await p.waitForSelector('.choix-btn:not([disabled])');
   t.ok(net(await p.textContent('.badge-statut')) === 'À vérifier', 'question : « À vérifier » affiché avant de répondre');

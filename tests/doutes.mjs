@@ -64,6 +64,17 @@ export default async function ({ t, url: U, navigateur }) {
   // ---------------------------------------------------------------------------------------------------------------
   t.section('Y2. Notice une seule fois, « Signaler un doute », pastille discrète, liste du Carnet');
   const { contexte, page: p } = await nouvellePage(navigateur);
+  // Les questions de niveau 1 qui ne sont pas « à vérifier » (en relecture depuis le 2026-12-11) sont marquées vues : la
+  // première question tirée (jamais vue d'abord) est alors « à vérifier », quel que soit le tirage.
+  const pasAVerifier = JSON.parse(fs.readFileSync(path.join(RACINE, 'data/reconnaissance.json'), 'utf8'))
+    .filter(q => q.niveau === 1 && !S.badgeStatut(`reco:${q.id}`).includes('À vérifier')).map(q => q.id);
+  await contexte.addInitScript(ids => {
+    if (sessionStorage.getItem('elec-learning:test-doutes')) return;
+    sessionStorage.setItem('elec-learning:test-doutes', '1');
+    const e = JSON.parse(localStorage.getItem('elec-learning:v1') ?? '{}');
+    e.stats = { reco: { sessions: 0, meilleurScore: 0, derniereSession: null, elements: Object.fromEntries(ids.map(id => [id, { essais: 1, reussites: 1 }])) } };
+    localStorage.setItem('elec-learning:v1', JSON.stringify(e));
+  }, pasAVerifier);
   p.on('dialog', x => x.accept());   // « Tout effacer ? »
   const doutes = () => p.evaluate(c => JSON.parse(localStorage.getItem(c) ?? 'null'), CLE_DOUTES);
   const repondre = async () => { await p.click('#je-ne-sais-pas'); await p.waitForSelector('.explication .note-statut'); };
