@@ -20,7 +20,7 @@
         "multimetre-fusible-borne-a"
       ]
     },
-    "texte": "**Tension (V)** : la « pression » électrique entre deux points. Elle existe même quand rien ne fonctionne.\n\n**Courant (A)** : l'électricité qui circule, seulement si le circuit est fermé.\n\n- **Phase** marron (BN), noir (BK), gris (GY) : dangereuse\n- **Neutre** bleu clair (BU) : ramène le courant\n- **Terre PE** vert-jaune (GNYE) : évacue un défaut\n\nMultimètre : **V~** pour une tension, **A** pour un courant, **Ω** hors tension. Rouge sur le point testé, noir sur **COM**.\n\n`1 kV = 1 000 V`\n\n> On repère à la couleur, on confirme toujours par une VAT."
+    "texte": "**Tension (V)** : la « pression » électrique entre deux points. Elle existe même quand rien ne fonctionne.\n\n**Courant (A)** : l'électricité qui circule, seulement si le circuit est fermé.\n\n- **Phase** marron (BN), noir (BK), gris (GY) : dangereuse\n- **Neutre** bleu clair (BU) : ramène le courant, dangereux aussi\n- **Terre PE** vert-jaune (GNYE) : évacue un défaut\n\nMultimètre : **V~** pour une tension, **A** pour un courant, **Ω** hors tension. Rouge sur le point testé, noir sur **COM**.\n\n`1 kV = 1 000 V`\n\n> La couleur oriente ; seule la VAT autorise à toucher."
   },
   {
     "id": "contacts-no-nf",
@@ -42,7 +42,7 @@
         "schema-auto-maintien"
       ]
     },
-    "texte": "**NO** (à fermeture) : ouvert au repos. **NF** (à ouverture) : fermé au repos.\n\nRepère d'un contact auxiliaire : **dizaine = numéro d'ordre**, **unité = fonction**.\n\n- `1-2` NF · `3-4` NO → 1er NO = **13-14**, 2e NF = **21-22**\n- `95-96` NF du relais thermique : **coupe** la bobine\n- `97-98` NO du relais thermique : **signale** le défaut\n- Bobine : **A1-A2**\n\n```\nArrêt (NF) ── Marche (NO) ──┬── A1 [KM1] A2\n                 └─ 13-14 KM1 ┘   (auto-maintien en parallèle)\n```\n\nRègle : arrêts et sécurités en **NF**, pour qu'un fil coupé arrête la machine."
+    "texte": "**NO** (à fermeture) : ouvert au repos. **NF** (à ouverture) : fermé au repos.\n\nRepère d'un contact auxiliaire : **dizaine = numéro d'ordre**, **unité = fonction**.\n\n- `1-2` NF · `3-4` NO → 1er NO = **13-14**, 2e NF = **21-22**\n- `95-96` NF du relais thermique : **coupe** la bobine\n- `97-98` NO du relais thermique : **signale** le défaut\n- Bobine : **A1-A2**\n\n```\nArrêt (NF) ──┬── Marche (NO) ──┬── A1 [KM1] A2\n             └─── 13-14 KM1 ───┘   (auto-maintien en parallèle)\n```\n\nRègle : arrêts et sécurités en **NF**, pour qu'un fil coupé arrête la machine."
   },
   {
     "id": "depart-moteur",
@@ -497,7 +497,7 @@
         "pv-onduleur-remplacement"
       ]
     },
-    "texte": "**Borne de recharge (IRVE)**\n\n- Plus de 3,7 kW : pose par un installateur **qualifié IRVE**\n- Circuit **dédié**, dimensionné pour des heures à pleine charge\n- Différentiel **30 mA type B**, ou type A + détection **6 mA DC** dans la borne\n\n**Photovoltaïque (PV)**\n\n- Au jour, les panneaux produisent **toujours** : des centaines de volts **continus**\n- Couper l'onduleur n'isole pas les câbles des panneaux\n- Jamais de connecteur débranché **en charge** : l'arc continu ne s'éteint pas\n\n> Deux sources de tension : on consigne les deux."
+    "texte": "**Borne de recharge (IRVE)**\n\n- Plus de 3,7 kW : pose par un installateur **qualifié IRVE**\n- Circuit **dédié**, dimensionné pour des heures à pleine charge\n- Différentiel **30 mA type B**, ou type A + détection **6 mA DC** dans la borne\n\n**Photovoltaïque (PV)**\n\n- Au jour, les panneaux produisent **toujours** : des centaines de volts **continus**\n- Côté continu : câbles sous tension tant qu'il fait jour\n- Habilitation et formation PV pour intervenir\n- Jamais de connecteur débranché **en charge** : l'arc continu ne s'éteint pas\n\n> Deux sources de tension : on consigne les deux."
   },
   {
     "id": "verifications-installation",

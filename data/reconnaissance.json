@@ -365,7 +365,7 @@
       "mono-bt",
       "tri"
     ],
-    "norme": "IEC 60617 · IEC 60947-2",
+    "norme": "IEC 60617 · IEC 60947-2 · NF EN 60898-1",
     "risque": "Un disjoncteur dont le pouvoir de coupure est inférieur au courant de court-circuit au point d'installation ne coupe pas le défaut : l'arc persiste, l'appareil éclate et l'armoire peut prendre feu."
   },
   {
@@ -418,7 +418,7 @@
       "tbt-cc"
     ],
     "norme": "IEC 60617 · NF EN 60204-1",
-    "risque": "Un bouton Arrêt câblé en NO, ou placé après l'auto-maintien, ne coupe plus rien : l'arrêt n'est plus prioritaire, et la machine continue de tourner quand l'opérateur appuie."
+    "risque": "Un bouton Arrêt câblé en NO, ou placé dans la seule branche du bouton Marche (contourné par l'auto-maintien), ne coupe plus rien : l'arrêt n'est plus prioritaire, et la machine continue de tourner quand l'opérateur appuie."
   },
   {
     "id": "sym-thermique",
@@ -513,7 +513,7 @@
     ],
     "pourquoiPas": {
       "Pouvoir de coupure 16 kA": "Le pouvoir de coupure est marqué à part, dans un petit cadre (ex. 6000 = 6 kA).",
-      "Câble de section 16 mm²": "Le disjoncteur indique son calibre, pas la section : un 16 A se raccorde typiquement en 2,5 mm² cuivre.",
+      "Câble de section 16 mm²": "Le disjoncteur indique son calibre, pas la section : un C16 protège typiquement un circuit en 1,5 mm² cuivre.",
       "Classe C, sensibilité 16 mA": "Une sensibilité en mA concerne les différentiels (30 mA, 300 mA) ; elle n'existe pas en 16 mA."
     },
     "explication": "La lettre donne la courbe : B (déclenche entre 3 et 5 In, longues lignes), C (5 à 10 In, usage général), D (10 à 20 In, forts appels de courant comme les transformateurs ou moteurs). Le nombre donne le calibre In en ampères.",
@@ -988,11 +988,11 @@
       "Défaut d'isolement franc à la terre"
     ],
     "pourquoiPas": {
-      "Neutre et PE inversés au point lumineux": "Une inversion neutre / PE ferait déclencher le différentiel dès que la lampe s'allume, et ne fait pas briller une lampe éteinte.",
+      "Neutre et PE inversés au point lumineux": "Une inversion neutre / PE peut faire déclencher le différentiel dès que la lampe s'allume, et ne fait pas briller une lampe éteinte.",
       "Surtension sur le réseau du distributeur": "Une surtension ferait briller toutes les lampes allumées, pas une lampe éteinte. Le symptôme est local : il vient du câble de ce circuit.",
-      "Défaut d'isolement franc à la terre": "Un défaut franc fait déclencher le différentiel. Ici, il s'agit de quelques milliampères, sans fuite à la terre."
+      "Défaut d'isolement franc à la terre": "Un défaut franc fait déclencher le différentiel. Ici, il s'agit d'une fraction de milliampère, sans fuite à la terre."
     },
-    "explication": "Sur 40 m, le retour lampe chemine à côté de la phase dans le même câble : la capacité entre les deux laisse passer quelques milliampères. Une lampe à incandescence n'en fait rien, une LED s'allume faiblement ou clignote. Un interrupteur à voyant lumineux produit le même effet. Remède : supprimer le voyant, ajouter une charge de compensation ou séparer les conducteurs.",
+    "explication": "Sur 40 m, le retour lampe chemine à côté de la phase dans le même câble : la capacité entre les deux laisse passer une fraction de milliampère. Une lampe à incandescence n'en fait rien, une LED s'allume faiblement ou clignote. Un interrupteur à voyant lumineux produit le même effet. Remède : supprimer le voyant, ajouter une charge de compensation ou séparer les conducteurs.",
     "reperage": "Retour lampe repéré à ses deux extrémités ; un interrupteur à voyant se reconnaît à la petite lampe intégrée.",
     "role": "C'est la tension fantôme du monophasé : comprendre ce couplage évite de chercher un défaut d'isolement qui n'existe pas.",
     "domaines": [
@@ -1047,7 +1047,7 @@
     },
     "explication": "Dans un titre d'habilitation, la première lettre donne le domaine : B pour la basse et très basse tension, H pour la haute tension. Les manœuvres en HTA exigent une habilitation H avec l'attribut correspondant (HE Manœuvre, chargé de consignation HC…).",
     "reperage": "Le titre précise symbole, domaine et limites ; il est signé par l'employeur après formation et se recycle périodiquement.",
-    "role": "Un habilité B travaille sur la partie BT d'un poste, jamais sur les cellules HTA. Pour entrer dans un local qui contient de la HTA, il lui faut en plus au moins H0 (ou H0V), ou être surveillé par un habilité H.",
+    "role": "Un habilité B travaille sur la partie BT d'un poste, jamais sur les cellules HTA. Pour entrer dans un local qui contient de la HTA, il lui faut en plus au moins H0 (H0V pour la zone de voisinage renforcé), ou être surveillé par un habilité H.",
     "domaines": [
       "hta",
       "securite"
@@ -1335,13 +1335,13 @@
       "La puissance, en watts (W)": "Un multimètre ne mesure pas la puissance : elle se calcule (P = U × I) ou se lit au compteur."
     },
     "explication": "La tension est la « pression » électrique entre deux points : elle existe même quand rien ne fonctionne. Entre phase et neutre d'une prise, on doit lire environ 230 V en V~ (alternatif).",
-    "reperage": "Sélecteur sur V~, pointe rouge dans la borne V, noire dans COM ; une pointe dans chaque alvéole de la prise.",
-    "role": "Premier réflexe de dépannage : savoir si la tension arrive, avant de chercher plus loin.",
+    "reperage": "Sélecteur sur V~ vérifié avant de toucher, pointe rouge dans la borne V, noire dans COM ; appareil CAT II au moins, cordons intacts, doigts derrière les gardes ; une pointe dans chaque alvéole de la prise.",
+    "role": "Premier réflexe de dépannage : savoir si la tension arrive, avant de chercher plus loin. Sur le secteur, c'est un geste de pro habilité.",
     "domaines": [
       "mono-bt"
     ],
     "norme": "IEC 61010-1 · NF C 15-100",
-    "risque": "Mesurer avec un appareil mal réglé (calibre A ou Ω sur une prise) crée un court-circuit dans le multimètre : flash, brûlure aux mains et aux yeux."
+    "risque": "Mesurer une prise avec le cordon dans la borne A crée un court-circuit dans le multimètre : flash, brûlure aux mains et aux yeux. Sur Ω, la mesure est fausse et l'appareil peut griller."
   },
   {
     "id": "reco-decouverte-courant",
@@ -1393,7 +1393,7 @@
       "mono-bt"
     ],
     "norme": "IEC 60445 · NF C 15-100",
-    "risque": "Toucher une phase alors qu'on a les pieds à la terre : le courant traverse le corps. À partir de 30 mA, les muscles se bloquent et le cœur peut s'arrêter."
+    "risque": "Toucher une phase alors qu'on a les pieds à la terre : le courant traverse le corps. Dès une dizaine de mA, on ne lâche plus ; quelques dizaines de mA au-delà d'une seconde peuvent arrêter le cœur."
   },
   {
     "id": "reco-decouverte-terre",
@@ -1805,19 +1805,19 @@
       "Du 400 V entre deux phases"
     ],
     "pourquoiPas": {
-      "Du 230 V alternatif direct": "Le 230 V arrive à l'entrée du driver. Les LED, elles, ne supportent pas l'alternatif : le driver le transforme.",
+      "Du 230 V alternatif direct": "Le 230 V arrive à l'entrée du driver. Les LED, elles, fonctionnent en courant continu : le driver le transforme.",
       "Une fréquence de 50 Hz fixe": "La fréquence est celle du réseau, à l'entrée. Les LED ont besoin d'un courant continu, pas d'une fréquence.",
       "Du 400 V entre deux phases": "Un luminaire LED s'alimente entre phase et neutre ; jamais 400 V sur les LED."
     },
     "explication": "Une LED s'allume grâce à un courant continu bien dosé. Le driver (alimentation) reçoit le 230 V alternatif et fournit un courant continu régulé, par exemple 350 ou 700 mA.",
     "reperage": "Étiquette du driver : entrée 220-240 V ~, sortie en mA (courant constant) ou en V (tension constante, rubans 12 / 24 V).",
-    "role": "Un panneau LED éteint ou qui clignote : on vérifie d'abord le 230 V à l'entrée du driver, puis sa sortie.",
+    "role": "Un panneau LED éteint ou qui clignote : on contrôle d'abord l'arrivée du 230 V à l'entrée du driver, puis sa sortie : des mesures sous tension, geste de pro habilité.",
     "domaines": [
       "tbt-cc",
       "mono-bt"
     ],
     "norme": "IEC 61347-2-13",
-    "risque": "Ouvrir un luminaire sans couper : l'entrée du driver est en 230 V. Et un driver de remplacement au mauvais courant fait griller les LED en quelques heures."
+    "risque": "Ouvrir un luminaire sans couper, consigner et vérifier l'absence de tension (VAT) : l'entrée du driver est en 230 V. Et un driver de remplacement au mauvais courant fait griller les LED en quelques heures."
   },
   {
     "id": "reco-variateur-ddr",
