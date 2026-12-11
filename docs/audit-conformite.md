@@ -2,22 +2,22 @@
 
 *Généré par `node outils/audit.mjs` (aussi exécuté par la CI à chaque envoi) : ne pas modifier à la main.*
 
-**248 éléments, 4701 contrôles automatiques, 0 anomalie.**
+**260 éléments, 4945 contrôles automatiques, 0 anomalie.**
 
 | Famille | Éléments | Contrôles | Anomalies |
 |---|---|---|---|
-| Reconnaissance | 104 | 1022 | 0 |
+| Reconnaissance | 110 | 1082 | 0 |
 | Calcul | 37 | 349 | 0 |
-| Cas de panne | 34 | 569 | 0 |
+| Cas de panne | 40 | 664 | 0 |
 | Banc · Départ moteur direct | 5 | 101 | 0 |
 | Banc · Éclairage de couloir par télérupteur | 5 | 101 | 0 |
 | Banc · Démarrage étoile-triangle | 4 | 78 | 0 |
 | Banc · Tableau d'un logement | 3 | 59 | 0 |
 | Mesure d'isolement | 8 | 103 | 0 |
 | Couleurs | 7 | 14 | 0 |
-| Lexique | 39 | 1305 | 0 |
-| Modules | 1 | 429 | 0 |
-| Statuts | 1 | 571 | 0 |
+| Lexique | 39 | 1334 | 0 |
+| Modules | 1 | 453 | 0 |
+| Statuts | 1 | 607 | 0 |
 
 ## Ce qui est contrôlé
 
@@ -41,13 +41,13 @@ Seuil (js/seuils.js) : 8 questions rapides (reconnaissance + calculs) par module
 
 | Module | Titre | Reco. | Calculs | Rapides | Cas | Banc | Isolement | En relecture |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| S01 | Bases de l'électricité | 7 | 4 | 11 | 0 | 0 | 0 | 0 |
-| S02 | Risque électrique, mesure et habilitation | 7 | 1 | 8 | 0 | 0 | 0 | 0 |
+| S01 | Bases de l'électricité | 8 | 4 | 12 | 2 | 0 | 0 | 3 |
+| S02 | Risque électrique, mesure et habilitation | 8 | 1 | 9 | 2 | 0 | 0 | 3 |
 | S03 | Consignation et vérification d'absence de tension | 8 | 0 | 8 | 3 | 0 | 0 | 5 |
-| S04 | Appareils de protection et de coupure | 8 | 2 | 10 | 2 | 0 | 0 | 5 |
+| S04 | Appareils de protection et de coupure | 8 | 2 | 10 | 3 | 0 | 0 | 6 |
 | S05 | Schémas de liaison à la terre et différentiels | 8 | 2 | 10 | 4 | 0 | 0 | 5 |
-| S06 | Schéma électrique : symbole, appareil, fonction | 12 | 0 | 12 | 0 | 1 | 0 | 0 |
-| S07 | Mesure d'isolement et vérifications d'installation | 4 | 4 | 8 | 4 | 0 | 8 | 3 |
+| S06 | Schéma électrique : symbole, appareil, fonction | 12 | 0 | 12 | 1 | 1 | 0 | 1 |
+| S07 | Mesure d'isolement et vérifications d'installation | 8 | 4 | 12 | 4 | 0 | 8 | 7 |
 | H01 | Tableau et circuits du logement | 8 | 1 | 9 | 2 | 3 | 0 | 8 |
 | H02 | Éclairage et commandes | 8 | 0 | 8 | 2 | 5 | 0 | 5 |
 | H03 | Recharge de véhicules et photovoltaïque | 8 | 0 | 8 | 2 | 0 | 0 | 7 |
@@ -56,35 +56,32 @@ Seuil (js/seuils.js) : 8 questions rapides (reconnaissance + calculs) par module
 | I03 | Réseaux triphasés et dimensionnement | 0 | 10 | 10 | 1 | 0 | 0 | 0 |
 | I04 | Poste HTA/BT et transformateur | 5 | 4 | 9 | 4 | 0 | 0 | 0 |
 
-**Signalements (non bloquants)** :
-
-- S01 : aucun cas, aucune panne de banc, aucune mesure
-- S02 : aucun cas, aucune panne de banc, aucune mesure
+Aucun signalement.
 
 ## V1 · bâtiment complet (outils/v1.mjs)
 
-Par module du socle et de l'habitat : au moins 8 questions de reconnaissance, 2 dépannages (cas de panne ou banc) dont un de niveau I ou II, 1 fiche mémo. **5/10 modules complets.**
+Par module du socle et de l'habitat : au moins 8 questions de reconnaissance, 2 dépannages (cas de panne ou banc) dont un de niveau I ou II, 1 fiche mémo. **10/10 modules complets.**
 
 | Module | Reco. | Dépannages | Dont niveau I-II | Mémos | Manque |
 |---|---:|---:|---:|---:|---|
-| S01 | 7 | 0 | 0 | 2 | 1 question, 2 dépannages, un dépannage de niveau I ou II |
-| S02 | 7 | 0 | 0 | 3 | 1 question, 2 dépannages, un dépannage de niveau I ou II |
+| S01 | 8 | 2 | 2 | 2 | ✔ |
+| S02 | 8 | 2 | 2 | 3 | ✔ |
 | S03 | 8 | 3 | 3 | 1 | ✔ |
-| S04 | 8 | 2 | 0 | 2 | un dépannage de niveau I ou II |
+| S04 | 8 | 3 | 1 | 2 | ✔ |
 | S05 | 8 | 4 | 2 | 2 | ✔ |
-| S06 | 12 | 1 | 0 | 2 | 1 dépannage, un dépannage de niveau I ou II |
-| S07 | 4 | 4 | 4 | 2 | 4 questions |
+| S06 | 12 | 2 | 1 | 2 | ✔ |
+| S07 | 8 | 4 | 4 | 2 | ✔ |
 | H01 | 8 | 5 | 5 | 1 | ✔ |
 | H02 | 8 | 7 | 6 | 1 | ✔ |
 | H03 | 8 | 2 | 2 | 1 | ✔ |
 
 ## Statuts de validation (data/statuts.json)
 
-0 validé · 53 en relecture · 212 à vérifier. Aucun contenu n'est présenté comme validé sans une validation humaine nommée et datée.
+0 validé · 65 en relecture · 212 à vérifier. Aucun contenu n'est présenté comme validé sans une validation humaine nommée et datée.
 
 ## Contenu en relecture
 
-41 éléments nouveaux, affichés « En relecture » dans l'app, à valider avec le formateur :
+53 éléments nouveaux, affichés « En relecture » dans l'app, à valider avec le formateur :
 
 - Reconnaissance · reco-tableau-differentiel
 - Reconnaissance · reco-eclairage-15
@@ -120,10 +117,22 @@ Par module du socle et de l'habitat : au moins 8 questions de reconnaissance, 2 
 - Reconnaissance · reco-ddr-recherche-depart
 - Reconnaissance · reco-ddr-bouton-test
 - Reconnaissance · reco-irve-prise-renforcee
+- Reconnaissance · reco-ohmmetre-hors-tension
+- Reconnaissance · reco-habilitation-bs
+- Reconnaissance · reco-terre-mesureur
+- Reconnaissance · reco-terre-tt-100
+- Reconnaissance · reco-continuite-200ma
+- Reconnaissance · reco-ddr-temps-300ms
 - Cas · prises-surcharge-bureau
 - Cas · cuisson-calibre-surdimensionne
 - Cas · irve-prise-rallonge
 - Cas · pv-onduleur-remplacement
+- Cas · radiateur-resistance-coupee
+- Cas · multimetre-fusible-borne-a
+- Cas · victime-electrisation
+- Cas · habilitation-prise
+- Cas · sectionneur-courroie
+- Cas · schema-auto-maintien
 - Banc · tableau-logement · interrupteur-hs
 - Banc · tableau-logement · neutre-prise
 - Banc · tableau-logement · radiateur-isolement
@@ -236,6 +245,12 @@ Par module du socle et de l'habitat : au moins 8 questions de reconnaissance, 2 
 | Reconnaissance | `reco-ddr-recherche-depart` | II | IEC 60364-4-41:2005 (§ 411.3.3, différentiel 30 mA) · NF C 18-510:2012+A1:2020 | 10 | ✔ |
 | Reconnaissance | `reco-ddr-bouton-test` | I | IEC 61008-1:2010 | 9 | ✔ |
 | Reconnaissance | `reco-irve-prise-renforcee` | I | NF C 15-100 (édition à vérifier) · IEC 60364-7-722:2018 | 10 | ✔ |
+| Reconnaissance | `reco-ohmmetre-hors-tension` | I | IEC 61010-1:2010 · NF C 18-510:2012+A1:2020 | 10 | ✔ |
+| Reconnaissance | `reco-habilitation-bs` | II | NF C 18-510:2012+A1:2020 | 9 | ✔ |
+| Reconnaissance | `reco-terre-mesureur` | I | IEC 60364-6:2016 · IEC 61557-5:2007 | 10 | ✔ |
+| Reconnaissance | `reco-terre-tt-100` | II | IEC 60364-4-41:2005 (§ 411.5, schéma TT) · NF C 15-100 (édition à vérifier) (§ 542) | 10 | ✔ |
+| Reconnaissance | `reco-continuite-200ma` | II | IEC 60364-6:2016 · IEC 61557-4:2007 | 11 | ✔ |
+| Reconnaissance | `reco-ddr-temps-300ms` | II | IEC 61008-1:2010 · IEC 60364-6:2016 | 10 | ✔ |
 | Calcul | `ohm` | I | IEC 80000-6:2022 (grandeurs et unités électriques) | 9 | ✔ |
 | Calcul | `puissance` | I | IEC 80000-6:2022 (puissance et énergie) | 9 | ✔ |
 | Calcul | `tension-attendue` | I | NF C 15-100 (édition à vérifier) (§ 525) | 9 | ✔ |
@@ -307,6 +322,12 @@ Par module du socle et de l'habitat : au moins 8 questions de reconnaissance, 2 
 | Cas de panne | `cuisson-calibre-surdimensionne` | II | NF C 15-100 (édition à vérifier) (§ 433, surcharges ; § 523, courants admissibles ; § 771, locaux d'habitation) | 15 | ✔ |
 | Cas de panne | `irve-prise-rallonge` | I | NF C 15-100 (édition à vérifier) · IEC 60364-7-722:2018 · Décret n° 2017-26 (qualification IRVE) | 16 | ✔ |
 | Cas de panne | `pv-onduleur-remplacement` | II | NF C 18-510:2012+A1:2020 · UTE C 15-712-1:2013 · IEC 60364-7-712:2017 · NF C 15-100 (édition à vérifier) | 18 | ✔ |
+| Cas de panne | `radiateur-resistance-coupee` | I | IEC 61010-1:2010 · NF C 18-510:2012+A1:2020 | 16 | ✔ |
+| Cas de panne | `multimetre-fusible-borne-a` | II | IEC 61010-1:2010 · IEC 61010-2-030:2017 | 16 | ✔ |
+| Cas de panne | `victime-electrisation` | I | NF C 18-510:2012+A1:2020 | 15 | ✔ |
+| Cas de panne | `habilitation-prise` | II | NF C 18-510:2012+A1:2020 | 15 | ✔ |
+| Cas de panne | `sectionneur-courroie` | II | NF C 18-510:2012+A1:2020 · IEC 60947-3:2020 · NF EN 60204-1:2018 | 17 | ✔ |
+| Cas de panne | `schema-auto-maintien` | II | NF EN 60204-1:2018 · IEC 61082-1:2014 | 16 | ✔ |
 | Banc · Départ moteur direct | `fu1-fondu` | I | NF EN 60204-1:2018 (§ 7.2.4) | 19 | ✔ |
 | Banc · Départ moteur direct | `contact-95-96` | II | IEC 60947-4-1:2018 | 19 | ✔ |
 | Banc · Départ moteur direct | `bobine-coupee` | I | NF EN 61243-3:2014 (VAT) | 20 | ✔ |
@@ -377,6 +398,6 @@ Par module du socle et de l'habitat : au moins 8 questions de reconnaissance, 2 
 | Lexique | `pv` | — |  | 3 | ✔ |
 | Lexique | `onduleur` | — |  | 3 | ✔ |
 | Lexique | `surcharge` | — |  | 3 | ✔ |
-| Lexique | `couverture-niveau-I` | I |  | 1191 | ✔ |
-| Modules | `rattachement-et-structure` |  |  | 429 | ✔ |
-| Statuts | `registre-des-statuts` |  |  | 571 | ✔ |
+| Lexique | `couverture-niveau-I` | I |  | 1220 | ✔ |
+| Modules | `rattachement-et-structure` |  |  | 453 | ✔ |
+| Statuts | `registre-des-statuts` |  |  | 607 | ✔ |
