@@ -177,4 +177,31 @@ export default async function ({ t }) {
   t.ok(jumeaux && new Set(tirages.flat().map(q => q.type)).size === 4, 'les 4 types de questions apparaissent ; jamais deux appareils au même symbole (voyant / lampe) l\'un contre l\'autre');
   t.ok(tirages.flat().filter(q => q.type === 'symbole-aspect').every(q => q.choix.every(c => existe(c.image))) && !S.typesPossibles(APPAREILS.find(a => a.id === 'telerupteur')).some(t => t.startsWith('symbole')),
     'symbole → aspect : 4 images au choix ; télérupteur sans symbole (à fournir par le formateur) : aucune question sur son symbole');
+
+  // ---------------------------------------------------------------------------------------------------------------
+  t.section('U24. Contenu ajouté à un module (D6) : une maîtrise acquise avant l\'ajout reste, rien ne se reverrouille');
+  // Apprenant qui a tout fait sur les modules d'avant l'ajout du 2026-12-11 (instantané de tests/maitrise) : questions
+  // vues, deux séances réussies espacées, première mise en pratique réussie, à partir de `debut`.
+  const { MODULES: AVANT } = await import('./maitrise/modules-figes.js');
+  const surContenuAvant = (debut, sauf = []) => {
+    const e = { stats: {}, modules: {} };
+    const mettre = (mode, id) => { ((e.stats[mode] ??= { sessions: 1, meilleurScore: 9, derniereSession: debut, elements: {} }).elements)[id] = { essais: 1, reussites: 1, recents: '1' }; };
+    for (const m of AVANT.filter(x => !sauf.includes(x.id))) {
+      for (const mode of ['reco', 'calcul']) for (const id of m[mode]) mettre(mode, id);
+      const pratique = ['panne', 'banc', 'isolement'].find(mode => m[mode].length);
+      if (pratique) mettre(pratique, m[pratique][0]);
+      e.modules[m.id] = { seances: [{ t: debut, score: 9, total: 10, mode: 'reco' }, { t: debut + 25 * H, score: 9, total: 10, mode: 'calcul' }] };
+    }
+    return e;
+  };
+  const ajoutAvant = P.carte(etat(surContenuAvant(T0)));
+  const s03Ajout = ajoutAvant.find(x => x.module.id === 'S03');
+  t.ok(ajoutAvant.every(x => x.statut === 'maitrise') && s03Ajout.vus === 4 && s03Ajout.total === 8 && P.texteManque(s03Ajout) === 'Maîtrisé. 4 questions nouvelles à découvrir.'
+    && P.texteManque(ajoutAvant.find(x => x.module.id === 'H02')) === 'Maîtrisé. 3 questions nouvelles à découvrir.',
+    `maîtrisés avant l'ajout : les 14 modules restent maîtrisés (${ajoutAvant.filter(x => x.statut !== 'maitrise').map(x => `${x.module.id} ${x.statut}`).join(', ') || 'aucun écart'}) ; S03 « ${P.texteManque(s03Ajout)} » (${s03Ajout.vus}/${s03Ajout.total})`);
+  const sansS07 = P.carte(etat(surContenuAvant(T0, ['S07', 'H03']))).filter(x => ['S07', 'H03'].includes(x.module.id)).map(x => x.statut);
+  t.ok(isDeepStrictEqual(sansS07, ['ouvert', 'ouvert']), `aucun module ne se reverrouille : S07 et H03, pas encore commencés, restent ouverts (${sansS07.join(', ')})`);
+  const ajoutApres = P.carte(etat(surContenuAvant(Date.UTC(2026, 11, 20, 8)))).filter(x => ['S03', 'S04', 'S05', 'H02'].includes(x.module.id)).map(x => x.statut);
+  t.ok(isDeepStrictEqual(ajoutApres, ['en-cours', 'en-cours', 'en-cours', 'en-cours']),
+    `séances après l'ajout : S03, S04, S05 et H02 demandent tout leur contenu actuel, nouvelles questions comprises (${ajoutApres.join(', ')})`);
 }
