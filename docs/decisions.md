@@ -196,12 +196,6 @@ Origine : relecture sécurité du 6 décembre 2026 (`docs/audits/2026-12-06-secu
   - ajoutés par le porteur le 2026-12-10 (remarques de Sourcery sur la PR #11), même règle pour une protection HTA et
     celle d'un variateur : hta-enclenchement : étape 3 « Régler au jugé à 10 In, ça devrait passer » ;
     variateur-surtension : étape 2 « Désactiver la détection de surtension du bus ».
-- **Étendue par Claude le 2026-12-11** (délégation ; à trancher par le formateur) : laisser intervenir dans une
-  machine que rien n'empêche de redémarrer (arrêt seul, étiquette sans cadenas) est aussi « danger », comme l'était
-  déjà « Oui, après un appui sur l'arrêt d'urgence de la pompe » (consignation-contacteur). Appliquée aux contenus
-  nouveaux : sectionneur-courroie, étape 1 « Appuyer sur Arrêt, et c'est suffisant » ; étape 2 « Coller une étiquette
-  « Ne pas manœuvrer » ». Question au formateur : un sectionneur ouvert en charge (arc, sans contact) relève-t-il
-  aussi de « danger » ? Il y est classé (étape 1 « Vas-y : le sectionneur coupe tout »).
 - **Effet** : choisir l'un de ces gestes déclenche l'alerte de sécurité et compte comme erreur critique (D2). Les
   sauvegardes existantes ne changent pas.
 - **Question au formateur** : la frontière est-elle juste ? Un geste qui expose à un risque d'arc sans contact (en HTA,
@@ -213,6 +207,20 @@ Origine : relecture sécurité du 6 décembre 2026 (`docs/audits/2026-12-06-secu
 - Validé par : — (nom du formateur)
 - Le : — (AAAA-MM-JJ)
 - Décision et remarques : —
+
+### Ajouts du 2026-12-11 (en attente du porteur et du formateur)
+
+- **Étendue par Claude le 2026-12-11** (délégation ; à trancher par le formateur) : laisser intervenir dans une
+  machine que rien n'empêche de redémarrer (arrêt seul, étiquette sans cadenas) est aussi « danger », comme l'était
+  déjà « Oui, après un appui sur l'arrêt d'urgence de la pompe » (consignation-contacteur). Appliquée aux contenus
+  nouveaux : sectionneur-courroie, étape 1 « Appuyer sur Arrêt, et c'est suffisant » ; étape 2 « Coller une étiquette
+  « Ne pas manœuvrer » ». Question au formateur : un sectionneur ouvert en charge (arc, sans contact) relève-t-il
+  aussi de « danger » ? Il y est classé (étape 1 « Vas-y : le sectionneur coupe tout »).
+- **Question ouverte (relecture sécurité du bâtiment, 2026-12-11)** : D5 ne vaut que pour les cas de panne. Une question
+  de reconnaissance n'a pas de verdict « danger » : choisir un distracteur qui décrit un geste dangereux (VAT au
+  multimètre, ohmmètre sur une prise sous tension, calibre surdimensionné, « aucun danger tant que la gaine tient ») ne
+  déclenche ni alerte ni erreur critique, alors que le même geste l'est dans un cas (vat-procedure,
+  pompe-thermique-rearme). Étendre D5 aux distracteurs de reconnaissance, ou l'assumer : à trancher par le porteur.
 
 ## D6 · Contenu ajouté à un module : la maîtrise déjà acquise reste
 

@@ -989,7 +989,7 @@
           {
             "texte": "Passer le différentiel de tête de 300 mA à 1 A",
             "verdict": "danger",
-            "explication": "En schéma TT, la sensibilité est choisie avec la résistance de la prise de terre (Ra × IΔn ≤ 50 V). Augmenter IΔn peut rendre la protection des personnes inopérante."
+            "explication": "En schéma TT, la sensibilité est choisie avec la résistance de la prise de terre (Ra × IΔn ≤ 50 V). Augmenter IΔn au jugé, sans vérifier Ra, peut rendre la protection des personnes inopérante."
           },
           {
             "texte": "Déconnecter le PE des machines suspectes pour les isoler",

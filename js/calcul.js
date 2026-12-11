@@ -280,7 +280,7 @@ export const GENERATEURS = [
           aide: '1 kV = 1 000 V',
           unite: 'V', reponse: kV * 1000, donnees: { sens: 'kV→V', valeur: kV },
           solution: `${kV} kV × 1 000 = ${nb(kV * 1000, 0)} V`,
-          explication: 'Le préfixe « kilo » (k) veut dire mille : 1 kV = 1 000 V. La HTA des postes (15 à 30 kV) est donc cent fois plus forte que la tension d\'une prise.',
+          explication: 'Le préfixe « kilo » (k) veut dire mille : 1 kV = 1 000 V. La HTA des postes (15 à 30 kV) est donc près de cent fois plus forte que la tension d\'une prise.',
           piege: 'Sur une plaque, « 20 kV / 410 V » mélange deux unités : convertis avant de comparer les tensions.',
           erreurs: [
             { valeur: kV * 100, message: 'Un kilo vaut mille, pas cent : 1 kV = 1 000 V.' },
@@ -1373,7 +1373,7 @@ export const GENERATEURS = [
         enonce: `Disjoncteur ${In} A, Ir réglable de 0,4 à 1 × In par pas de 0,05. Départ : Ib = ${nb(Ib, 1)} A, câble Iz = ${Iz} A. Réglage Ir le plus bas possible, en ampères ?`,
         aide: 'Ib ≤ Ir ≤ Iz · Ir = coefficient × In',
         unite: 'A', reponse: Ir, donnees: { In, Ib, Iz },
-        solution: `Ib / In = ${nb(Ib / In, 3)} → pas supérieur : ${nb(k * 0.05, 2)} × ${In} = ${nb(Ir, 0)} A ; contrôle : ${nb(Ib, 1)} ≤ ${nb(Ir, 0)} ≤ ${Iz} A`,
+        solution: `Ib / In = ${nb(Ib / In, 3)} → pas supérieur : ${nb(k * 0.05, 2)} × ${In} = ${nb(Ir, 1)} A ; contrôle : ${nb(Ib, 1)} ≤ ${nb(Ir, 1)} ≤ ${Iz} A`,
         explication: 'Le thermique doit laisser passer le courant d\'emploi (Ir ≥ Ib) et protéger le câble (Ir ≤ Iz). On prend le premier cran au-dessus de Ib : la protection la plus serrée qui ne déclenche pas en service normal.',
         piege: 'Régler sur Iz « pour être tranquille » laisse le câble sans marge, et régler sur In (100 %) ne protège plus du tout un câble plus petit que le calibre.',
         erreurs: [
