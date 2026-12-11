@@ -8,6 +8,7 @@
 // O5 : outils tiers (Ponytail, Graphify, Agent skills) : garde-fous toujours branchés, hooks sans téléchargement qui ne
 //      plantent jamais (graphify absent compris), rappel de priorité de CLAUDE.md, graphify-out/ ignoré et jamais publié.
 // O6 : bonnes pratiques BP1 à BP8 : détail dans les skills etape-lot et bilan-etape, une ligne de renvoi dans CLAUDE.md.
+// O7 : délégation : fusion seulement après la fin de la revue de Sourcery.
 
 import fs from 'node:fs';
 import os from 'node:os';
@@ -313,4 +314,11 @@ export default async function ({ t }) {
   t.ok(absentes.length === 0 && auBilan.length === 0 && sansConsigne.length === 0 && cinqLignes
     && renvoi.length === 1 && /skills `etape-lot`, `bilan-etape`/.test(renvoi[0]) && renvoi[0].length <= 125,
     `bonnes pratiques : les 8 détaillées dans etape-lot avec leur consigne, celles qui touchent le bilan dans bilan-etape (BP1, BP3 à BP8), bilan au porteur en 5 lignes (le complet dans la pull request), une seule ligne de renvoi dans CLAUDE.md${absentes.length || auBilan.length || sansConsigne.length || !cinqLignes ? ` — manquent : ${[...absentes, ...auBilan.map(b => `${b} (bilan)`), ...sansConsigne.map(b => `${b} (consigne)`), ...(cinqLignes ? [] : ['5 lignes (bilan)'])].join(', ')}` : ''}`);
+
+  // O7 (porteur, 2026-12-11) : la délégation n'autorise une fusion qu'après la fin de la revue de Sourcery.
+  const delegation = plat(regles.slice(regles.indexOf('## Délégation'), regles.indexOf('## Méthode de travail')));
+  const abregees = plat(regles).match(/vaut cet accord quand[^.]*\.|fusion sur CI verte[^)]*\)/g) ?? [];
+  t.ok(/la fusion d'une branche quand la CI est verte, la revue de Sourcery terminée et ses remarques triées \(BP4\), les deux sur le dernier commit poussé/.test(delegation)
+    && abregees.length === 2 && abregees.every(f => f.includes('Sourcery')),
+    `CLAUDE.md › Délégation : fusion seulement CI verte ET revue de Sourcery terminée, remarques triées (BP4), sur le dernier commit ; formes abrégées (invariant 6, mode auto) alignées (${abregees.length} trouvées)`);
 }
