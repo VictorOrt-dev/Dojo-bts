@@ -104,6 +104,15 @@ export default async function ({ t, url: U, navigateur }) {
     && sansAide2.maitrise && sansAide2.pratiqueReussie && !sansAide2.pratiqueAssistee
     && avant23.maitrise && avant23.statut === 'maitrise' && !rien.maitrise && !rien.pratiqueAssistee,
     'maîtrise : une panne de banc réussie seulement avec indices ne suffit pas (I01 « en cours ») ; réussie ensuite sans indice → maîtrisé ; réussite d\'avant le suivi → maîtrisé comme avant ; aucune pratique → pas maîtrisé');
+  // Caractérisation avant D4 (docs/decisions.md) : une AUTRE panne du module, réussie sans indice une heure après une
+  // panne réussie avec indices, donne la mise en pratique ; la règle des 24 h ne vise que la même panne.
+  const enregistrer = (mode, reussi, opts, quand) => ({ essais: 1, reussites: reussi ? 1 : 0, ...R.champsApres(undefined, R.qualifier(mode, undefined, { reussi, maintenant: quand, ...opts }), quand) });
+  const autrePanne = P.etatModule(presqueMaitrise(i01, {
+    [pb]: enregistrer('banc', true, { assiste: true }, T0 + 30 * H),
+    [`banc:${i01.banc[1]}`]: enregistrer('banc', true, {}, T0 + 31 * H)
+  }), i01);
+  t.ok(i01.banc[1] && autrePanne.maitrise && autrePanne.pratiqueReussie && !autrePanne.pratiqueAssistee,
+    `maîtrise : ${i01.banc[0]} réussie avec indices, puis une autre panne (${i01.banc[1]}) réussie sans indice une heure après → mise en pratique réussie, I01 maîtrisé`);
   t.ok(net(P.texteManque(avecAide)).includes('une mise en pratique à réussir sans aide (réussie avec indices)')
     && net(P.texteManque(rien)).includes('une mise en pratique à réussir (cas, banc ou mesure)'),
     `ce qui manque : « ${P.texteManque(avecAide)} »`);
