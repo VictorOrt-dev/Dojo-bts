@@ -186,6 +186,17 @@ export default async function ({ t, url: U, navigateur }) {
     && dateFausse.etat.stats.banc.elements['fu1-fondu'].reussites === 1,
     'sauvegarde D4 : la date de l\'aide est relue telle quelle ; une date invalide est signalée et écartée, le reste de l\'exercice gardé');
 
+  // Correctif (remarque de Sourcery sur la 2.3, docs/etat.md) : à l'import, une date de transfert sans réussite, ou hors
+  // mise en pratique (question, calcul), est incohérente : signalée (l'import est alors refusé) et écartée au démarrage.
+  const avecTransfert = (mode, el) => controler({ version: 3, stats: { [mode]: { sessions: 1, meilleurScore: 0, derniereSession: null, elements: { x: el } } } });
+  const sansReussite = avecTransfert('banc', { essais: 1, reussites: 0, transfert: T0 });
+  const horsPratique = avecTransfert('reco', { essais: 1, reussites: 1, transfert: T0 });
+  const coherents = R.MODES_TRANSFERT.map(mode => avecTransfert(mode, { essais: 1, reussites: 1, transfert: T0 }));
+  t.ok(sansReussite.anomalies.some(a => a.includes('transfert')) && !('transfert' in sansReussite.etat.stats.banc.elements.x) && sansReussite.etat.stats.banc.elements.x.essais === 1
+    && horsPratique.anomalies.some(a => a.includes('transfert')) && !('transfert' in horsPratique.etat.stats.reco.elements.x) && horsPratique.etat.stats.reco.elements.x.reussites === 1
+    && coherents.every((r, i) => r.anomalies.length === 0 && r.etat.stats[R.MODES_TRANSFERT[i]].elements.x.transfert === T0),
+    `sauvegarde : transfert sans réussite (${sansReussite.anomalies.join(' ; ') || 'accepté'}) ou sur une question (${horsPratique.anomalies.join(' ; ') || 'accepté'}) : signalé et écarté, le reste gardé ; transfert réussi en panne, banc, isolement : gardé`);
+
   // ---------------------------------------------------------------------------------------------------------------
   t.section('Q3. Écrans (navigateur) : réussite avec aide au banc, sans aide, transfert, différée, socle, Carnet');
   const pannes = lire('data/pannes.json');
