@@ -59,6 +59,26 @@ export default async function ({ t, url: U, navigateur }) {
   const okC = await gagner(c, 4);
   t.ok(avantC === xp0 + 18 && okC && (await stocke(a)).xp === xp0 + 25 && (await memoire(c)).xp === xp0 + 25,
     `C, sans l'événement « storage » (encore à ${avantC - xp0} XP de plus en mémoire), relit avant d'écrire : 3 XP de A + 4 de C = ${(await stocke(a)).xp - xp0 - 18} (7 attendus)`);
+
+  // Gains (xp.js) comparés sur la sauvegarde relue : C ne s'attribue ni le niveau franchi par A, ni sa séance.
+  const manque = await a.evaluate(async () => { const X = await import('./js/xp.js'); return X.niveauPour(X.lireXP()).reste; });
+  await gagner(a, manque); await c.waitForTimeout(300);   // A franchit un niveau ; C, sans l'événement, ne le sait pas
+  const monteeC = await c.evaluate(async () => (await import('./js/xp.js')).gagnerXP(1).montee?.nom ?? null);
+  await a.evaluate(async () => (await import('./js/storage.js')).modifier(e => {   // A termine une séance du module S01
+    e.modules ??= {};
+    const s = (e.modules.S01 ??= { seances: [] });
+    s.seances = [...(s.seances ?? []), { t: Date.now() - 3 * 864e5, score: 9, total: 10, mode: 'reco' }];
+  }));
+  await c.waitForTimeout(300);
+  const attendu = await a.evaluate(async () => { const P = await import('./js/progression.js'); return P.etatModule((await import('./js/storage.js')).lire(), P.moduleParId('S01')).statut; });
+  const seanceC = await c.evaluate(async () => (await import('./js/xp.js')).noterSeanceModule('S01', 'reco', 9, 10)?.avant.statut);
+  await a.evaluate(async () => (await import('./js/storage.js')).modifier(e => {   // A réussit 3 fois de suite sym-fusible
+    ((e.stats ??= {}).reco ??= { sessions: 0, meilleurScore: 0, derniereSession: null, elements: {} }).elements['sym-fusible'] = { essais: 3, reussites: 3, recents: '111' };
+  }));
+  await c.waitForTimeout(300);
+  const raisonC = await c.evaluate(async () => (await import('./js/xp.js')).gainPondere('reco', 'sym-fusible', 10).raison);
+  t.ok(manque > 0 && monteeC === null && attendu === 'en-cours' && seanceC === attendu && raisonC === 'déjà acquis',
+    `gains de C calculés sur la sauvegarde relue : niveau franchi par A non annoncé dans C (montée : ${monteeC ?? 'aucune'}) ; séance de C, module S01 « ${seanceC} » avant elle (« ${attendu} » attendu, avec la séance de A) ; XP d'une question acquise dans A : « ${raisonC} » (« déjà acquis » attendu)`);
   await c.close();
 
   // ---------- Sauvegarde abîmée ou illisible écrite à côté : jamais adoptée sans contrôle ----------
@@ -72,6 +92,14 @@ export default async function ({ t, url: U, navigateur }) {
     abimes.push(`${nom} : ${ok && m.xp === xpB + 1 && s2?.xp === m.xp && s2?.version === 3 && m.profil === 'debutant' ? 'remplacée par celle de B' : `adoptée ou perdue (xp ${m.xp})`}`);
   }
   t.ok(abimes.every(x => x.endsWith('remplacée par celle de B')), `sauvegarde abîmée par l'autre onglet : B n'adopte ni une sauvegarde abîmée ni un ancien format (une conversion en cours de session est évitée) et réécrit la sienne, valide (${abimes.join(' ; ')})`);
+
+  // ---------- « Tout effacer » dans A : B ne fait pas revenir la progression effacée ----------
+  const efface = await a.evaluate(async () => (await import('./js/storage.js')).toutEffacer());
+  await b.waitForTimeout(300);
+  await gagner(b, 2);
+  const apresEffacer = await stocke(a);
+  t.ok(efface === true && apresEffacer.xp === 2 && !apresEffacer.profil && (await memoire(b)).xp === 2,
+    `« Tout effacer » dans A, puis 2 XP gagnés dans B : la sauvegarde repart de zéro (${apresEffacer.xp} XP, profil ${apresEffacer.profil ?? 'aucun'}), rien de l'ancienne progression ne revient`);
 
   // ---------- Une version plus récente de l'app a écrit dans l'autre onglet ----------
   const recente = await a.evaluate(c => {
@@ -92,6 +120,34 @@ export default async function ({ t, url: U, navigateur }) {
   await gagner(b, 7);
   t.ok(await b.evaluate(c => localStorage.getItem(c), CLE) === recente && (await b.$$('.alerte-stockage')).length === 0,
     'une nouvelle tentative dans B n\'écrit toujours rien, sans rouvrir le bandeau fermé');
+
+  // Import et « Tout effacer » dans un onglet qui n'a pas encore reçu l'événement : refusés eux aussi (un onglet chacun).
+  const sansEvenement = async geste => {
+    const d = await contexte.newPage();
+    await d.addInitScript(() => {
+      const o = EventTarget.prototype.addEventListener;
+      EventTarget.prototype.addEventListener = function (type, ...r) { return type === 'storage' ? undefined : o.call(this, type, ...r); };
+    });
+    await a.evaluate(c => localStorage.setItem(c, JSON.stringify({ version: 3, profil: 'formation', xp: 1 })), CLE);   // sauvegarde ordinaire
+    await d.goto(U + '#/profil'); await d.waitForSelector('.tabbar');
+    await a.evaluate(([c, v]) => localStorage.setItem(c, v), [CLE, recente]);   // puis la version plus récente écrit, D ne le sait pas
+    const r = await d.evaluate(geste);
+    const intacte = await d.evaluate(c => localStorage.getItem(c), CLE) === recente;
+    await d.close();
+    return { r, intacte };
+  };
+  const imp = await sansEvenement(async () => (await import('./js/storage.js')).importer(new File([JSON.stringify({ app: 'elec-learning', version: 3, xp: 3 })], 's.json')).then(() => 'importé', e => e.message));
+  const eff = await sansEvenement(async () => (await import('./js/storage.js')).toutEffacer());
+  t.ok(imp.r.startsWith('Import impossible') && imp.intacte && eff.r === false && eff.intacte,
+    `onglet sans l'événement : import refusé (« ${imp.r.slice(0, 40)}… ») et « Tout effacer » refusé (${eff.r}), sauvegarde plus récente intacte`);
+
+  // Ancienne version de l'app lancée sur une sauvegarde plus récente : jamais convertie vers l'ancien format.
+  await b.reload(); await b.waitForSelector('.tabbar');
+  await b.waitForSelector('.alerte-protection', { timeout: 3000 }).catch(() => null);
+  const protegee = ((await b.textContent('.alerte-protection').catch(() => '')) ?? '').replace(/\s+/g, ' ').trim();
+  const instantane = await b.evaluate(() => localStorage.getItem('elec-learning:instantane'));
+  t.ok(await b.evaluate(c => localStorage.getItem(c), CLE) === recente && /version plus récente/.test(protegee) && /Recharge/.test(protegee) && (await memoire(b)).verrou && instantane === null,
+    `B rechargé avec l'ancienne version : démarrage protégé, rien converti ni écrit (pas même de copie), bandeau « ${protegee.slice(0, 90)}… »`);
   t.ok(inattendues(a).length === 0 && inattendues(b).length === 0, `aucune erreur JavaScript inattendue${[...inattendues(a), ...inattendues(b)].length ? ` (${[...inattendues(a), ...inattendues(b)].join(' | ')})` : ''}`);
   await contexte.close();
 }

@@ -837,8 +837,12 @@ Un entraînement en conditions d'épreuve, pas un examen du diplôme : ni note s
   (événement `storage`, branché par `alertes-stockage.js`), l'onglet relit la sauvegarde et repart de celle de l'autre : rien de ce qu'il a enregistré
   n'est effacé. Une sauvegarde abîmée, illisible ou d'un ancien format n'est jamais adoptée (la sienne la remplace,
   comme avant). Une sauvegarde d'une version plus récente de l'app n'est jamais réécrite : écritures verrouillées
-  jusqu'au rechargement, bandeau « recharge cette page » (`stockage:plus-recente`, `alertes-stockage.js`). Limite :
-  un écran qui calcule une valeur depuis un ancien `lire()` puis l'écrit telle quelle peut encore la remplacer.
+  jusqu'au rechargement, bandeau « recharge cette page » (`stockage:plus-recente`, `alertes-stockage.js`). L'import et
+  « Tout effacer » relisent d'abord, et les gains d'XP, de niveau et de séance (`xp.js`) comparent « avant » et « après »
+  sur la sauvegarde relue. Au lancement, une version ancienne de l'app ne convertit jamais une sauvegarde plus récente :
+  démarrage protégé `version-recente`, rien d'écrit. Limites : l'onglet resté ouvert adopte les données de l'autre, mais
+  le thème, le profil et l'écran affichés ne changent qu'au prochain écran ou lancement ; un écran qui calcule une
+  valeur depuis un ancien `lire()` puis l'écrit telle quelle peut encore la remplacer (aucun cas dans le code actuel).
 
 - **Couleurs en toutes lettres** (`js/couleurs.js`) : toute image dont les couleurs portent l'information reçoit sous
   le visuel la légende de ses couleurs avec le code IEC 60757 (« Fil du haut : Marron (BN) », « Bleu clair (BU) »,
