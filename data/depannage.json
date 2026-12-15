@@ -1,0 +1,230 @@
+[
+  {
+    "id": "differentiel-heures-creuses",
+    "relecture": true,
+    "niveau": 1,
+    "domaines": [
+      "mono-bt",
+      "securite"
+    ],
+    "titre": "Le différentiel saute chaque soir au passage en heures creuses",
+    "symptome": "Maison individuelle. Depuis une semaine, l'interrupteur différentiel 30 mA de la rangée du chauffe-eau déclenche chaque soir vers 22 h 30, au passage en heures creuses. En journée, rien. Le client réarme le matin ; l'eau est tiède.",
+    "risques": [
+      {
+        "texte": "Bornes du chauffe-eau sous tension quand on retire son capot",
+        "reel": true,
+        "pourquoi": "Le contacteur heures creuses peut le remettre sous tension à tout moment : on consigne au disjoncteur du chauffe-eau, pas au seul contacteur, puis on vérifie l'absence de tension."
+      },
+      {
+        "texte": "Cuve et tuyauterie mises sous tension par le défaut",
+        "reel": true,
+        "pourquoi": "Tant que le défaut existe, une liaison à la terre mal faite laisse la cuve sous tension : c'est le 30 mA qui protège, on ne le neutralise jamais."
+      },
+      {
+        "texte": "Explosion du ballon à cause du défaut électrique",
+        "reel": false,
+        "pourquoi": "Le défaut d'isolement fait déclencher le différentiel. La surpression du ballon, c'est l'affaire du groupe de sécurité, sans lien avec ce défaut."
+      }
+    ],
+    "hypotheses": [
+      {
+        "id": "resistance-chauffe-eau",
+        "texte": "La résistance du chauffe-eau a un défaut d'isolement",
+        "plausible": true,
+        "pourquoi": "Elle n'est alimentée qu'en heures creuses : le déclenchement suit exactement son horaire."
+      },
+      {
+        "id": "differentiel-trop-sensible",
+        "texte": "Le différentiel est défaillant et déclenche trop tôt",
+        "plausible": true,
+        "pourquoi": "Un différentiel défaillant peut déclencher sous son seuil (plus souvent, en vieillissant, il ne déclenche plus du tout) : avec les petites fuites normales des appareils en marche le soir, il saute."
+      },
+      {
+        "id": "autre-appareil",
+        "texte": "Un autre appareil de la rangée, lancé le soir lui aussi, a un défaut",
+        "plausible": true,
+        "pourquoi": "Un lave-linge programmé en heures creuses démarre à la même heure : il faut le mettre hors de cause."
+      },
+      {
+        "id": "surcharge-soir",
+        "texte": "Une surcharge du circuit le soir",
+        "plausible": false,
+        "pourquoi": "Une surcharge fait déclencher un disjoncteur, pas un interrupteur différentiel : lui ne réagit qu'à la différence entre le courant qui part et celui qui revient (fuite à la terre, neutre touchant la terre en aval)."
+      }
+    ],
+    "controles": [
+      {
+        "id": "bouton-test",
+        "texte": "Appuyer sur le bouton test du différentiel",
+        "minutes": 1,
+        "etat": "service",
+        "resultat": "Il déclenche : son mécanisme fonctionne. Ça ne dit pas à quel courant de fuite il déclenche."
+      },
+      {
+        "id": "rampe-differentiel",
+        "texte": "Mesurer le courant de déclenchement du différentiel au contrôleur d'installation (essai en rampe)",
+        "minutes": 5,
+        "etat": "service",
+        "resultat": "Déclenchement à 21 mA : dans la plage normale d'un 30 mA en courant alternatif (entre 15 et 30 mA). Le différentiel fait son travail.",
+        "elimine": [
+          "differentiel-trop-sensible"
+        ]
+      },
+      {
+        "id": "chauffe-eau-ouvert",
+        "texte": "Ouvrir le seul disjoncteur du chauffe-eau, réarmer, puis faire tourner le lave-linge et le reste de la rangée",
+        "minutes": 10,
+        "etat": "service",
+        "resultat": "Le différentiel tient une heure, lave-linge en marche : le reste de la rangée est hors de cause.",
+        "elimine": [
+          "autre-appareil"
+        ]
+      },
+      {
+        "id": "isolement-resistance",
+        "texte": "Chauffe-eau consigné, fils débranchés à son bornier : isolement de la résistance (phase et neutre reliés) par rapport à la terre, sous 500 V DC",
+        "minutes": 10,
+        "etat": "consigne",
+        "resultat": "0,008 MΩ (8 kΩ), très en dessous du seuil de 1 MΩ : sous 230 V, cela fait environ 29 mA de fuite, au-delà des 21 mA qui font déclencher ce différentiel. L'isolement de la résistance est effondré.",
+        "confirme": true
+      },
+      {
+        "id": "shunter-differentiel",
+        "texte": "Raccorder le chauffe-eau en amont du différentiel pour que le client ait de l'eau chaude cette nuit",
+        "minutes": 5,
+        "danger": "Jamais : sans le 30 mA, la cuve et la tuyauterie peuvent rester sous tension sans que rien ne coupe. Le défaut est là, c'est exactement ce que le différentiel doit couper."
+      }
+    ],
+    "cause": "resistance-chauffe-eau",
+    "conclusion": {
+      "cause": "La résistance blindée du chauffe-eau est percée : sa fuite vers la terre fait déclencher le différentiel dès que le contacteur heures creuses l'alimente.",
+      "remede": "Remplacer la résistance et son joint, mesurer à nouveau l'isolement, remettre en service, puis vérifier que le différentiel tient toute une nuit.",
+      "lecon": "Un différentiel qui déclenche à heure fixe suit l'appareil qui démarre à cette heure-là. On met les autres hors de cause, puis on le prouve par une mesure d'isolement, appareil déconnecté.",
+      "piege": "Le bouton test prouve seulement que le mécanisme marche, pas le courant auquel il déclenche. Et remplacer le différentiel « qui saute » ne répare rien : le défaut reste.",
+      "risque": "Neutraliser le différentiel ou le remplacer par un modèle moins sensible laisse la cuve et la tuyauterie sous tension en cas de défaut : électrisation sous la douche, sans rien pour couper.",
+      "norme": "NF C 15-100 (partie 7-771, différentiel 30 mA sur les circuits du logement) ; IEC 61008-1 (plage de déclenchement) ; IEC 60364-6 (mesure d'isolement)"
+    }
+  },
+  {
+    "id": "convoyeur-thermique-roulement",
+    "relecture": true,
+    "niveau": 2,
+    "domaines": [
+      "tri",
+      "securite"
+    ],
+    "titre": "Le convoyeur s'arrête au bout d'une demi-heure : le relais thermique déclenche",
+    "symptome": "Convoyeur à bande, moteur triphasé 4 kW. Depuis deux jours, le relais thermique du départ déclenche au bout de 20 à 40 minutes de marche. Réarmé, le convoyeur repart, puis s'arrête de nouveau. Rien n'a été modifié dans l'armoire.",
+    "risques": [
+      {
+        "texte": "Pièces nues sous tension pendant les mesures en marche dans l'armoire",
+        "reel": true,
+        "pourquoi": "Pince et voltmètre se posent dans une armoire ouverte sous tension : habilitation BR (ou BE Mesurage), gants isolants, écran facial et appareil de catégorie adaptée (CAT III au moins, CAT IV à l'origine de l'installation)."
+      },
+      {
+        "texte": "Le convoyeur peut redémarrer pendant qu'on touche les rouleaux",
+        "reel": true,
+        "pourquoi": "Relais réarmé, opérateur qui relance : sans consignation, le tapis repart et happe la main."
+      },
+      {
+        "texte": "Électrisation en lisant la plaque signalétique du moteur",
+        "reel": false,
+        "pourquoi": "La plaque est rivetée sur la carcasse, reliée à la terre : la lire ne présente pas de risque électrique."
+      }
+    ],
+    "hypotheses": [
+      {
+        "id": "roulement-grippe",
+        "texte": "Un rouleau ou un roulement force et charge le moteur",
+        "plausible": true,
+        "pourquoi": "Une charge mécanique qui augmente fait monter le courant sur les trois phases à la fois."
+      },
+      {
+        "id": "reglage-relais",
+        "texte": "Le relais thermique est réglé trop bas",
+        "plausible": true,
+        "pourquoi": "Un réglage sous l'intensité de plaque fait déclencher un moteur qui tourne normalement."
+      },
+      {
+        "id": "manque-phase",
+        "texte": "Une phase manque ou passe mal (contact du contacteur usé)",
+        "plausible": true,
+        "pourquoi": "Sur deux phases, le moteur tire bien plus sur les phases restantes et le relais déclenche."
+      },
+      {
+        "id": "tension-basse",
+        "texte": "La tension du réseau est trop basse",
+        "plausible": true,
+        "pourquoi": "À puissance égale, une tension basse fait monter le courant du moteur."
+      },
+      {
+        "id": "bobine-contacteur",
+        "texte": "La bobine du contacteur faiblit",
+        "plausible": false,
+        "pourquoi": "Si la bobine lâchait, le contacteur retomberait et le moteur s'arrêterait sans que le relais thermique déclenche."
+      }
+    ],
+    "controles": [
+      {
+        "id": "plaque-reglage",
+        "texte": "Armoire consignée : lire la plaque du moteur et le réglage du relais thermique",
+        "minutes": 2,
+        "etat": "consigne",
+        "resultat": "Plaque : 4 kW, 400 V, 8,1 A. Relais réglé à 8,1 A : le réglage est juste.",
+        "elimine": [
+          "reglage-relais"
+        ]
+      },
+      {
+        "id": "tensions-depart",
+        "texte": "Tensions entre phases en tête du départ, convoyeur en marche",
+        "minutes": 3,
+        "etat": "service",
+        "resultat": "L1-L2 : 398 V ; L2-L3 : 401 V ; L1-L3 : 399 V. Réseau équilibré, à la bonne valeur.",
+        "elimine": [
+          "tension-basse"
+        ]
+      },
+      {
+        "id": "pince-trois-phases",
+        "texte": "Courant sur les trois phases à la pince, convoyeur en charge",
+        "minutes": 3,
+        "etat": "service",
+        "resultat": "I1 : 9,8 A ; I2 : 9,9 A ; I3 : 9,7 A. Équilibré, mais environ 20 % au-dessus des 8,1 A de la plaque.",
+        "elimine": [
+          "manque-phase"
+        ]
+      },
+      {
+        "id": "isolement-moteur",
+        "texte": "Mesure d'isolement du moteur, sous 500 V DC",
+        "minutes": 10,
+        "etat": "consigne",
+        "resultat": "Plus de 100 MΩ sur chaque phase par rapport à la terre : le bobinage est sain."
+      },
+      {
+        "id": "rouleaux-main",
+        "texte": "Convoyeur consigné, tapis détendu : tourner les rouleaux à la main",
+        "minutes": 8,
+        "etat": "consigne",
+        "resultat": "Le rouleau de renvoi force et crisse : son roulement est grippé. Les autres rouleaux tournent librement.",
+        "confirme": true
+      },
+      {
+        "id": "monter-reglage",
+        "texte": "Monter le réglage du relais thermique à 10 A pour que ça tienne",
+        "minutes": 1,
+        "danger": "Jamais : le relais a raison, le moteur est en surcharge. Réglé plus haut, il laisse le moteur chauffer jusqu'à griller, avec un risque d'incendie."
+      }
+    ],
+    "cause": "roulement-grippe",
+    "conclusion": {
+      "cause": "Le roulement du rouleau de renvoi est grippé : le moteur force, son courant monte d'environ 20 % sur les trois phases, et le relais thermique le protège en déclenchant.",
+      "remede": "Remplacer le roulement (ou le rouleau), vérifier la tension du tapis, remettre en service et contrôler à la pince que le courant revient sous les 8,1 A de la plaque.",
+      "lecon": "Courant trop fort mais équilibré sur les trois phases : la cause est souvent mécanique. Déséquilibré : on cherche côté électrique (phase, contact, enroulement).",
+      "piege": "Monter le réglage du relais « pour que ça tienne » : le convoyeur repart, mais le moteur chauffe au-delà de ce que supporte son isolant et grille quelques semaines plus tard.",
+      "risque": "Un convoyeur qu'on débloque sans le consigner peut redémarrer : main happée entre le tapis et le rouleau. Et un relais déréglé laisse chauffer le moteur jusqu'à l'incendie.",
+      "norme": "IEC 60947-4-1 (relais thermique, classe de déclenchement) ; IEC 60204-1 (§ 7.3, protection des moteurs contre l'échauffement ; § 5.4, prévention des démarrages inattendus) ; NF C 18-510 (consignation)"
+    }
+  }
+]
