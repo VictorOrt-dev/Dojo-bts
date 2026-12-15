@@ -111,19 +111,20 @@ export async function renderModule({ vue, definirTitre, params }) {
   const titreMemo = id => (Array.isArray(memos) ? memos : memos.memos ?? []).find(x => x.id === id)?.titre ?? id;
   const titreIso = id => (Array.isArray(iso) ? iso : iso.scenarios ?? []).find(x => x.id === id)?.titre ?? id;
   const titreCas = id => cas.find(c => c.id === id)?.titre ?? id;
-  const niveau = (mode, id) => contenu[mode]?.find(x => x.id === id)?.niveau;
+  const niveau = (mode, id) => (mode === 'depannage' ? depannages : contenu[mode])?.find(x => x.id === id)?.niveau;
   const el = (mode, id) => etat.stats?.[mode]?.elements?.[id];
   // Lot 2 · 2.3 : une réussite seulement avec aide (indices) est distinguée ; elle ne compte pas pour la maîtrise.
   const etatEl = (mode, id) => el(mode, id)?.critique ? '<span class="etat-critique">Erreur de sécurité</span>'
     : reussiSeul(el(mode, id)) ? '<span class="etat-lu">Réussi</span>'
     : el(mode, id)?.reussites > 0 ? '<span class="etat-aide">Réussi avec aide</span>' : el(mode, id)?.essais ? 'Fait' : 'À faire';
+  // Par niveau croissant (cas et dépannages ; banc et mesure, sans niveau affiché, à la suite, dans leur ordre).
   const pratique = [
-    ...[...m.panne].sort((a, b) => (niveau('panne', a) ?? 9) - (niveau('panne', b) ?? 9)).map(id => ({ href: `#/entrainement/panne?c=${encodeURIComponent(id)}`, titre: titreCas(id), type: 'Cas de panne', mode: 'panne', id })),
+    ...m.panne.map(id => ({ href: `#/entrainement/panne?c=${encodeURIComponent(id)}`, titre: titreCas(id), type: 'Cas de panne', mode: 'panne', id })),
     // Banc : la panne reste cachée (son identifiant la trahirait) ; seul son rang est affiché.
     ...m.banc.map((id, i) => ({ href: `#/entrainement/banc?panne=${encodeURIComponent(id)}`, titre: `Panne cachée n° ${i + 1}`, type: 'Banc de mesure', mode: 'banc', id })),
     ...m.isolement.map(id => ({ href: `#/entrainement/isolement?s=${encodeURIComponent(id)}`, titre: titreIso(id), type: 'Mesure d\'isolement', mode: 'isolement', id })),
     ...m.depannage.map(id => ({ href: `#/entrainement/depannage?s=${encodeURIComponent(id)}`, titre: depannages.find(x => x.id === id)?.titre ?? id, type: 'Dépannage', mode: 'depannage', id }))
-  ];
+  ].sort((a, b) => (niveau(a.mode, a.id) ?? 9) - (niveau(b.mode, b.id) ?? 9));
   // Erreurs critiques en attente (lot 2 · 2.2) : l'exercice à réussir de nouveau. Un cas, une panne ou une mesure se
   // refait directement ; une question (ou, d'une sauvegarde modifiée à la main, un calcul) revient dans la révision.
   const aRefaire = e.critiques.map(c => {

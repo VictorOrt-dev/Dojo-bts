@@ -31,7 +31,7 @@ function quand(revoir, maintenant) {
 export async function renderRevision({ vue, definirTitre }) {
   definirTitre('À réviser');
   const [questions, cas, bancs, iso, dep] = await Promise.all([
-    chargerQuestions(), chargerPannes(), Promise.all(CIRCUITS.map(c => chargerBanc(c.id))), chargerScenarios(), chargerDepannages()
+    chargerQuestions(), chargerPannes(), Promise.all(CIRCUITS.map(c => chargerBanc(c.id))), chargerScenarios(), chargerDepannages().catch(() => [])
   ]);
   const banc = { pannes: bancs.flatMap(b => b.pannes) };
   const maintenant = Date.now();

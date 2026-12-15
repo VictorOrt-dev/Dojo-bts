@@ -103,7 +103,7 @@ function physiqueDuBanc(t) {
 function controleDesSauvegardes(t) {
   t.section('U2. Contrôle des sauvegardes (sauvegarde.js)');
   const valide = {
-    version: 3, xp: 1234,
+    version: 4, xp: 1234,
     stats: {
       reco: { sessions: 3, meilleurScore: 10, derniereSession: 1761900000000, niveaux: { '1': 10, '2': 7 }, seances: [{ n: 1, t: 1761900000000, score: 10, total: 10 }], elements: { 'sym-contact-no': { essais: 3, reussites: 2 } } },
       banc: { sessions: 1, meilleurScore: 1, derniereSession: null, elements: { 'fu1-fondu': { essais: 1, reussites: 1, joursReussis: ['2026-10-31'] } } }
@@ -904,7 +904,7 @@ async function validationDurcie(t) {
   };
   const m = migrer(structuredClone(v1));
   const a = m.etat.acquisAncienneRegle;
-  t.ok(m.anomalies.length === 0 && m.etat.version === 3 && a.reco.join() === '1' && a.calcul.join() === '1,2' && a.cas.join() === p1[0].id && a.banc === true,
+  t.ok(m.anomalies.length === 0 && m.etat.version === 4 && a.reco.join() === '1' && a.calcul.join() === '1,2' && a.cas.join() === p1[0].id && a.banc === true,
     'migration v1 → v2 : acquis gardés (reconnaissance I à 9/10, calculs I et II au positionnement, le cas réussi, la panne du banc)');
   t.ok(m.etat.xp === 420 && isDeepStrictEqual(m.etat.stats.reco.elements, v1.stats.reco.elements) && m.etat.stats.reco.niveaux[2] === 6 && m.etat.profil === 'formation',
     'migration : XP, réponses, révision, records et profil intacts');

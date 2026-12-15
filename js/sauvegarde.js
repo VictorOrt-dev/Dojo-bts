@@ -12,7 +12,9 @@ import { SEUILS } from './seuils.js';
 
 // v2 : validation durcie (journal des séances, jours de réussite, acquis de l'ancienne règle : voir storage.migrer).
 // v3 : modules (journal des séances de module, acquis antérieurs), parcours choisi, objectif quotidien, jokers de série.
-export const VERSION = 3;
+// v4 : suivi du dépannage en 7 étapes (stats.depannage, lot 4 · 4.4). Rien à convertir : le numéro sert à ce qu'un
+// onglet resté en v3, qui effacerait ce suivi inconnu, passe en lecture seule (« version plus récente ») sans écrire.
+export const VERSION = 4;
 export const MODES = ['reco', 'calcul', 'panne', 'banc', 'isolement', 'depannage', 'examen', 'schema'];
 export const MATIERES = ['auto', 'bakelite', 'porcelaine'];   // auto = suit le réglage clair / sombre du téléphone
 export const PROFILS = ['debutant', 'formation', 'confirme'];

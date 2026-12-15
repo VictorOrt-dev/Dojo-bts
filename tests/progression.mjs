@@ -79,7 +79,7 @@ export default async function ({ t }) {
   // D8 (lot 4 · 4.4) : un dépannage en 7 étapes réussi (cause prouvée, sans geste dangereux) met le module en pratique.
   const s05 = maitriser('S05');
   const avecDep = reussites => ({ ...s05, stats: { ...s05.stats, depannage: { sessions: 1, meilleurScore: reussites, derniereSession: T0, elements: { 'differentiel-heures-creuses': { essais: 1, reussites } } } } });
-  const garde = controler({ ...avecDep(1), version: 3 });
+  const garde = controler({ ...avecDep(1), version: 4 });
   t.ok(statut(s05, 'S05').pratiqueRequise && !statut(s05, 'S05').maitrise && statut(avecDep(1), 'S05').maitrise && !statut(avecDep(0), 'S05').maitrise
     && P.moduleDe('depannage', 'differentiel-heures-creuses') === 'S05' && P.moduleDe('depannage', 'convoyeur-thermique-roulement') === 'I02'
     && garde.anomalies.length === 0 && garde.etat.stats.depannage?.elements['differentiel-heures-creuses']?.reussites === 1,
@@ -113,8 +113,11 @@ export default async function ({ t }) {
   t.ok(statut(apres, 'S01').maitrise && statut(apres, 'S01').ancien && P.texteManque(statut(apres, 'S01')) === 'Maîtrisé (acquis antérieur).', 'après migration : S01 maîtrisé, marqué acquis antérieur');
   t.ok(isDeepStrictEqual(P.migrerModules(apres, contenu, T0 + H), mods) && isDeepStrictEqual(apres.stats, ancien.stats), 'migration idempotente, réponses intactes');
   t.ok(!P.migrerModules(etat(toutVu(s01)), contenu).S01, 'tout vu mais niveaux non validés : S01 reste en cours (aucune maîtrise offerte)');
-  t.ok(migrer({ version: 2, profil: 'formation' }).etat.migrationModules === true && migrer({ version: 3, profil: 'formation' }).etat.migrationModules === false && migrer({ version: 2 }).etat.version === 3,
-    'storage.migrer : une sauvegarde v2 est marquée « à convertir », une v3 non ; la version passe à 3');
+  t.ok(migrer({ version: 2, profil: 'formation' }).etat.migrationModules === true && migrer({ version: 3, profil: 'formation' }).etat.migrationModules === false && migrer({ version: 2 }).etat.version === 4,
+    'storage.migrer : une sauvegarde v2 est marquée « à convertir », une v3 non ; la version passe à 4');
+  const v3 = migrer({ version: 3, profil: 'formation', xp: 42, stats: { panne: { sessions: 1, meilleurScore: 1, derniereSession: T0, elements: { 'vat-procedure': { essais: 1, reussites: 1 } } } } });
+  t.ok(v3.anomalies.length === 0 && v3.etat.version === 4 && v3.etat.xp === 42 && v3.etat.stats.panne.elements['vat-procedure'].reussites === 1 && !v3.etat.stats.depannage,
+    'migration v3 → v4 (lot 4 · 4.4) : rien à convertir, XP et suivi gardés, aucun suivi du dépannage inventé');
   const refus = d => controler({ version: 3, ...d }).anomalies.length > 0;
   t.ok(refus({ modules: { X99: { seances: [] } } }) && refus({ modules: { S01: { seances: [{ t: T0, score: 11, total: 10 }] } } }) && refus({ parcoursChoisi: 'tertiaire' })
     && refus({ objectif: { quotidien: 9 } }) && refus({ jokers: ['2026-02-30'] }) && !refus({ modules: { S01: { seances: [{ t: T0, score: 8, total: 10, mode: 'reco' }], acquis: 'anterieur', depuis: T0 } }, parcoursChoisi: 'habitat', objectif: { quotidien: 3, atteints: ['2026-11-30'] }, jokers: ['2026-11-29'], quotidien: { jour: '2026-12-01', seances: 2 } }),

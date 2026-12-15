@@ -89,7 +89,7 @@ export default async function ({ t, url: U, navigateur }) {
     const brut = fabriquer(await stocke(a));
     await a.evaluate(([c, v]) => localStorage.setItem(c, v), [CLE, brut]);   // écrite directement, comme par un onglet fautif
     const ok = await gagner(b, 1), m = await memoire(b), s2 = await stocke(b).catch(() => null);
-    abimes.push(`${nom} : ${ok && m.xp === xpB + 1 && s2?.xp === m.xp && s2?.version === 3 && m.profil === 'debutant' ? 'remplacée par celle de B' : `adoptée ou perdue (xp ${m.xp})`}`);
+    abimes.push(`${nom} : ${ok && m.xp === xpB + 1 && s2?.xp === m.xp && s2?.version === 4 && m.profil === 'debutant' ? 'remplacée par celle de B' : `adoptée ou perdue (xp ${m.xp})`}`);
   }
   t.ok(abimes.every(x => x.endsWith('remplacée par celle de B')), `sauvegarde abîmée par l'autre onglet : B n'adopte ni une sauvegarde abîmée ni un ancien format (une conversion en cours de session est évitée) et réécrit la sienne, valide (${abimes.join(' ; ')})`);
 
@@ -128,7 +128,7 @@ export default async function ({ t, url: U, navigateur }) {
       const o = EventTarget.prototype.addEventListener;
       EventTarget.prototype.addEventListener = function (type, ...r) { return type === 'storage' ? undefined : o.call(this, type, ...r); };
     });
-    await a.evaluate(c => localStorage.setItem(c, JSON.stringify({ version: 3, profil: 'formation', xp: 1 })), CLE);   // sauvegarde ordinaire
+    await a.evaluate(c => localStorage.setItem(c, JSON.stringify({ version: 4, profil: 'formation', xp: 1 })), CLE);   // sauvegarde ordinaire
     await d.goto(U + '#/profil'); await d.waitForSelector('.tabbar');
     await a.evaluate(([c, v]) => localStorage.setItem(c, v), [CLE, recente]);   // puis la version plus récente écrit, D ne le sait pas
     const r = await d.evaluate(geste);

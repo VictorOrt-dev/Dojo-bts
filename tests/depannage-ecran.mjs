@@ -149,6 +149,10 @@ export default async function ({ t, url: U, navigateur }) {
   const lien = p.locator(`.liste-pratique a[href="#/entrainement/depannage?s=${S1.id}"]`);
   t.ok(await lien.count() === 1 && (await lien.textContent()).includes('Dépannage') && (await lien.textContent()).includes(S1.titre.slice(0, 20)),
     'fiche du module S05 : le dépannage dans sa mise en pratique, avec son lien');
+  const metas = await p.$$eval('.liste-pratique .ligne-meta', l => l.map(x => x.textContent.replace(/\s+/g, ' ').trim()));
+  const rangs = metas.map(x => (x.match(/niveau (I+)/)?.[1] ?? '').length);
+  t.ok(metas.includes('Dépannage · niveau I') && rangs.every(n => n > 0) && rangs.every((n, i) => i === 0 || n >= rangs[i - 1]),
+    `fiche du module S05 : mises en pratique par niveau croissant, le dépannage avec son niveau (${metas.join(' ; ')})`);
   await p.goto(U + '#/profil'); await p.waitForSelector('.dimensions-liste');
   t.ok(/Dépannage\s*1 réussi · 5 interv\./.test(await texte('#vue')), 'Carnet : ligne « Dépannage », 1 dépannage réussi, 5 interventions');
   // Révision espacée : le dépannage raté y entre ; une fois dû (date de révision passée), il renvoie à l'intervention.
