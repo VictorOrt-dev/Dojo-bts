@@ -7,7 +7,7 @@ import { carte, etatModule, moduleParId, lienSeance, texteManque, texteCritiques
 import { assurerMigration } from './contenu.js';
 import { frontispice } from './mise-en-page.js';
 import { esc } from './util.js';
-import { chargerPannes } from './donnees.js';
+import { chargerPannes, chargerDepannages } from './donnees.js';
 import { badgeStatut, compterStatuts } from './statuts.js';
 import { MODES_MODULE } from './progression.js';
 import { reussiSeul } from './reussites.js';
@@ -102,10 +102,11 @@ export async function renderModule({ vue, definirTitre, params }) {
   const contenu = await assurerMigration();
   const etat = stockage.lire();
   const e = carte(etat).find(x => x.module.id === m.id) ?? etatModule(etat, m);
-  const [cas, memos, iso] = await Promise.all([
+  const [cas, memos, iso, depannages] = await Promise.all([
     chargerPannes().catch(() => []),
     fetch('data/memos.json').then(r => r.json()).catch(() => []),
-    fetch('data/isolement.json').then(r => r.json()).catch(() => [])
+    fetch('data/isolement.json').then(r => r.json()).catch(() => []),
+    chargerDepannages().catch(() => [])
   ]);
   const titreMemo = id => (Array.isArray(memos) ? memos : memos.memos ?? []).find(x => x.id === id)?.titre ?? id;
   const titreIso = id => (Array.isArray(iso) ? iso : iso.scenarios ?? []).find(x => x.id === id)?.titre ?? id;
@@ -120,7 +121,8 @@ export async function renderModule({ vue, definirTitre, params }) {
     ...[...m.panne].sort((a, b) => (niveau('panne', a) ?? 9) - (niveau('panne', b) ?? 9)).map(id => ({ href: `#/entrainement/panne?c=${encodeURIComponent(id)}`, titre: titreCas(id), type: 'Cas de panne', mode: 'panne', id })),
     // Banc : la panne reste cachée (son identifiant la trahirait) ; seul son rang est affiché.
     ...m.banc.map((id, i) => ({ href: `#/entrainement/banc?panne=${encodeURIComponent(id)}`, titre: `Panne cachée n° ${i + 1}`, type: 'Banc de mesure', mode: 'banc', id })),
-    ...m.isolement.map(id => ({ href: `#/entrainement/isolement?s=${encodeURIComponent(id)}`, titre: titreIso(id), type: 'Mesure d\'isolement', mode: 'isolement', id }))
+    ...m.isolement.map(id => ({ href: `#/entrainement/isolement?s=${encodeURIComponent(id)}`, titre: titreIso(id), type: 'Mesure d\'isolement', mode: 'isolement', id })),
+    ...m.depannage.map(id => ({ href: `#/entrainement/depannage?s=${encodeURIComponent(id)}`, titre: depannages.find(x => x.id === id)?.titre ?? id, type: 'Dépannage', mode: 'depannage', id }))
   ];
   // Erreurs critiques en attente (lot 2 · 2.2) : l'exercice à réussir de nouveau. Un cas, une panne ou une mesure se
   // refait directement ; une question (ou, d'une sauvegarde modifiée à la main, un calcul) revient dans la révision.

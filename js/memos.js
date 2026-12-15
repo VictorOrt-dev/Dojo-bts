@@ -1,5 +1,5 @@
 // Fiches mémo flash : 30 secondes de lecture pour comprendre la notion derrière une erreur.
-// Le contenu est dans data/memos.json : { id, titre, domaine, cibles: { reco, calcul, panne, isolement : [ids] }, texte }.
+// Le contenu est dans data/memos.json : { id, titre, domaine, cibles: { reco, calcul, panne, isolement, depannage : [ids] }, texte }.
 // Le texte est un Markdown volontairement réduit : paragraphes, listes « - », **gras**, `code`, citations « > »
 // et blocs ``` pour les formules et les schémas en texte. Tout est échappé avant mise en forme.
 

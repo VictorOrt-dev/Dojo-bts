@@ -6,7 +6,7 @@
 // La logique pure est dans leitner.js (vérifiée par tests/unitaires.mjs) ; ce fichier affiche l'écran « À réviser ».
 
 import * as stockage from './storage.js';
-import { chargerQuestions, chargerPannes, chargerScenarios, chargerBanc } from './donnees.js';
+import { chargerQuestions, chargerPannes, chargerScenarios, chargerBanc, chargerDepannages } from './donnees.js';
 import { GENERATEURS } from './calcul.js';
 import { CIRCUITS } from './banc-profils.js';
 import { frontispice, titreSection } from './mise-en-page.js';
@@ -21,7 +21,7 @@ const JOUR = 24 * 60 * 60 * 1000;
 
 // ---------- Écran « À réviser » ----------
 
-const NOMS = { reco: 'Reconnaissance', calcul: 'Calculs', panne: 'Cas de panne', banc: 'Banc de mesure', isolement: 'Mesure d\'isolement' };
+const NOMS = { reco: 'Reconnaissance', calcul: 'Calculs', panne: 'Cas de panne', banc: 'Banc de mesure', isolement: 'Mesure d\'isolement', depannage: 'Dépannage' };
 
 function quand(revoir, maintenant) {
   const jours = Math.ceil((revoir - maintenant) / JOUR);
@@ -30,8 +30,8 @@ function quand(revoir, maintenant) {
 
 export async function renderRevision({ vue, definirTitre }) {
   definirTitre('À réviser');
-  const [questions, cas, bancs, iso] = await Promise.all([
-    chargerQuestions(), chargerPannes(), Promise.all(CIRCUITS.map(c => chargerBanc(c.id))), chargerScenarios()
+  const [questions, cas, bancs, iso, dep] = await Promise.all([
+    chargerQuestions(), chargerPannes(), Promise.all(CIRCUITS.map(c => chargerBanc(c.id))), chargerScenarios(), chargerDepannages()
   ]);
   const banc = { pannes: bancs.flatMap(b => b.pannes) };
   const maintenant = Date.now();
@@ -39,14 +39,15 @@ export async function renderRevision({ vue, definirTitre }) {
   const titre = r => r.mode === 'reco' ? questions.find(q => q.id === r.id)?.question
     : r.mode === 'calcul' ? GENERATEURS.find(g => g.id === r.id)?.titre
       : r.mode === 'panne' ? cas.find(c => c.id === r.id)?.titre
-        : r.mode === 'isolement' ? iso.find(x => x.id === r.id)?.titre : banc.pannes.find(p => p.id === r.id)?.symptome;
+        : r.mode === 'isolement' ? iso.find(x => x.id === r.id)?.titre : r.mode === 'depannage' ? dep.find(x => x.id === r.id)?.titre : banc.pannes.find(p => p.id === r.id)?.symptome;
   const niveau = r => r.mode === 'reco' ? questions.find(q => q.id === r.id)?.niveau
     : r.mode === 'calcul' ? GENERATEURS.find(g => g.id === r.id)?.niveau
       : r.mode === 'panne' ? cas.find(c => c.id === r.id)?.niveau
-        : r.mode === 'isolement' ? iso.find(x => x.id === r.id)?.niveau : banc.pannes.find(p => p.id === r.id)?.niveau;
+        : r.mode === 'isolement' ? iso.find(x => x.id === r.id)?.niveau : r.mode === 'depannage' ? dep.find(x => x.id === r.id)?.niveau : banc.pannes.find(p => p.id === r.id)?.niveau;
   const lien = r => r.mode === 'panne' ? `#/entrainement/panne?c=${encodeURIComponent(r.id)}`
     : r.mode === 'banc' ? `#/entrainement/banc?panne=${encodeURIComponent(r.id)}`
-      : r.mode === 'isolement' ? `#/entrainement/isolement?s=${encodeURIComponent(r.id)}` : null;
+      : r.mode === 'isolement' ? `#/entrainement/isolement?s=${encodeURIComponent(r.id)}`
+        : r.mode === 'depannage' ? `#/entrainement/depannage?s=${encodeURIComponent(r.id)}` : null;
   const existants = tout.filter(r => titre(r));
   const dus = existants.filter(r => r.du);
   const lancer = mode => {

@@ -66,6 +66,9 @@
       "panne": [
         "moteur-grogne",
         "pompe-thermique-rearme"
+      ],
+      "depannage": [
+        "convoyeur-thermique-roulement"
       ]
     },
     "texte": "Trois fonctions, trois appareils :\n\n- **Sectionner** : Q1 (sectionneur, fusibles **aM** : courts-circuits seulement)\n- **Commander** : KM1 (contacteur, **pas** un organe de séparation)\n- **Protéger contre la surcharge** : F2 (relais thermique, réglé sur **l'In de la plaque** à la tension du réseau)\n\nPlaque 230/400 V – 19/11 A sur réseau 400 V → étoile → réglage **11 A**.\n\n`In = Pu / (√3 × U × η × cos φ)`\n\nMoteur qui **grogne** sans démarrer : penser **manque de phase**. Thermique déclenché : on cherche la cause, on ne monte pas le réglage."
@@ -227,6 +230,9 @@
       "panne": [
         "differentiel-variateurs",
         "neutre-partage-ddr"
+      ],
+      "depannage": [
+        "differentiel-heures-creuses"
       ]
     },
     "texte": "**Types** selon les fuites à détecter :\n\n- **AC** : alternatives sinusoïdales seulement\n- **A** : + redressées\n- **F** : + fréquences mixtes (variateur **monophasé**)\n- **B** : + continues lisses (variateur **triphasé**, selon la notice)\n\nUn différentiel peut déclencher dès **50 % de IΔn** : des fuites cumulées (filtres CEM) le font sauter « sans raison ».\n\nChaque circuit a **son** neutre, sous **son** différentiel : un neutre partagé fait déclencher les deux.\n\n> On mesure les fuites à la pince de fuite. On ne remplace jamais un 30 mA par un 300 mA pour « faire tenir »."

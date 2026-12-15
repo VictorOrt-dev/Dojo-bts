@@ -78,13 +78,13 @@ export default async function ({ t, url: U, navigateur }) {
   const niveaux = (await p.$$eval('.liste-pratique .ligne-meta', l => l.map(x => x.textContent))).map(x => (x.match(/niveau (I+)/)?.[1] ?? '').length);
   t.ok(niveaux.length > 1 && niveaux[0] === Math.min(...niveaux) && niveaux.every((n, i) => i === 0 || n >= niveaux[i - 1]), `fiche S04 : mises en pratique par niveau croissant (${niveaux.join(', ')})`);
 
-  // Banc et mesure d'isolement : même branchement (relevé avant d'enregistrer le résultat, annonce après).
-  const branches = ['panne.js', 'banc.js', 'isolement.js'].filter(f => {
+  // Banc, mesure d'isolement et dépannage (D8) : même branchement (relevé avant d'enregistrer le résultat, annonce après).
+  const branches = ['panne.js', 'banc.js', 'isolement.js', 'depannage-ecran.js'].filter(f => {
     const src = fs.readFileSync(path.join(RACINE, 'js', f), 'utf8');
     const i = src.indexOf('modulesMaitrises()'), j = src.indexOf('noterReponse(', i), k = src.indexOf('feterMaitrisesPratique(maitrisesAvant)', j);
     return i > 0 && j > i && k > j;
   });
-  t.ok(branches.length === 3, `cas, banc et mesure d'isolement : maîtrises relevées avant d'enregistrer le résultat, annoncées après (${branches.join(', ')})`);
+  t.ok(branches.length === 4, `cas, banc, mesure d'isolement et dépannage : maîtrises relevées avant d'enregistrer le résultat, annoncées après (${branches.join(', ')})`);
   t.ok(p.erreurs.length === 0, `aucune erreur JavaScript${p.erreurs.length ? ` (${p.erreurs.join(' | ')})` : ''}`);
   await contexte.close();
 }

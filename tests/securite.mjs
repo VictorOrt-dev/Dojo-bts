@@ -137,7 +137,7 @@ export default async function ({ t, url: U, navigateur }) {
     `prochaine séance : « ${pRevoir.desc} » / « ${pBloque.desc} » → fiche du module S01`);
 
   const importeurs = fs.readdirSync(path.join(RACINE, 'js')).filter(f => f.endsWith('.js') && /from\s+['"]\.\/securite\.js['"]/.test(fs.readFileSync(path.join(RACINE, 'js', f), 'utf8'))).sort();
-  t.ok(importeurs.join() === 'banc.js,examen.js,isolement.js,panne.js,quiz.js,xp.js' && MODULES.length === 14,
+  t.ok(importeurs.join() === 'banc.js,depannage-ecran.js,examen.js,isolement.js,panne.js,quiz.js,xp.js' && MODULES.length === 14,
     `securite.js lu par les écrans qui notent une réponse et par xp.js (${importeurs.join(', ')}) ; validation.js (niveaux), les XP et les insignes n'en dépendent pas`);
   // ---------------------------------------------------------------------------------------------------------------
   t.section('S3. Écrans (navigateur) : l\'erreur critique enregistrée par chaque exercice, effacée à la réussite, montrée sur la fiche du module');
