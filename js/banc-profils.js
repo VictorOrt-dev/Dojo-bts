@@ -51,6 +51,7 @@ export const PROFILS = {
     mesureDepart: { rouge: 'c0', noir: 'n0' },
     amont: ['L1', 'L2', 'L3'],
     organe: 'Q1',
+    sectionneur: true,   // Q1 sectionneur porte-fusibles : pas de pouvoir de coupure, jamais ouvert en charge (banc.js)
     consigner: 'Consigner le départ (Q1 + VAT)',
     deconsigner: 'Déconsigner (refermer Q1)',
     consigneTexte: 'Départ consigné : Q1 ouvert et cadenassé, absence de tension vérifiée au VAT. L\'amont du sectionneur (arrivée L1, L2, L3) reste sous tension.',
@@ -163,6 +164,7 @@ export const PROFILS = {
     mesureDepart: { rouge: 'c0', noir: 'n0' },
     amont: ['L1', 'L2', 'L3'],
     organe: 'Q1',
+    sectionneur: true,   // Q1 sectionneur porte-fusibles : pas de pouvoir de coupure, jamais ouvert en charge (banc.js)
     consigner: 'Consigner le départ (Q1 + VAT)',
     deconsigner: 'Déconsigner (refermer Q1)',
     consigneTexte: 'Départ consigné : Q1 ouvert et cadenassé, absence de tension vérifiée au VAT. L\'amont du sectionneur (arrivée L1, L2, L3) reste sous tension.',
@@ -217,7 +219,7 @@ export const PROFILS = {
       if (!s.km2) {
         if (via === 'collegue') {
           Object.assign(etat, { km1: true, km3: s.km3, km2: false, tempo: s.tempo, moteur: 'étoile' });
-          return { courants: [40.3, 40.9, 40.6], texte: 'Le moteur démarre en étoile, le délai passe… et il ne bascule pas en triangle : un seul claquement. Il peine sous la charge du ventilateur.' };
+          return { courants: [40.3, 40.9, 40.6], texte: 'Le moteur démarre en étoile, le délai passe… et il ne bascule pas en triangle : un seul claquement. Il peine sous la charge du ventilateur : le relais thermique déclenchera au bout de 40 s environ, mesure vite.' };
         }
         return arret('Le moteur démarre en étoile mais ne bascule jamais en triangle : un seul claquement. Il peine sous la charge, et au bout de 40 s le relais thermique déclenche.', [40.3, 40.9, 40.6], { relais: true });
       }

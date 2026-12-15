@@ -90,6 +90,22 @@ export default async function ({ t, url: U, navigateur }) {
   const suggere = await p.$('[data-suggere="true"]');
   t.ok(suggere && (await suggere.getAttribute('data-action')) === 'collegue' && (await p.textContent('#resultat-banc')).includes('relâche'),
     'indice de consignation pendant que Marche est maintenu : il met en évidence « Le collègue relâche Marche »');
+  // Un moteur qui tourne (banc libre, essai réussi) : arrêté avant l'ouverture du sectionneur, et c'est dit.
+  await p.goto(U + '#/entrainement'); await p.goto(U + '#/entrainement/banc?libre=1&circuit=depart-moteur'); await p.waitForSelector('.bouton-indice:has-text("Une idée")', { state: 'attached' });
+  // Attend qu'un texte apparaisse (écran redessiné après un geste ou une navigation : CLAUDE.md › Pièges connus).
+  const attendreTexte = async (sel, txt) => { for (let i = 0; i < 50 && !((await p.textContent(sel).catch(() => '')) ?? '').includes(txt); i++) await p.waitForTimeout(100); };
+  await action('essai'); await action('consigner');
+  await attendreTexte('[data-action="consigner"]', 'Déconsigner');
+  const arretLibre = await p.textContent('#resultat-banc');
+  const boutonLibre = await p.textContent('[data-action="consigner"]');
+  t.ok(/Arrêt\s*:\s*le moteur s['’]arrête/.test(arretLibre) && boutonLibre.startsWith('Déconsigner'),   // espace insécable avant « : » (typo)
+    `moteur en marche (banc libre) : la consignation commence par l'arrêt du moteur, annoncé (« ${arretLibre.trim().slice(0, 70)} » ; bouton « ${boutonLibre.trim()} »)`);
+  // Tableau du logement : l'AGCP est un disjoncteur, il s'ouvre en charge ; ce qui s'éteint est seulement annoncé.
+  await p.goto(U + '#/entrainement'); await p.goto(U + '#/entrainement/banc?libre=1&circuit=tableau-logement'); await attendreTexte('.etat-armoire', 'AGCP');
+  await action('collegue'); await action('consigner');
+  await attendreTexte('[data-action="consigner"]', 'Déconsigner');
+  t.ok((await p.textContent('#resultat-banc')).includes('L\'occupant éteint le séjour') && (await p.textContent('[data-action="consigner"]')).startsWith('Déconsigner'),
+    'tableau du logement, séjour allumé par l\'occupant : consignation faite (disjoncteur), l\'extinction est annoncée');
 
   t.section('I. Banc · câble du pupitre (tension fantôme)');
   await ouvrir('cable-pupitre');

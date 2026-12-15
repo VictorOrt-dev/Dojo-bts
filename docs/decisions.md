@@ -215,7 +215,9 @@ Origine : relecture sécurité du 6 décembre 2026 (`docs/audits/2026-12-06-secu
   déjà « Oui, après un appui sur l'arrêt d'urgence de la pompe » (consignation-contacteur). Appliquée aux contenus
   nouveaux : sectionneur-courroie, étape 1 « Appuyer sur Arrêt, et c'est suffisant » ; étape 2 « Coller une étiquette
   « Ne pas manœuvrer » ». Question au formateur : un sectionneur ouvert en charge (arc, sans contact) relève-t-il
-  aussi de « danger » ? Il y est classé (étape 1 « Vas-y : le sectionneur coupe tout »).
+  aussi de « danger » ? Il y est classé (étape 1 « Vas-y : le sectionneur coupe tout »). Au banc (lot 4 · 4.1,
+  2026-12-15), en attendant la réponse : consigner un départ à sectionneur pendant qu'un collègue maintient Marche est
+  refusé, sans danger compté ; un moteur qui tourne est arrêté avant la consignation, et c'est annoncé.
 - **Question ouverte (relecture sécurité du bâtiment, 2026-12-11)** : D5 ne vaut que pour les cas de panne. Une question
   de reconnaissance n'a pas de verdict « danger » : choisir un distracteur qui décrit un geste dangereux (VAT au
   multimètre, ohmmètre sur une prise sous tension, calibre surdimensionné, « aucun danger tant que la gaine tient ») ne
