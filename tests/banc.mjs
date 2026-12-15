@@ -71,6 +71,26 @@ export default async function ({ t, url: U, navigateur }) {
   await action('remplacer', 'bobine'); await action('consigner'); await action('essai');
   t.ok(await p.isVisible('.bilan'), 'bobine remplacée : réparé');
 
+  // Relecture sécurité (lot 4) : le banc relâchait Marche en silence à la consignation. On ne consigne pas pendant
+  // qu'un collègue commande la machine : il relâche d'abord, et l'apprenant le voit.
+  t.section('I. Banc · consigner pendant que le collègue maintient Marche');
+  await ouvrir('bobine-coupee');
+  await action('collegue');
+  const avantRefus = (await etat()).dangers;
+  await action('consigner');
+  const refus = await p.textContent('#resultat-banc');
+  t.ok(refus.includes('relâche Marche') && (await p.textContent('[data-action="consigner"]')).startsWith('Consigner') && (await p.textContent('[data-action="collegue"]')).includes('relâche'),
+    `consigner pendant que Marche est maintenu : refusé, le message demande de faire relâcher Marche, le collègue tient toujours (« ${refus.trim().slice(0, 90)} »)`);
+  t.ok((await etat()).dangers === avantRefus, 'refus sans alerte de sécurité comptée (l\'ouverture en charge reste une question au formateur)');
+  await action('collegue'); await action('consigner');
+  t.ok((await p.textContent('[data-action="consigner"]')).startsWith('Déconsigner'), 'Marche relâché, puis consignation : le départ est consigné');
+  await ouvrir('bobine-coupee');
+  await mesure('hz', 'x1', 'n0'); await action('collegue'); await mesure('hz', 'x2', 'n0');   // pistes 1 à 3 faites
+  await p.click('.bouton-indice');                                                            // piste 4 : consigner
+  const suggere = await p.$('[data-suggere="true"]');
+  t.ok(suggere && (await suggere.getAttribute('data-action')) === 'collegue' && (await p.textContent('#resultat-banc')).includes('relâche'),
+    'indice de consignation pendant que Marche est maintenu : il met en évidence « Le collègue relâche Marche »');
+
   t.section('I. Banc · câble du pupitre (tension fantôme)');
   await ouvrir('cable-pupitre');
   t.ok((await mesure('hz', 'x1', 'n0')).v === '229', 'X1:1 : 229 V');
@@ -180,7 +200,7 @@ export default async function ({ t, url: U, navigateur }) {
     await ouvrir('basculement-colle'); await action('collegue');
     t.ok((await p.textContent('.etat-armoire')).includes('KM3 étoilecollé') && (await p.textContent('#resultat-banc')).includes('ne bascule pas'), 'KM3 soudé : reste en étoile, KM3 collé, un seul claquement');
     t.ok((await mesure('hz', 'z1', 'n0')).v === '225' && (await mesure('hz', 'z2', 'n0')).v === '0', 'collègue sur Marche : 225 V après le contact 67-68 de KT, 0 V après le verrouillage NF de KM3');
-    await action('consigner');
+    await action('collegue'); await action('consigner');   // le collègue relâche Marche avant la consignation (lot 4)
     t.ok((await mesure('ohm', 'U2', 'e')).note.includes('continuité'), 'consigné : un pôle de KM3 reste passant au repos (contacts soudés)');
     await ouvrir('enroulement-desequilibre');
     await onglet('pince'); await p.click('[data-pince="0"]'); await p.click('#pince');

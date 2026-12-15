@@ -278,6 +278,9 @@ function demarrer(vue, banc, panne, { tuto = false, libre = false, retour = null
         noter(`Déconsignation : ${P.organe} refermé`, banc.durees.deconsigner);
         return signaler(`Déconsigné : ${P.organe} est refermé, l'installation est de nouveau sous tension.`, 'info');
       }
+      // Relecture sécurité (lot 4) : on ne consigne pas pendant que quelqu'un commande l'installation, et le banc ne
+      // relâche plus rien en silence.
+      if (etat.marche) return signaler(`Avant de consigner : « ${P.collegue[1]} » (bouton ci-dessous), puis attends l'arrêt complet. On ne consigne pas pendant que quelqu'un commande l'installation.`, 'info');
       etat.consigne = true; etat.km = false; etat.marche = false; etat.moteur = 'arrêté';
       etat.km1 = etat.km2 = etat.km3 = etat.tempo = false;
       noter(`Consignation : ${P.organe} ouvert et cadenassé, absence de tension vérifiée`, banc.durees.consigner);
@@ -613,6 +616,10 @@ function demarrer(vue, banc, panne, { tuto = false, libre = false, retour = null
       return signaler(`${etape.pourquoi} Pointes placées : rouge sur « ${label(rouge)} », COM sur « ${label(noir)} ». Touche « Mesurer ».`, 'indice', 'Indice');
     }
     etat.onglet = 'actions';
+    if (etape.consigner && etat.marche && !etat.consigne) {
+      etat.suggestion = 'collegue';
+      return signaler(`${etape.pourquoi} D'abord : « ${P.collegue[1]} », le bouton est mis en évidence dans l'onglet Actions.`, 'indice', 'Indice');
+    }
     if (etape.consigner || etape.deconsigner) etat.suggestion = 'consigner';
     else if (etape.controle) { etat.suggestion = 'controlerFusible'; etat.selFusible = etape.controle; }
     else if (etape.remplacer) { etat.suggestion = 'remplacer'; etat.selPiece = etape.remplacer; }
