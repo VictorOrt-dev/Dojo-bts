@@ -217,9 +217,9 @@ export const PROFILS = {
       if (!s.km2) {
         if (via === 'collegue') {
           Object.assign(etat, { km1: true, km3: s.km3, km2: false, tempo: s.tempo, moteur: 'étoile' });
-          return { courants: [18.6, 18.9, 18.7], texte: 'Le moteur démarre en étoile, le délai passe… et il ne bascule pas en triangle : un seul claquement. Il peine sous la charge du ventilateur.' };
+          return { courants: [40.3, 40.9, 40.6], texte: 'Le moteur démarre en étoile, le délai passe… et il ne bascule pas en triangle : un seul claquement. Il peine sous la charge du ventilateur.' };
         }
-        return arret('Le moteur démarre en étoile mais ne bascule jamais en triangle : un seul claquement. Il peine sous la charge, et au bout de 20 s le relais thermique déclenche.', [18.6, 18.9, 18.7], { relais: true });
+        return arret('Le moteur démarre en étoile mais ne bascule jamais en triangle : un seul claquement. Il peine sous la charge, et au bout de 40 s le relais thermique déclenche.', [40.3, 40.9, 40.6], { relais: true });
       }
       // Triangle établi.
       if (etat.modifies.size) {

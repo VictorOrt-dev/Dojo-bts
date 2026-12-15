@@ -493,8 +493,8 @@ la cause, la démarche d'un pro et le piège du cas.
 - **Démarrage étoile-triangle** (`data/banc-etoile-triangle.json`, schéma `img/banc/etoile-triangle.svg`, `?circuit=etoile-triangle`) :
   KM1 ligne, KM3 étoile, KM2 triangle (en amont de F2, qui voit le courant d'enroulement), temporisateur KT (55-56 repos,
   67-68 travail), verrouillages croisés NF. Quatre pannes : fil de maintien KM1 13-14 coupé (I : le moteur ne tourne que
-  bouton appuyé), temporisateur hors service (II : reste en étoile), enroulement V déséquilibré (II : 1,3 Ω au lieu de
-  2,1 Ω, courants de ligne 24 / 31 / 31 A à la pince, F2 déclenche), contacteur étoile KM3 collé (III : KM2 bloqué par
+  bouton appuyé), temporisateur hors service (II : reste en étoile), enroulement V déséquilibré (II : 0,54 Ω au lieu de
+  0,62 Ω, courants de ligne 24 / 31 / 31 A à la pince, F2 déclenche), contacteur étoile KM3 collé (III : KM2 bloqué par
   le NF de KM3, couplage étoile au-delà de la temporisation, F2 déclenche).
   Deux types de pannes s'ajoutent à `ouvre` : `resistances` (`{ élément: Ω }`, une résistance modifiée) et `soudes`
   (contacteurs aux pôles collés, une commande logique toujours fermée). Nouveau type de piste : `{ pince: n }` (index de la

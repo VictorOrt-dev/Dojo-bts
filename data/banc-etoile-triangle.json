@@ -287,19 +287,19 @@
       "id": "m-u",
       "a": "U1",
       "b": "U2",
-      "R": 2.1
+      "R": 0.62
     },
     {
       "id": "m-v",
       "a": "V1",
       "b": "V2",
-      "R": 2.1
+      "R": 0.62
     },
     {
       "id": "m-w",
       "a": "W1",
       "b": "W2",
-      "R": 2.1
+      "R": 0.62
     },
     {
       "id": "km3-1",
@@ -623,7 +623,7 @@
         "tri",
         "tbt-cc"
       ],
-      "symptome": "Le ventilateur démarre, mais reste lent et bruyant ; au bout d'une vingtaine de secondes, le relais thermique déclenche.",
+      "symptome": "Le ventilateur démarre, mais reste lent et bruyant ; au bout d'une quarantaine de secondes, le relais thermique déclenche.",
       "ouvre": [
         "kt-bobine"
       ],
@@ -685,11 +685,11 @@
       "symptome": "Démarrage et basculement normaux, mais le relais thermique déclenche après quelques minutes en triangle ; le carter chauffe d'un côté.",
       "ouvre": [],
       "resistances": {
-        "m-v": 1.3
+        "m-v": 0.54
       },
       "reference": 74,
-      "cause": "Des spires en court-circuit dans l'enroulement V1-V2 : sa résistance est tombée de 2,1 à 1,3 Ω. Les courants se déséquilibrent, une phase dépasse le réglage du relais.",
-      "methode": "À la pince, en triangle : une phase nettement plus basse que les deux autres. Hors tension, couplage ouvert (KM2 et KM3 au repos), on mesure chaque enroulement : V1-V2 sort du lot. Moteur à rebobiner ou à échanger.",
+      "cause": "Des spires en court-circuit dans l'enroulement V1-V2 : sa résistance est tombée de 0,62 à 0,54 Ω, alors que les deux autres restent identiques. Les courants se déséquilibrent, une phase dépasse le réglage du relais.",
+      "methode": "À la pince, en triangle : une phase nettement plus basse que les deux autres. Hors tension, couplage ouvert (KM2 et KM3 au repos), on mesure chaque enroulement : V1-V2 sort du lot. Sur des valeurs aussi basses, cordons compensés (fonction REL) ou milliohmmètre : les cordons pèsent 0,1 à 0,2 Ω, autant que l'écart cherché. Moteur à rebobiner ou à échanger.",
       "piege": "Accuser le réseau ou le relais : un déséquilibre qui reste sur la même borne du moteur, quelles que soient les phases, vient du moteur. Et on compare les enroulements entre eux, pas à une valeur absolue.",
       "risque": "Des spires en court-circuit s'échauffent localement : l'isolant se carbonise, le défaut gagne la masse. Relancer en boucle après chaque déclenchement, c'est aller au claquage, parfois au départ de feu.",
       "norme": "IEC 60034-1",

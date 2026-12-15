@@ -199,7 +199,7 @@ export default async function ({ t, url: U, navigateur }) {
     t.ok((await p.textContent('#resultat-banc')).includes('dès qu\'on relâche'), 'fil de maintien coupé : démarre tant que Marche est appuyé, s\'arrête au relâchement');
     await ouvrir('basculement-colle'); await action('collegue');
     t.ok((await p.textContent('.etat-armoire')).includes('KM3 étoilecollé') && (await p.textContent('#resultat-banc')).includes('ne bascule pas'), 'KM3 soudé : reste en étoile, KM3 collé, un seul claquement');
-    t.ok((await mesure('hz', 'z1', 'n0')).v === '225' && (await mesure('hz', 'z2', 'n0')).v === '0', 'collègue sur Marche : 225 V après le contact 67-68 de KT, 0 V après le verrouillage NF de KM3');
+    t.ok((await mesure('hz', 'z1', 'n0')).v === '218' && (await mesure('hz', 'z2', 'n0')).v === '0', 'collègue sur Marche : 218 V après le contact 67-68 de KT (chute de tension du moteur en étoile), 0 V après le verrouillage NF de KM3');
     await action('collegue'); await action('consigner');   // le collègue relâche Marche avant la consignation (lot 4)
     t.ok((await mesure('ohm', 'U2', 'e')).note.includes('continuité'), 'consigné : un pôle de KM3 reste passant au repos (contacts soudés)');
     await ouvrir('enroulement-desequilibre');
@@ -208,7 +208,7 @@ export default async function ({ t, url: U, navigateur }) {
     await p.click('[data-pince="2"]'); await p.click('#pince');
     t.ok(l1.includes('24,2') && (await p.textContent('#resultat-banc')).includes('31,2'), 'enroulement en court-circuit : courants déséquilibrés en triangle (24,2 A sur L1, 31,2 A sur L3)');
     await action('consigner');
-    t.ok((await mesure('ohm', 'U1', 'U2')).v === '2,1' && (await mesure('ohm', 'V1', 'V2')).v === '1,3', 'consigné, couplage ouvert : U1-U2 = 2,1 Ω, V1-V2 = 1,3 Ω');
+    t.ok((await mesure('ohm', 'U1', 'U2')).v === '0,62' && (await mesure('ohm', 'V1', 'V2')).v === '0,54', 'consigné, couplage ouvert : U1-U2 = 0,62 Ω, V1-V2 = 0,54 Ω (spires en court-circuit, relecture lot 4)');
     for (const id of bancET.pannes.map(x => x.id)) {
       await ouvrir(id);
       let gestes = 0;
