@@ -7,9 +7,9 @@
 export const MENTION_SIMULATION = 'Simulation pédagogique — ne vaut pas autorisation d\'intervenir';
 export const PRECISION_SIMULATION = 'Intervenir sur une installation réelle exige une habilitation électrique délivrée par l\'employeur et le respect des procédures de l\'entreprise.';
 export const NOTE_INSIGNE = 'Insigne d\'entraînement : ne vaut pas habilitation électrique.';
-// Insignes qui évoquent une habilitation ou une consignation réelle (identifiant historique « habilite-banc »,
-// critère de consignation) : la note est conservée même après le renommage.
-export const INSIGNES_SENSIBLES = ['habilite-banc', 'consignateur'];
+// Insignes qui évoquent une habilitation, une consignation réelle ou un métier (identifiant historique « habilite-banc »,
+// critère de consignation, « Électricien de l'habitat », « Électricien industriel ») : la note est conservée même après un renommage.
+export const INSIGNES_SENSIBLES = ['habilite-banc', 'consignateur', 'habitat-complet', 'industrie-complet'];
 
 const ICONE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>';
 

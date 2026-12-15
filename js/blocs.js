@@ -3,7 +3,7 @@
 
 export const BLOCS = [
   {
-    id: 'bases', titre: 'Bases & monophasé', desc: 'Tension et courant, symboles, appareils, loi d\'Ohm, et la consignation : couper et cadenasser avant d\'intervenir.',
+    id: 'bases', titre: 'Bases & monophasé', desc: 'Tension et courant, symboles, appareils, loi d\'Ohm, et la consignation : séparer (pas seulement couper), cadenasser, identifier, vérifier l\'absence de tension, un geste de pro habilité.',
     liens: [
       { libelle: 'Le socle : 4 piliers', href: '#/entrainement/socle' },
       { libelle: 'Reconnaissance I', href: '#/entrainement/reco?n=1' },

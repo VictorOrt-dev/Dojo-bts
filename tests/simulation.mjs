@@ -101,8 +101,8 @@ export default async function ({ t, url: U, navigateur }) {
   // Carnet : vitrine (insignes au nom sensible) et « À propos »
   await p.goto(U + '#/profil'); await p.waitForSelector('.vitrine');
   const notes = await p.$$eval('.insigne-note-simulation', l => l.map(e => [e.closest('.insigne').dataset.badge, e.textContent]));
-  t.ok(notes.length === 2 && S.INSIGNES_SENSIBLES.every(id => notes.some(([b, x]) => b === id && x === S.NOTE_INSIGNE)),
-    `vitrine : « ${S.NOTE_INSIGNE} » sous « Première panne diagnostiquée » et « Consignateur », et seulement eux`);
+  t.ok(notes.length === 4 && S.INSIGNES_SENSIBLES.every(id => notes.some(([b, x]) => b === id && x === S.NOTE_INSIGNE)),
+    `vitrine : « ${S.NOTE_INSIGNE} » sous « Première panne diagnostiquée », « Consignateur », « Électricien de l'habitat » et « Électricien industriel », et seulement eux`);
   t.ok(net(await p.textContent('.a-propos .mention-simulation')).startsWith(TEXTE) && net(await p.textContent('.a-propos .mention-simulation')).includes(S.PRECISION_SIMULATION),
     'Carnet › À propos : la mention et sa précision');
   t.ok(p.erreurs.length === 0, 'mention de simulation : aucune erreur dans la console' + (p.erreurs.length ? ' — ' + p.erreurs.join(' | ') : ''));
