@@ -121,7 +121,7 @@ export async function renderModule({ vue, definirTitre, params }) {
     // Banc : la panne reste cachée (son identifiant la trahirait) ; seul son rang est affiché.
     ...m.banc.map((id, i) => ({ href: `#/entrainement/banc?panne=${encodeURIComponent(id)}`, titre: `Panne cachée n° ${i + 1}`, type: 'Banc de mesure', mode: 'banc', id })),
     ...m.isolement.map(id => ({ href: `#/entrainement/isolement?s=${encodeURIComponent(id)}`, titre: titreIso(id), type: 'Mesure d\'isolement', mode: 'isolement', id }))
-  ];
+  ].sort((a, b) => (niveau(a.mode, a.id) ?? 9) - (niveau(b.mode, b.id) ?? 9));   // niveau I d'abord (parcours d'avocat-debutant)
   // Erreurs critiques en attente (lot 2 · 2.2) : l'exercice à réussir de nouveau. Un cas, une panne ou une mesure se
   // refait directement ; une question (ou, d'une sauvegarde modifiée à la main, un calcul) revient dans la révision.
   const aRefaire = e.critiques.map(c => {

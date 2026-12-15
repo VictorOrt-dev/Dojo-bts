@@ -22,6 +22,7 @@ import { melanger } from './hasard.js';
 import { esc } from './util.js';
 import { zoneMemo, remplirMemo } from './memos.js';
 import { noterIsolementPropre } from './recompenses.js';
+import { modulesMaitrises, feterMaitrisesPratique } from './entrainement.js';
 
 export const TENSIONS_ESSAI = [250, 500, 1000];
 export const DUREES = [{ s: 15, nom: '15 s' }, { s: 60, nom: '1 min' }, { s: 600, nom: '10 min · IP' }];
@@ -227,9 +228,11 @@ function jouer(vue, s, scenarios) {
     const parfait = juste && !etat.dangers.length && !etat.degats.length && !etat.methode.length;
     const xp = juste ? Math.max(10, 30 - 15 * etat.dangers.length - 10 * etat.degats.length - 5 * etat.methode.length) + (parfait ? 20 : 0) : 0;
     if (xp) gagnerXP(xp);
+    const maitrisesAvant = modulesMaitrises();
     noterReponse('isolement', s.id, juste && !etat.dangers.length, { critique: estCritique('isolement', { alertes: etat.dangers.length }) });
     if (juste && !etat.degats.length) noterIsolementPropre(s.id);
     noterSession('isolement', juste ? 1 : 0);
+    feterMaitrisesPratique(maitrisesAvant);   // annonce différée : elle s'affiche par-dessus le rapport
     const message = parfait ? 'Mesure de pro.' : juste ? 'Bonne conclusion.' : v.bon ? 'Bonne intuition, mesures incomplètes.' : 'Conclusion à revoir.';
     const autre = scenarios[scenarios.indexOf(s) + 1];
     vue.innerHTML = `

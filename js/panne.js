@@ -18,6 +18,7 @@ import { chargerPannes } from './donnees.js';
 import { badgeStatut, noteCorrection } from './statuts.js';
 import { mentionSimulation } from './simulation.js';
 import * as stockage from './storage.js';
+import { modulesMaitrises, feterMaitrisesPratique } from './entrainement.js';
 
 // suite : le choix permet-il de passer à l'étape suivante ?
 const VERDICTS = {
@@ -190,12 +191,15 @@ function jouer(vue, c, tousLesCas) {
     const xp = partie.reussies * diff.xp + (parfait ? BAREME.sessionParfaite : 0);
     if (xp) gagnerXP(xp);
     const dejaValide = progressionNiveau(stockage.lire(), 'panne', c.niveau, tousLesCas).valide;
+    const maitrisesAvant = modulesMaitrises();
     noterReponse('panne', c.id, parfait, { critique: estCritique('panne', { alertes: partie.alertes }) });
     noterSession('panne', partie.reussies, c.niveau);
+    feterMaitrisesPratique(maitrisesAvant);   // annonce différée : elle s'affiche par-dessus le bilan
     const progression = progressionNiveau(stockage.lire(), 'panne', c.niveau, tousLesCas);
 
     const cause = resume(c.conclusion.cause, MOTS_POURQUOI);
-    const message = parfait ? 'Intervention exemplaire.' : partie.alertes ? 'Panne trouvée. Attention à la sécurité.' : 'Panne trouvée.';
+    // « Cas terminé » : certains cas n'ont pas de panne à trouver (consignation) ; un geste dangereux est nommé tel quel.
+    const message = parfait ? 'Intervention exemplaire.' : partie.alertes ? 'Cas terminé, avec un geste dangereux : relis l\'alerte sécurité.' : 'Cas terminé.';
     const prochain = tousLesCas[tousLesCas.indexOf(c) + 1];
     vue.innerHTML = `
       <section class="bilan">

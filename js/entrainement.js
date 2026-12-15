@@ -349,23 +349,34 @@ export function bilanModule({ vue, mod, mode, score, total, xp, rappels, rejouer
   if (nouveau) vue.querySelector('.tampon-valide')?.insertAdjacentHTML('afterend', r.apres.confirme
     ? '<p class="qualif-maitrise confirme" data-maitrise="confirme">Confirmé : tout le contenu du module est validé.</p>'
     : `<p class="qualif-maitrise provisoire" data-maitrise="provisoire">Provisoire : ${r.apres.aValider} contenu${r.apres.aValider > 1 ? 's' : ''} du module à valider par un formateur.</p>`);
-  if (nouveau) {
-    // Module maîtrisé : bonus d'XP, et rang supérieur si ce module fait franchir un palier.
-    gagnerXP(BONUS_MODULE);
-    const n = carteModules(stockage.lire()).filter(e => e.maitrise).length;
-    const rang = rangPour(n);
-    const monte = rangPour(n - 1).index < rang.index;
-    const fiabilite = r.apres.confirme ? 'confirmé' : 'provisoire';
-    setTimeout(() => celebrer({
-      cle: `module-${mod.id}`,
-      surtitre: `${monte ? 'Nouveau rang' : 'Module maîtrisé'} · ${fiabilite}`,
-      titre: monte ? rang.nom : `${mod.id} · ${mod.titre}`,
-      texte: monte ? `Module ${mod.id} maîtrisé : tu passes « ${rang.nom} ». +${BONUS_MODULE} XP.${r.apres.confirme ? '' : ' Provisoire : le contenu du module n\'est pas encore validé par un formateur.'}` : `Tout vu, deux séances réussies à 24 h d'écart${r.apres.pratiqueRequise ? ', une mise en pratique' : ''}. +${BONUS_MODULE} XP.${r.apres.confirme ? '' : ' Provisoire : le contenu du module n\'est pas encore validé par un formateur.'}`,
-      visuel: `<span class="celebration-etoiles">${etoiles(3)}</span>`,
-      action: { href: '#/entrainement/carte', libelle: 'Voir la carte' }
-    }), 450);
-  }
+  if (nouveau) feterModule(mod, r.apres);
   return r;
+}
+
+// Module maîtrisé : bonus d'XP, et rang supérieur si ce module fait franchir un palier.
+function feterModule(mod, apres) {
+  gagnerXP(BONUS_MODULE);
+  const n = carteModules(stockage.lire()).filter(e => e.maitrise).length;
+  const rang = rangPour(n);
+  const monte = rangPour(n - 1).index < rang.index;
+  const fiabilite = apres.confirme ? 'confirmé' : 'provisoire';
+  setTimeout(() => celebrer({
+    cle: `module-${mod.id}`,
+    surtitre: `${monte ? 'Nouveau rang' : 'Module maîtrisé'} · ${fiabilite}`,
+    titre: monte ? rang.nom : `${mod.id} · ${mod.titre}`,
+    texte: monte ? `Module ${mod.id} maîtrisé : tu passes « ${rang.nom} ». +${BONUS_MODULE} XP.${apres.confirme ? '' : ' Provisoire : le contenu du module n\'est pas encore validé par un formateur.'}` : `Tout vu, deux séances réussies à 24 h d'écart${apres.pratiqueRequise ? ', une mise en pratique' : ''}. +${BONUS_MODULE} XP.${apres.confirme ? '' : ' Provisoire : le contenu du module n\'est pas encore validé par un formateur.'}`,
+    visuel: `<span class="celebration-etoiles">${etoiles(3)}</span>`,
+    action: { href: '#/entrainement/carte', libelle: 'Voir la carte' }
+  }), 450);
+}
+
+// Une mise en pratique (cas, banc, mesure) peut achever un module : même bonus et même annonce qu'après une séance.
+// avant : modulesMaitrises() relevé juste avant d'enregistrer le résultat.
+export const modulesMaitrises = () => new Set(carteModules(stockage.lire()).filter(e => e.maitrise).map(e => e.module.id));
+export function feterMaitrisesPratique(avant) {
+  const nouveaux = carteModules(stockage.lire()).filter(e => e.maitrise && !avant.has(e.module.id));
+  nouveaux.forEach(e => feterModule(e.module, e));
+  return nouveaux.map(e => e.module.id);
 }
 
 // Message bref, comme une étiquette qu'on vient de poser (ex. nouveau rang).

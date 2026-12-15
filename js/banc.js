@@ -17,6 +17,7 @@ import { esc } from './util.js';
 import { pucesDomaines } from './domaines.js';
 import { blocRisque, risqueComplet, ligneNorme, enSavoirPlus, resume, MOTS_POURQUOI } from './tuteur.js';
 import * as stockage from './storage.js';
+import { modulesMaitrises, feterMaitrisesPratique } from './entrainement.js';
 import * as T from './tutoriel-banc.js';
 import { badgeStatut, noteCorrection } from './statuts.js';
 import { mentionSimulation } from './simulation.js';
@@ -670,10 +671,12 @@ function demarrer(vue, banc, panne, { tuto = false, libre = false, retour = null
     const reussie = etat.resolu && !etat.dangers.length;
     // Qualité (reussites.js) : avec indices, la réussite est « avec aide » ; la panne du guide n'est jamais une situation
     // nouvelle (transfert), le guide l'a déjà montrée.
+    const maitrisesAvant = modulesMaitrises();
     const qualite = noterReponse('banc', panne.id, reussie, { critique: estCritique('banc', { alertes: etat.dangers.length }), assiste: etat.indices > 0, inedit: panne.id !== T.PANNE_TUTO });
     // D4 (docs/decisions.md) : sans indice cette fois, mais ceux de cette panne ont été vus il y a moins de 24 h.
     const aideRecue = reussie && !etat.indices && qualite?.assistee;
     noterSession('banc', etat.resolu ? 1 : 0);
+    feterMaitrisesPratique(maitrisesAvant);   // annonce différée : elle s'affiche par-dessus le rapport
     const etapeBanc = progressionNiveau(stockage.lire(), 'banc');
     const message = !etat.resolu ? 'Intervention abandonnée.' : parfait ? 'Diagnostic de pro.' : etat.dangers.length ? 'Réparé, mais pas en sécurité.' : 'Panne réparée.';
     vue.innerHTML = `
