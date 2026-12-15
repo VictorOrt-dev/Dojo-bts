@@ -2233,6 +2233,22 @@
       "technique": {
         "statut": "a-verifier"
       }
+    },
+    "depannage:differentiel-heures-creuses": {
+      "pedagogique": {
+        "statut": "en-relecture"
+      },
+      "technique": {
+        "statut": "en-relecture"
+      }
+    },
+    "depannage:convoyeur-thermique-roulement": {
+      "pedagogique": {
+        "statut": "en-relecture"
+      },
+      "technique": {
+        "statut": "en-relecture"
+      }
     }
   }
 }

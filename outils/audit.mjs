@@ -13,7 +13,8 @@
 //                   démarches de référence (pistes) qui citent des points et des pièces existants.
 //   Les tirages aléatoires suivent une graine fixe (GRAINE_AUDIT) : deux exécutions donnent le même rapport.
 //   6. Lexique    : définitions de 20 mots au plus ; chaque terme technique du contenu de niveau I (questions, calculs,
-//                   cas, pannes du banc, guide du banc) a sa définition dans js/lexique.js.
+//                   cas, pannes du banc, scénarios de dépannage, guide du banc) a sa définition dans js/lexique.js.
+//   7. Dépannage  : chaque scénario en 7 étapes est jouable (verifierScenario de js/depannage.js) et ses domaines existent.
 // La fonction auditer() est aussi appelée par tests/unitaires.mjs : la CI échoue si le contenu dérive.
 
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -27,6 +28,8 @@ import { moduleDe, MODES_MODULE } from '../js/progression.js';
 import { SEUILS } from '../js/seuils.js';
 import { controlerStatuts, statutDe, definirStatuts, compterStatuts } from '../js/statuts.js';
 import { APPAREILS } from '../js/schema-donnees.js';
+import { verifierScenario } from '../js/depannage.js';
+import { DOMAINES } from '../js/domaines.js';
 import { etatV1, resumeV1, V1 } from './v1.mjs';
 
 const lire = f => JSON.parse(readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'));
@@ -66,6 +69,7 @@ async function auditerContenu() {
   const reco = lire('data/reconnaissance.json');
   const cas = lire('data/pannes.json');
   const iso = lire('data/isolement.json');
+  const depannages = lire('data/depannage.json');
   const bancs = readdirSync(new URL('../data/', import.meta.url)).filter(f => /^banc-.*\.json$/.test(f)).sort().map(f => lire(`data/${f}`));
 
   const lignes = [];      // { famille, id, niveau, norme, controles, anomalies[] }
@@ -176,6 +180,16 @@ async function auditerContenu() {
     verifier(l, !s.ipRequis || (s.absorption && s.cles.length > 0), 'IP exigé sans absorption ni mesure clé');
   }
 
+  // ---------- Dépannage en 7 étapes ----------
+  for (const s of depannages) {
+    const k = s.conclusion ?? {};
+    const l = ligne('Dépannage', s.id, s.niveau, k.norme);
+    normes(l, k.norme); securite(l, k.risque, k.piege);
+    for (const a of verifierScenario(s)) verifier(l, false, a);
+    l.controles++;
+    verifier(l, (s.domaines ?? []).every(d => DOMAINES.some(x => x.id === d)), `domaine inconnu (js/domaines.js) : ${(s.domaines ?? []).join(', ')}`);
+  }
+
   // ---------- Couleurs en toutes lettres ----------
   for (const [image, liste] of Object.entries(IMAGES_COULEURS)) {
     const l = ligne('Couleurs', image.split('/').pop(), null, '');
@@ -205,6 +219,7 @@ async function auditerContenu() {
     ...GENERATEURS.filter(g => g.niveau === 1).map(g => [g.id, [g.titre, g.risque, ...Array.from({ length: 30 }, () => { const e = g.creer(); return [e.enonce, e.explication, e.piege, e.solution].join(' '); })]]),
     ...cas.filter(c => c.niveau === 1).map(c => [c.id, [c.titre, c.contexte, ...c.etapes.flatMap(e => [e.situation, e.question, ...e.choix.flatMap(x => [x.texte, x.explication])])]]),
     ...bancs.flatMap(b => b.pannes.filter(p => p.niveau === 1).map(p => [p.id, [p.symptome]])),
+    ...depannages.filter(s => s.niveau === 1).map(s => [s.id, [s.titre, s.symptome, ...s.risques.flatMap(r => [r.texte, r.pourquoi]), ...s.hypotheses.flatMap(h => [h.texte, h.pourquoi]), ...s.controles.flatMap(c => [c.texte, c.resultat, c.danger]), ...Object.values(s.conclusion ?? {})]]),
     ['guide-du-banc', GESTES.map(g => g.texte)]
   ];
   const lc = ligne('Lexique', 'couverture-niveau-I', 1, '');
@@ -243,7 +258,7 @@ async function auditerContenu() {
   // ---------- Statuts des contenus (bloquant) : validé, en relecture, à vérifier ; validation traçable ----------
   const registreStatuts = lire('data/statuts.json').elements;
   const cles = [...tousElements.map(([mode, id]) => `${mode}:${id}`), ...(Array.isArray(memos) ? memos : memos.memos).map(m => `memo:${m.id}`),
-    ...APPAREILS.map(a => `appareil:${a.id}`), ...MODULES.map(m => `module:${m.id}`)];
+    ...APPAREILS.map(a => `appareil:${a.id}`), ...MODULES.map(m => `module:${m.id}`), ...depannages.map(s => `depannage:${s.id}`)];
   const ls = ligne('Statuts', 'registre-des-statuts', 0, '');
   const anomaliesStatuts = controlerStatuts(registreStatuts, cles);
   ls.controles += cles.length * 2;
@@ -254,9 +269,10 @@ async function auditerContenu() {
     const element = mode === 'reco' ? reco.find(q => q.id === id) : mode === 'panne' ? cas.find(c => c.id === id) : mode === 'banc' ? bancs.flatMap(b => b.pannes).find(p => p.id === id) : null;
     if (element?.relecture) verifier(ls, statutDe(`${mode}:${id}`).global !== 'a-verifier', `${mode} « ${id} » : marqué « relecture » mais « à vérifier » au registre`);
   }
+  for (const s of depannages.filter(x => x.relecture)) verifier(ls, statutDe(`depannage:${s.id}`).global !== 'a-verifier', `depannage « ${s.id} » : marqué « relecture » mais « à vérifier » au registre`);
 
   const relecture = [...reco.filter(q => q.relecture).map(q => `Reconnaissance · ${q.id}`), ...cas.filter(c => c.relecture).map(c => `Cas · ${c.id}`),
-    ...bancs.flatMap(b => b.pannes.filter(p => p.relecture).map(p => `Banc · ${b.id} · ${p.id}`))];
+    ...bancs.flatMap(b => b.pannes.filter(p => p.relecture).map(p => `Banc · ${b.id} · ${p.id}`)), ...depannages.filter(s => s.relecture).map(s => `Dépannage · ${s.id}`)];
 
   const anomalies = lignes.flatMap(l => l.anomalies.map(a => `${l.famille} · ${l.id} : ${a}`));
   return { lignes, anomalies, controles: lignes.reduce((t, l) => t + l.controles, 0), couverture, signalements, relecture, statuts, v1 };

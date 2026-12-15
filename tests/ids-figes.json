@@ -229,6 +229,10 @@
     "iso-alternateur-humide",
     "iso-moteur-vernis"
   ],
+  "depannage": [
+    "differentiel-heures-creuses",
+    "convoyeur-thermique-roulement"
+  ],
   "memo": [
     "bases-electricite",
     "contacts-no-nf",
@@ -594,6 +598,8 @@
     "panne:habilitation-prise",
     "panne:sectionneur-courroie",
     "panne:schema-auto-maintien",
-    "panne:va-et-vient-commun-inverse"
+    "panne:va-et-vient-commun-inverse",
+    "depannage:differentiel-heures-creuses",
+    "depannage:convoyeur-thermique-roulement"
   ]
 }

@@ -4,7 +4,7 @@
 // F2 (navigateur) : affichage des deux états (carte, fiche, rang, vitrine) et évolution quand le contenu d'un module
 //             passe de « À vérifier » à « Validé » (registre servi par interception), sans perte de récompense.
 // F3 (navigateur) : couvertures perdues à la refonte (tableau des 31 assertions) : passage de rang, 23 XP d'une notion
-//             découverte, « Niveau validé », les 7 modes de l'accueil, les sigles en clair et le lexique de l'accueil
+//             découverte, « Niveau validé », les 8 modes de l'accueil, les sigles en clair et le lexique de l'accueil
 //             débutant, les repères de série.
 
 import fs from 'node:fs';
@@ -37,10 +37,10 @@ export default async function ({ t, url: U, navigateur }) {
   t.section('F1. Fiabilité : maîtrise provisoire / confirmée, rangs et insignes, aucune validation automatique');
   S.definirStatuts(registre);
 
-  // Registre : 278 contenus, deux statuts chacun ; un contenu absent reste « à vérifier ».
+  // Registre : 280 contenus, deux statuts chacun ; un contenu absent reste « à vérifier ».
   const cles = Object.keys(registre);
   const deuxStatuts = cles.filter(k => Object.keys(S.DIMENSIONS).every(d => S.STATUTS[registre[k][d]?.statut]));
-  t.ok(cles.length === 278 && deuxStatuts.length === 278, `registre : ${deuxStatuts.length}/${cles.length} contenus ont un statut pédagogique ET un statut technique et normatif`);
+  t.ok(cles.length === 280 && deuxStatuts.length === 280, `registre : ${deuxStatuts.length}/${cles.length} contenus ont un statut pédagogique ET un statut technique et normatif`);
   t.ok(['reco:inexistant', 'module:Z99', ''].every(k => S.statutDe(k).global === 'a-verifier' && !S.statutDe(k).valide) && S.compterStatuts(['x:absent']).valide === 0,
     'un contenu absent du registre reste « À vérifier » (jamais « Validé » par défaut)');
 
@@ -163,7 +163,7 @@ export default async function ({ t, url: U, navigateur }) {
   }
 
   // ---------------------------------------------------------------------------------------------------------------
-  t.section('F3. Couvertures rétablies : passage de rang, 23 XP, « Niveau validé », 7 modes, sigles et lexique, série');
+  t.section('F3. Couvertures rétablies : passage de rang, 23 XP, « Niveau validé », 8 modes, sigles et lexique, série');
   const qs = JSON.parse(fs.readFileSync(path.join(RACINE, 'data/reconnaissance.json'), 'utf8'));
   // Répond juste à la question affichée (identifiée par son image et son énoncé).
   const repondreJuste = async p => {
@@ -253,11 +253,11 @@ export default async function ({ t, url: U, navigateur }) {
     await contexte.close();
   }
 
-  // Les 7 modes de l'accueil ouvrent chacun leur écran.
+  // Les 8 modes de l'accueil ouvrent chacun leur écran.
   {
     const { contexte, page: p } = await nouvellePage(navigateur);
     const ECRANS = { reco: '.modes .mode', calcul: '.modes .mode', panne: '.ligne-panne', banc: '.tuto-carte, .console-banc, .choix-circuit',
-      isolement: '.ligne-isolement', examen: '#commencer-examen', schema: '.schema-intro' };
+      isolement: '.ligne-isolement', depannage: '.ligne-depannage', examen: '#commencer-examen', schema: '.schema-intro' };
     await p.goto(U + '#/entrainement'); await p.waitForSelector('.modes .mode');
     const modes = await p.$$eval('.modes .mode', l => l.map(a => a.getAttribute('href').split('/').pop()));
     const ko = [];
@@ -266,9 +266,9 @@ export default async function ({ t, url: U, navigateur }) {
       await p.click(`.modes .mode-${m}`);
       try { await p.waitForSelector(ECRANS[m], { timeout: 5000 }); if (!p.url().endsWith(`#/entrainement/${m}`)) ko.push(m); } catch { ko.push(m); }
     }
-    t.ok(modes.length === 7 && Object.keys(ECRANS).every(m => modes.includes(m)) && ko.length === 0,
-      `accueil : les 7 modes (${modes.join(', ')}) ouvrent chacun leur écran` + (ko.length ? ' — en échec : ' + ko.join(', ') : ''));
-    t.ok(p.erreurs.length === 0, '7 modes : aucune erreur dans la console' + (p.erreurs.length ? ' — ' + p.erreurs.join(' | ') : ''));
+    t.ok(modes.length === 8 && Object.keys(ECRANS).every(m => modes.includes(m)) && ko.length === 0,
+      `accueil : les 8 modes (${modes.join(', ')}) ouvrent chacun leur écran` + (ko.length ? ' — en échec : ' + ko.join(', ') : ''));
+    t.ok(p.erreurs.length === 0, '8 modes : aucune erreur dans la console' + (p.erreurs.length ? ' — ' + p.erreurs.join(' | ') : ''));
     await contexte.close();
   }
 

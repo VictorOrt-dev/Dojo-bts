@@ -27,7 +27,7 @@ export const RACINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)),
 const DEPOT = 'VictorOrt-dev/Dojo-bts';
 const PRODUCTION = 'https://victorort-dev.github.io/Dojo-bts/';
 const DELAI = 4000;   // ms par accès réseau
-const MODES = [['reco', 'questions'], ['calcul', 'calculs'], ['panne', 'cas'], ['banc', 'pannes de banc'], ['isolement', 'isolement'], ['memo', 'mémos']];
+const MODES = [['reco', 'questions'], ['calcul', 'calculs'], ['panne', 'cas'], ['banc', 'pannes de banc'], ['isolement', 'isolement'], ['depannage', 'dépannages'], ['memo', 'mémos']];
 
 // ---------- Logique pure (vérifiée par tests/outillage.mjs) ----------
 

@@ -59,3 +59,13 @@ export function chargerBanc(id = 'depart-moteur') {
   }
   return promessesBanc.get(c.id);
 }
+
+let promesseDepannages = null;
+/** Scénarios de dépannage en 7 étapes (data/depannage.json, lot 4). */
+export function chargerDepannages() {
+  promesseDepannages ??= fetch('data/depannage.json').then(r => {
+    if (!r.ok) throw new Error(`data/depannage.json introuvable (HTTP ${r.status})`);
+    return r.json();
+  }).catch(err => { promesseDepannages = null; throw err; });
+  return promesseDepannages;
+}

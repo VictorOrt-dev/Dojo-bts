@@ -15,8 +15,7 @@ Mis à jour en fin de session (skill `clore-session`), 40 lignes au plus. Récap
 - 2.4 journal d'erreurs : reporté (recommandé) ? · étendre D5 aux distracteurs de reconnaissance ?
 - Goût (parcours d'avocat-debutant, V1 · 9) : noms des rangs et insignes ; séance proposée qui ne compte pas avant 24 h
   et « Belle séance. » à 6/8 ; « À vérifier » et « Objectifs à relire avec le formateur » montrés au débutant.
-- Lot 4 : écran du dépannage en 7 étapes (nouvel écran, ou dans les cas de panne ?) ; consignation en un bouton au banc
-  (la décomposer en étapes à chaque intervention ?).
+- Lot 4 : consignation en un bouton au banc et dans le dépannage : la décomposer en étapes à chaque intervention ?
 - Au formateur : arrêt seul ou étiquette = « danger » ? sectionneur ouvert en charge ? seuils de niveau proportionnels.
 
 ## Garde-fou : gelé par le porteur le 2026-12-08, sauf défaut bloquant. Défauts mineurs connus
@@ -32,7 +31,8 @@ Mis à jour en fin de session (skill `clore-session`), 40 lignes au plus. Récap
 
 ## Feuille de route (directive de pilotage) : en cours, lot 4
 - Lot 3 : onglets faits (V1 · 8) ; IndexedDB attend le journal d'erreurs (2.4) : sauvegarde au plafond 175 Ko (≈ 5 Mo).
-- Lot 4 · 4.1 relecture sécurité du banc (#35) ; 4.2 moteur pur en 7 étapes (`js/depannage.js`, D7), sans écran.
+- Lot 4 · 4.1 relecture sécurité du banc (#35) ; 4.2 moteur pur en 7 étapes (#36, D7) ; 4.3 écran (nouvel écran, choix du
+  porteur le 15), 2 scénarios en relecture, sans suivi ; 4.4 à venir : XP, suivi, rattachement aux modules, mémos.
   Lot 5 · schémas SVG. Lot 6 · sans formateur : la sécurité vient de l'app. Lot 7 · finition.
 
 ## Décisions ouvertes (au porteur, sauf mention)
