@@ -232,7 +232,7 @@ async function auditerContenu() {
   // ---------- Modules (phase 4) : rattachement, objectifs, prérequis (bloquants) ; couverture (signalée) ----------
   const lm = ligne('Modules', 'rattachement-et-structure', 0, '');
   const tousElements = [...reco.map(q => ['reco', q.id]), ...GENERATEURS.map(g => ['calcul', g.id]), ...cas.map(c => ['panne', c.id]),
-    ...bancs.flatMap(b => b.pannes.map(p => ['banc', p.id])), ...iso.map(s => ['isolement', s.id])];
+    ...bancs.flatMap(b => b.pannes.map(p => ['banc', p.id])), ...iso.map(s => ['isolement', s.id]), ...depannages.map(s => ['depannage', s.id])];
   for (const [mode, id] of tousElements) verifier(lm, !!moduleDe(mode, id), `${mode} « ${id} » sans module (js/modules-donnees.js)`);
   const connus = new Set(tousElements.map(([mode, id]) => `${mode}:${id}`));
   for (const m of MODULES) {
@@ -244,12 +244,12 @@ async function auditerContenu() {
   const enCycle = id => { if (etatCycle.get(id) === 1) return true; if (etatCycle.get(id) === 2) return false; etatCycle.set(id, 1); const r = MODULES.find(m => m.id === id).prerequis.some(enCycle); etatCycle.set(id, 2); return r; };
   verifier(lm, !MODULES.some(m => enCycle(m.id)), 'les prérequis des modules forment un cycle');
   const couverture = MODULES.map(m => ({ id: m.id, titre: m.titre, reco: m.reco.length, calcul: m.calcul.length, panne: m.panne.length, banc: m.banc.length, isolement: m.isolement.length,
-    rapides: m.reco.length + m.calcul.length, pratique: m.panne.length + m.banc.length + m.isolement.length,
+    rapides: m.reco.length + m.calcul.length, pratique: m.panne.length + m.banc.length + m.isolement.length + m.depannage.length,
     relecture: m.reco.filter(id => reco.find(q => q.id === id)?.relecture).length + m.panne.filter(id => cas.find(c => c.id === id)?.relecture).length }));
   const seuil = SEUILS.audit.questionsRapides;
   const signalements = couverture.flatMap(c => [
     ...(c.rapides < seuil ? [`${c.id} : ${c.rapides} questions rapides (seuil ${seuil})`] : []),
-    ...(c.pratique === 0 ? [`${c.id} : aucun cas, aucune panne de banc, aucune mesure`] : [])]);
+    ...(c.pratique === 0 ? [`${c.id} : aucun cas, aucune panne de banc, aucune mesure, aucun dépannage`] : [])]);
   // V1 « bâtiment complet » (outils/v1.mjs) : signalée, sans bloquer.
   const pannesBanc = bancs.flatMap(b => b.pannes);
   const memos = lire('data/memos.json');
@@ -258,7 +258,7 @@ async function auditerContenu() {
   // ---------- Statuts des contenus (bloquant) : validé, en relecture, à vérifier ; validation traçable ----------
   const registreStatuts = lire('data/statuts.json').elements;
   const cles = [...tousElements.map(([mode, id]) => `${mode}:${id}`), ...(Array.isArray(memos) ? memos : memos.memos).map(m => `memo:${m.id}`),
-    ...APPAREILS.map(a => `appareil:${a.id}`), ...MODULES.map(m => `module:${m.id}`), ...depannages.map(s => `depannage:${s.id}`)];
+    ...APPAREILS.map(a => `appareil:${a.id}`), ...MODULES.map(m => `module:${m.id}`)];
   const ls = ligne('Statuts', 'registre-des-statuts', 0, '');
   const anomaliesStatuts = controlerStatuts(registreStatuts, cles);
   ls.controles += cles.length * 2;
@@ -266,10 +266,9 @@ async function auditerContenu() {
   definirStatuts(registreStatuts);
   const statuts = compterStatuts(cles);
   for (const [mode, id] of tousElements) {
-    const element = mode === 'reco' ? reco.find(q => q.id === id) : mode === 'panne' ? cas.find(c => c.id === id) : mode === 'banc' ? bancs.flatMap(b => b.pannes).find(p => p.id === id) : null;
+    const element = mode === 'reco' ? reco.find(q => q.id === id) : mode === 'panne' ? cas.find(c => c.id === id) : mode === 'banc' ? bancs.flatMap(b => b.pannes).find(p => p.id === id) : mode === 'depannage' ? depannages.find(x => x.id === id) : null;
     if (element?.relecture) verifier(ls, statutDe(`${mode}:${id}`).global !== 'a-verifier', `${mode} « ${id} » : marqué « relecture » mais « à vérifier » au registre`);
   }
-  for (const s of depannages.filter(x => x.relecture)) verifier(ls, statutDe(`depannage:${s.id}`).global !== 'a-verifier', `depannage « ${s.id} » : marqué « relecture » mais « à vérifier » au registre`);
 
   const relecture = [...reco.filter(q => q.relecture).map(q => `Reconnaissance · ${q.id}`), ...cas.filter(c => c.relecture).map(c => `Cas · ${c.id}`),
     ...bancs.flatMap(b => b.pannes.filter(p => p.relecture).map(p => `Banc · ${b.id} · ${p.id}`)), ...depannages.filter(s => s.relecture).map(s => `Dépannage · ${s.id}`)];

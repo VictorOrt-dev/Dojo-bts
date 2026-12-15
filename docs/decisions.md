@@ -257,7 +257,7 @@ ces modules les voyait repasser « en cours », et les modules qui en dépendent
 
 ## D7 · Dépannage en 7 étapes : ce qui fait réussir une intervention (lot 4 · 4.2)
 
-**Statut : proposée par Claude le 2026-12-15 (délégation) ; moteur seul, pas encore dans l'app ; non validée par un
+**Statut : proposée par Claude le 2026-12-15 (délégation) ; dans l'app depuis l'étape 4.3 ; non validée par un
 formateur.** Moteur : `js/depannage.js` ; tests : `tests/depannage.mjs`.
 
 - **Démarche imposée** : symptôme → risques → hypothèses → contrôles → résultats → interprétation → conclusion. Aucun
@@ -272,6 +272,29 @@ formateur.** Moteur : `js/depannage.js` ; tests : `tests/depannage.mjs`.
   n'est jamais perdue). Un contrôle qui n'écarte ni ne confirme rien de neuf est signalé « inutile », avec son temps.
 - **Questions au formateur** : faut-il exiger la bonne lecture des résultats pour réussir ? Un faux risque coché
   (prudence excessive) doit-il rester une erreur ?
+
+### Validation
+
+- Validé par : — (nom du formateur)
+- Le : — (AAAA-MM-JJ)
+- Décision et remarques : —
+
+## D8 · Dépannage en 7 étapes : XP, suivi et mise en pratique d'un module (lot 4 · 4.4)
+
+**Statut : proposée par Claude le 2026-12-15 (délégation) ; non validée par un formateur.** Écran :
+`js/depannage-ecran.js` ; règle : `js/progression.js` ; tests : `tests/depannage-ecran.mjs`, `tests/progression.mjs`.
+
+- **Réussi** veut dire réussi selon D7 : cause prouvée, sans aucun geste dangereux. Les erreurs de raisonnement
+  n'empêchent pas la réussite, elles sont expliquées.
+- **Mise en pratique d'un module** : un dépannage réussi du module compte comme un cas, une panne de banc ou une mesure
+  d'isolement. Le différentiel en heures creuses va dans S05, le convoyeur dans I02 (ajouts D6 datés du 2026-12-15 :
+  une maîtrise déjà acquise n'est jamais retirée).
+- **Sécurité non compensable** : un geste dangereux est une erreur critique, comme au banc et en mesure d'isolement.
+- **XP** : 30 pour un dépannage réussi, plus 20 sans erreur de raisonnement ni contrôle inutile ; rien en cas d'échec
+  ou de geste dangereux.
+- **Suivi** : révision espacée après un échec, mémos « Différentiels » et « Départ moteur » proposés après un échec,
+  dimension « Diagnostic » (et « Sécurité » pour les deux scénarios, du domaine sécurité), ligne au Carnet.
+- **Question au formateur** : un dépannage réussi avec des erreurs de raisonnement doit-il valoir mise en pratique ?
 
 ### Validation
 
