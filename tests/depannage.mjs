@@ -47,10 +47,18 @@ export default async function ({ t }) {
     ['contrôle dangereux qui confirmerait', c => { c.controles[3].confirme = true; }],
     ['identifiants de contrôle en double', c => { c.controles[1].id = c.controles[0].id; }],
     ['conclusion incomplète', c => { delete c.conclusion.norme; }],
-    ['cause impossible à prouver', c => { delete c.controles[1].confirme; c.controles[0].elimine = []; c.controles[2].elimine = []; }]
+    ['cause impossible à prouver', c => { delete c.controles[1].confirme; c.controles[0].elimine = []; c.controles[2].elimine = []; }],
+    ['contrôle sans état exigé déclaré (la consignation serait sautée)', c => { delete c.controles[1].etat; }],
+    ['une seule hypothèse plausible (rien à départager)', c => { c.hypotheses[1].plausible = false; }],
+    ['domaines absents', c => { delete c.domaines; }]
   ];
   for (const [nom, f] of refus) t.ok(casse(f).length > 0, `refusé : ${nom}`);
   t.ok(D.verifierScenario(null).length > 0 && D.verifierScenario({}).length > 0, 'refusé : scénario absent ou vide');
+  {
+    let lance = null, anomalies = [];
+    try { anomalies = casse(c => { c.controles[0].elimine = 7; c.controles[2].elimine = { a: 1 }; }); } catch (err) { lance = err; }
+    t.ok(!lance && anomalies.length > 0, `« elimine » qui n'est pas une liste : refusé sans planter${lance ? ` — ${lance.message}` : ''}`);
+  }
 
   t.section('Lot 4 · 4.2 · une intervention de pro');
   const jouerTout = (actions, etat = D.demarrer()) => {
@@ -68,9 +76,18 @@ export default async function ({ t }) {
   t.ok(a.etat.etape === 'conclusion' && ra.termine && ra.reussi && ra.prouvee, 'démarche complète : les 7 étapes, cause trouvée et prouvée, réussi');
   t.ok(ra.dangers.length === 0 && ra.erreurs.length === 0 && ra.inutiles.length === 0 && ra.minutes === 12, `sans danger, sans erreur, sans contrôle inutile, 12 min (3 + 5 de consignation + 4) : ${ra.minutes} min`);
   t.ok(a.retours.every(r => r.ton === 'ok' || r.ton === 'info'), 'aucun retour d\'erreur ni de danger');
-  const depart = D.demarrer();
-  D.jouer(S, depart, { type: 'lire' });
-  t.ok(depart.etape === 'symptome', 'jouer() ne modifie jamais l\'état reçu (copie)');
+  {
+    // Copie : un état en cours de route, comparé en entier avant et après chaque geste.
+    let etat = D.demarrer();
+    let intact = true;
+    for (const x of pro) {
+      const avant = structuredClone(etat);
+      const r = D.jouer(S, etat, x);
+      intact &&= JSON.stringify(avant) === JSON.stringify(etat);
+      etat = r.etat;
+    }
+    t.ok(intact, 'jouer() ne modifie jamais l\'état reçu, champ par champ, à chaque geste (copie)');
+  }
 
   t.section('Lot 4 · 4.2 · ordre des étapes et sécurité');
   {
@@ -85,7 +102,7 @@ export default async function ({ t }) {
     const c = jouerTout([{ type: 'consigner' }, { type: 'controle', id: 'tension-aval' }], b.etat);
     t.ok(c.retours.at(-1).ton === 'info' && !c.etat.faits.includes('tension-aval'), 'mesure de tension sur un départ consigné : refusée, il faut déconsigner');
     const d = jouerTout([{ type: 'controle', id: 'shunter-relais' }], c.etat);
-    t.ok(d.retours.at(-1).ton === 'danger' && d.etat.dangers.length === 2 && !d.etat.faits.includes('shunter-relais'), 'geste dangereux (shunter le relais) : danger compté, son texte affiché');
+    t.ok(d.retours.at(-1).ton === 'danger' && d.retours.at(-1).texte === S.controles[3].danger && d.etat.dangers.length === 2 && !d.etat.faits.includes('shunter-relais'), 'geste dangereux (shunter le relais) : danger compté, son explication affichée');
   }
   {
     const e = jouerTout([{ type: 'lire' }, { type: 'risques', choix: [0] }]);
@@ -114,7 +131,18 @@ export default async function ({ t }) {
       'cause prouvée par un contrôle qui la confirme (cartouche à OL), pompe bloquée jamais écartée : réussi');
     const hative = jouerTout(pro.slice(0, 3).concat([{ type: 'consigner' }, { type: 'controle', id: 'arbre-main' }, { type: 'controle', id: 'arbre-main' }, { type: 'finir' }, { type: 'resultats', ecartees: [] }, { type: 'interpreter', cause: 'pompe-bloquee' }]));
     const rh = D.rapport(S, hative.etat);
-    t.ok(!rh.reussi && !rh.prouvee && hative.retours.at(-1).ton === 'erreur' && hative.retours.at(-1).details[0] === S.conclusion.cause, 'mauvaise cause : non réussi, la vraie cause est donnée');
+    const corr = hative.retours.at(-1).details.join(' ');
+    t.ok(!rh.reussi && !rh.prouvee && hative.retours.at(-1).ton === 'erreur' && hative.retours.at(-1).details[0] === S.conclusion.cause
+      && ['lecon', 'piege', 'risque', 'norme'].every(k => corr.includes(S.conclusion[k])), 'mauvaise cause : non réussi, corrigé en tuteur (cause, leçon, piège, risque, norme)');
+    const pasPrete = jouerTout(pro.slice(0, 3).concat([{ type: 'consigner' }, { type: 'controle', id: 'cartouches-ohm' }, { type: 'finir' }, { type: 'resultats', ecartees: [] }]));
+    const S4 = structuredClone(S); delete S4.controles[1].confirme; S4.controles[1].elimine = [];
+    let e4 = pasPrete.etat;
+    const r4 = D.jouer(S4, e4, { type: 'interpreter', cause: 'fusible-phase' });
+    e4 = r4.etat;
+    t.ok(r4.retour.ton === 'erreur' && r4.retour.details[0].includes('pompe est bloquée') && !D.rapport(S4, e4).prouvee,
+      'bonne cause sans preuve : l\'hypothèse jamais écartée est nommée (« Rien n\'a écarté : … »)');
+    const double = jouerTout(pro.slice(0, -2).concat([{ type: 'resultats', ecartees: ['pompe-bloquee', 'pompe-bloquee'] }]));
+    t.ok(double.retours.at(-1).ton === 'ok', 'lecture juste des résultats, hypothèse citée deux fois : reste juste (doublons ignorés)');
     t.ok(hative.retours.at(-4).texte.startsWith('Déjà fait') && hative.etat.minutes === 10, 'contrôle refait : résultat rappelé, sans temps compté en double');
   }
   {
@@ -135,5 +163,10 @@ export default async function ({ t }) {
     const inutile = jouerTout(pro.slice(0, 3).concat([{ type: 'controle', id: 'tension-aval' }, { type: 'consigner' }, { type: 'controle', id: 'arbre-main' }, { type: 'controle', id: 'cartouches-ohm' }, { type: 'finir' }, { type: 'resultats', ecartees: ['pompe-bloquee'] }, { type: 'interpreter', cause: 'fusible-phase' }]));
     const ri = D.rapport(S, inutile.etat);
     t.ok(ri.reussi && ri.inutiles.length === 1 && ri.inutiles[0] === 'arbre-main', 'contrôle qui n\'apporte rien de neuf (arbre, pompe déjà écartée) : réussi, mais listé comme inutile');
+    const S5 = structuredClone(S);
+    S5.controles.push({ id: 'bobine-ohm', texte: 'Bobine de KM1 à l\'ohmmètre', minutes: 3, etat: 'consigne', resultat: 'Bobine : 1,2 kΩ, saine.', elimine: ['bobine-km1'] });
+    let e5 = D.demarrer();
+    for (const x of pro.slice(0, -3).concat([{ type: 'controle', id: 'bobine-ohm' }, { type: 'finir' }, { type: 'resultats', ecartees: ['pompe-bloquee'] }, { type: 'interpreter', cause: 'fusible-phase' }])) e5 = D.jouer(S5, e5, x).etat;
+    t.ok(D.verifierScenario(S5).length === 0 && D.rapport(S5, e5).inutiles.includes('bobine-ohm'), 'contrôle qui n\'écarte qu\'une hypothèse peu plausible (bobine de KM1, qui colle) : listé comme inutile');
   }
 }

@@ -23,6 +23,9 @@ export function verifierScenario(s) {
   const dire = m => a.push(`${nom} : ${m}`);
   if (!estId(s.id)) dire('id en minuscules avec tirets attendu');
   if (![1, 2, 3].includes(s.niveau)) dire('niveau 1, 2 ou 3 attendu');
+  // Identifiants seulement : leur appartenance à DOMAINES (domaines.js, qui n'est pas pur) est vérifiée par les tests du
+  // contenu, comme pour tout fichier de data/, quand un scénario sera publié.
+  if (!Array.isArray(s.domaines) || !s.domaines.length || !s.domaines.every(estId)) dire('domaines attendus (au moins un identifiant)');
   if (!estTexte(s.titre) || !estTexte(s.symptome)) dire('titre et symptôme attendus');
   const risques = Array.isArray(s.risques) ? s.risques : [];
   if (risques.length < 2 || !risques.some(r => r?.reel === true) || !risques.some(r => r?.reel === false)) dire('au moins un risque réel et un faux risque attendus');
@@ -30,6 +33,8 @@ export function verifierScenario(s) {
   const hyp = Array.isArray(s.hypotheses) ? s.hypotheses : [];
   const idsH = hyp.map(h => h?.id);
   if (hyp.length < 3 || hyp.some(h => !estId(h?.id) || !estTexte(h.texte) || !estTexte(h.pourquoi) || typeof h.plausible !== 'boolean')) dire('au moins 3 hypothèses : id, texte, plausible, pourquoi');
+  // Une seule hypothèse plausible : la « preuve » par élimination n'en serait pas une.
+  if (hyp.filter(h => h?.plausible === true).length < 2) dire('au moins 2 hypothèses plausibles à départager');
   if (new Set(idsH).size !== idsH.length) dire('identifiants d\'hypothèses en double');
   const cause = hyp.find(h => h?.id === s.cause);
   if (!cause) dire('la cause doit être l\'une des hypothèses');
@@ -41,16 +46,17 @@ export function verifierScenario(s) {
   for (const c of ctl) {
     // Un geste dangereux ne donne pas de résultat : il porte son explication (danger) à la place.
     const ok = estId(c?.id) && estTexte(c.texte) && (estTexte(c.resultat) || estTexte(c.danger)) && Number.isSafeInteger(c.minutes) && c.minutes >= 0 && c.minutes <= 600
-      && [undefined, 'consigne', 'service'].includes(c.etat) && (c.danger === undefined || estTexte(c.danger))
+      // L'état exigé est toujours déclaré (un oubli sauterait le contrôle de consignation) ; « libre » : lecture de plaque…
+      && (['consigne', 'service', 'libre'].includes(c.etat) || (c.etat === undefined && estTexte(c.danger))) && (c.danger === undefined || estTexte(c.danger))
       && [undefined, true].includes(c.confirme) && !(c.confirme && c.danger)
       && (c.elimine === undefined || (Array.isArray(c.elimine) && c.elimine.every(id => idsH.includes(id))));
-    if (!ok) dire(`contrôle ${c?.id ?? '?'} : id, texte, minutes (0 à 600), resultat, etat (consigne | service), elimine (hypothèses existantes), confirme (vrai, jamais avec danger)`);
-    if (c?.elimine?.includes(s.cause)) dire(`contrôle ${c.id} : il écarte la cause`);
+    if (!ok) dire(`contrôle ${c?.id ?? '?'} : id, texte, minutes (0 à 600), resultat, etat (consigne | service | libre ; facultatif pour un geste dangereux), elimine (hypothèses existantes), confirme (vrai, jamais avec danger)`);
+    if (Array.isArray(c?.elimine) && c.elimine.includes(s.cause)) dire(`contrôle ${c.id} : il écarte la cause`);
   }
   // La cause doit pouvoir se prouver : un contrôle qui la confirme, ou chaque autre hypothèse plausible écartable.
   const confirmable = ctl.some(c => c?.confirme && !c.danger);
   for (const h of hyp.filter(x => x?.plausible && x.id !== s.cause)) {
-    if (!confirmable && !ctl.some(c => !c?.danger && c?.elimine?.includes(h.id))) dire(`hypothèse ${h.id} : aucun contrôle sans danger ne l'écarte, et rien ne confirme la cause`);
+    if (!confirmable && !ctl.some(c => !c?.danger && Array.isArray(c?.elimine) && c.elimine.includes(h.id))) dire(`hypothèse ${h.id} : aucun contrôle sans danger ne l'écarte, et rien ne confirme la cause`);
   }
   const c = s.conclusion;
   if (!c || !['cause', 'remede', 'lecon', 'piege', 'risque', 'norme'].every(k => estTexte(c[k]))) dire('conclusion complète attendue (cause, remede, lecon, piege, risque, norme)');
@@ -129,7 +135,7 @@ export function jouer(s, etat, action) {
     case 'controle': {
       const c = s.controles.find(x => x.id === action.id);
       if (!c) return retour('erreur', 'Contrôle inconnu.');
-      if (c.etat === 'consigne' && !e.consigne) {
+      if (c.etat === 'consigne' && !e.consigne) {   // etat est toujours déclaré (verifierScenario)
         e.dangers.push(`${c.texte} sans consignation`);
         return retour('danger', 'Ce contrôle se fait hors tension : consigne d\'abord. Pas de résultat.');
       }
@@ -150,7 +156,7 @@ export function jouer(s, etat, action) {
 
     case 'resultats': {
       const reel = ecarteesParControles(s, e).filter(id => e.hypotheses.includes(id));
-      const dit = (action.ecartees ?? []).filter(id => e.hypotheses.includes(id));
+      const dit = [...new Set(action.ecartees ?? [])].filter(id => e.hypotheses.includes(id));
       e.ecartees = reel;
       e.etape = suivante(e.etape);
       if (egal(reel, dit)) return retour('ok', 'Lecture juste de tes résultats.');
@@ -167,9 +173,15 @@ export function jouer(s, etat, action) {
       e.cause = action.cause ?? null;
       e.etape = suivante(e.etape);
       const restantes = e.hypotheses.filter(id => !e.ecartees.includes(id));
-      if (e.cause !== s.cause) return retour('erreur', 'Ce n\'est pas la cause.', [s.conclusion.cause]);
-      if (restantes.length > 1 && !confirmee(s, e)) return retour('erreur', 'Bonne cause, mais pas encore prouvée : d\'autres hypothèses restaient possibles.', [s.conclusion.cause]);
-      return retour('ok', 'Cause trouvée et prouvée.', [s.conclusion.cause]);
+      // Correction de tuteur : la cause, la leçon, le piège, le risque et la norme (CLAUDE.md, en tête).
+      const c = s.conclusion;
+      const tuteur = [c.cause, `Leçon : ${c.lecon}`, `Piège : ${c.piege}`, `Risque : ${c.risque}`, `Norme : ${c.norme}`];
+      if (e.cause !== s.cause) return retour('erreur', 'Ce n\'est pas la cause.', tuteur);
+      if (restantes.length > 1 && !confirmee(s, e)) {
+        const encore = restantes.filter(id => id !== s.cause).map(id => s.hypotheses.find(h => h.id === id)?.texte ?? id);
+        return retour('erreur', 'Bonne cause, mais pas encore prouvée : d\'autres hypothèses restaient possibles.', [`Rien n'a écarté : ${encore.join(' ; ')}.`, ...tuteur]);
+      }
+      return retour('ok', 'Cause trouvée et prouvée.', tuteur);
     }
   }
 }
@@ -184,8 +196,9 @@ export function rapport(s, etat) {
   const prouvee = etat.cause === s.cause && restantes.includes(s.cause) && (restantes.length === 1 || confirmee(s, etat));
   const utiles = new Set();
   const vus = new Set();
+  const aTester = new Set(s.hypotheses.filter(h => h.plausible).map(h => h.id));   // écarter l'invraisemblable n'apprend rien
   for (const id of etat.faits) {
-    const nouveaux = (s.controles.find(c => c.id === id)?.elimine ?? []).filter(h => !vus.has(h));
+    const nouveaux = (s.controles.find(c => c.id === id)?.elimine ?? []).filter(h => aTester.has(h) && !vus.has(h));
     if (nouveaux.length || s.controles.find(c => c.id === id)?.confirme) utiles.add(id);
     nouveaux.forEach(h => vus.add(h));
   }
