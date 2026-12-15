@@ -282,7 +282,7 @@
     "conclusion": {
       "cause": "Pas de panne à trouver ici : c'est la mise en sécurité qui est évaluée. Le danger, ce sont les bornes amont de KM2, sous tension tant que Q2 est fermé.",
       "remede": "Consignation complète : séparation par Q2, condamnation (cadenas personnel et pancarte), identification sur le schéma et sur place, VAT au plus près avec un VAT testé avant et après, MALT-CC seulement s'il existe un risque de tension en BT. Après travaux : outils retirés, déconsignation par toi, essai.",
-      "lecon": "Arrêté n'est pas séparé, cadenassé n'est pas consigné : seule la VAT, faite au bon endroit avec un appareil vérifié, autorise à toucher.",
+      "lecon": "Arrêté n'est pas séparé, cadenassé n'est pas consigné : seul un habilité touche, une fois la consignation achevée par la VAT, faite au bon endroit avec un détecteur vérifié.",
       "piege": "Croire le départ séparé parce que le moteur est arrêté et le contacteur retombé : les bornes amont de KM2 restent sous 400 V tant que Q2 est fermé.",
       "risque": "Intervenir sur un départ 400 V que l'on croit coupé : électrisation, électrocution, brûlures par arc. Les accidents arrivent sur les interventions jugées simples, quand une étape a été sautée.",
       "norme": "NF C 18-510 · NF EN 61243-3 (VAT)"

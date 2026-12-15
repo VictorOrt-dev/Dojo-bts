@@ -22,7 +22,7 @@ import { melanger } from './hasard.js';
 import { esc } from './util.js';
 import { zoneMemo, remplirMemo } from './memos.js';
 import { noterIsolementPropre } from './recompenses.js';
-import { modulesMaitrises, feterMaitrisesPratique } from './entrainement.js';
+import { modulesMaitrises, feterMaitrisesPratique } from './fete-module.js';
 
 export const TENSIONS_ESSAI = [250, 500, 1000];
 export const DUREES = [{ s: 15, nom: '15 s' }, { s: 60, nom: '1 min' }, { s: 600, nom: '10 min · IP' }];

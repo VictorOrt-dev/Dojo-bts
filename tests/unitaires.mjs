@@ -664,10 +664,11 @@ async function ouvertureAuxDebutants(t) {
     const { BLOCS } = await import('../js/blocs.js');
     const memo = JSON.parse(fs.readFileSync(path.join(RACINE, 'data/memos.json'), 'utf8'));
     const bases = (Array.isArray(memo) ? memo : memo.memos).find(m => m.id === 'bases-electricite').texte;
-    const ok = /habilité/.test(def('vat')) && /bipolaire/.test(def('vat')) && /multimètre/.test(def('vat')) && /consignation/.test(def('neutre')) && !/sans VAT/.test(def('neutre'))
+    const ok = /habilité/.test(def('vat')) && /bipolaire/.test(def('vat')) && /[Jj]amais multimètre ni testeur/.test(def('vat')) && /consignation/.test(def('neutre')) && !/sans VAT/.test(def('neutre'))
       && /habilité/.test(def('consignation')) && /identifier/.test(def('consignation')) && !/Personne ne peut/.test(def('consignation')) && /pro habilité/.test(BLOCS.find(b => b.id === 'bases').desc) && /absence de tension/.test(BLOCS.find(b => b.id === 'bases').desc)
-      && /séparer/.test(BLOCS.find(b => b.id === 'bases').desc) && !/VAT autorise/.test(bases) && /seulement un habilité/.test(bases) && /jamais au multimètre/.test(bases) && /en série, jamais sur une prise/.test(bases);
-    t.ok(ok, 'VAT, neutre, consignation (lexique), bloc « Bases » de l\'accueil et fiche « bases-electricite » : geste d\'habilité, séparer (pas seulement couper) et identifier, VAT au détecteur bipolaire (jamais multimètre ni testeur), ampèremètre jamais sur une prise, plus de « seule la VAT autorise à toucher »');
+      && /séparer/.test(BLOCS.find(b => b.id === 'bases').desc) && !/VAT autorise/.test(bases) && /seulement un habilité/.test(bases) && /jamais au multimètre/.test(bases) && /en série, jamais sur une prise/.test(bases)
+      && !fs.readdirSync(path.join(RACINE, 'data')).filter(f => f.endsWith('.json')).some(f => /autorise à toucher/.test(fs.readFileSync(path.join(RACINE, 'data', f), 'utf8')));
+    t.ok(ok, 'VAT, neutre, consignation (lexique), bloc « Bases » de l\'accueil et fiche « bases-electricite » : geste d\'habilité, séparer (pas seulement couper) et identifier, VAT au détecteur bipolaire (jamais multimètre ni testeur), ampèremètre jamais sur une prise, plus aucun contenu où la VAT « autorise à toucher »');
   }
   t.ok(['LoZ', 'VAT', 'TBT', 'HTA', 'consignation', 'contacteur', 'relais thermique', 'sélectivité'].every(m => X.termePour(m)),
     'les termes demandés sont définis : LoZ, VAT, TBT, HTA, consignation, contacteur, relais thermique, sélectivité');

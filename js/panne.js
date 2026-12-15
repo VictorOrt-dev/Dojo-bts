@@ -18,7 +18,7 @@ import { chargerPannes } from './donnees.js';
 import { badgeStatut, noteCorrection } from './statuts.js';
 import { mentionSimulation } from './simulation.js';
 import * as stockage from './storage.js';
-import { modulesMaitrises, feterMaitrisesPratique } from './entrainement.js';
+import { modulesMaitrises, feterMaitrisesPratique } from './fete-module.js';
 
 // suite : le choix permet-il de passer à l'étape suivante ?
 const VERDICTS = {

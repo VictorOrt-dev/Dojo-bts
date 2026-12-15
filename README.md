@@ -84,6 +84,7 @@ js/carte.js             carte des modules et fiche de module
 js/contenu.js           chargement du contenu et application unique de la migration v3
 js/gamification.js      rangs par modules, XP pondérée, objectif du jour, joker de série (logique pure)
 js/celebration.js       célébrations (module maîtrisé, rang) et bandeaux (objectif, joker)
+js/fete-module.js       module maîtrisé : bonus, célébration et rang, après une séance ou une mise en pratique (cas, banc, mesure)
 js/sons.js              sons synthétisés (Web Audio), coupure en un geste
 js/schema.js            mode Schéma électrique (catalogue, séances générées) ; données : js/schema-donnees.js
 js/banc-logement.js     banc « tableau d'un logement » : logique de diagnostic sans interface

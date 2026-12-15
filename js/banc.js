@@ -17,7 +17,7 @@ import { esc } from './util.js';
 import { pucesDomaines } from './domaines.js';
 import { blocRisque, risqueComplet, ligneNorme, enSavoirPlus, resume, MOTS_POURQUOI } from './tuteur.js';
 import * as stockage from './storage.js';
-import { modulesMaitrises, feterMaitrisesPratique } from './entrainement.js';
+import { modulesMaitrises, feterMaitrisesPratique } from './fete-module.js';
 import * as T from './tutoriel-banc.js';
 import { badgeStatut, noteCorrection } from './statuts.js';
 import { mentionSimulation } from './simulation.js';
