@@ -1,14 +1,14 @@
 // Accueil d'Elec learning, simulateur de terrain de l'électricien (écran Entraînement)
 // + éléments partagés par les modes d'entraînement.
 
-import { BAREME, lireXP, statsMode, noterSeanceModule, gagnerXP } from './xp.js';
+import { BAREME, lireXP, statsMode, noterSeanceModule } from './xp.js';
 import { lienSeance as lienSeanceModule, texteManque as texteManqueModule, prochaineSeance as prochaineModule, carte as carteModules, resumeParcours, comptesMaitrise } from './progression.js';
 import { bornier, salutation } from './atelier.js';
 import { rangPour, rangFiable, objectifDuJour, jokerDisponible, joursDeSerie, BONUS_MODULE, FACTEURS, RANGS } from './gamification.js';
 import { serieEnCours } from './badges.js';
 import { assurerMigration } from './contenu.js';
 import { anneau, etoiles, icone, STATUTS } from './carte.js';
-import { celebrer } from './celebration.js';
+import { feterModule } from './fete-module.js';
 import { jouer } from './sons.js';
 import { deuxChiffres } from './mise-en-page.js';
 import { DIFFICULTES } from './difficulte.js';
@@ -349,22 +349,7 @@ export function bilanModule({ vue, mod, mode, score, total, xp, rappels, rejouer
   if (nouveau) vue.querySelector('.tampon-valide')?.insertAdjacentHTML('afterend', r.apres.confirme
     ? '<p class="qualif-maitrise confirme" data-maitrise="confirme">Confirmé : tout le contenu du module est validé.</p>'
     : `<p class="qualif-maitrise provisoire" data-maitrise="provisoire">Provisoire : ${r.apres.aValider} contenu${r.apres.aValider > 1 ? 's' : ''} du module à valider par un formateur.</p>`);
-  if (nouveau) {
-    // Module maîtrisé : bonus d'XP, et rang supérieur si ce module fait franchir un palier.
-    gagnerXP(BONUS_MODULE);
-    const n = carteModules(stockage.lire()).filter(e => e.maitrise).length;
-    const rang = rangPour(n);
-    const monte = rangPour(n - 1).index < rang.index;
-    const fiabilite = r.apres.confirme ? 'confirmé' : 'provisoire';
-    setTimeout(() => celebrer({
-      cle: `module-${mod.id}`,
-      surtitre: `${monte ? 'Nouveau rang' : 'Module maîtrisé'} · ${fiabilite}`,
-      titre: monte ? rang.nom : `${mod.id} · ${mod.titre}`,
-      texte: monte ? `Module ${mod.id} maîtrisé : tu passes « ${rang.nom} ». +${BONUS_MODULE} XP.${r.apres.confirme ? '' : ' Provisoire : le contenu du module n\'est pas encore validé par un formateur.'}` : `Tout vu, deux séances réussies à 24 h d'écart${r.apres.pratiqueRequise ? ', une mise en pratique' : ''}. +${BONUS_MODULE} XP.${r.apres.confirme ? '' : ' Provisoire : le contenu du module n\'est pas encore validé par un formateur.'}`,
-      visuel: `<span class="celebration-etoiles">${etoiles(3)}</span>`,
-      action: { href: '#/entrainement/carte', libelle: 'Voir la carte' }
-    }), 450);
-  }
+  if (nouveau) feterModule(mod, r.apres);
   return r;
 }
 

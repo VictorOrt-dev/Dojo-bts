@@ -117,7 +117,7 @@ export async function renderModule({ vue, definirTitre, params }) {
     : reussiSeul(el(mode, id)) ? '<span class="etat-lu">Réussi</span>'
     : el(mode, id)?.reussites > 0 ? '<span class="etat-aide">Réussi avec aide</span>' : el(mode, id)?.essais ? 'Fait' : 'À faire';
   const pratique = [
-    ...m.panne.map(id => ({ href: `#/entrainement/panne?c=${encodeURIComponent(id)}`, titre: titreCas(id), type: 'Cas de panne', mode: 'panne', id })),
+    ...[...m.panne].sort((a, b) => (niveau('panne', a) ?? 9) - (niveau('panne', b) ?? 9)).map(id => ({ href: `#/entrainement/panne?c=${encodeURIComponent(id)}`, titre: titreCas(id), type: 'Cas de panne', mode: 'panne', id })),
     // Banc : la panne reste cachée (son identifiant la trahirait) ; seul son rang est affiché.
     ...m.banc.map((id, i) => ({ href: `#/entrainement/banc?panne=${encodeURIComponent(id)}`, titre: `Panne cachée n° ${i + 1}`, type: 'Banc de mesure', mode: 'banc', id })),
     ...m.isolement.map(id => ({ href: `#/entrainement/isolement?s=${encodeURIComponent(id)}`, titre: titreIso(id), type: 'Mesure d\'isolement', mode: 'isolement', id }))

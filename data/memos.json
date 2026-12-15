@@ -20,7 +20,7 @@
         "multimetre-fusible-borne-a"
       ]
     },
-    "texte": "**Tension (V)** : la « pression » électrique entre deux points. Elle existe même quand rien ne fonctionne.\n\n**Courant (A)** : l'électricité qui circule, seulement si le circuit est fermé.\n\n- **Phase** marron (BN), noir (BK), gris (GY) : dangereuse\n- **Neutre** bleu clair (BU) : ramène le courant, dangereux aussi\n- **Terre PE** vert-jaune (GNYE) : évacue un défaut\n\nMultimètre : **V~** pour une tension, **A** pour un courant, **Ω** hors tension. Rouge sur le point testé, noir sur **COM**.\n\n`1 kV = 1 000 V`\n\n> La couleur oriente ; seule la VAT autorise à toucher."
+    "texte": "**Tension (V)** : la « pression » électrique entre deux points. Elle existe même quand rien ne fonctionne.\n\n**Courant (A)** : l'électricité qui circule, seulement si le circuit est fermé.\n\n- **Phase** marron (BN), noir (BK), gris (GY) : dangereuse\n- **Neutre** bleu clair (BU) : ramène le courant, dangereux aussi\n- **Terre PE** vert-jaune (GNYE) : évacue un défaut, alors parfois sous tension\n\nMultimètre : noir dans **COM** ; **V~** tension, **Ω** hors tension, **A** en série, jamais sur une prise. Sous tension : habilité seulement.\n\n`1 kV = 1 000 V`\n\n> La couleur ne prouve rien. Toucher : seulement un habilité, après consignation et VAT au détecteur bipolaire, jamais au multimètre."
   },
   {
     "id": "contacts-no-nf",

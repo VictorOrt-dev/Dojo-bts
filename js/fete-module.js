@@ -1,0 +1,36 @@
+// Annonce d'un module maîtrisé (bonus d'XP, célébration, rang) : après une séance (entrainement.js › bilanModule) ou après
+// une mise en pratique (cas, banc, mesure). Fichier à part : un nouvel export d'un fichier déjà en cache pourrait manquer
+// juste après une mise en ligne (cache GitHub Pages, README).
+
+import { gagnerXP } from './xp.js';
+import { carte as carteModules } from './progression.js';
+import { rangPour, BONUS_MODULE } from './gamification.js';
+import { etoiles } from './carte.js';
+import { celebrer } from './celebration.js';
+import * as stockage from './storage.js';
+
+// Module maîtrisé : bonus d'XP, et rang supérieur si ce module fait franchir un palier.
+export function feterModule(mod, apres) {
+  gagnerXP(BONUS_MODULE);
+  const n = carteModules(stockage.lire()).filter(e => e.maitrise).length;
+  const rang = rangPour(n);
+  const monte = rangPour(n - 1).index < rang.index;
+  const fiabilite = apres.confirme ? 'confirmé' : 'provisoire';
+  setTimeout(() => celebrer({
+    cle: `module-${mod.id}`,
+    surtitre: `${monte ? 'Nouveau rang' : 'Module maîtrisé'} · ${fiabilite}`,
+    titre: monte ? rang.nom : `${mod.id} · ${mod.titre}`,
+    texte: monte ? `Module ${mod.id} maîtrisé : tu passes « ${rang.nom} ». +${BONUS_MODULE} XP.${apres.confirme ? '' : ' Provisoire : le contenu du module n\'est pas encore validé par un formateur.'}` : `Tout vu, deux séances réussies à 24 h d'écart${apres.pratiqueRequise ? ', une mise en pratique' : ''}. +${BONUS_MODULE} XP.${apres.confirme ? '' : ' Provisoire : le contenu du module n\'est pas encore validé par un formateur.'}`,
+    visuel: `<span class="celebration-etoiles">${etoiles(3)}</span>`,
+    action: { href: '#/entrainement/carte', libelle: 'Voir la carte' }
+  }), 450);
+}
+
+// Une mise en pratique (cas, banc, mesure) peut achever un module : même bonus et même annonce qu'après une séance.
+// avant : modulesMaitrises() relevé juste avant d'enregistrer le résultat.
+export const modulesMaitrises = () => new Set(carteModules(stockage.lire()).filter(e => e.maitrise).map(e => e.module.id));
+export function feterMaitrisesPratique(avant) {
+  const nouveaux = carteModules(stockage.lire()).filter(e => e.maitrise && !avant.has(e.module.id));
+  nouveaux.forEach(e => feterModule(e.module, e));
+  return nouveaux.map(e => e.module.id);
+}
