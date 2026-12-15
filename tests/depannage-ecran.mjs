@@ -84,6 +84,8 @@ export default async function ({ t, url: U, navigateur }) {
   await p.click('[data-controle="isolement-resistance"]');
   t.ok(await ton() === 'danger' && (await texte('#dep-retour')).includes('consigne d\'abord') && !(await texte('#dep-retour')).includes('8 kΩ'),
     'contrôle hors tension sans consigner : refusé, sans résultat');
+  t.ok((await texte('.journal li')).startsWith('Refusé : ') && (await texte('.journal summary')).startsWith('Ton journal'),
+    'contrôle refusé : au journal, marqué « Refusé », jamais présenté comme fait');
   await p.click('[data-controle="shunter-differentiel"]');
   const attendu = await p.evaluate(async d => (await import('/js/mise-en-page.js')).typo(d), S1.controles.find(c => c.id === 'shunter-differentiel').danger);
   t.ok(await ton() === 'danger' && (await texte('#dep-retour')) === attendu.replace(/\s+/g, ' ').trim(), 'geste dangereux : exactement le texte du danger du scénario');
@@ -93,6 +95,15 @@ export default async function ({ t, url: U, navigateur }) {
   const r2 = await texte('#vue');
   t.ok(r2.includes('Cause prouvée, mais des gestes dangereux.') && /Gestes dangereux\s*3/.test(r2) && await p.locator('.alerte-securite li').count() === 3,
     'cause prouvée avec des gestes dangereux : pas « de pro », les 3 dangers listés');
+
+  await ouvrir(S1);
+  await p.click('#dep-suivant'); await cocher(reels(S1)); await cocher([S1.cause]);
+  await p.click('#dep-consigne'); await p.click('[data-controle="isolement-resistance"]');
+  await p.click('#dep-finir'); await cocher([]);
+  await p.click(`[data-cause="${S1.cause}"]`); await p.waitForSelector('.bilan-message');
+  const r5 = await texte('#vue');
+  t.ok(r5.includes('Cause trouvée et prouvée, raisonnement à revoir.') && !r5.includes('Dépannage de pro.') && /Erreurs de raisonnement\s*2/.test(r5),
+    'cause prouvée sans danger mais hypothèses écartées trop vite : pas « de pro », « raisonnement à revoir »');
 
   t.section('Lot 4 · 4.3 · une cause sans preuve, une mauvaise cause');
   await ouvrir(S2);

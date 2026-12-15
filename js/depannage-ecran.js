@@ -50,9 +50,10 @@ function intervenir(vue, s, scenarios) {
   const agir = action => {
     const r = jouer(s, etat, action);
     if (r.etat.etape !== etat.etape) choisis.clear();
+    // Un contrôle refusé (sécurité, état exigé, déjà fait) n'est pas un contrôle fait : il reste au journal, marqué « Refusé ».
+    if (action.type === 'controle') journal.push(`${r.etat.faits.length > etat.faits.length ? '' : 'Refusé : '}${s.controles.find(c => c.id === action.id)?.texte} : ${r.retour.texte}`);
     etat = r.etat;
     dernier = r.retour;
-    if (action.type === 'controle') journal.push(`${s.controles.find(c => c.id === action.id)?.texte} : ${r.retour.texte}`);
     afficher();
     vue.querySelector('#dep-retour')?.focus();
   };
@@ -104,7 +105,7 @@ function intervenir(vue, s, scenarios) {
         <h3 id="dep-titre-etape" class="surtitre">${rang + 1} · ${NOMS_ETAPES[etat.etape]}</h3>
         ${panneau()}
       </section>
-      ${journal.length ? `<details class="approfondir journal" open><summary>Tes contrôles (${journal.length})</summary>
+      ${journal.length ? `<details class="approfondir journal" open><summary>Ton journal (${journal.length})</summary>
         <ol>${journal.map(j => `<li>${t(j)}</li>`).join('')}</ol></details>` : ''}`;
 
     vue.querySelector('#dep-suivant')?.addEventListener('click', () => agir({ type: 'lire' }));
@@ -128,7 +129,8 @@ function intervenir(vue, s, scenarios) {
   const conclure = () => {
     const r = rapport(s, etat);
     const c = s.conclusion;
-    const message = r.reussi ? 'Dépannage de pro.' : r.prouvee ? `Cause prouvée, mais ${r.dangers.length > 1 ? 'des gestes dangereux' : 'un geste dangereux'}.` : etat.cause === s.cause ? 'Bonne cause, pas encore prouvée.' : 'Cause à revoir.';
+    // « De pro » : réussi (D7) ET sans erreur de raisonnement ; réussi avec des erreurs : le dire.
+    const message = r.reussi ? (r.erreurs.length ? 'Cause trouvée et prouvée, raisonnement à revoir.' : 'Dépannage de pro.') : r.prouvee ? `Cause prouvée, mais ${r.dangers.length > 1 ? 'des gestes dangereux' : 'un geste dangereux'}.` : etat.cause === s.cause ? 'Bonne cause, pas encore prouvée.' : 'Cause à revoir.';
     const autre = scenarios[scenarios.indexOf(s) + 1];
     const restante = dernier?.details?.find(d => d.startsWith('Rien n\'a écarté'));
     vue.innerHTML = `
@@ -158,7 +160,7 @@ function intervenir(vue, s, scenarios) {
         <div class="piege-terrain"><p class="lecon-titre">Le piège</p><p>${t(c.piege)}</p></div>
         ${risqueComplet(c.risque)}
         ${ligneNorme(c.norme)}`, 'En savoir plus : remède, piège, norme')}
-      ${journal.length ? `<details class="approfondir journal"><summary>Tes contrôles (${journal.length})</summary><ol>${journal.map(j => `<li>${t(j)}</li>`).join('')}</ol></details>` : ''}
+      ${journal.length ? `<details class="approfondir journal"><summary>Ton journal (${journal.length})</summary><ol>${journal.map(j => `<li>${t(j)}</li>`).join('')}</ol></details>` : ''}
       <div class="actions pousse-bas">
         ${autre ? `<a class="btn principal" href="#/entrainement/depannage?s=${encodeURIComponent(autre.id)}">Dépannage suivant</a>` : ''}
         <a class="btn${autre ? '' : ' principal'}" href="#/entrainement/depannage?s=${encodeURIComponent(s.id)}&r=${Date.now()}">Refaire ce dépannage</a>

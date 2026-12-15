@@ -268,9 +268,9 @@ Sobre, élégante, « haut de gamme technique » : noir profond, surfaces graphi
 
   | Profil | Parcours (R = Reconnaissance, C = Calculs, P = Cas de panne, B = Banc, T = positionnement) | Ordre des modes |
   |---|---|---|
-  | Débutant | R1 → C1 → P1 → B → R2 → C2 → P2 → R3 → C3 → P3 | Reconnaissance, Calculs, Cas, Banc, Isolement, Examen blanc |
+  | Débutant | R1 → C1 → P1 → B → R2 → C2 → P2 → R3 → C3 → P3 | Reconnaissance, Schéma, Calculs, Cas, Banc, Isolement, Dépannage, Examen blanc |
   | En formation | R1 → C1 → R2 → C2 → P1 → B → P2 → R3 → C3 → P3 | idem |
-  | Confirmé | T → B → P2 → C2 → P3 → C3 → R3 → … | Banc, Isolement, Cas, Calculs, Reconnaissance, Examen blanc |
+  | Confirmé | T → B → P2 → C2 → P3 → C3 → R3 → … | Banc, Dépannage, Isolement, Cas, Schéma, Calculs, Reconnaissance, Examen blanc |
 
   **Validation d'un niveau** (`validation.js`, seuils dans `seuils.js`) :
   - Reconnaissance et Calculs : tout le contenu du niveau vu au moins une fois (une réponse, même « Je ne sais pas
