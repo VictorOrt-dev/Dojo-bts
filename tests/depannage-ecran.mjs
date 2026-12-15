@@ -91,7 +91,7 @@ export default async function ({ t, url: U, navigateur }) {
   await p.click('#dep-finir'); await cocher([]);
   await p.click(`[data-cause="${S1.cause}"]`); await p.waitForSelector('.bilan-message');
   const r2 = await texte('#vue');
-  t.ok(r2.includes('Cause prouvée, mais un geste dangereux.') && /Gestes dangereux\s*3/.test(r2) && !!(await p.$('.alerte-securite li')),
+  t.ok(r2.includes('Cause prouvée, mais des gestes dangereux.') && /Gestes dangereux\s*3/.test(r2) && await p.locator('.alerte-securite li').count() === 3,
     'cause prouvée avec des gestes dangereux : pas « de pro », les 3 dangers listés');
 
   t.section('Lot 4 · 4.3 · une cause sans preuve, une mauvaise cause');
