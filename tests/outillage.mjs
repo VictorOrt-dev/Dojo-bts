@@ -9,7 +9,7 @@
 //      plantent jamais (graphify absent compris), rappel de priorité de CLAUDE.md, graphify-out/ ignoré et jamais publié.
 // O6 : bonnes pratiques BP1 à BP8 : détail dans les skills etape-lot et bilan-etape, une ligne de renvoi dans CLAUDE.md.
 // O7 : délégation : fusion seulement après la fin de la revue de Sourcery.
-// O8 : V1 « bâtiment complet » (outils/v1.mjs) : critères par module, audit et tableau de bord.
+// O8 : V1 « bâtiment complet » (outils/v1.mjs) : critères par module, audit et tableau de bord ; V1 close, 10 modules complets.
 
 import fs from 'node:fs';
 import os from 'node:os';
@@ -356,4 +356,6 @@ export default async function ({ t }) {
   t.ok(recompte && audit.includes('## V1 · bâtiment complet') && audit.includes(`**${resumeV1(reel).replace(/ \(manque.*$/, '')}.**`)
     && reel.every(e => audit.includes(`| ${e.id} | ${e.reco} | ${e.depannage} | ${e.facile} | ${e.memos} | ${e.complet ? '✔' : e.manque.join(', ')} |`)) && tableau.includes(`V1 bâtiment : ${resumeV1(reel, false)}`),
     `contenu réel : ${resumeV1(reel, false)} ; même état dans docs/audit-conformite.md et le tableau de bord`);
+  // Clôture de la V1 (2026-12-15) : les 10 modules sont complets ; aucun ne doit repasser sous ses critères.
+  t.ok(reel.length === 10 && reel.every(e => e.complet), `V1 close : les 10 modules du socle et de l'habitat restent complets${reel.some(e => !e.complet) ? ` — à compléter : ${reel.filter(e => !e.complet).map(e => `${e.id} (${e.manque.join(', ')})`).join(' ; ')}` : ''}`);
 }
