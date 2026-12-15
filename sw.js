@@ -65,6 +65,7 @@ const FICHIERS = [
   'js/xp.js',
   'js/statuts.js',
   'js/doutes.js',
+  'js/depannage.js',
   'js/doutes-ecran.js',
   'js/blocs.js',
   'js/simulation.js',

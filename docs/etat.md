@@ -15,6 +15,8 @@ Mis à jour en fin de session (skill `clore-session`), 40 lignes au plus. Récap
 - 2.4 journal d'erreurs : reporté (recommandé) ? · étendre D5 aux distracteurs de reconnaissance ?
 - Goût (parcours d'avocat-debutant, V1 · 9) : noms des rangs et insignes ; séance proposée qui ne compte pas avant 24 h
   et « Belle séance. » à 6/8 ; « À vérifier » et « Objectifs à relire avec le formateur » montrés au débutant.
+- Lot 4 : écran du dépannage en 7 étapes (nouvel écran, ou dans les cas de panne ?) ; consignation en un bouton au banc
+  (la décomposer en étapes à chaque intervention ?).
 - Au formateur : arrêt seul ou étiquette = « danger » ? sectionneur ouvert en charge ? seuils de niveau proportionnels.
 
 ## Garde-fou : gelé par le porteur le 2026-12-08, sauf défaut bloquant. Défauts mineurs connus
@@ -24,15 +26,13 @@ Mis à jour en fin de session (skill `clore-session`), 40 lignes au plus. Récap
 
 ## V1 · bâtiment complet : close le 2026-12-15 (10 modules sur 10, verrouillé par la suite `outillage`, O8)
 - Critères (`outils/v1.mjs`) : ≥ 8 questions, ≥ 2 dépannages dont un de niveau I-II, ≥ 1 mémo, de S01 à S07 et H01 à H03.
-- Faits : mesure, H01, H03, socle, H02, relecture sécurité, deux onglets sans écrasement (`relire()`), parcours
-  d'avocat-debutant (10 modules maîtrisés en 24 jours simulés ; maîtrise fêtée après une pratique, textes plus prudents).
+- Faits : H01, H03, socle, H02, relecture sécurité, deux onglets (`relire()`), parcours d'avocat-debutant (10 modules).
 - Reportés : 2.4, B2, exemples guidés, #13 ; `controler()` qui garderait les champs inconnus (PR #20, BP8). Pistes de
   contenu : lexique (TGBT, BR, MALT-CC, courbe, MONO, TRI…) ; dire « erreur de sécurité » dans la correction.
 
 ## Feuille de route (directive de pilotage) : en cours, lot 4
-- Lot 3 · persistance : onglets faits (V1 · 8). IndexedDB attend son seul usage, le journal d'erreurs (2.4) : mesurée le
-  2026-12-15, une sauvegarde au plafond (tout joué, journaux pleins, un an d'activité) fait 175 Ko (quota ≈ 5 Mo).
-- Lot 4 · moteur de dépannage pur (Node), 7 étapes. Relecture sécurité faite (4.1) sauf la consignation en un bouton.
+- Lot 3 : onglets faits (V1 · 8) ; IndexedDB attend le journal d'erreurs (2.4) : sauvegarde au plafond 175 Ko (≈ 5 Mo).
+- Lot 4 · 4.1 relecture sécurité du banc (#35) ; 4.2 moteur pur en 7 étapes (`js/depannage.js`, D7), sans écran.
   Lot 5 · schémas SVG. Lot 6 · sans formateur : la sécurité vient de l'app. Lot 7 · finition.
 
 ## Décisions ouvertes (au porteur, sauf mention)
