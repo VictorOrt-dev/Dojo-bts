@@ -12,7 +12,7 @@
 // Effet sur les modules (progression.js) : une erreur critique en attente empêche la maîtrise ; survenue après la
 // maîtrise, elle fait repasser le module « à revoir », sans retirer la maîtrise ni aucune récompense.
 
-/** @typedef {'reco' | 'calcul' | 'panne' | 'banc' | 'isolement'} ModeExercice */
+/** @typedef {'reco' | 'calcul' | 'panne' | 'banc' | 'isolement' | 'depannage'} ModeExercice */
 
 /**
  * L'issue d'un exercice est-elle une erreur critique ?
@@ -23,7 +23,7 @@
  */
 export function estCritique(mode, { reussi = false, domaines = [], alertes = 0, decouverte = false } = {}) {
   if (mode === 'reco') return !reussi && !decouverte && (domaines ?? []).includes('securite');
-  if (mode === 'panne' || mode === 'banc' || mode === 'isolement') return alertes > 0;
+  if (mode === 'panne' || mode === 'banc' || mode === 'isolement' || mode === 'depannage') return alertes > 0;
   return false;
 }
 

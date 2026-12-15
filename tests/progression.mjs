@@ -41,7 +41,7 @@ export default async function ({ t }) {
 
   t.ok(MODULES.length === 14 && MODULES.every(m => m.objectifs.length >= 2 && m.objectifs.every(o => o.startsWith('Je sais')) && m.competenceReferentiel === ''),
     '14 modules, chacun avec 2 à 4 objectifs « Je sais… » et un champ competenceReferentiel vide');
-  const tous = ['reco', 'calcul', 'panne', 'banc', 'isolement'].flatMap(mode => MODULES.flatMap(m => m[mode].map(id => `${mode}:${id}`)));
+  const tous = ['reco', 'calcul', 'panne', 'banc', 'isolement', 'depannage'].flatMap(mode => MODULES.flatMap(m => m[mode].map(id => `${mode}:${id}`)));
   t.ok(new Set(tous).size === tous.length && reco.every(q => P.moduleDe('reco', q.id)) && GENERATEURS.every(g => P.moduleDe('calcul', g.id)),
     `chaque question et chaque calcul appartient à un module, et à un seul (${tous.length} éléments rattachés)`);
   t.ok(P.moduleDe('reco', 'sym-contact-no') === 'S06' && P.moduleDe('panne', 'telerupteur-couloir') === 'H02' && P.moduleDe('calcul', 'boucherot') === 'I03',
@@ -60,11 +60,11 @@ export default async function ({ t }) {
   t.ok(!statut(sansCas01, 'S01').maitrise && statut(sansCas01, 'S01').pratiqueRequise, 'S01 (depuis ses cas de panne) : tout vu et deux séances ne suffisent pas, un cas réussi est requis');
   const debut01 = statut(partiel, 'S01');
   const finCas01 = P.prochaineSeance(etat(sansCas01));
-  t.ok(P.texteManque(debut01).endsWith(' · une mise en pratique à réussir (cas, banc ou mesure)') && !P.texteManque(debut01, { etape: true }).includes('pratique')
+  t.ok(P.texteManque(debut01).endsWith(' · une mise en pratique à réussir (cas, banc, mesure ou dépannage)') && !P.texteManque(debut01, { etape: true }).includes('pratique')
     && !P.texteManque(statut(unSeance, 'S01'), { etape: true }).includes('pratique')
-    && P.texteManque({ total: 0, vus: 0, seancesReussies: 0, seancesRequises: 2, pratiqueRequise: true, pratiqueReussie: false }, { etape: true }) === 'une mise en pratique à réussir (cas, banc ou mesure)'
+    && P.texteManque({ total: 0, vus: 0, seancesReussies: 0, seancesRequises: 2, pratiqueRequise: true, pratiqueReussie: false }, { etape: true }) === 'une mise en pratique à réussir (cas, banc, mesure ou dépannage)'
     && P.prochaineSeance(etat(partiel)).manque === P.texteManque(debut01, { etape: true })
-    && finCas01.manque.endsWith(' · une mise en pratique à réussir (cas, banc ou mesure)') && finCas01.href === '#/entrainement/module?m=S01',
+    && finCas01.manque.endsWith(' · une mise en pratique à réussir (cas, banc, mesure ou dépannage)') && finCas01.href === '#/entrainement/module?m=S01',
     `accueil (D5) : la mise en pratique s'annonce une fois questions et séances faites (« ${P.prochaineSeance(etat(partiel)).manque} », puis « ${finCas01.manque} ») ; la fiche du module la dit toujours`);
   const ok01 = structuredClone(sansCas01);
   ok01.stats.panne = { sessions: 1, meilleurScore: 3, derniereSession: T0, elements: { [s01.panne[0]]: { essais: 1, reussites: 1 } } };
@@ -76,6 +76,14 @@ export default async function ({ t }) {
   t.ok(!statut(s03, 'S03').maitrise && statut(s03, 'S03').pratiqueRequise, 'S03 (consignation) : tout vu et deux séances ne suffisent pas, une mise en pratique est requise');
   s03.stats.panne = { sessions: 1, meilleurScore: 3, derniereSession: T0, elements: { 'vat-procedure': { essais: 1, reussites: 1 } } };
   t.ok(statut(s03, 'S03').maitrise, 'un cas de panne du module réussi : S03 maîtrisé');
+  // D8 (lot 4 · 4.4) : un dépannage en 7 étapes réussi (cause prouvée, sans geste dangereux) met le module en pratique.
+  const s05 = maitriser('S05');
+  const avecDep = reussites => ({ ...s05, stats: { ...s05.stats, depannage: { sessions: 1, meilleurScore: reussites, derniereSession: T0, elements: { 'differentiel-heures-creuses': { essais: 1, reussites } } } } });
+  const garde = controler({ ...avecDep(1), version: 3 });
+  t.ok(statut(s05, 'S05').pratiqueRequise && !statut(s05, 'S05').maitrise && statut(avecDep(1), 'S05').maitrise && !statut(avecDep(0), 'S05').maitrise
+    && P.moduleDe('depannage', 'differentiel-heures-creuses') === 'S05' && P.moduleDe('depannage', 'convoyeur-thermique-roulement') === 'I02'
+    && garde.anomalies.length === 0 && garde.etat.stats.depannage?.elements['differentiel-heures-creuses']?.reussites === 1,
+    'D8 : un dépannage réussi du module suffit à sa mise en pratique (S05), un dépannage raté non ; rattachement S05 et I02 ; stats.depannage gardées par controler()');
   t.ok(statut({ stats: { reco: { elements: { [M('I02').reco[0]]: { essais: 1, reussites: 1 } } } } }, 'I02').statut === 'en-cours'
     && statut(etat({ positionnement: { niveau: 1, score: 6, date: T0, niveaux: { reco: 1, calcul: 1, panne: 0 } } }), 'S05').statut === 'ouvert',
     'déblocage souple : un module déjà commencé reste ouvert ; le positionnement ouvre le socle');

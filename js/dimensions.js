@@ -15,7 +15,7 @@
 import { MODULES } from './modules-donnees.js';
 
 /** @typedef {'connaissances' | 'calculs' | 'diagnostic' | 'securite'} Dimension */
-/** @typedef {'reco' | 'calcul' | 'panne' | 'banc' | 'isolement'} ModeDimension */
+/** @typedef {'reco' | 'calcul' | 'panne' | 'banc' | 'isolement' | 'depannage'} ModeDimension */
 
 /** @type {ReadonlyArray<{ id: Dimension, nom: string }>} */
 export const DIMENSIONS = Object.freeze([
@@ -28,7 +28,7 @@ const IDS = new Set(DIMENSIONS.map(d => d.id));
 
 /** Dimension principale de chaque type d'exercice (règle). */
 export const PAR_MODE = Object.freeze(/** @type {Record<ModeDimension, Dimension>} */ ({
-  reco: 'connaissances', calcul: 'calculs', panne: 'diagnostic', banc: 'diagnostic', isolement: 'diagnostic'
+  reco: 'connaissances', calcul: 'calculs', panne: 'diagnostic', banc: 'diagnostic', isolement: 'diagnostic', depannage: 'diagnostic'
 }));
 export const MODES_DIMENSION = /** @type {ModeDimension[]} */ (Object.keys(PAR_MODE));
 

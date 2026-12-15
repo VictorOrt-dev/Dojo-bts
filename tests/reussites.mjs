@@ -121,7 +121,7 @@ export default async function ({ t, url: U, navigateur }) {
   t.ok(i01.banc[1] && autrePanne.maitrise && autrePanne.pratiqueReussie && !autrePanne.pratiqueAssistee,
     `maîtrise : ${i01.banc[0]} réussie avec indices, puis une autre panne (${i01.banc[1]}) réussie sans indice une heure après → mise en pratique réussie, I01 maîtrisé`);
   t.ok(net(P.texteManque(avecAide)).includes('une mise en pratique à réussir sans aide (réussie avec indices)')
-    && net(P.texteManque(rien)).includes('une mise en pratique à réussir (cas, banc ou mesure)'),
+    && net(P.texteManque(rien)).includes('une mise en pratique à réussir (cas, banc, mesure ou dépannage)'),
     `ce qui manque : « ${P.texteManque(avecAide)} »`);
   const etatAide = { ...presqueMaitrise(i01, { [pb]: { essais: 1, reussites: 1, assistees: 1 } }), positionnement: { niveau: 3, score: 12, date: T0 } };
   const pAide = P.prochaineSeance(etatAide, { maintenant: T0 + 50 * H });
