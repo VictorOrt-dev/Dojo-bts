@@ -231,9 +231,9 @@ async function parcoursGuide(t) {
   const acquerir = (x, code) => ({ ...x, stats: valider(x.stats, code === 'B' ? 'banc' : { R: 'reco', C: 'calcul', P: 'panne' }[code[0]], Number(code[1]), contenu) });
   for (let i = 0; i < 11; i++) { const p = P.prochaineSeance(e, cas); suite.push(p.code); if (p.code === 'libre') break; e = acquerir(e, p.code); }
   t.ok(suite.join(' ') === 'R1 C1 P1 B R2 C2 P2 R3 C3 P3 libre', `parcours Débutant : ${suite.join(' → ')}`);
-  t.ok(P.prochaineSeance(d, cas).href === '#/entrainement/reco?n=1' && P.ordreModes('debutant').join() === 'reco,schema,calcul,panne,banc,isolement,examen',
-    'débutant : première séance Reconnaissance niveau I ; accueil ordonné Reconnaissance → Calculs → Cas → Banc');
-  t.ok(P.ordreModes('confirme')[0] === 'banc' && P.prochaineSeance(etat({ profil: 'confirme' }), cas).code === 'T', 'confirmé : le banc en premier, et la première recommandation est le test de positionnement');
+  t.ok(P.prochaineSeance(d, cas).href === '#/entrainement/reco?n=1' && P.ordreModes('debutant').join() === 'reco,schema,calcul,panne,banc,isolement,depannage,examen',
+    'débutant : première séance Reconnaissance niveau I ; accueil ordonné Reconnaissance → Calculs → Cas → Banc → … → Dépannage → Examen');
+  t.ok(P.ordreModes('confirme').join() === 'banc,depannage,isolement,panne,schema,calcul,reco,examen' && P.prochaineSeance(etat({ profil: 'confirme' }), cas).code === 'T', 'confirmé : le banc en premier, et la première recommandation est le test de positionnement');
   t.ok(P.prochaineSeance(etat({ stats: reco(1) }), cas).code === 'C1', 'reconnaissance niveau I validée : la séance suivante passe aux calculs');
   t.ok(/^0\/\d+ questions vues · 0 séance réussie sur 2$/.test(P.prochaineSeance(d, cas).manque), `prochaine séance : ce qui manque pour valider (« ${P.prochaineSeance(d, cas).manque} »)`);
   const p1 = P.prochaineSeance(acquerir(acquerir(d, 'R1'), 'C1'), cas);

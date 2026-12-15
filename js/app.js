@@ -1,5 +1,5 @@
 // Point d'entrée : routeur par hash.
-//   #/entrainement (accueil)  #/entrainement/reco  #/entrainement/calcul  #/entrainement/panne  #/entrainement/banc
+//   #/entrainement (accueil)  #/entrainement/reco  #/entrainement/calcul  #/entrainement/panne  #/entrainement/banc  #/entrainement/depannage
 //   #/entrainement/positionnement  #/bienvenue (premier lancement)  #/profil (Carnet). Anciens liens redirigés : #/dojo… → #/entrainement… ; #/cours et #/fiche/… (module retiré) → accueil.
 // Chaque écran est une fonction render*(ctx) qui remplit l'élément #vue.
 
@@ -13,6 +13,7 @@ import { ouvrirSas, appliquerProfil } from './bienvenue.js';
 import { renderPositionnement } from './positionnement.js';
 import { renderRevision } from './revision.js';
 import { renderIsolement } from './isolement.js';
+import { renderDepannage } from './depannage-ecran.js';
 import { renderExamen } from './examen.js';
 import { renderSocle } from './socle.js';
 import { brancherLexique, renderLexique } from './lexique.js';
@@ -117,6 +118,7 @@ async function router() {
         else if (id === 'positionnement') await renderPositionnement(ctx);
         else if (id === 'revision') await renderRevision(ctx);
         else if (id === 'isolement') await renderIsolement(ctx);
+        else if (id === 'depannage') await renderDepannage(ctx);
         else if (id === 'examen') await renderExamen(ctx);
         else if (id === 'lexique') renderLexique(ctx);
         else if (id === 'socle') renderSocle(ctx);

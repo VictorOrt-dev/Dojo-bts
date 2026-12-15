@@ -1058,6 +1058,22 @@ code { font-size: .85em; padding: 1px 6px; border-radius: 6px; background: var(-
 .megohmmetre #tester { min-height: 56px; }
 .iso-ip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin: 0; }
 .iso-ip div { padding: 6px 4px; border-radius: 8px; background: var(--surface-2); text-align: center; }
+
+/* ---------- Dépannage en 7 étapes (lot 4 · 4.3) ---------- */
+.mode-depannage { --teinte: rgb(110 149 255 / .45); }
+.etapes-depannage { display: flex; flex-wrap: wrap; gap: 4px 6px; margin: 12px 0; padding: 0; list-style: none; counter-reset: etape; font: 600 12.5px/1.2 var(--mono); color: var(--texte-3); }
+.etapes-depannage li { counter-increment: etape; padding: 4px 8px; border-radius: 999px; background: var(--surface-2); }
+.etapes-depannage li::before { content: counter(etape) " · "; }
+.etapes-depannage li.faite { color: var(--juste); }
+.etapes-depannage li[aria-current] { background: var(--surface-3); box-shadow: inset 0 0 0 1px var(--filet-fort); color: var(--texte-1); }
+.dep-etape { margin-top: 22px; display: grid; gap: 12px; }
+.dep-etape > .surtitre { margin: 0; font-family: var(--mono); letter-spacing: .02em; }
+.dep-etape p { margin: 0; }
+.dep-etape .choix-btn { grid-template-columns: 1fr auto; }
+.dep-etape .choix-btn[aria-pressed="true"] { box-shadow: inset 0 0 0 1.5px var(--lien); background: rgb(110 149 255 / .08); }
+.dep-etape .choix-btn[aria-pressed="true"]::after { content: "✓"; font: 700 18px/1 var(--mono); color: var(--lien); }
+.dep-retour { margin-top: 14px; }
+.dep-retour ul, .alerte-securite ul, .diagnostic ul { margin: 6px 0 0; padding-left: 20px; }
 .iso-ip dt { font: 600 12px/1.2 var(--mono); color: var(--texte-2); }
 .iso-ip dd { margin: 2px 0 0; font: 700 13px/1.2 var(--mono); color: var(--texte-1); }
 .iso-ip .indice-douteux dd, .iso-ip .indice-dangereux dd { color: var(--attention); }
