@@ -1506,7 +1506,7 @@
       }
     ],
     "conclusion": {
-      "cause": "Eau infiltrée dans la boîte à bornes et le bobinage pendant le lavage haute pression : l'isolement est tombé à 0,3 MΩ, le variateur détecte la fuite vers la terre.",
+      "cause": "Eau infiltrée dans la boîte à bornes et le bobinage pendant le lavage haute pression : sous tension, l'eau ouvre vers la masse un chemin de fuite assez franc pour que le variateur le détecte ; hors tension, le mégohmmètre confirme un isolement effondré à 0,3 MΩ.",
       "remede": "Sécher le moteur, remesurer l'isolement jusqu'à une valeur stable et conforme, refaire l'étanchéité de la boîte à bornes et des presse-étoupes, vérifier que l'indice de protection convient au lavage (IPX5, IPX6 ou IP69K selon le procédé) ou protéger le moteur pendant le nettoyage.",
       "lecon": "Isolement et continuité ne se mesurent pas avec le même appareil : l'isolement se mesure au mégohmmètre, sous 500 V DC, hors tension, électronique débranchée.",
       "piege": "Mégohmmètre branché sur un circuit qui comporte un variateur : les 500 V DC peuvent détruire son électronique, et la mesure ne veut plus rien dire.",

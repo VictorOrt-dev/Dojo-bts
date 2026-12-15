@@ -278,10 +278,17 @@ function demarrer(vue, banc, panne, { tuto = false, libre = false, retour = null
         noter(`Déconsignation : ${P.organe} refermé`, banc.durees.deconsigner);
         return signaler(`Déconsigné : ${P.organe} est refermé, l'installation est de nouveau sous tension.`, 'info');
       }
+      // Relecture sécurité (lot 4) : le banc n'arrête plus rien en silence. Un sectionneur (sans pouvoir de coupure) ne
+      // s'ouvre pas pendant qu'un collègue maintient Marche ; un moteur qui tourne est d'abord arrêté, et on le dit.
+      // Un disjoncteur (tableau, éclairage) s'ouvre en charge : ce qui s'éteint est seulement annoncé.
+      if (etat.marche && P.sectionneur) return signaler(`Avant de consigner : « ${P.collegue[1]} » (bouton ci-dessous), puis attends l'arrêt complet. On ne consigne pas pendant que quelqu'un commande l'installation.`, 'info');
+      let avant = '';
+      if (etat.marche) { P.relacher?.(etat); avant = `${P.collegueJournal[1]}. `; noter(P.collegueJournal[1], 0); }
+      else if (P.sectionneur && (etat.km || etat.moteur !== 'arrêté')) { avant = 'Tu appuies d\'abord sur Arrêt : le moteur s\'arrête. '; noter('Arrêt avant la consignation : le moteur s\'arrête', 0); }
       etat.consigne = true; etat.km = false; etat.marche = false; etat.moteur = 'arrêté';
       etat.km1 = etat.km2 = etat.km3 = etat.tempo = false;
       noter(`Consignation : ${P.organe} ouvert et cadenassé, absence de tension vérifiée`, banc.durees.consigner);
-      signaler(P.consigneTexte, 'ok');
+      signaler(avant + P.consigneTexte, 'ok');
     },
     controlerFusible(id) {
       const f = P.controles.find(x => x.id === id);
@@ -613,6 +620,10 @@ function demarrer(vue, banc, panne, { tuto = false, libre = false, retour = null
       return signaler(`${etape.pourquoi} Pointes placées : rouge sur « ${label(rouge)} », COM sur « ${label(noir)} ». Touche « Mesurer ».`, 'indice', 'Indice');
     }
     etat.onglet = 'actions';
+    if (etape.consigner && etat.marche && !etat.consigne && P.sectionneur) {
+      etat.suggestion = 'collegue';
+      return signaler(`${etape.pourquoi} D'abord : « ${P.collegue[1]} », le bouton est mis en évidence dans l'onglet Actions.`, 'indice', 'Indice');
+    }
     if (etape.consigner || etape.deconsigner) etat.suggestion = 'consigner';
     else if (etape.controle) { etat.suggestion = 'controlerFusible'; etat.selFusible = etape.controle; }
     else if (etape.remplacer) { etat.suggestion = 'remplacer'; etat.selPiece = etape.remplacer; }

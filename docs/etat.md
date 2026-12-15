@@ -29,11 +29,11 @@ Mis à jour en fin de session (skill `clore-session`), 40 lignes au plus. Récap
 - Reportés : 2.4, B2, exemples guidés, #13 ; `controler()` qui garderait les champs inconnus (PR #20, BP8). Pistes de
   contenu : lexique (TGBT, BR, MALT-CC, courbe, MONO, TRI…) ; dire « erreur de sécurité » dans la correction.
 
-## Feuille de route (directive de pilotage) : prochaine étape proposée, lot 3
-- Lot 3 · persistance : interface de stockage, IndexedDB pour l'historique et le journal (onglets : fait en V1 · 8).
-- Lot 4 · moteur de dépannage pur (Node), 7 étapes. Y traiter (relecture sécurité) : Marche relâché sans le montrer ;
-  consignation en un bouton ; relais thermique en 20 s à 1,15 Ir, enroulement de 15 kW à 2,1 Ω, défaut terre du
-  variateur à 0,3 MΩ. Lot 5 · schémas SVG. Lot 6 · sans formateur : la sécurité vient de l'app. Lot 7 · finition.
+## Feuille de route (directive de pilotage) : en cours, lot 4
+- Lot 3 · persistance : onglets faits (V1 · 8). IndexedDB attend son seul usage, le journal d'erreurs (2.4) : mesurée le
+  2026-12-15, une sauvegarde au plafond (tout joué, journaux pleins, un an d'activité) fait 175 Ko (quota ≈ 5 Mo).
+- Lot 4 · moteur de dépannage pur (Node), 7 étapes. Relecture sécurité faite (4.1) sauf la consignation en un bouton.
+  Lot 5 · schémas SVG. Lot 6 · sans formateur : la sécurité vient de l'app. Lot 7 · finition.
 
 ## Décisions ouvertes (au porteur, sauf mention)
 - Pratique différée pour maîtriser un module ? (recommandé : non) · « Acquis » des dimensions sans aide ? (oui) · XP et

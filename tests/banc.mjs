@@ -71,6 +71,42 @@ export default async function ({ t, url: U, navigateur }) {
   await action('remplacer', 'bobine'); await action('consigner'); await action('essai');
   t.ok(await p.isVisible('.bilan'), 'bobine remplacée : réparé');
 
+  // Relecture sécurité (lot 4) : le banc relâchait Marche en silence à la consignation. On ne consigne pas pendant
+  // qu'un collègue commande la machine : il relâche d'abord, et l'apprenant le voit.
+  t.section('I. Banc · consigner pendant que le collègue maintient Marche');
+  await ouvrir('bobine-coupee');
+  await action('collegue');
+  const avantRefus = (await etat()).dangers;
+  await action('consigner');
+  const refus = await p.textContent('#resultat-banc');
+  t.ok(refus.includes('relâche Marche') && (await p.textContent('[data-action="consigner"]')).startsWith('Consigner') && (await p.textContent('[data-action="collegue"]')).includes('relâche'),
+    `consigner pendant que Marche est maintenu : refusé, le message demande de faire relâcher Marche, le collègue tient toujours (« ${refus.trim().slice(0, 90)} »)`);
+  t.ok((await etat()).dangers === avantRefus, 'refus sans alerte de sécurité comptée (l\'ouverture en charge reste une question au formateur)');
+  await action('collegue'); await action('consigner');
+  t.ok((await p.textContent('[data-action="consigner"]')).startsWith('Déconsigner'), 'Marche relâché, puis consignation : le départ est consigné');
+  await ouvrir('bobine-coupee');
+  await mesure('hz', 'x1', 'n0'); await action('collegue'); await mesure('hz', 'x2', 'n0');   // pistes 1 à 3 faites
+  await p.click('.bouton-indice');                                                            // piste 4 : consigner
+  const suggere = await p.$('[data-suggere="true"]');
+  t.ok(suggere && (await suggere.getAttribute('data-action')) === 'collegue' && (await p.textContent('#resultat-banc')).includes('relâche'),
+    'indice de consignation pendant que Marche est maintenu : il met en évidence « Le collègue relâche Marche »');
+  // Un moteur qui tourne (banc libre, essai réussi) : arrêté avant l'ouverture du sectionneur, et c'est dit.
+  await p.goto(U + '#/entrainement'); await p.goto(U + '#/entrainement/banc?libre=1&circuit=depart-moteur'); await p.waitForSelector('.bouton-indice:has-text("Une idée")', { state: 'attached' });
+  // Attend qu'un texte apparaisse (écran redessiné après un geste ou une navigation : CLAUDE.md › Pièges connus).
+  const attendreTexte = async (sel, txt) => { for (let i = 0; i < 50 && !((await p.textContent(sel).catch(() => '')) ?? '').includes(txt); i++) await p.waitForTimeout(100); };
+  await action('essai'); await action('consigner');
+  await attendreTexte('[data-action="consigner"]', 'Déconsigner');
+  const arretLibre = await p.textContent('#resultat-banc');
+  const boutonLibre = await p.textContent('[data-action="consigner"]');
+  t.ok(/Arrêt\s*:\s*le moteur s['’]arrête/.test(arretLibre) && boutonLibre.startsWith('Déconsigner'),   // espace insécable avant « : » (typo)
+    `moteur en marche (banc libre) : la consignation commence par l'arrêt du moteur, annoncé (« ${arretLibre.trim().slice(0, 70)} » ; bouton « ${boutonLibre.trim()} »)`);
+  // Tableau du logement : l'AGCP est un disjoncteur, il s'ouvre en charge ; ce qui s'éteint est seulement annoncé.
+  await p.goto(U + '#/entrainement'); await p.goto(U + '#/entrainement/banc?libre=1&circuit=tableau-logement'); await attendreTexte('.etat-armoire', 'AGCP');
+  await action('collegue'); await action('consigner');
+  await attendreTexte('[data-action="consigner"]', 'Déconsigner');
+  t.ok((await p.textContent('#resultat-banc')).includes('L\'occupant éteint le séjour') && (await p.textContent('[data-action="consigner"]')).startsWith('Déconsigner'),
+    'tableau du logement, séjour allumé par l\'occupant : consignation faite (disjoncteur), l\'extinction est annoncée');
+
   t.section('I. Banc · câble du pupitre (tension fantôme)');
   await ouvrir('cable-pupitre');
   t.ok((await mesure('hz', 'x1', 'n0')).v === '229', 'X1:1 : 229 V');
@@ -179,8 +215,8 @@ export default async function ({ t, url: U, navigateur }) {
     t.ok((await p.textContent('#resultat-banc')).includes('dès qu\'on relâche'), 'fil de maintien coupé : démarre tant que Marche est appuyé, s\'arrête au relâchement');
     await ouvrir('basculement-colle'); await action('collegue');
     t.ok((await p.textContent('.etat-armoire')).includes('KM3 étoilecollé') && (await p.textContent('#resultat-banc')).includes('ne bascule pas'), 'KM3 soudé : reste en étoile, KM3 collé, un seul claquement');
-    t.ok((await mesure('hz', 'z1', 'n0')).v === '225' && (await mesure('hz', 'z2', 'n0')).v === '0', 'collègue sur Marche : 225 V après le contact 67-68 de KT, 0 V après le verrouillage NF de KM3');
-    await action('consigner');
+    t.ok((await mesure('hz', 'z1', 'n0')).v === '218' && (await mesure('hz', 'z2', 'n0')).v === '0', 'collègue sur Marche : 218 V après le contact 67-68 de KT (chute de tension du moteur en étoile), 0 V après le verrouillage NF de KM3');
+    await action('collegue'); await action('consigner');   // le collègue relâche Marche avant la consignation (lot 4)
     t.ok((await mesure('ohm', 'U2', 'e')).note.includes('continuité'), 'consigné : un pôle de KM3 reste passant au repos (contacts soudés)');
     await ouvrir('enroulement-desequilibre');
     await onglet('pince'); await p.click('[data-pince="0"]'); await p.click('#pince');
@@ -188,7 +224,7 @@ export default async function ({ t, url: U, navigateur }) {
     await p.click('[data-pince="2"]'); await p.click('#pince');
     t.ok(l1.includes('24,2') && (await p.textContent('#resultat-banc')).includes('31,2'), 'enroulement en court-circuit : courants déséquilibrés en triangle (24,2 A sur L1, 31,2 A sur L3)');
     await action('consigner');
-    t.ok((await mesure('ohm', 'U1', 'U2')).v === '2,1' && (await mesure('ohm', 'V1', 'V2')).v === '1,3', 'consigné, couplage ouvert : U1-U2 = 2,1 Ω, V1-V2 = 1,3 Ω');
+    t.ok((await mesure('ohm', 'U1', 'U2')).v === '0,62' && (await mesure('ohm', 'V1', 'V2')).v === '0,54', 'consigné, couplage ouvert : U1-U2 = 0,62 Ω, V1-V2 = 0,54 Ω (spires en court-circuit, relecture lot 4)');
     for (const id of bancET.pannes.map(x => x.id)) {
       await ouvrir(id);
       let gestes = 0;

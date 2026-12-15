@@ -105,7 +105,7 @@
       "securite"
     ],
     "titre": "Moteur de pompe après le lavage : défaut terre au variateur",
-    "contexte": "Pompe de 5,5 kW alimentée par variateur, en défaut « terre » depuis le lavage haute pression de la nuit. Points accessibles : les trois phases du câble moteur et le PE. Le variateur est raccordé au câble.",
+    "contexte": "Pompe de 5,5 kW alimentée par variateur. Pendant le lavage haute pression de la nuit, pompe en marche, le variateur s'est mis en défaut « terre » ; il est resté arrêté depuis et l'eau s'est en partie égouttée. Points accessibles : les trois phases du câble moteur et le PE. Le variateur est raccordé au câble.",
     "points": [
       "L1",
       "L2",
@@ -150,10 +150,10 @@
       }
     ],
     "conclusion": {
-      "cause": "L'eau du lavage haute pression a pénétré la boîte à bornes et le bobinage : l'isolement est tombé vers 0,3 MΩ sur les trois phases.",
+      "cause": "L'eau du lavage haute pression a pénétré la boîte à bornes et le bobinage. Pendant le lavage, elle a ouvert une fuite franche vers la masse, que le variateur a détectée ; après égouttage, il reste un isolement dégradé, vers 0,3 MΩ sur les trois phases.",
       "remede": "Sécher le moteur (étuve ou réchauffage), remesurer jusqu'à une valeur stable et conforme, refaire l'étanchéité de la boîte à bornes, adapter l'indice de protection au lavage.",
       "piege": "Mesurer avec le variateur raccordé : les 500 V DC peuvent détruire son étage de sortie, et la mesure inclut son électronique.",
-      "risque": "Remis sous tension à 0,3 MΩ dans un local mouillé, le moteur peut porter sa carcasse à un potentiel dangereux, et l'arc interne finit de détruire le bobinage.",
+      "risque": "Remis en service encore humide, le moteur peut retomber en défaut franc au prochain arrosage : carcasse portée à un potentiel dangereux si la liaison à la terre est imparfaite, et l'arc interne finit de détruire le bobinage.",
       "norme": "IEC 60364-6 · IEC 61557-2 · NF C 18-510"
     }
   },
