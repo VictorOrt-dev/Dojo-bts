@@ -254,3 +254,27 @@ ces modules les voyait repasser « en cours », et les modules qui en dépendent
 - Validé par : — (nom du formateur)
 - Le : — (AAAA-MM-JJ)
 - Décision et remarques : —
+
+## D7 · Dépannage en 7 étapes : ce qui fait réussir une intervention (lot 4 · 4.2)
+
+**Statut : proposée par Claude le 2026-12-15 (délégation) ; moteur seul, pas encore dans l'app ; non validée par un
+formateur.** Moteur : `js/depannage.js` ; tests : `tests/depannage.mjs`.
+
+- **Démarche imposée** : symptôme → risques → hypothèses → contrôles → résultats → interprétation → conclusion. Aucun
+  contrôle avant d'avoir lu le symptôme et nommé les risques.
+- **Sécurité, non compensable** : un risque réel oublié, un contrôle hors tension fait sans consignation, ou un geste
+  dangereux comptent comme danger ; une intervention avec un danger n'est jamais réussie, même avec la bonne cause.
+- **Preuve** : la cause doit être prouvée, soit par un contrôle qui la confirme directement (cartouche à OL hors de son
+  support), soit parce que toutes les autres hypothèses plausibles sont écartées par des contrôles faits. La bonne cause
+  devinée sans preuve n'est pas une réussite.
+- **Raisonnement** : un faux risque coché, une hypothèse mal jugée, une lecture fausse des résultats sont des erreurs
+  expliquées, qui n'empêchent pas la réussite ; les hypothèses plausibles restent toujours à tester (la bonne piste
+  n'est jamais perdue). Un contrôle qui n'écarte ni ne confirme rien de neuf est signalé « inutile », avec son temps.
+- **Questions au formateur** : faut-il exiger la bonne lecture des résultats pour réussir ? Un faux risque coché
+  (prudence excessive) doit-il rester une erreur ?
+
+### Validation
+
+- Validé par : — (nom du formateur)
+- Le : — (AAAA-MM-JJ)
+- Décision et remarques : —
