@@ -33,8 +33,7 @@ Mis à jour en fin de session (skill `clore-session`), 40 lignes au plus. Récap
 - Lot 3 : onglets faits (V1 · 8) ; IndexedDB attend le journal d'erreurs (2.4) : sauvegarde au plafond 175 Ko (≈ 5 Mo).
 - Lot 4 · 4.1 relecture sécurité du banc (#35) ; 4.2 moteur pur en 7 étapes (#36, D7) ; 4.3 écran (nouvel écran, choix du
   porteur le 15), 2 scénarios en relecture ; 4.4 XP, suivi, mémos, pratique S05 et I02 (#38, D8), sauvegarde v4 (retour en v3 :
-  app en lecture seule).
-  Lot 5 · schémas SVG. Lot 6 · sans formateur : la sécurité vient de l'app. Lot 7 · finition.
+  app en lecture seule). Lot 5 · schémas SVG. Lot 6 · sans formateur : la sécurité vient de l'app. Lot 7 · finition.
 
 ## Décisions ouvertes (au porteur, sauf mention)
 - Pratique différée pour maîtriser un module ? (recommandé : non) · « Acquis » des dimensions sans aide ? (oui) · XP et
