@@ -62,6 +62,10 @@ export default async function ({ t, url: U, navigateur }) {
   t.ok(await ton() === 'ok' && await etape() === 'Contrôles' && (await texte('.dep-installation')).includes('sous tension'), 'hypothèses justes : étape 4 · Contrôles, installation sous tension');
   await p.click('[data-controle="rampe-differentiel"]');
   t.ok((await texte('#dep-retour')).includes('21 mA') && (await texte('.journal')).includes('21 mA'), 'contrôle en service : son résultat, noté au journal');
+  const rampe = p.locator('[data-controle="rampe-differentiel"]');
+  t.ok((await rampe.getAttribute('class')).split(' ').includes('fait') && (await rampe.textContent()).includes('fait ✓') && (await rampe.textContent()).includes('Se fait sous tension')
+    && !(await p.textContent('[data-controle="isolement-resistance"]')).includes('Se fait sous tension') && (await texte('.dep-etape')).includes('réservées à une personne habilitée'),
+    'parcours d\'avocat-debutant : contrôle fait marqué « fait ✓ » ; « Se fait sous tension » sur un contrôle en service, pas sur un contrôle consigné ; habilitation et EPI rappelés');
   await p.click('[data-controle="chauffe-eau-ouvert"]');
   await p.click('#dep-consigne');
   t.ok(await ton() === 'ok' && (await texte('.dep-installation')).includes('consignée'), 'consigner : l\'installation est annoncée consignée');
@@ -73,7 +77,7 @@ export default async function ({ t, url: U, navigateur }) {
   t.ok(await ton() === 'ok' && await etape() === 'Interprétation', 'lecture juste : étape 6 · Interprétation');
   await p.click(`[data-cause="${S1.cause}"]`); await p.waitForSelector('.bilan-message');
   const r1 = await texte('#vue');
-  t.ok(r1.includes('Dépannage de pro.') && /Temps d'intervention\s*30 min/.test(r1) && /Gestes dangereux\s*0/.test(r1) && /Erreurs de raisonnement\s*0/.test(r1) && /Contrôles inutiles\s*0/.test(r1),
+  t.ok(r1.includes('Dépannage de pro.') && /Temps d'intervention\s*30 min/.test(r1) && /Erreurs de sécurité\s*0/.test(r1) && /Erreurs de raisonnement\s*0/.test(r1) && /Contrôles inutiles\s*0/.test(r1),
     'rapport : « Dépannage de pro. », 30 min, aucun danger, aucune erreur, aucun contrôle inutile');
   t.ok([S1.conclusion.cause, S1.conclusion.lecon, S1.conclusion.remede].every(x => r1.includes(x.slice(0, 40))) && (await texte('.norme')).includes('NF C 15-100') && !!(await p.$('.piege-terrain')),
     'correction de tuteur : la cause, la leçon, puis remède, piège et norme');
@@ -82,6 +86,7 @@ export default async function ({ t, url: U, navigateur }) {
   t.ok((e1.xp ?? 0) - xp0 === 50 && (await texte('.bilan-xp')) === '+50 XP' && el1?.essais === 1 && el1.reussites === 1 && el1.critique === undefined
     && e1.stats.depannage.sessions === 1 && e1.stats.depannage.meilleurScore === 1 && !(await p.$('.zone-memo')),
     '4.4 · dépannage de pro enregistré : +50 XP (30 + 20 sans erreur ni contrôle inutile), une réussite au suivi, une séance, pas de mémo imposé');
+  t.ok((await texte('.actions .btn.principal')) === 'Dépannage suivant', 'réussi : le bouton principal mène au dépannage suivant');
 
   t.section('Lot 4 · 4.3 · la sécurité ne se compense pas');
   await ouvrir(S1);
@@ -89,19 +94,26 @@ export default async function ({ t, url: U, navigateur }) {
   t.ok(await ton() === 'danger' && (await texte('#dep-retour')).includes(S1.risques[reels(S1)[0]].texte.slice(0, 30)), 'risque réel oublié : retour « danger » qui le nomme');
   await cocher(plausibles(S1));
   await p.click('[data-controle="isolement-resistance"]');
-  t.ok(await ton() === 'danger' && (await texte('#dep-retour')).includes('consigne d\'abord') && !(await texte('#dep-retour')).includes('8 kΩ'),
-    'contrôle hors tension sans consigner : refusé, sans résultat');
-  t.ok((await texte('.journal li')).startsWith('Refusé : ') && (await texte('.journal summary')).startsWith('Ton journal'),
-    'contrôle refusé : au journal, marqué « Refusé », jamais présenté comme fait');
+  t.ok(await ton() === 'danger' && (await texte('#dep-retour')).includes('consigne d\'abord') && (await texte('#dep-retour')).includes('erreur de sécurité') && !(await texte('#dep-retour')).includes('8 kΩ'),
+    'contrôle hors tension sans consigner : refusé, sans résultat, annoncé comme erreur de sécurité');
+  t.ok((await texte('.journal li')).startsWith('Erreur de sécurité, sans résultat : ') && (await texte('.journal summary')).startsWith('Ton journal'),
+    'contrôle refusé pour la sécurité : au journal, marqué « Erreur de sécurité, sans résultat », jamais présenté comme fait');
   await p.click('[data-controle="shunter-differentiel"]');
   const attendu = await p.evaluate(async d => (await import('/js/mise-en-page.js')).typo(d), S1.controles.find(c => c.id === 'shunter-differentiel').danger);
   t.ok(await ton() === 'danger' && (await texte('#dep-retour')) === attendu.replace(/\s+/g, ' ').trim(), 'geste dangereux : exactement le texte du danger du scénario');
-  await p.click('#dep-consigne'); await p.click('[data-controle="isolement-resistance"]');
+  await p.click('#dep-consigne'); await p.click('[data-controle="rampe-differentiel"]');
+  t.ok(await ton() === 'info' && (await texte('.journal li:last-child')).startsWith('Refusé : ') && !(await texte('.journal li:last-child')).includes('21 mA'),
+    'contrôle en service demandé consigné : refusé sans danger, au journal « Refusé », sans résultat');
+  await p.click('[data-controle="isolement-resistance"]');
   await p.click('#dep-finir'); await cocher([]);
   await p.click(`[data-cause="${S1.cause}"]`); await p.waitForSelector('.bilan-message');
   const r2 = await texte('#vue');
-  t.ok(r2.includes('Cause prouvée, mais des gestes dangereux.') && /Gestes dangereux\s*3/.test(r2) && await p.locator('.alerte-securite li').count() === 3,
-    'cause prouvée avec des gestes dangereux : pas « de pro », les 3 dangers listés');
+  t.ok((await texte('.bilan-message')) === '3 erreurs de sécurité : intervention ratée.' && (await texte('.bilan-diagnostic')) === 'Diagnostic : cause prouvée.'
+    && /Erreurs de sécurité\s*3/.test(r2) && await p.locator('.alerte-securite li').count() === 3,
+    'cause prouvée avec des gestes dangereux : le titre annonce d\'abord les 3 erreurs de sécurité, puis le diagnostic ; les 3 listées');
+  t.ok(await p.$eval('.alerte-securite', a => !!(a.compareDocumentPosition(document.querySelector('.stats')) & Node.DOCUMENT_POSITION_FOLLOWING) && a.previousElementSibling?.id === 'dep-retour')
+    && (await texte('.actions .btn.principal')) === 'Refaire ce dépannage',
+    'échec : les erreurs de sécurité juste sous le titre, avant tout le reste ; « Refaire ce dépannage » en bouton principal');
   const el2 = await suivi(S1.id);
   await p.waitForSelector('.zone-memo .memo[data-memo="differentiels"]');
   t.ok((await lu()).xp - xp0 === 50 && (await texte('.bilan-xp')) === 'Pas d\'XP cette fois' && el2.essais === 2 && el2.reussites === 1 && typeof el2.critique === 'number',
@@ -113,7 +125,7 @@ export default async function ({ t, url: U, navigateur }) {
   await p.click('#dep-finir'); await cocher([]);
   await p.click(`[data-cause="${S1.cause}"]`); await p.waitForSelector('.bilan-message');
   const r5 = await texte('#vue');
-  t.ok(r5.includes('Cause trouvée et prouvée, raisonnement à revoir.') && !r5.includes('Dépannage de pro.') && /Erreurs de raisonnement\s*2/.test(r5),
+  t.ok(r5.includes('Cause trouvée et prouvée, raisonnement à revoir.') && !r5.includes('Dépannage de pro.') && /Erreurs de raisonnement\s*2/.test(r5) && r5.includes('Oubliée alors qu\'elle était plausible') && !(await p.$('.bilan-diagnostic')),
     'cause prouvée sans danger mais hypothèses écartées trop vite : pas « de pro », « raisonnement à revoir »');
   t.ok((await lu()).xp - xp0 === 80 && (await texte('.bilan-xp')) === '+30 XP' && (await suivi(S1.id)).reussites === 2,
     '4.4 · réussi avec des erreurs de raisonnement : +30 XP, sans le bonus de 20, compté réussi (D7)');

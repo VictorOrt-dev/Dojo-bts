@@ -430,6 +430,8 @@ code { font-size: .85em; padding: 1px 6px; border-radius: 6px; background: var(-
 }
 .choix-btn:disabled { cursor: default; opacity: .35; }
 .choix-btn.juste, .choix-btn.faux, .choix-btn.moyen { opacity: 1; }
+.choix-btn .dep-condition { display: block; margin-top: .2rem; }
+.choix-btn.fait { border-color: var(--juste); }
 .choix-btn.juste { box-shadow: inset 0 0 0 1.5px var(--juste); background: rgb(61 214 140 / .07); }
 .choix-btn.juste .choix-touche { background: var(--juste); box-shadow: none; color: #04140B; }
 .choix-btn.faux { box-shadow: inset 0 0 0 1.5px var(--faux); background: rgb(255 90 79 / .07); }

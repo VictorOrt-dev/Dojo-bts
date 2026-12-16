@@ -57,8 +57,9 @@ function intervenir(vue, s, scenarios) {
   const agir = action => {
     const r = jouer(s, etat, action);
     if (r.etat.etape !== etat.etape) choisis.clear();
-    // Un contrôle refusé (sécurité, état exigé, déjà fait) n'est pas un contrôle fait : il reste au journal, marqué « Refusé ».
-    if (action.type === 'controle') journal.push(`${r.etat.faits.length > etat.faits.length ? '' : 'Refusé : '}${s.controles.find(c => c.id === action.id)?.texte} : ${r.retour.texte}`);
+    // Un contrôle refusé (sécurité, état exigé, déjà fait) n'est pas un contrôle fait : il reste au journal, marqué comme tel.
+    const refus = r.retour.ton === 'danger' ? 'Erreur de sécurité, sans résultat : ' : 'Refusé : ';
+    if (action.type === 'controle') journal.push(`${r.etat.faits.length > etat.faits.length ? '' : refus}${s.controles.find(c => c.id === action.id)?.texte} : ${r.retour.texte}`);
     etat = r.etat;
     dernier = r.retour;
     afficher();
@@ -81,7 +82,8 @@ function intervenir(vue, s, scenarios) {
       case 'controles':
         return `<p class="dep-installation">Installation : <strong>${etat.consigne ? 'consignée (hors tension, vérifiée)' : 'sous tension'}</strong> · ${etat.minutes} min d'intervention</p>
           <button id="dep-consigne" class="btn" type="button">${etat.consigne ? 'Déconsigner (remettre sous tension)' : 'Consigner et vérifier l\'absence de tension'}</button>
-          <div class="choix">${ordreCtl.map(id => { const c = s.controles.find(x => x.id === id); return `<button class="choix-btn" type="button" data-controle="${esc(id)}"><span>${t(c.texte)}${c.minutes ? ` <span class="discret">· ${c.minutes} min</span>` : ''}</span></button>`; }).join('')}</div>
+          <p class="discret">Mesures sous tension : réservées à une personne habilitée, avec ses EPI et un appareil de mesure adapté.</p>
+          <div class="choix">${ordreCtl.map(id => { const c = s.controles.find(x => x.id === id); const fait = etat.faits.includes(id); return `<button class="choix-btn${fait ? ' fait' : ''}" type="button" data-controle="${esc(id)}"><span>${t(c.texte)}${c.minutes ? ` <span class="discret">· ${c.minutes} min</span>` : ''}${fait ? ' <span class="discret">· fait ✓</span>' : ''}${c.etat === 'service' ? '<span class="discret dep-condition">Se fait sous tension</span>' : ''}</span></button>`; }).join('')}</div>
           <button id="dep-finir" class="btn principal" type="button">J'ai assez de résultats</button>`;
       case 'resultats':
         return `<p>D'après tes résultats, quelles hypothèses sont écartées ?</p>${bascules(ordreHyp.filter(id => etat.hypotheses.includes(id)).map(id => [id, nomHyp(id)]), 'data-choix')}
@@ -144,24 +146,30 @@ function intervenir(vue, s, scenarios) {
     noterSession('depannage', r.reussi ? 1 : 0);
     feterMaitrisesPratique(maitrisesAvant);   // annonce différée : elle s'affiche par-dessus le rapport
     // « De pro » : réussi (D7) ET sans erreur de raisonnement ; réussi avec des erreurs : le dire.
-    const message = r.reussi ? (r.erreurs.length ? 'Cause trouvée et prouvée, raisonnement à revoir.' : 'Dépannage de pro.') : r.prouvee ? `Cause prouvée, mais ${r.dangers.length > 1 ? 'des gestes dangereux' : 'un geste dangereux'}.` : etat.cause === s.cause ? 'Bonne cause, pas encore prouvée.' : 'Cause à revoir.';
-    const autre = scenarios[scenarios.indexOf(s) + 1];
+    // Une erreur de sécurité passe avant le diagnostic : le titre l'annonce d'abord (parcours d'avocat-debutant, 2026-12-16).
+    const nDangers = r.dangers.length;
+    const diagnostic = r.prouvee ? 'cause prouvée' : etat.cause === s.cause ? 'bonne cause, pas encore prouvée' : 'cause à revoir';
+    const message = r.reussi ? (r.erreurs.length ? 'Cause trouvée et prouvée, raisonnement à revoir.' : 'Dépannage de pro.')
+      : nDangers ? `${nDangers > 1 ? `${nDangers} erreurs` : 'Une erreur'} de sécurité : intervention ratée.`
+      : etat.cause === s.cause ? 'Bonne cause, pas encore prouvée.' : 'Cause à revoir.';
+    const autre = scenarios[scenarios.indexOf(s) + 1]; // après un échec, « Refaire » passe avant la suite
     const restante = dernier?.details?.find(d => d.startsWith('Rien n\'a écarté'));
     vue.innerHTML = `
       <section class="bilan" id="dep-retour" tabindex="-1">
         <p class="surtitre">Rapport d'intervention</p>
         <p class="bilan-message">${message}</p>
+        ${!r.reussi && nDangers ? `<p class="bilan-diagnostic">Diagnostic : ${diagnostic}.</p>` : ''}
         <p class="bilan-xp">${xp ? `+${xp} XP` : 'Pas d\'XP cette fois'}</p>
       </section>
+      ${nDangers ? `<div class="alerte-securite"><p class="lecon-titre">Erreurs de sécurité</p><ul>${r.dangers.map(d => `<li>${t(d)}</li>`).join('')}</ul></div>` : ''}
       ${mentionSimulation({ detail: true })}
       ${noteCorrection(`depannage:${s.id}`, { titre: `Dépannage : ${s.titre}` })}
       <ul class="stats">
         <li><span>Temps d'intervention</span><span class="mono">${r.minutes} min</span></li>
-        <li><span>Gestes dangereux</span><span class="mono">${r.dangers.length}</span></li>
+        <li><span>Erreurs de sécurité</span><span class="mono">${nDangers}</span></li>
         <li><span>Erreurs de raisonnement</span><span class="mono">${r.erreurs.length}</span></li>
         <li><span>Contrôles inutiles</span><span class="mono">${r.inutiles.length}</span></li>
       </ul>
-      ${r.dangers.length ? `<div class="alerte-securite"><p class="lecon-titre">Gestes dangereux</p><ul>${r.dangers.map(d => `<li>${t(d)}</li>`).join('')}</ul></div>` : ''}
       ${r.erreurs.length ? `<div class="diagnostic"><p class="lecon-titre">Raisonnement</p><ul>${r.erreurs.map(d => `<li>${t(d)}</li>`).join('')}</ul></div>` : ''}
       ${r.inutiles.length ? `<div class="diagnostic"><p class="lecon-titre">Contrôles qui n'ont rien appris</p><ul>${r.inutiles.map(id => `<li>${t(s.controles.find(x => x.id === id)?.texte ?? id)}</li>`).join('')}</ul></div>` : ''}
       ${restante ? `<div class="diagnostic"><p class="lecon-titre">Pas encore prouvée</p><p>${t(restante)}</p></div>` : ''}
@@ -178,8 +186,9 @@ function intervenir(vue, s, scenarios) {
         ${ligneNorme(c.norme)}`, 'En savoir plus : remède, piège, norme')}
       ${journal.length ? `<details class="approfondir journal"><summary>Ton journal (${journal.length})</summary><ol>${journal.map(j => `<li>${t(j)}</li>`).join('')}</ol></details>` : ''}
       <div class="actions pousse-bas">
-        ${autre ? `<a class="btn principal" href="#/entrainement/depannage?s=${encodeURIComponent(autre.id)}">Dépannage suivant</a>` : ''}
-        <a class="btn${autre ? '' : ' principal'}" href="#/entrainement/depannage?s=${encodeURIComponent(s.id)}&r=${Date.now()}">Refaire ce dépannage</a>
+        ${!r.reussi ? `<a class="btn principal" href="#/entrainement/depannage?s=${encodeURIComponent(s.id)}&r=${Date.now()}">Refaire ce dépannage</a>` : ''}
+        ${autre ? `<a class="btn${r.reussi ? ' principal' : ''}" href="#/entrainement/depannage?s=${encodeURIComponent(autre.id)}">Dépannage suivant</a>` : ''}
+        ${r.reussi ? `<a class="btn${autre ? '' : ' principal'}" href="#/entrainement/depannage?s=${encodeURIComponent(s.id)}&r=${Date.now()}">Refaire ce dépannage</a>` : ''}
         <a class="btn" href="#/entrainement/depannage">Tous les dépannages</a>
       </div>`;
     remplirMemo(vue.querySelector('.zone-memo'));
