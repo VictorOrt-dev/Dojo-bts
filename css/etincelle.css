@@ -364,3 +364,6 @@
 /* Erreur de sécurité : « Refaire » au-dessus, « Question suivante » en secondaire. */
 .etincelle .action-collee:has(#refaire) { display: grid; gap: 10px; }
 .etincelle .note-refaire { margin: 12px 0 0; font-size: 14px; color: var(--texte-2); }
+
+/* Ergonomie : la correction qui défile en vue s'arrête sous la barre du haut collante (le verdict restait caché dessous). */
+.etincelle :is(#explication, #correction, #retour-choix, .explication) { scroll-margin-top: 64px; }   /* barre de 54 px + 10 */

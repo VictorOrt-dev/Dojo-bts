@@ -78,6 +78,7 @@ export default async function ({ t, url: U, navigateur }) {
   const iBon = await indexDe(p, q.nom);
   const iFaux = (iBon + 1) % 4;
   const xpAvant = (await lire(p))?.xp ?? 0;
+  await p.setViewportSize({ width: 320, height: 568 });   // petit écran : la correction dépasse la hauteur de l'écran
   await p.locator('.choix-btn').nth(iFaux).click();
   await p.waitForSelector('#suivant');
   const feuille = await p.evaluate(() => ({
@@ -92,6 +93,17 @@ export default async function ({ t, url: U, navigateur }) {
   }));
   t.ok(/est-danger/.test(feuille.classe) && feuille.verdict === 'Erreur de sécurité' && feuille.premier === 'verdict' && feuille.couleur === 'rgb(255, 159, 151)',
     `feuille : classe « ${feuille.classe} », verdict « ${feuille.verdict} » en premier, en texte « danger » du thème sombre (${feuille.couleur})`);
+  // Ergonomie : la correction défile en vue sans que la barre du haut collante cache le verdict.
+  // Mesuré une fois le défilement (animé) fini : en route, le verdict passe à l'écran avant d'aller sous la barre.
+  const verdictVu = await p.evaluate(async () => {
+    let avant = -1;
+    for (let i = 0; i < 40 && avant !== scrollY; i++) { avant = scrollY; await new Promise(ok => setTimeout(ok, 150)); }
+    const v = document.querySelector('.verdict').getBoundingClientRect(), b = document.querySelector('.topbar').getBoundingClientRect();
+    return { visible: v.top >= b.bottom && v.bottom <= innerHeight, haute: document.querySelector('.explication').offsetHeight > innerHeight - b.bottom, haut: Math.round(v.top), barre: Math.round(b.bottom) };
+  });
+  t.ok(verdictVu.haute && verdictVu.visible,
+    `écran 320 × 568, correction plus haute que l'écran : le verdict s'arrête sous la barre du haut (verdict à ${verdictVu.haut} px, barre jusqu'à ${verdictVu.barre} px)`);
+  await p.setViewportSize({ width: 390, height: 664 });
   t.ok(/\bdanger\b/.test(feuille.choisi ?? '') && feuille.etiquette === 'Danger', `réponse choisie marquée « ${feuille.etiquette} » (classe « ${feuille.choisi} »), pas la couleur seule`);
   t.ok(feuille.refaire?.texte === 'Refaire' && feuille.refaire.principal && !feuille.suivant, '« Refaire » en bouton principal, « Question suivante » en second');
   const apresErreur = await lire(p);
