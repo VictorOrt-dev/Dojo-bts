@@ -156,6 +156,17 @@ export default async function ({ t, url: U, navigateur }) {
     });
     t.ok(c.cartes.join() === 'carte-socle' && c.bouton && c.seanceRepliee && c.revisionRepliee && /m=S01/.test(c.seanceHref) && /révision du jour, ta prochaine séance/i.test(c.resume),
       `socle sauté, séances faites hors parcours, erreurs à revoir : le socle seul en tête (${c.cartes.join(', ')}), visible ; la séance (${c.seanceHref}, S01, pas S05) et la révision repliées sous « Tout voir », annoncées (« ${c.resume} »)`);
+    // Une série quittée en route, socle toujours à faire : le socle garde la tête, la série reste reprenable sous « Tout voir ».
+    await p.goto(U + '#/entrainement/reco?n=1');
+    for (let i = 0; i < 3; i++) { await p.click('#je-ne-sais-pas'); await p.click('#suivant'); }
+    await p.goto(U + '#/entrainement'); await p.waitForSelector('.carte-socle'); await attendreAnimations(p);
+    const r = await p.evaluate(() => ({
+      tete: [...document.querySelectorAll('#vue .carte-socle, #vue .prochaine, #vue .carte-revision, #vue .carte-reprise')].filter(e => e.checkVisibility()).map(e => e.className.split(' ')[0]).join(),
+      reprise: document.querySelectorAll('#vue .tout-voir .carte-reprise').length,
+      resume: document.querySelector('.tout-voir summary').textContent.replace(/\s+/g, ' ').trim()
+    }));
+    t.ok(r.tete === 'carte-socle' && r.reprise === 1 && /ta série à reprendre/i.test(r.resume),
+      `socle à faire et une série quittée en route : le socle en tête (${r.tete}), la série reprenable sous « Tout voir » (${r.reprise}), annoncée (« ${r.resume} »)`);
     await contexte.close();
   }
 

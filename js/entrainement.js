@@ -202,9 +202,9 @@ export async function renderEntrainement({ vue, definirTitre }) {
     </a>` : '';
   const enTete = carteSocle ? 'socle' : reprises.length ? 'reprise' : revisionDue && commence ? 'revision' : 'seance';
   const carteEnTete = { reprise: cartesReprise(reprises.slice(0, 1)), revision: carteRevision, socle: carteSocle, seance: carteSeance }[enTete];
-  const autres = reprises.slice(1);
+  const autres = enTete === 'reprise' ? reprises.slice(1) : reprises;   // socle en tête : toutes les séries restent sous « Tout voir »
   const replie = [
-    [cartesReprise(autres), autres.length > 1 ? 'tes autres séries à reprendre' : autres.length ? 'ton autre série à reprendre' : ''],
+    [cartesReprise(autres), !autres.length ? '' : enTete === 'reprise' ? (autres.length > 1 ? 'tes autres séries à reprendre' : 'ton autre série à reprendre') : autres.length > 1 ? 'tes séries à reprendre' : 'ta série à reprendre'],
     [enTete !== 'revision' ? carteRevision : '', 'ta révision du jour'],
     [enTete !== 'seance' ? carteSeance : '', 'ta prochaine séance'],
     [enTete !== 'socle' ? carteSocle : '', 'le socle'],
