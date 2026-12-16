@@ -256,7 +256,7 @@ export async function renderEntrainement({ vue, definirTitre }) {
     <header class="salut">
       <p class="salut-date">${esc(jour)}</p>
       <h2 class="salut-titre">${mot}, <em>${esc(rang.nom.toLowerCase())}.</em></h2>
-      <p class="salut-pastilles">${pastille}${serie ? `<span class="pastille-serie">${ECLAIR}Série ${serie} jour${serie > 1 ? 's' : ''}</span>` : ''}<span class="pastille-total-xp">${lireXP()} XP</span></p>
+      <p class="salut-pastilles">${pastille}${serie ? `<span class="pastille-serie">${ECLAIR}Série ${serie} jour${serie > 1 ? 's' : ''}</span>` : ''}<span class="pastille-total-xp">${ECLAIR}${lireXP()} XP</span></p>
     </header>
 
     ${bandeauSauvegarde(etat)}

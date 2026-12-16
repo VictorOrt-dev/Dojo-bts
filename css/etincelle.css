@@ -404,11 +404,12 @@
 .etincelle .salut-titre em { color: var(--etincelle-texte); }
 .etincelle .salut-pastilles { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
 .etincelle :is(.salut-pastilles .pastille-profil, .pastille-serie, .pastille-total-xp) {
-  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: 0; padding: 0 14px; border-radius: 22px;   /* cible tactile ≥ 44 px (charte, section 9) */
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: 0; padding: 0 14px; border-radius: 22px;   /* le profil est un lien : cible tactile ≥ 44 px (charte, section 9) */
   background: var(--surface-2); box-shadow: none; color: var(--texte); font: 600 14px/1 var(--police-corps); text-decoration: none;
 }
-.etincelle .pastille-serie { background: var(--etincelle-fond); color: var(--etincelle-texte); }
-.etincelle .pastille-serie .eclair { width: 15px; height: 15px; fill: var(--etincelle); }
+.etincelle .salut-pastilles :is(.pastille-serie, .pastille-total-xp) { align-self: center; min-height: 32px; padding: 0 12px 0 10px; border-radius: 16px; }   /* simples indicateurs */
+.etincelle .salut-pastilles .pastille-serie { background: var(--etincelle-fond); color: var(--etincelle-texte); }
+.etincelle :is(.pastille-serie, .pastille-total-xp) .eclair { flex: none; width: 15px; height: 15px; fill: var(--etincelle); }
 
 /* ---------- Carte vedette : sombre dans les deux thèmes, bord ambre en sombre ---------- */
 /* Les jetons sont redéfinis dans la carte : pastilles, circuit et textes y prennent les valeurs du thème sombre. */

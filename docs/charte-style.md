@@ -123,7 +123,8 @@ l'intérieur des « guillemets ».
   séance ». Pas d'étoiles. Elle reste visible sans défiler, bouton compris, jusqu'à l'iPhone SE.
 - **En-tête de l'accueil** : logo (éclair ambre sur une tuile sombre), « Elec learning », bouton son tactile ; le titre
   d'écran n'est gardé que pour le lecteur d'écran. Sous le salut (« Bonjour, apprenti. », le rang en ambre) : pastilles
-  du profil, de la série (ambre, si elle a commencé) et de l'XP (neutre). Le grand débutant ne garde que celle du profil
+  du profil (un lien vers le Carnet : 44 px), de la série (ambre, si elle a commencé) et de l'XP (éclair ambre
+  décoratif, texte neutre) ; ces deux dernières ne sont que des indicateurs : 32 px. Le grand débutant ne garde que celle du profil
   (un seul compteur, audit D5).
 - **« Ton parcours »** : cinq modules en nœuds sur un circuit (le précédent, le courant, les suivants), le code et l'état
   dessous, le titre complet pour le lecteur d'écran, et les parcours nommés en toutes lettres en dessous ; « Tout voir »

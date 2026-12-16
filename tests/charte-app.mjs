@@ -196,6 +196,30 @@ export default async function ({ t, url: U, navigateur }) {
       `« Ton parcours » : nœuds nommés pour le lecteur d'écran (« ${a5.noeuds[0]} »…), parcours en toutes lettres (« ${a5.resume} »)`);
     t.ok(a5.fondActif === 'rgba(0, 0, 0, 0)' && a5.trait === 'rgb(255, 176, 32)' && a5.traitEnHaut,
       `onglet actif : trait ambre en haut de la barre (${a5.trait}), sans fond (${a5.fondActif})`);
+    // Pastilles du salut (accord du porteur, 2026-12-16) : le profil est un lien (cible tactile ≥ 44 px) ; la série et
+    // l'XP ne sont que des indicateurs, à 32 px ; l'XP porte l'éclair ambre décoratif, son texte reste neutre.
+    await q.evaluate(() => {
+      const e = JSON.parse(localStorage.getItem('elec-learning:v1'));
+      const j = n => { const d = new Date(); d.setDate(d.getDate() - n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+      e.activite = { ...(e.activite ?? {}), jours: [j(1), j(0)] };
+      localStorage.setItem('elec-learning:v1', JSON.stringify(e));
+    });
+    await q.reload(); await q.waitForSelector('#vue .pastille-serie'); await attendreAnimations(q);
+    const pa = await q.evaluate(() => {
+      const h = s => Math.round(document.querySelector(s).getBoundingClientRect().height);
+      const xp = document.querySelector('.pastille-total-xp'); const eclair = xp.querySelector('svg');
+      const serie = getComputedStyle(document.querySelector('.pastille-serie'));
+      return { serieCouleurs: [serie.color, serie.backgroundColor], profil: h('.salut-pastilles .pastille-profil'), serie: h('.pastille-serie'), xp: h('.pastille-total-xp'), interactives: document.querySelectorAll('.salut-pastilles :is(.pastille-serie, .pastille-total-xp):is(a, button, [role="button"], [tabindex])').length,
+        texte: xp.textContent.trim(), couleur: getComputedStyle(xp).color, texteAttendu: getComputedStyle(document.body).getPropertyValue('--texte').trim(),
+        eclair: eclair ? { cache: eclair.getAttribute('aria-hidden'), fill: getComputedStyle(eclair).fill, l: Math.round(eclair.getBoundingClientRect().width) } : null };
+    });
+    t.ok(pa.profil >= 44 && pa.serie === 32 && pa.xp === 32 && pa.interactives === 0,
+      `pastilles : profil (lien) ${pa.profil} px ; série ${pa.serie} px et XP ${pa.xp} px, simples indicateurs (${pa.interactives} interactif)`);
+    const ambre = await q.evaluate(() => { const d = document.createElement('i'); d.style.cssText = 'color: var(--etincelle-texte); background: var(--etincelle-fond)'; document.querySelector('.salut-pastilles').append(d); const s = getComputedStyle(d); const v = [s.color, s.backgroundColor]; d.remove(); return v; });
+    t.ok(pa.serieCouleurs.join() === ambre.join(), `pastille série en ambre (${pa.serieCouleurs.join(' sur ')}), comme le veut la charte`);
+    const neutre = await q.evaluate(c => { const d = document.createElement('i'); d.style.color = c; document.body.append(d); const v = getComputedStyle(d).color; d.remove(); return v; }, pa.texteAttendu);
+    t.ok(pa.texte === '0 XP' && pa.couleur === neutre && pa.eclair?.cache === 'true' && pa.eclair.fill === 'rgb(255, 176, 32)' && pa.eclair.l > 0,
+      `pastille XP : éclair ambre décoratif (${pa.eclair?.fill}, aria-hidden=${pa.eclair?.cache}), texte « ${pa.texte} » neutre (${pa.couleur})`);
 
     t.section(`A6 · Les autres écrans sous la charte, téléphone en ${nom}`);
     await q.goto(U + '#/entrainement/carte'); await q.waitForSelector('#vue .titre-chapitre');
