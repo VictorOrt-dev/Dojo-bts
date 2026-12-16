@@ -134,3 +134,44 @@ chaque étape. Celles du 2026-12-16 (charte, étape 3) :
 - **Problème constaté** : le bouton de fin du socle est à 1,9 écran du haut sur iPhone SE.
 - **Proposition** : le bouton remonté sous le résultat du mini-quiz, ou rendu collant comme « Question suivante ».
 - **Effort** : petit.
+
+## Accueil de la maquette (parcours d'avocat-debutant, 2026-12-16)
+
+Appliqué par délégation : « À reprendre » passe sous la carte vedette (le bouton « Commencer la séance » restait sous la
+barre d'onglets sur iPhone 13 après une séance quittée) ; « Socle commun 0/7 » au lieu de « Socle 0/7 » (le socle des
+4 piliers n'est pas le parcours « Socle commun »).
+
+### P11 · Une seule porte après une séance quittée (statut : proposée)
+
+- **Problème constaté** : après 4 questions, l'accueil montre « À reprendre · 4/8 déjà fait », la carte vedette
+  « Commencer la séance » (qui repart à 01/08, avec un bandeau pour reprendre) et « À réviser ». Les compteurs se
+  contredisent (4/8, 4/12, une barre de 12 points).
+- **Proposition** : quand la série quittée est celle du module de la carte vedette, la carte devient « Reprendre la
+  séance (4/8) » ; « À reprendre » disparaît de l'accueil pour ce module.
+- **Effort** : moyen (carte vedette, reprise, tests de `accueil` et `reprise`).
+
+### P12 · Sigles et états des nœuds (statut : proposée)
+
+- **Problème constaté** : « S01 », « XP » et l'anneau « 1/5 » ne sont expliqués nulle part sur l'accueil ; les nœuds
+  disent « À venir » alors que ces modules s'ouvrent déjà (« Tu peux commencer quand même ») ; la description « Je sais
+  distinguer… » s'affiche sous un module jamais commencé.
+- **Proposition** : « Module S01 » sur la carte vedette ; « Plus tard » ou « À découvrir » sous les nœuds (à mesurer sur
+  52 px) ; « Objectif : » devant la description. Ces trois libellés touchent la maquette : à toi de choisir.
+- **Effort** : petit.
+
+### P13 · « Séances réussies » sans l'écart de 24 h (statut : proposée)
+
+- **Problème constaté** : l'objectif du jour pousse à faire 2 séances aujourd'hui, mais la maîtrise demande 2 séances
+  réussies à 24 h d'écart, ce que seule la fiche du module dit. Il fera ses deux séances et verra 1/2.
+- **Proposition** : « 0/2 séances réussies (à 24 h d'écart) » sur la carte vedette ; à mesurer sur iPhone SE (le bouton
+  doit rester visible).
+- **Effort** : petit (libellé dans `texteManque`, partagé avec la fiche du module).
+
+### P14 · La carte du banc mise en avant trop tôt, deux « Tout voir » (statut : proposée)
+
+- **Problème constaté** : la carte du banc est sur l'accueil alors que le banc se dit « Conseillé après un premier cas de
+  panne réussi » ; le grand débutant voit deux « Tout voir » de suite qui ne font pas la même chose (déplier, ouvrir la
+  carte des modules).
+- **Proposition** : carte du banc seulement après un premier cas de panne réussi ; « Voir la carte » pour le lien de
+  « Ton parcours ».
+- **Effort** : petit.

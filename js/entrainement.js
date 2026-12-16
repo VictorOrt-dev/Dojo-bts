@@ -155,7 +155,7 @@ function tableauDuJour(etat) {
 
 // « Ton parcours » : 5 modules en nœuds sur un circuit, dans l'ordre de découverte, à partir du module en cours (charte
 // Étincelle). Le code seul sous le nœud ; le titre et l'état complets pour le lecteur d'écran.
-const NOMS_PARCOURS = { socle: 'Socle', habitat: 'Habitat', industrie: 'Industrie' };
+const NOMS_PARCOURS = { socle: 'Socle commun', habitat: 'Habitat', industrie: 'Industrie' };   // « Socle commun » : pas le socle des 4 piliers
 const COURT = { verrouille: 'À venir', ouvert: 'À venir', 'en-cours': 'En cours', maitrise: 'Maîtrisé', 'a-revoir': 'À revoir' };
 function tonParcours(etat, courant) {
   const etats = new Map(carteModules(etat).map(e => [e.module.id, e]));
@@ -262,10 +262,10 @@ export async function renderEntrainement({ vue, definirTitre }) {
 
     ${bandeauSauvegarde(etat)}
     ${carteSocle}
-    ${cartesReprise()}
     <div class="accueil-grille">
       <div class="accueil-principal">
         ${carteProchaine(prochaine, lacune)}
+        ${cartesReprise()}
         ${rappel}
         ${tonParcours(etat, courant)}
         ${carteBanc(conseilDuBanc)}

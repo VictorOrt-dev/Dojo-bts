@@ -192,7 +192,7 @@ export default async function ({ t, url: U, navigateur }) {
       `en-tête : logo et « Elec learning » ; le titre d'écran « ${a5.titre} » reste pour le lecteur d'écran, sans s'afficher`);
     t.ok(['rgb(20, 23, 31)', 'rgb(25, 27, 33)'].includes(a5.carte) && a5.go === 'Commencer la séance' && a5.fondGo === 'rgb(255, 176, 32)',
       `carte vedette sombre en ${nom} (${a5.carte}), bouton ambre « ${a5.go} »`);
-    t.ok(a5.noeuds.length === 5 && a5.noeuds[0] === 'S01, Bases de l\'électricité : à découvrir' && /^Socle 0\/7 · Habitat 0\/3 · Industrie 0\/4 modules maîtrisés$/.test(a5.resume),
+    t.ok(a5.noeuds.length === 5 && a5.noeuds[0] === 'S01, Bases de l\'électricité : à découvrir' && /^Socle commun 0\/7 · Habitat 0\/3 · Industrie 0\/4 modules maîtrisés$/.test(a5.resume),
       `« Ton parcours » : nœuds nommés pour le lecteur d'écran (« ${a5.noeuds[0]} »…), parcours en toutes lettres (« ${a5.resume} »)`);
     t.ok(a5.fondActif === 'rgba(0, 0, 0, 0)' && a5.trait === 'rgb(255, 176, 32)' && a5.traitEnHaut,
       `onglet actif : trait ambre en haut de la barre (${a5.trait}), sans fond (${a5.fondActif})`);

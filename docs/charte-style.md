@@ -127,7 +127,8 @@ l'intérieur des « guillemets ».
   décoratif, texte neutre) ; ces deux dernières ne sont que des indicateurs : 32 px. Le grand débutant ne garde que celle du profil
   (un seul compteur, audit D5).
 - **« Ton parcours »** : cinq modules en nœuds sur un circuit (le précédent, le courant, les suivants), le code et l'état
-  dessous, le titre complet pour le lecteur d'écran, et les parcours nommés en toutes lettres en dessous ; « Tout voir »
+  dessous, le titre complet pour le lecteur d'écran, et les parcours nommés en toutes lettres en dessous (« Socle commun »,
+  pas « Socle » : le socle des 4 piliers est autre chose) ; « Tout voir »
   mène à la carte des modules. Puis la carte du banc de mesure.
 - **Barre d'onglets** : l'onglet actif porte un trait ambre sur le bord haut de la barre, sans fond.
 
