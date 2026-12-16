@@ -42,6 +42,9 @@ locales. En ligne : https://victorort-dev.github.io/Dojo-bts/ (dépôt `VictorOr
 - **Sauvegarde** : nouveau champ = l'ajouter dans `etatParDefaut()` ET `controler()` (`js/sauvegarde.js`), sinon il est
   effacé au démarrage. Format changé = `VERSION` (`js/sauvegarde.js`) + `migrer()` (`js/storage.js`), instantané
   vérifié avant toute migration.
+- **Charte de style** : tout nouvel écran suit la charte « Étincelle » (`docs/charte-style.md`, jetons dans
+  `css/etincelle.css`, contrastes vérifiés par la suite `charte`). Les schémas électriques n'en font pas partie : ils
+  suivent leur propre charte, fidèle aux normes (IEC 60617, IEC 81346, noir sur blanc).
 - **Hors ligne** : tout nouveau fichier de l'app va dans `FICHIERS` de `sw.js`. Ne jamais toucher la ligne
   `const VERSION = 'dev';` : le déploiement y écrit les 12 premiers caractères du commit.
 
