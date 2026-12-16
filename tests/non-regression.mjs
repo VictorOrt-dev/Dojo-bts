@@ -13,7 +13,7 @@ function fichiersDeLApp() {
   return [
     ...lister('js', ['.js']), ...lister('data', ['.json']), ...lister('fonts', ['.woff2']),
     ...lister('img', ['.png', '.svg']), ...lister('img/reco', ['.svg']), ...lister('img/banc', ['.svg']),
-    'css/style.css', 'index.html', 'manifest.webmanifest'
+    ...lister('css', ['.css']), 'index.html', 'manifest.webmanifest'
   ];
 }
 
