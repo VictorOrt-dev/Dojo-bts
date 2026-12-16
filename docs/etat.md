@@ -15,8 +15,7 @@ Mis à jour en fin de session (skill `clore-session`), 40 lignes au plus. Récap
 - 2.4 journal d'erreurs : reporté (recommandé) ? · étendre D5 aux distracteurs de reconnaissance ?
 - Goût (parcours d'avocat-debutant, V1 · 9) : noms des rangs et insignes ; séance proposée qui ne compte pas avant 24 h
   et « Belle séance. » à 6/8 ; « À vérifier » et « Objectifs à relire avec le formateur » montrés au débutant.
-- Lot 4 : consignation en un bouton au banc et dans le dépannage : la décomposer en étapes à chaque intervention ? · un
-  dépannage joué fait proposer S05 avant le socle (déblocage souple) : exiger les prérequis pour le débutant ?
+- Lot 4 : consignation en étapes à chaque intervention ? · exiger les prérequis d'un module proposé (S05 avant le socle) ?
 - Au formateur : arrêt seul ou étiquette = « danger » ? sectionneur ouvert en charge ? seuils proportionnels ?
 
 ## Garde-fou : gelé par le porteur le 2026-12-08, sauf défaut bloquant. Défauts mineurs connus
@@ -32,9 +31,9 @@ Mis à jour en fin de session (skill `clore-session`), 40 lignes au plus. Récap
 
 ## Feuille de route (directive de pilotage) : en cours, lot 4
 - Lot 3 : onglets faits (V1 · 8) ; IndexedDB attend le journal d'erreurs (2.4) : sauvegarde au plafond 175 Ko (≈ 5 Mo).
-- Lot 4 · 4.1 relecture sécurité du banc (#35) ; 4.2 moteur pur en 7 étapes (#36, D7) ; 4.3 écran (nouvel écran, choix du
-  porteur le 15), 2 scénarios en relecture ; 4.4 XP, suivi, mémos, pratique S05 et I02 (#38, D8), sauvegarde v4 (retour en v3 :
-  app en lecture seule) ; parcours d'avocat-debutant (#40). Lot 5 · schémas SVG : attend ta charte de style. Lot 6 · sans formateur : la sécurité vient de l'app. Lot 7 · finition.
+- Lot 4 · 4.1 relecture sécurité du banc (#35) ; 4.2 moteur pur (#36, D7) ; 4.3 écran (choix du porteur le 15) ; 4.4 XP,
+  suivi, mémos, S05 et I02 (#38, D8), sauvegarde v4 (retour en v3 : lecture seule) ; parcours d'avocat-debutant (#40).
+  Lot 5 · schémas SVG : attend ta charte de style. Lot 6 · sans formateur : la sécurité vient de l'app. Lot 7 · finition.
 
 ## Décisions ouvertes (au porteur, sauf mention)
 - Pratique différée pour maîtriser un module ? (recommandé : non) · « Acquis » des dimensions sans aide ? (oui) · XP et
