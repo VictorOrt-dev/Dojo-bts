@@ -98,6 +98,17 @@ export default async function ({ t }) {
   const p0 = P.prochaineSeance(etat());
   t.ok(p0.type === 'decouverte' && p0.module.id === 'S01' && p0.href === '#/entrainement/reco?m=S01', `nouvel apprenti : prochaine séance ${p0.href}`);
   t.ok(P.prochaineSeance(etat(), { revisionDue: 9 }).type === 'revision' && P.prochaineSeance(etat(partiel)).type === 'en-cours', 'révision qui déborde (9 erreurs) avant une découverte ; un module en cours avant un nouveau');
+  // Grand débutant (porteur, 2026-12-16) : la séance proposée suit l'ordre du parcours, prérequis faits ; un module commencé
+  // hors parcours (S05, par un dépannage) n'est jamais verrouillé, mais il n'est pas proposé. Les autres profils : inchangé.
+  const horsParcours = { stats: { depannage: { sessions: 1, meilleurScore: 1, derniereSession: T0, elements: { 'differentiel-heures-creuses': { essais: 1, reussites: 1 } } } } };
+  const s05h = statut(horsParcours, 'S05');
+  const pDeb = P.prochaineSeance(etat({ ...horsParcours, profil: 'debutant' }));
+  const pAutre = P.prochaineSeance(etat({ ...horsParcours, profil: 'formation' }));
+  t.ok(s05h.statut === 'en-cours' && s05h.ouvert && !s05h.prerequisFaits && statut(horsParcours, 'S01').prerequisFaits
+    && pDeb.type === 'decouverte' && pDeb.module.id === 'S01' && pAutre.type === 'en-cours' && pAutre.module.id === 'S05'
+    && P.prochaineSeance(etat({ ...partiel, profil: 'debutant' })).module.id === 'S01'
+    && P.prochaineSeance(etat({ ...horsParcours, profil: 'debutant', positionnement: { niveau: 2, score: 10, date: T0, niveaux: { reco: 2, calcul: 2, panne: 2 } } })).module.id === 'S05',
+    `grand débutant : S05 commencé hors parcours reste ouvert, mais la séance proposée suit le parcours (${pDeb.module.id}) ; autre profil : ${pAutre.module.id}, inchangé ; placé par le positionnement : proposé`);
   t.ok(P.lienSeance(etat(toutVu(s01, { modules: seances('S01', [0]) })), s01) === '#/entrainement/calcul?m=S01', 'tout vu : les séances alternent questions et calculs');
   const ordre = P.ordreDecouverte();
   t.ok(ordre[0] === 'S01' && MODULES.every(m => m.prerequis.every(p => ordre.indexOf(p) < ordre.indexOf(m.id))) && !P.ordreDecouverte(['socle', 'habitat']).some(id => id.startsWith('I')),

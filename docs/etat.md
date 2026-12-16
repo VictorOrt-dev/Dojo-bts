@@ -15,7 +15,7 @@ Mis à jour en fin de session (skill `clore-session`), 40 lignes au plus. Récap
 - 2.4 journal d'erreurs : reporté (recommandé) ? · étendre D5 aux distracteurs de reconnaissance ?
 - Goût (parcours d'avocat-debutant, V1 · 9) : noms des rangs et insignes ; séance proposée qui ne compte pas avant 24 h
   et « Belle séance. » à 6/8 ; « À vérifier » et « Objectifs à relire avec le formateur » montrés au débutant.
-- Lot 4 : consignation en étapes à chaque intervention ? · exiger les prérequis d'un module proposé (S05 avant le socle) ?
+- Lot 4 : consignation en étapes à chaque intervention ?
 - Au formateur : arrêt seul ou étiquette = « danger » ? sectionneur ouvert en charge ? seuils proportionnels ?
 
 ## Garde-fou : gelé par le porteur le 2026-12-08, sauf défaut bloquant. Défauts mineurs connus

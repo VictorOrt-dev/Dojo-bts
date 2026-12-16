@@ -61,7 +61,8 @@ export default async function ({ t, url: U, navigateur }) {
     e.modules = { S01: { seances: [{ t: Date.now() - 30 * 3_600_000, score: 9, total: 10, mode: 'calcul' }] } };
     localStorage.setItem('elec-learning:v1', JSON.stringify(e));
   }, { reco: S01.reco.slice(0, -1), calcul: S01.calcul, panne: S01.panne.slice(0, 1) });
-  await p.reload(); await p.goto(U + '#/entrainement'); await p.waitForSelector('.prochaine');
+  // D9 (porteur, 2026-12-16) : socle sauté, il garde la tête ; la séance se lit sous « Tout voir ».
+  await p.reload(); await p.goto(U + '#/entrainement'); await p.click('.tout-voir > summary'); await p.waitForSelector('.prochaine');
   const manque = (await p.textContent('.prochaine-manque')).trim();
   t.ok((await p.getAttribute('.prochaine', 'href')) === '#/entrainement/reco?m=S01' && manque === `Pour maîtriser : ${S01.reco.length + S01.calcul.length - 1}/${S01.reco.length + S01.calcul.length} questions vues · 1/2 séances réussies`,
     `module en cours : la prochaine séance reste S01 (« ${manque} »)`);
@@ -84,7 +85,7 @@ export default async function ({ t, url: U, navigateur }) {
   t.ok((await p.textContent('.celebration-titre')).includes('S01') && (await p.locator('.celebration .etoiles svg.pleine').count()) === 3 && (await etat()).celebres?.['module-S01'] > 0,
     'célébration plein écran : module S01, trois étoiles, enregistrée pour ne jamais revenir');
   await p.keyboard.press('Escape'); await p.waitForSelector('.celebration', { state: 'detached' });
-  await p.goto(U + '#/entrainement'); await p.waitForSelector('.prochaine');
+  await p.goto(U + '#/entrainement'); await p.click('.tout-voir > summary'); await p.waitForSelector('.prochaine');
   const suite = await p.getAttribute('.prochaine', 'href');
   t.ok(['#/entrainement/reco?m=S02', '#/entrainement/reco?m=S04', '#/entrainement/reco?m=S06'].includes(suite) && (await etat()).xp >= 100, `S01 maîtrisé : +100 XP, la prochaine séance ouvre un module débloqué (${suite})`);
   await p.goto(U + '#/entrainement/carte'); await p.waitForSelector('.noeud');

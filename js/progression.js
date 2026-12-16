@@ -29,7 +29,7 @@ import { AJOUTS_MODULES } from './ajouts-modules.js';
 /**
  * @typedef {{ module: Module, vus: number, total: number, seancesReussies: number, seancesRequises: number,
  *   pratiqueRequise: boolean, pratiqueReussie: boolean, maitrise: boolean, maitriseLe: number | null, ancien: boolean,
- *   aRevoir: boolean, etoiles: number, ouvert: boolean, statut: Statut, prochaineLe: number | null,
+ *   aRevoir: boolean, etoiles: number, ouvert: boolean, prerequisFaits: boolean, statut: Statut, prochaineLe: number | null,
  *   confirme: boolean, aValider: number, critiques: Critique[], bloqueSecurite: boolean, pratiqueAssistee: boolean,
  *   aDecouvrir: number }} EtatModule
  */
@@ -112,7 +112,7 @@ export function etatModule(etat, m) {
   return {
     module: m, vus, total: rapides.length, seancesReussies: Math.min(comptees.length, S.seances), seancesRequises: S.seances,
     pratiqueRequise, pratiqueReussie, maitrise, maitriseLe, ancien: ancien && !nouveau, aRevoir, etoiles,
-    ouvert: true, statut: /** @type {Statut} */ (aRevoir ? 'a-revoir' : maitrise ? 'maitrise' : commence ? 'en-cours' : 'ouvert'),
+    ouvert: true, prerequisFaits: true, statut: /** @type {Statut} */ (aRevoir ? 'a-revoir' : maitrise ? 'maitrise' : commence ? 'en-cours' : 'ouvert'),
     prochaineLe: comptees.length && comptees.length < S.seances ? comptees.at(-1) + S.ecartHeures * H : null,
     confirme: maitrise && aValider === 0, aValider,
     critiques, bloqueSecurite: criteres && !maitrise, pratiqueAssistee, aDecouvrir
@@ -135,6 +135,7 @@ export function carte(etat) {
   for (const e of etats.values()) {
     const prerequisOk = e.module.prerequis.every(p => etats.get(p)?.maitrise);
     const place = niveauTest >= 2 || (niveauTest >= 1 && e.module.parcours === 'socle');
+    e.prerequisFaits = prerequisOk || place;
     e.ouvert = prerequisOk || e.statut !== 'ouvert' || place;
     if (!e.ouvert) e.statut = 'verrouille';
   }
@@ -203,7 +204,9 @@ export const lienModule = m => `#/entrainement/module?m=${m.id}`;
 export function prochaineSeance(etat, { revisionDue = 0, maintenant = Date.now() } = {}) {
   const etats = carte(etat);
   const ordre = ordreDecouverte(parcoursSuivis(etat));
-  const dans = ordre.map(id => etats.find(e => e.module.id === id));
+  // Grand débutant (porteur, 2026-12-16) : la séance proposée suit l'ordre du parcours, prérequis faits. Un module commencé
+  // hors parcours n'est jamais verrouillé : il reste dans « Tout voir » et la carte des modules, sans être proposé.
+  const dans = ordre.map(id => etats.find(e => e.module.id === id)).filter(e => etat.profil !== 'debutant' || e.prerequisFaits);
   const base = e => ({ module: e.module, etat: e, href: lienSeance(etat, e.module), manque: texteManque(e, { etape: true }) });
   const aRevoir = dans.find(e => e.statut === 'a-revoir');
   if (aRevoir && aRevoir.critiques.length) return { type: 'a-revoir', titre: aRevoir.module.titre, desc: 'Module maîtrisé, mais une erreur de sécurité attend : refais l\'exercice concerné, sans erreur.', ...base(aRevoir), href: lienModule(aRevoir.module) };

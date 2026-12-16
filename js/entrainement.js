@@ -182,11 +182,11 @@ export async function renderEntrainement({ vue, definirTitre }) {
       <span class="carte-socle-desc">Tension, courant, résistance, phase / neutre / terre, puis 3 questions sans piège.</span>
     </a>` : '';
   const rappel = revisionDue ? `<a class="rappel-revision" href="#/entrainement/revision"><strong>À réviser :</strong> ${revisionDue} erreur${revisionDue > 1 ? 's' : ''} à revoir aujourd'hui →</a>` : '';
-  // Grand débutant (audit D5) : en tête, une seule carte, la plus urgente, son bouton visible sans défiler (décisions du
-  // porteur, 10 décembre) : une série quittée en route (la plus récente), sinon la révision du jour, sinon la prochaine
-  // séance, ou le socle tant qu'aucune séance n'est faite. Tant qu'aucune séance n'est faite, le chemin reste « socle,
-  // puis première séance » : une notion ratée au socle attend sous « Tout voir » (le bilan du socle annonce sa révision
-  // « à quelques jours d'écart »). Tout le reste sous « Tout voir », replié à chaque visite, et annoncé dans son résumé.
+  // Grand débutant (audit D5) : en tête, une seule carte, son bouton visible sans défiler (décisions du porteur, 10 et
+  // 16 décembre) : le socle tant qu'il n'est pas fait (l'ordre du parcours d'abord, même après une séance faite hors
+  // parcours), sinon une série quittée en route (la plus récente), sinon la révision du jour, sinon la prochaine séance.
+  // Une notion ratée au socle attend sous « Tout voir » (le bilan du socle annonce sa révision « à quelques jours
+  // d'écart »). Tout le reste sous « Tout voir », replié à chaque visite, et annoncé dans son résumé.
   const commence = ['reco', 'calcul', 'panne', 'banc', 'isolement', 'depannage', 'examen', 'schema'].some(m => statsMode(m).sessions > 0);
   const reprises = debutant ? seriesEnCours().sort((a, b) => b.date - a.date) : [];
   const seance = debutant && prochaine.type === 'revision' ? prochaineModule(etat) : prochaine;   // la révision a sa carte
@@ -200,11 +200,11 @@ export async function renderEntrainement({ vue, definirTitre }) {
       <span class="prochaine-desc">${revisionDue} erreur${pluriel} passée${pluriel} à revoir aujourd'hui, tous modules mélangés.</span>
       <span class="prochaine-go" aria-hidden="true">Commencer →</span>
     </a>` : '';
-  const enTete = reprises.length ? 'reprise' : revisionDue && commence ? 'revision' : carteSocle && !commence ? 'socle' : 'seance';
+  const enTete = carteSocle ? 'socle' : reprises.length ? 'reprise' : revisionDue && commence ? 'revision' : 'seance';
   const carteEnTete = { reprise: cartesReprise(reprises.slice(0, 1)), revision: carteRevision, socle: carteSocle, seance: carteSeance }[enTete];
-  const autres = reprises.slice(1);
+  const autres = enTete === 'reprise' ? reprises.slice(1) : reprises;   // socle en tête : toutes les séries restent sous « Tout voir »
   const replie = [
-    [cartesReprise(autres), autres.length > 1 ? 'tes autres séries à reprendre' : autres.length ? 'ton autre série à reprendre' : ''],
+    [cartesReprise(autres), !autres.length ? '' : enTete === 'reprise' ? (autres.length > 1 ? 'tes autres séries à reprendre' : 'ton autre série à reprendre') : autres.length > 1 ? 'tes séries à reprendre' : 'ta série à reprendre'],
     [enTete !== 'revision' ? carteRevision : '', 'ta révision du jour'],
     [enTete !== 'seance' ? carteSeance : '', 'ta prochaine séance'],
     [enTete !== 'socle' ? carteSocle : '', 'le socle'],

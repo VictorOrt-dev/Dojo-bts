@@ -305,3 +305,26 @@ formateur.** Écran :
 - Validé par : — (nom du formateur)
 - Le : — (AAAA-MM-JJ)
 - Décision et remarques : —
+
+## D9 · Grand débutant : la séance proposée suit l'ordre du parcours
+
+**Statut : tranchée par le porteur le 2026-12-16, appliquée le 2026-12-16 ; non validée par un formateur.** Origine :
+parcours d'avocat-debutant du dépannage (PR #40) : après un dépannage de S05, l'accueil proposait S05 à un grand
+débutant qui n'avait fait ni le socle ni S01. Règle : `js/progression.js` (`prochaineSeance`), `js/entrainement.js`
+(carte en tête) ; tests : `tests/progression.mjs`, `tests/accueil.mjs`.
+
+- **Rien n'est verrouillé** : un module commencé hors parcours reste ouvert, accessible dans « Tout voir » et la carte
+  des modules (déblocage souple inchangé).
+- **La carte en tête de l'accueil** suit toujours l'ordre du parcours pour le grand débutant : le socle d'abord, tant
+  qu'il n'est pas fait, même après une séance faite hors parcours, et avant une série à reprendre ou la révision du
+  jour (interprétation : « toujours » ; ces cartes restent sous « Tout voir »). Cela remplace la décision du 10 décembre
+  (« la séance reprend la tête dès qu'une séance est faite »).
+- **« Ta prochaine séance »** ne propose au grand débutant que des modules dont les prérequis sont maîtrisés (ou ouverts
+  par le test de positionnement) : à revoir, en cours, puis nouveau, dans l'ordre du parcours. Les autres profils :
+  inchangé.
+
+### Validation
+
+- Validé par : — (nom du formateur)
+- Le : — (AAAA-MM-JJ)
+- Décision et remarques : —
