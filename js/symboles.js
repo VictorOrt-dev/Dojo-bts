@@ -1,0 +1,399 @@
+// Bibliothèque de symboles des schémas électriques (lot 5 · 5.1). Logique pure : des chaînes SVG, ni DOM ni stockage.
+// Symboles IEC 60617, repérage IEC 81346-2 et usage français, conventions du schéma développé (IEC 61082-1) :
+// circuits de puissance et de commande verticaux, colonnes numérotées, renvois, bornes repérées.
+// Charte propre aux schémas (hors charte « Étincelle ») : noir sur blanc, traits nets, aucune décoration.
+// La couleur ne sert qu'à l'interaction : elle n'apparaît que sous la classe « couleur » de la racine du schéma ;
+// sans elle, l'élément actif se reconnaît à son trait épaissi.
+// Contenu technique « en relecture » : non validé par un formateur (points douteux : champ `doute`).
+
+/** Pas de la grille : toutes les bornes tombent dessus (un symbole se raccorde sans ajustement). */
+export const PAS = 10;
+/** Écart entre deux pôles d'un appareil multipolaire (deux pas). */
+export const ECART_POLES = 20;
+/** Épaisseur du trait des symboles ; l'élément actif sans couleur passe à TRAIT_ACTIF. */
+export const TRAIT = 1.5;
+export const TRAIT_ACTIF = 3;
+/** Seule couleur des schémas, réservée à l'interaction (bleu : distinct du noir et du rouge, lisible des daltoniens). */
+export const COULEUR_INTERACTION = '#0057B8';
+export const POLICE = 'Arial, Helvetica, sans-serif';
+
+/** Feuille de style des schémas : noir sur blanc ; couleur seulement sous `.couleur` (désactivable). */
+export const STYLE = [
+  `.schema{background:#fff}`,
+  `.schema .sym{stroke:#000}`,
+  `.schema .sym.actif{stroke-width:${TRAIT_ACTIF}}`,
+  `.schema.couleur .sym.actif{stroke:${COULEUR_INTERACTION}}`,
+  `.schema.couleur .sym.actif text{fill:${COULEUR_INTERACTION}}`
+].join('\n');
+
+const n = v => +v.toFixed(2);
+const L = (x1, y1, x2, y2) => `<line x1="${n(x1)}" y1="${n(y1)}" x2="${n(x2)}" y2="${n(y2)}"/>`;
+const P = (d, attr = '') => `<path d="${d}"${attr}/>`;
+const TIRETS = ' stroke-dasharray="3 2" stroke-width="1"';
+const PLEIN = ' fill="#000" stroke="none"';
+
+/** Échappe un texte inséré dans le SVG (repères et marquages viennent des données). */
+export function xml(texte) {
+  return String(texte ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+}
+
+/** Texte noir, sans trait. `ancre` : start, middle ou end. */
+export function texte(x, y, contenu, { taille = 6, ancre = 'start', gras = false } = {}) {
+  return `<text x="${n(x)}" y="${n(y)}" font-size="${taille}" text-anchor="${ancre}"${gras ? ' font-weight="700"' : ''} fill="#000" stroke="none">${xml(contenu)}</text>`;
+}
+
+// ---------- Pièces communes d'un pôle vertical (bornes en y = 0 et y = 40) ----------
+// Contact fixe en haut (0 → 14), contact mobile pivotant en bas (26 → 40), comme les symboles déjà publiés (img/reco).
+
+const fixes = dx => L(dx, 0, dx, 14) + L(dx, 26, dx, 40);
+const lameNO = dx => L(dx, 26, dx - 9, 12);
+const lameNF = dx => L(dx, 14, dx + 6, 14) + L(dx, 26, dx + 8, 11);
+const MILIEU_NO = { x: -4.5, y: 19 };
+const MILIEU_NF = { x: 4, y: 18.5 };
+
+// Qualificatifs de fonction posés sur le contact fixe (IEC 60617, appareillage de connexion).
+const QUALIF = {
+  contacteur: dx => P(`M${dx} 8a3 3 0 0 1 0 6`),
+  disjoncteur: dx => L(dx - 3, 11, dx + 3, 17) + L(dx + 3, 11, dx - 3, 17),
+  sectionneur: dx => L(dx - 4, 14, dx + 4, 14)
+};
+
+// Organes de commande, au bout de la liaison mécanique (tirets), centrés en (x, y).
+const ORGANE = {
+  poussoir: (x, y) => P(`M${x + 4} ${y - 5}H${x}V${y + 5}H${x + 4}`),
+  coupDePoing: (x, y) => P(`M${x} ${y - 6}A6 6 0 0 0 ${x} ${y + 6}Z`),
+  rotation: (x, y) => P(`M${x} ${y + 5}H${x + 3}V${y - 5}H${x + 6}`),
+  thermique: (x, y) => P(`M${x - 4} ${y + 3}H${x - 1}V${y - 3}H${x + 3}V${y + 3}H${x + 6}`)
+};
+
+/** Liaison mécanique en tirets entre (x1, y) et (x2, y). */
+const liaison = (x1, x2, y) => P(`M${n(x1)} ${n(y)}H${n(x2)}`, TIRETS);
+
+/** Ouverture positive (IEC 60947-5-1) : flèche dans un cercle, posée sur la liaison. */
+const ouverturePositive = (x, y) => `<circle cx="${x}" cy="${y}" r="4.5" fill="#fff"/>` + P(`M${x - 2.5} ${y + 2.5}L${x + 2.5} ${y - 2.5}M${x + 2.5} ${y - 2.5}h-2.5M${x + 2.5} ${y - 2.5}v2.5`, ' stroke-width="1"');
+
+/** Parachute (temporisation) accroché à la lame en (mx, my). `cote` : -1 à gauche, +1 à droite. */
+function parachute(mx, my, cote) {
+  const cx = mx + 9 * cote;
+  return L(mx, my, cx, my - 5) + L(mx, my, cx, my + 5) + P(`M${n(cx)} ${n(my - 5)}A5 5 0 0 ${cote < 0 ? 0 : 1} ${n(cx)} ${n(my + 5)}`);
+}
+
+/** Point d'un cercle (centre cx, cy, rayon r) dans la direction du point (x, y). */
+function versCercle(x, y, cx, cy, r) {
+  const d = Math.hypot(x - cx, y - cy);
+  return { x: cx + (r * (x - cx)) / d, y: cy + (r * (y - cy)) / d };
+}
+
+/** Bornes d'un appareil multipolaire : pôle i en x = i·ECART_POLES, marquages 1-2, 3-4, 5-6. */
+const bornesPoles = poles => Array.from({ length: poles }, (_, i) => [
+  { id: String(2 * i + 1), x: i * ECART_POLES, y: 0 },
+  { id: String(2 * i + 2), x: i * ECART_POLES, y: 40 }
+]).flat();
+
+const pour = (poles, f) => Array.from({ length: poles }, (_, i) => f(i * ECART_POLES)).join('');
+
+/** Pôles de puissance : contact NO + qualificatif, liaison mécanique si plusieurs pôles. */
+function polesPuissance(qualif, poles) {
+  return pour(poles, dx => fixes(dx) + lameNO(dx) + QUALIF[qualif](dx)) +
+    (poles > 1 ? liaison(MILIEU_NO.x, (poles - 1) * ECART_POLES + MILIEU_NO.x, MILIEU_NO.y) : '');
+}
+
+/** Contact auxiliaire NO ou NF commandé par un organe placé à gauche (x = -18). */
+function contactCommande(type, organe, extra = '') {
+  const m = type === 'NO' ? MILIEU_NO : MILIEU_NF;
+  return fixes(0) + (type === 'NO' ? lameNO(0) : lameNF(0)) + liaison(-14, m.x, m.y) + ORGANE[organe](-18, m.y) + extra;
+}
+
+// ---------- Catalogue ----------
+// repere.fr : lettre d'usage français ; repere.iec : code IEC 81346-2 (classe + sous-classe), sans le tiret de
+// préfixe qu'on écrit devant le repère (-QA1). Pour un contact, le repère est celui de l'appareil qui le porte.
+// bornes : points de raccordement (sur la grille) ; leur id est le marquage normalisé (IEC 60445, IEC 60947), imprimé
+// sauf `sansMarquage` (pas de marquage normalisé : l'id sert seulement à raccorder).
+// boite : [xmin, ymin, xmax, ymax] du dessin, pour la mise en page. doute : point à faire vérifier.
+
+/** @typedef {{ id: string, x: number, y: number }} Borne */
+/** @typedef {{ id: string, nom: string, famille: string, repere: { fr: string, iec: string }, poles?: number,
+ *   bornes: (poles: number) => Borne[], trace: (poles: number) => string, boite: (poles: number) => number[],
+ *   note?: string, doute?: string, sansMarquage?: boolean }} Symbole */
+
+const B2 = (a, b) => () => [{ id: a, x: 0, y: 0 }, { id: b, x: 0, y: 40 }];
+const unPole = boite => () => boite;
+const multi = (gauche, droite = 7) => poles => [gauche, 0, (poles - 1) * ECART_POLES + droite, 40];
+
+/** @type {Symbole[]} */
+export const SYMBOLES = [
+  // ----- Puissance -----
+  {
+    id: 'fusible', nom: 'Fusible', famille: 'puissance', repere: { fr: 'F (FU)', iec: 'FA' }, poles: 3,
+    bornes: bornesPoles, boite: multi(-4, 4),
+    trace: poles => pour(poles, dx => L(dx, 0, dx, 40) + `<rect x="${dx - 3}" y="8" width="6" height="24"/>`)
+  },
+  {
+    id: 'sectionneur-fusible', nom: 'Sectionneur porte-fusibles', famille: 'puissance', repere: { fr: 'Q', iec: 'QB' }, poles: 3,
+    bornes: bornesPoles, boite: multi(-12, 5),
+    trace: poles => {
+      // Lame du sectionneur portant la cartouche : pivot (0, 32), extrémité (-10, 10).
+      const ux = -10 / Math.hypot(10, 22), uy = -22 / Math.hypot(10, 22);
+      const pt = (dx, s, k) => `${n(dx + ux * s - uy * k)} ${n(32 + uy * s + ux * k)}`;
+      return pour(poles, dx => L(dx, 0, dx, 8) + L(dx - 4, 8, dx + 4, 8) + L(dx, 32, dx, 40) + L(dx, 32, dx - 10, 10) +
+        P(`M${pt(dx, 5, 3)}L${pt(dx, 19, 3)}L${pt(dx, 19, -3)}L${pt(dx, 5, -3)}Z`)) +
+        (poles > 1 ? liaison(-5, (poles - 1) * ECART_POLES - 5, 21) : '');
+    }
+  },
+  {
+    id: 'sectionneur', nom: 'Sectionneur', famille: 'puissance', repere: { fr: 'Q', iec: 'QB' }, poles: 3,
+    bornes: bornesPoles, boite: multi(-9, 4), trace: poles => polesPuissance('sectionneur', poles)
+  },
+  {
+    id: 'disjoncteur', nom: 'Disjoncteur', famille: 'puissance', repere: { fr: 'Q (QF)', iec: 'QA' }, poles: 3,
+    bornes: bornesPoles, boite: multi(-9, 4), trace: poles => polesPuissance('disjoncteur', poles)
+  },
+  {
+    id: 'disjoncteur-moteur', nom: 'Disjoncteur-moteur magnéto-thermique', famille: 'puissance', repere: { fr: 'Q (QM)', iec: 'QA' }, poles: 3,
+    bornes: bornesPoles, boite: multi(-34, 4),
+    trace: poles => polesPuissance('disjoncteur', poles) + liaison(-22, MILIEU_NO.x, MILIEU_NO.y) +
+      `<rect x="-34" y="4" width="12" height="10"/>` + ORGANE.thermique(-29, 9) +
+      `<rect x="-34" y="24" width="12" height="10"/>` + texte(-28, 31.5, 'I>', { taille: 6, ancre: 'middle' }) +
+      L(-22, 9, -18, 9) + L(-22, 29, -18, 29) + L(-18, 9, -18, 29),
+    doute: 'Déclencheurs thermique et magnétique dessinés à gauche, reliés par la liaison mécanique : vérifier la forme attendue par le référentiel (souvent un seul symbole constructeur).'
+  },
+  {
+    id: 'contacteur', nom: 'Contacteur (pôles principaux)', famille: 'puissance', repere: { fr: 'KM', iec: 'QA' }, poles: 3,
+    bornes: bornesPoles, boite: multi(-9, 4), trace: poles => polesPuissance('contacteur', poles)
+  },
+  {
+    id: 'relais-thermique', nom: 'Relais thermique (éléments)', famille: 'puissance', repere: { fr: 'F (FR)', iec: 'FA' }, poles: 3,
+    bornes: bornesPoles, boite: multi(-7, 7),
+    trace: poles => `<rect x="-7" y="10" width="${(poles - 1) * ECART_POLES + 14}" height="20"/>` +
+      pour(poles, dx => P(`M${dx} 0V14H${dx + 4}V26H${dx}V40`)),
+    doute: 'Code IEC 81346 du relais thermique : -FA ou -BB selon les référentiels (déjà signalé dans la fiche du relais thermique).'
+  },
+  {
+    id: 'moteur-triphase', nom: 'Moteur asynchrone triphasé', famille: 'puissance', repere: { fr: 'M', iec: 'MA' },
+    bornes: () => [{ id: 'U1', x: 0, y: 0 }, { id: 'V1', x: 20, y: 0 }, { id: 'W1', x: 40, y: 0 }],
+    boite: unPole([-2, 0, 42, 56]),
+    trace: () => {
+      const a = versCercle(0, 14, 20, 36, 20), c = versCercle(40, 14, 20, 36, 20);
+      return `<circle cx="20" cy="36" r="20"/>` + L(20, 0, 20, 16) + P(`M0 0V14L${n(a.x)} ${n(a.y)}`) + P(`M40 0V14L${n(c.x)} ${n(c.y)}`) +
+        texte(20, 37, 'M', { taille: 12, ancre: 'middle' }) + texte(20, 48, '3~', { taille: 8, ancre: 'middle' });
+    }
+  },
+  {
+    id: 'transformateur', nom: 'Transformateur monophasé (commande)', famille: 'puissance', repere: { fr: 'T', iec: 'TA' },
+    bornes: () => [{ id: 'P1', x: 0, y: 0 }, { id: 'P2', x: 20, y: 0 }, { id: 'S1', x: 0, y: 60 }, { id: 'S2', x: 20, y: 60 }],
+    boite: unPole([-1, 0, 21, 60]),
+    trace: () => {
+      const p1 = versCercle(0, 10, 10, 23, 10), p2 = versCercle(20, 10, 10, 23, 10);
+      const s1 = versCercle(0, 50, 10, 37, 10), s2 = versCercle(20, 50, 10, 37, 10);
+      return `<circle cx="10" cy="23" r="10"/><circle cx="10" cy="37" r="10"/>` +
+        P(`M0 0V10L${n(p1.x)} ${n(p1.y)}`) + P(`M20 0V10L${n(p2.x)} ${n(p2.y)}`) +
+        P(`M0 60V50L${n(s1.x)} ${n(s1.y)}`) + P(`M20 60V50L${n(s2.x)} ${n(s2.y)}`);
+    },
+    note: 'Marquage des bornes selon le constructeur (ex. 0-230-400 au primaire, 0-24 au secondaire) : non imprimé ici.'
+  },
+
+  // ----- Commande -----
+  {
+    id: 'contact-no', nom: 'Contact à fermeture (NO)', famille: 'commande', repere: { fr: 'KM, KA', iec: 'QA, KF' }, note: 'Repère de l’appareil qui porte le contact.',
+    bornes: B2('13', '14'), boite: unPole([-9, 0, 2, 40]), trace: () => fixes(0) + lameNO(0)
+  },
+  {
+    id: 'contact-nf', nom: 'Contact à ouverture (NF)', famille: 'commande', repere: { fr: 'KM, KA', iec: 'QA, KF' }, note: 'Repère de l’appareil qui porte le contact.',
+    bornes: B2('21', '22'), boite: unPole([-1, 0, 8, 40]), trace: () => fixes(0) + lameNF(0)
+  },
+  {
+    id: 'inverseur', nom: 'Contact inverseur', famille: 'commande', repere: { fr: 'KA', iec: 'KF' }, note: 'Repère de l’appareil qui porte le contact.',
+    bornes: () => [{ id: '14', x: -10, y: 0 }, { id: '12', x: 0, y: 0 }, { id: '11', x: 0, y: 40 }],
+    boite: unPole([-10, 0, 8, 40]),
+    trace: () => L(-10, 0, -10, 12) + L(0, 0, 0, 14) + lameNF(0) + L(0, 26, 0, 40)
+  },
+  {
+    id: 'no-temporise-travail', nom: 'Contact NO temporisé à la fermeture (travail)', famille: 'commande', repere: { fr: 'KA (KT)', iec: 'KF' },
+    bornes: B2('67', '68'), boite: unPole([-19, 0, 2, 40]),
+    trace: () => fixes(0) + lameNO(0) + parachute(MILIEU_NO.x, MILIEU_NO.y, -1),
+    doute: 'Sens du parachute : retard au mouvement de fermeture, l’arc derrière le mouvement (à gauche). Marquage 67-68 courant (bloc temporisé), à vérifier selon l’appareil.'
+  },
+  {
+    id: 'no-temporise-repos', nom: 'Contact NO temporisé à l’ouverture (repos)', famille: 'commande', repere: { fr: 'KA (KT)', iec: 'KF' },
+    bornes: B2('67', '68'), boite: unPole([-9, 0, 10, 40]),
+    trace: () => fixes(0) + lameNO(0) + parachute(MILIEU_NO.x, MILIEU_NO.y, 1),
+    doute: 'Sens du parachute : retard au mouvement d’ouverture, l’arc derrière le mouvement (à droite).'
+  },
+  {
+    id: 'bp-marche', nom: 'Bouton-poussoir à fermeture (marche)', famille: 'commande', repere: { fr: 'S', iec: 'SF' },
+    bornes: B2('13', '14'), boite: unPole([-18, 0, 2, 40]), trace: () => contactCommande('NO', 'poussoir')
+  },
+  {
+    id: 'bp-arret', nom: 'Bouton-poussoir à ouverture (arrêt)', famille: 'commande', repere: { fr: 'S', iec: 'SF' },
+    bornes: B2('11', '12'), boite: unPole([-18, 0, 8, 40]), trace: () => contactCommande('NF', 'poussoir')
+  },
+  {
+    id: 'arret-urgence', nom: 'Arrêt d’urgence (coup de poing)', note: 'Contact NF à ouverture positive : flèche dans un cercle.', famille: 'commande', repere: { fr: 'S (AU)', iec: 'SF' },
+    bornes: B2('11', '12'), boite: unPole([-24, 0, 8, 40]),
+    trace: () => fixes(0) + lameNF(0) + liaison(-18, MILIEU_NF.x, MILIEU_NF.y) + ORGANE.coupDePoing(-18, MILIEU_NF.y) + ouverturePositive(-7, MILIEU_NF.y),
+    doute: 'Accrochage (maintien enfoncé) non représenté : vérifier si le référentiel l’exige sur le symbole.'
+  },
+  {
+    id: 'commutateur', nom: 'Commutateur à commande par rotation', famille: 'commande', repere: { fr: 'S', iec: 'SF' },
+    bornes: B2('13', '14'), boite: unPole([-18, 0, 2, 40]), trace: () => contactCommande('NO', 'rotation'),
+    doute: 'Forme de l’organe « commande par rotation » et code -SF pour un commutateur : à vérifier.'
+  },
+  {
+    id: 'contact-thermique', nom: 'Contact NF du relais thermique', famille: 'commande', repere: { fr: 'F (FR)', iec: 'FA' },
+    bornes: B2('95', '96'), boite: unPole([-22, 0, 8, 40]), trace: () => contactCommande('NF', 'thermique'),
+    doute: 'Code IEC 81346 : -FA ou -BB selon les référentiels.'
+  },
+  {
+    id: 'bobine', nom: 'Bobine de contacteur ou de relais', famille: 'commande', repere: { fr: 'KM, KA', iec: 'QA, KF' },
+    bornes: B2('A1', 'A2'), boite: unPole([-10, 0, 10, 40]),
+    trace: () => L(0, 0, 0, 15) + `<rect x="-10" y="15" width="20" height="10"/>` + L(0, 25, 0, 40)
+  },
+  {
+    id: 'bobine-travail', nom: 'Bobine temporisée à l’appel (travail)', famille: 'commande', repere: { fr: 'KA (KT)', iec: 'KF' },
+    bornes: B2('A1', 'A2'), boite: unPole([-20, 0, 10, 40]),
+    trace: () => L(0, 0, 0, 15) + `<rect x="-10" y="15" width="20" height="10"/><rect x="-20" y="15" width="10" height="10"/>` +
+      L(-20, 15, -10, 25) + L(-10, 15, -20, 25) + L(0, 25, 0, 40),
+    doute: 'Case accolée avec une croix = retard à l’appel (et case noircie = retard à la chute) : à vérifier.'
+  },
+  {
+    id: 'bobine-repos', nom: 'Bobine temporisée à la chute (repos)', famille: 'commande', repere: { fr: 'KA (KT)', iec: 'KF' },
+    bornes: B2('A1', 'A2'), boite: unPole([-20, 0, 10, 40]),
+    trace: () => L(0, 0, 0, 15) + `<rect x="-10" y="15" width="20" height="10"/><rect x="-20" y="15" width="10" height="10" fill="#000"/>` + L(0, 25, 0, 40),
+    doute: 'Voir la bobine temporisée à l’appel.'
+  },
+  {
+    id: 'voyant', nom: 'Voyant lumineux', famille: 'commande', repere: { fr: 'H', iec: 'PF' },
+    bornes: B2('X1', 'X2'), boite: unPole([-8, 0, 8, 40]),
+    trace: () => L(0, 0, 0, 12) + `<circle cx="0" cy="20" r="8"/>` + L(-5.66, 14.34, 5.66, 25.66) + L(5.66, 14.34, -5.66, 25.66) + L(0, 28, 0, 40)
+  },
+  {
+    id: 'lampe', nom: 'Lampe d’éclairage', famille: 'commande', repere: { fr: 'E', iec: 'EA' }, sansMarquage: true,
+    bornes: B2('1', '2'), boite: unPole([-8, 0, 8, 40]),
+    trace: () => L(0, 0, 0, 12) + `<circle cx="0" cy="20" r="8"/>` + L(-5.66, 14.34, 5.66, 25.66) + L(5.66, 14.34, -5.66, 25.66) + L(0, 28, 0, 40),
+    note: 'Même symbole que le voyant (IEC 60617) : c’est le repère qui distingue la fonction.',
+    doute: 'Code IEC 81346 -EA (éclairage) : à vérifier.'
+  },
+  {
+    id: 'resistance', nom: 'Résistance', famille: 'commande', repere: { fr: 'R', iec: 'RA' }, sansMarquage: true,
+    bornes: B2('1', '2'), boite: unPole([-4, 0, 4, 40]),
+    trace: () => L(0, 0, 0, 10) + `<rect x="-4" y="10" width="8" height="20"/>` + L(0, 30, 0, 40)
+  },
+  {
+    id: 'diode', nom: 'Diode', famille: 'commande', repere: { fr: 'V', iec: 'RA' }, sansMarquage: true,
+    bornes: B2('A', 'K'), boite: unPole([-6, 0, 6, 40]),
+    trace: () => L(0, 0, 0, 14) + P('M-6 14H6L0 24Z') + L(-6, 24, 6, 24) + L(0, 24, 0, 40),
+    note: 'Sens passant de haut en bas (anode en haut, cathode au trait).',
+    doute: 'Code IEC 81346 de la diode (-RA) : à vérifier.'
+  },
+
+  // ----- Repérage et conventions -----
+  {
+    id: 'borne', nom: 'Borne de bornier', famille: 'conventions', repere: { fr: 'X', iec: 'XD' },
+    bornes: () => [{ id: 'X', x: 0, y: 0 }], boite: unPole([-3, -3, 3, 3]),
+    trace: () => `<circle cx="0" cy="0" r="2.5" fill="#fff"/>`,
+    note: 'Repérée par le bornier et le numéro : X1:3 (en IEC 81346 : -XD1:3).',
+    doute: 'Code IEC 81346 du bornier (-XD) : à vérifier.'
+  },
+  {
+    id: 'jonction', nom: 'Jonction de conducteurs', famille: 'conventions', repere: { fr: '', iec: '' },
+    bornes: () => [{ id: 'J', x: 0, y: 0 }], boite: unPole([-2, -2, 2, 2]),
+    trace: () => `<circle cx="0" cy="0" r="2"${PLEIN}/>`,
+    note: 'Point noir = conducteurs reliés. Deux traits qui se croisent sans point ne sont pas reliés.'
+  },
+  {
+    id: 'terre', nom: 'Terre', famille: 'conventions', repere: { fr: '', iec: '' },
+    bornes: () => [{ id: 'T', x: 0, y: 0 }], boite: unPole([-8, 0, 8, 20]),
+    trace: () => L(0, 0, 0, 10) + L(-8, 10, 8, 10) + L(-5, 14, 5, 14) + L(-2, 18, 2, 18)
+  },
+  {
+    id: 'terre-protection', nom: 'Terre de protection (PE)', famille: 'conventions', repere: { fr: 'PE', iec: '' },
+    bornes: () => [{ id: 'PE', x: 0, y: 0 }], boite: unPole([-11, 0, 11, 26]),
+    trace: () => `<circle cx="0" cy="15" r="11"/>` + L(0, 0, 0, 10) + L(-6, 10, 6, 10) + L(-4, 14, 4, 14) + L(-1.5, 18, 1.5, 18)
+  }
+];
+
+const PAR_ID = new Map(SYMBOLES.map(s => [s.id, s]));
+export const symbole = id => PAR_ID.get(id);
+function trouver(id) {
+  const s = PAR_ID.get(id);
+  if (!s) throw new Error(`Symbole inconnu : ${id}`);
+  return s;
+}
+
+/**
+ * Dessine un symbole en (x, y), coordonnées de sa première borne.
+ * @param {string} id
+ * @param {{ x?: number, y?: number, repere?: string, poles?: number, marquages?: boolean, actif?: boolean }} [o]
+ * @returns {string} un groupe SVG `<g class="sym">`, noir, sans couleur.
+ */
+export function dessiner(id, { x = 0, y = 0, repere = '', poles, marquages = true, actif = false } = {}) {
+  const s = trouver(id);
+  const np = s.poles ? Math.max(1, poles ?? s.poles) : 1;
+  const [xmin, ymin, , ymax] = s.boite(np);
+  const etiquettes = marquages
+    ? (s.sansMarquage || s.famille === 'conventions' ? [] : s.bornes(np)).map(b => texte(b.x + 2.5, b.y === 0 ? 6 : b.y - 2, b.id, { taille: 5 })).join('')
+    : '';
+  const nom = repere ? texte(xmin - 4, (ymin + ymax) / 2 + 3, repere, { taille: 8, ancre: 'end', gras: true }) : '';
+  return `<g class="sym${actif ? ' actif' : ''}" data-symbole="${id}" transform="translate(${n(x)} ${n(y)})" fill="none" stroke="#000" stroke-width="${TRAIT}" stroke-linecap="butt" stroke-linejoin="miter">` +
+    s.trace(np) + etiquettes + nom + '</g>';
+}
+
+/**
+ * Bornes d'un symbole placé en (x, y) : pour raccorder les conducteurs sur la grille.
+ * @param {string} id
+ * @param {{ x?: number, y?: number, poles?: number }} [o]
+ * @returns {Borne[]}
+ */
+export function bornes(id, { x = 0, y = 0, poles } = {}) {
+  const s = trouver(id);
+  const np = s.poles ? Math.max(1, poles ?? s.poles) : 1;
+  return s.bornes(np).map(b => ({ ...b, x: b.x + x, y: b.y + y }));
+}
+
+// ---------- Conventions du schéma développé (IEC 61082-1) ----------
+
+/**
+ * Renvoi : le conducteur continue ailleurs. `vers` = « folio.colonne » (ex. 2.3), flèche vers la droite ou la gauche.
+ */
+export function renvoi({ x = 0, y = 0, vers, sens = 'droite' }) {
+  const k = sens === 'droite' ? 1 : -1;
+  return `<g class="sym" data-symbole="renvoi" fill="none" stroke="#000" stroke-width="${TRAIT}">` +
+    L(x, y, x + 12 * k, y) + P(`M${x + 12 * k} ${y - 4}L${x + 20 * k} ${y}L${x + 12 * k} ${y + 4}Z`, PLEIN) +
+    texte(x + 23 * k, y + 2.5, `/${vers}`, { taille: 7, ancre: k > 0 ? 'start' : 'end' }) + '</g>';
+}
+
+/**
+ * Tableau des contacts sous une bobine : où trouver chaque contact de l'appareil (folio.colonne).
+ * Deux colonnes, NO à gauche, NF à droite ; une ligne par contact.
+ * @param {{ x?: number, y?: number, no?: {bornes: string, ou: string}[], nf?: {bornes: string, ou: string}[] }} o
+ */
+export function tableContacts({ x = 0, y = 0, no = [], nf = [] }) {
+  const lignes = Math.max(no.length, nf.length, 1);
+  const h = 14 + lignes * 9;
+  const colonne = (liste, cx) => liste.map((c, i) => texte(cx, y + 22 + i * 9, `${c.bornes} /${c.ou}`, { taille: 6, ancre: 'middle' })).join('');
+  // Petits symboles de tête : contact NO et contact NF à l'échelle 0,3.
+  const tete = (cx, type) => `<g transform="translate(${cx} ${y + 1}) scale(0.3)" stroke-width="3">${fixes(0)}${type === 'NO' ? lameNO(0) : lameNF(0)}</g>`;
+  return `<g class="sym" data-symbole="table-contacts" fill="none" stroke="#000" stroke-width="0.8">` +
+    L(x - 26, y + 14, x + 26, y + 14) + L(x, y, x, y + h) + tete(x - 13, 'NO') + tete(x + 13, 'NF') +
+    colonne(no, x - 13) + colonne(nf, x + 13) + '</g>';
+}
+
+/**
+ * Cadre de folio : colonnes numérotées en haut (repère horizontal des renvois) et cartouche en bas à droite.
+ * @param {{ largeur: number, hauteur: number, colonnes: number, titre: string, folio: string, marge?: number,
+ *   lignes?: string[] }} o
+ */
+export function folio({ largeur, hauteur, colonnes, titre, folio: numero, marge = 10, lignes = [] }) {
+  const l = largeur - 2 * marge, bande = 16, pas = l / colonnes;
+  const nums = Array.from({ length: colonnes }, (_, i) =>
+    (i ? L(marge + i * pas, marge, marge + i * pas, marge + bande) : '') +
+    texte(marge + (i + 0.5) * pas, marge + 11.5, String(i + 1), { taille: 9, ancre: 'middle' })).join('');
+  const cw = 660, ch = 18 + 12 * lignes.length, cx = largeur - marge - cw, cy = hauteur - marge - ch;
+  return `<g class="folio" fill="none" stroke="#000" stroke-width="1">` +
+    `<rect x="${marge}" y="${marge}" width="${l}" height="${hauteur - 2 * marge}"/>` + L(marge, marge + bande, marge + l, marge + bande) + nums +
+    `<rect x="${cx}" y="${cy}" width="${cw}" height="${ch}"/>` + L(cx + cw - 50, cy, cx + cw - 50, cy + ch) +
+    texte(cx + 6, cy + 13, titre, { taille: 9, gras: true }) +
+    lignes.map((t, i) => texte(cx + 6, cy + 26 + i * 12, t, { taille: 7 })).join('') +
+    texte(cx + cw - 25, cy + 13, 'Folio', { taille: 7, ancre: 'middle' }) + texte(cx + cw - 25, cy + 30, numero, { taille: 11, ancre: 'middle', gras: true }) +
+    '</g>';
+}
