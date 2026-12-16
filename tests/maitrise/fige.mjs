@@ -13,7 +13,10 @@ let copie = null;
 function preparer() {
   const dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'maitrise-figee-'));
   fs.cpSync(path.join(RACINE, 'js'), path.join(dossier, 'js'), { recursive: true });
-  fs.copyFileSync(path.join(ICI, 'modules-figes.js'), path.join(dossier, 'js', 'modules-donnees.js'));
+  fs.copyFileSync(path.join(ICI, 'modules-figes.js'), path.join(dossier, 'js', 'modules-figes.js'));
+  // L'instantané date d'avant le dépannage en 7 étapes (lot 4 · 4.4) : ses modules n'en ont aucun, il est complété ici.
+  fs.writeFileSync(path.join(dossier, 'js', 'modules-donnees.js'),
+    'import { PARCOURS, MODULES as FIGES } from \'./modules-figes.js\';\nexport { PARCOURS };\nexport const MODULES = FIGES.map(m => ({ depannage: [], ...m }));\n');
   process.once('exit', () => fs.rmSync(dossier, { recursive: true, force: true }));
   return dossier;
 }

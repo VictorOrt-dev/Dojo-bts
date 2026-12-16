@@ -20,10 +20,15 @@ export function decrire(etat) {
   } finally { Date.now = maintenant; }
 }
 
+// Libellés renommés depuis la référence (ef9d8f3), ramenés à leur forme d'alors avant l'empreinte : tout le reste est
+// comparé à l'identique. Le nouveau libellé est vérifié par tests/progression.mjs et tests/reussites.mjs.
+const RENOMMES = [['(cas, banc, mesure ou dépannage)', '(cas, banc ou mesure)']];   // lot 4 · 4.4 (D8)
+
 /** Forme compacte d'une description : statut de chaque module (une lettre) et empreinte de tout le reste. */
 export function resumer(description) {
+  const texte = RENOMMES.reduce((s, [nouveau, ancien]) => s.replaceAll(nouveau, ancien), JSON.stringify(description));
   return {
     statuts: description.modules.map(m => CODES[m.statut]).join(''),
-    empreinte: createHash('sha256').update(JSON.stringify(description)).digest('hex').slice(0, 32)
+    empreinte: createHash('sha256').update(texte).digest('hex').slice(0, 32)
   };
 }

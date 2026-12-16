@@ -36,8 +36,9 @@ import { AJOUTS_MODULES } from './ajouts-modules.js';
 
 const H = 3_600_000;
 const RAPIDES = /** @type {const} */ (['reco', 'calcul']);
-const PRATIQUE = /** @type {const} */ (['panne', 'banc', 'isolement']);
-export const MODES_MODULE = /** @type {const} */ (['reco', 'calcul', 'panne', 'banc', 'isolement']);
+// D8 (docs/decisions.md) : un dépannage en 7 étapes réussi est une mise en pratique, comme un cas, une panne ou une mesure.
+const PRATIQUE = /** @type {const} */ (['panne', 'banc', 'isolement', 'depannage']);
+export const MODES_MODULE = /** @type {const} */ (['reco', 'calcul', 'panne', 'banc', 'isolement', 'depannage']);
 
 export const moduleParId = id => MODULES.find(m => m.id === id) ?? null;
 
@@ -182,7 +183,7 @@ export function texteManque(e, { etape = false } = {}) {
   if (e.total) parts.push(`${e.vus}/${e.total} questions vues`);
   if (e.total) parts.push(`${e.seancesReussies}/${e.seancesRequises} séances réussies`);
   const questionsAFaire = e.total > 0 && (e.vus < e.total || e.seancesReussies < e.seancesRequises);
-  if (e.pratiqueRequise && !(etape && questionsAFaire)) parts.push(e.pratiqueReussie ? 'mise en pratique réussie' : e.pratiqueAssistee ? 'une mise en pratique à réussir sans aide (réussie avec indices)' : 'une mise en pratique à réussir (cas, banc ou mesure)');
+  if (e.pratiqueRequise && !(etape && questionsAFaire)) parts.push(e.pratiqueReussie ? 'mise en pratique réussie' : e.pratiqueAssistee ? 'une mise en pratique à réussir sans aide (réussie avec indices)' : 'une mise en pratique à réussir (cas, banc, mesure ou dépannage)');
   let t = parts.join(' · ');
   if (e.prochaineLe && e.prochaineLe > Date.now()) t += ' · la prochaine séance compte dans 24 h';
   return t;
@@ -213,7 +214,7 @@ export function prochaineSeance(etat, { revisionDue = 0, maintenant = Date.now()
   if (pret?.bloqueSecurite) return { type: 'en-cours', titre: pret.module.titre, desc: 'Il ne manque qu\'une chose : corriger l\'erreur de sécurité, en refaisant l\'exercice concerné sans erreur.', ...base(pret), href: lienModule(pret.module) };
   if (pret) {
     const pratique = pret.vus === pret.total && pret.seancesReussies >= pret.seancesRequises && pret.pratiqueRequise && !pret.pratiqueReussie;
-    const descPratique = pret.pratiqueAssistee ? 'Il reste une mise en pratique à réussir sans aide : un cas, une panne ou une mesure du module, sans indice.' : 'Il reste une mise en pratique : un cas, une panne ou une mesure du module.';
+    const descPratique = pret.pratiqueAssistee ? 'Il reste une mise en pratique à réussir sans aide : un cas, une panne, une mesure ou un dépannage du module, sans indice.' : 'Il reste une mise en pratique : un cas, une panne, une mesure ou un dépannage du module.';
     return { type: 'en-cours', titre: pret.module.titre, desc: pratique ? descPratique : pret.module.objectifs[0], ...base(pret), href: pratique ? `#/entrainement/module?m=${pret.module.id}` : lienSeance(etat, pret.module) };
   }
   const nouveau = dans.find(e => e.statut === 'ouvert');
@@ -249,7 +250,7 @@ export function migrerModules(etat, contenu, maintenant = Date.now()) {
     const casOk = !m.panne.length || [...new Set(m.panne.map(id => niveau('panne', id)))].filter(Boolean).some(n => etatCas(etat, n, contenu).valide)
       || m.panne.some(id => reussi(etat, 'panne', id));
     const bancOk = !m.banc.length || etatBanc(etat).valide || m.banc.some(id => reussi(etat, 'banc', id));
-    const pratiqueOk = !PRATIQUE.some(mode => m[mode].length) || casOk || bancOk || m.isolement.some(id => reussi(etat, 'isolement', id));
+    const pratiqueOk = !PRATIQUE.some(mode => m[mode].length) || casOk || bancOk || ['isolement', 'depannage'].some(mode => m[mode].some(id => reussi(etat, mode, id)));
     if (niveauxOk && pratiqueOk) modules[m.id] = { ...(modules[m.id] ?? { seances: [] }), acquis: 'anterieur', depuis: maintenant };
   }
   return modules;

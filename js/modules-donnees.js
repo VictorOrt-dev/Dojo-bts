@@ -43,6 +43,7 @@ export const MODULES = [
     ],
     banc: [],
     isolement: [],
+    depannage: [],
     memos: [
       "bases-electricite",
       "loi-ohm-puissance"
@@ -80,6 +81,7 @@ export const MODULES = [
     ],
     banc: [],
     isolement: [],
+    depannage: [],
     memos: [
       "vat-cat",
       "domaines-tension",
@@ -117,6 +119,7 @@ export const MODULES = [
     ],
     banc: [],
     isolement: [],
+    depannage: [],
     memos: [
       "consignation"
     ]
@@ -155,6 +158,7 @@ export const MODULES = [
     ],
     banc: [],
     isolement: [],
+    depannage: [],
     memos: [
       "appareils-coupure",
       "courbes-calibres"
@@ -196,6 +200,9 @@ export const MODULES = [
     ],
     banc: [],
     isolement: [],
+    depannage: [
+      "differentiel-heures-creuses"
+    ],
     memos: [
       "slt",
       "differentiels"
@@ -237,6 +244,7 @@ export const MODULES = [
       "cable-pupitre"
     ],
     isolement: [],
+    depannage: [],
     memos: [
       "contacts-no-nf",
       "lecture-schema"
@@ -289,6 +297,7 @@ export const MODULES = [
       "iso-alternateur-humide",
       "iso-moteur-vernis"
     ],
+    depannage: [],
     memos: [
       "isolement",
       "verifications-installation"
@@ -331,6 +340,7 @@ export const MODULES = [
       "radiateur-isolement"
     ],
     isolement: [],
+    depannage: [],
     memos: [
       "tableau-logement"
     ]
@@ -372,6 +382,7 @@ export const MODULES = [
       "contact-kl"
     ],
     isolement: [],
+    depannage: [],
     memos: [
       "eclairage"
     ]
@@ -406,6 +417,7 @@ export const MODULES = [
     ],
     banc: [],
     isolement: [],
+    depannage: [],
     memos: [
       "irve-pv"
     ]
@@ -453,6 +465,7 @@ export const MODULES = [
       "maintien-coupe"
     ],
     isolement: [],
+    depannage: [],
     memos: [
       "commande-24v",
       "capteurs-api",
@@ -510,6 +523,9 @@ export const MODULES = [
       "basculement-colle"
     ],
     isolement: [],
+    depannage: [
+      "convoyeur-thermique-roulement"
+    ],
     memos: [
       "depart-moteur",
       "moteur-asynchrone",
@@ -548,6 +564,7 @@ export const MODULES = [
     ],
     banc: [],
     isolement: [],
+    depannage: [],
     memos: [
       "triphase",
       "chute-tension"
@@ -588,6 +605,7 @@ export const MODULES = [
     ],
     banc: [],
     isolement: [],
+    depannage: [],
     memos: [
       "transformateur",
       "poste-hta"

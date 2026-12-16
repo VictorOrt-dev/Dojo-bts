@@ -19,7 +19,7 @@ import { DIMENSIONS, etatDimensions } from './dimensions.js';
 import { bilanReussites, ECART_DIFFERE_HEURES } from './reussites.js';
 import { SEUILS } from './seuils.js';
 import { chargerContenu } from './contenu.js';
-import { chargerScenarios, chargerBanc } from './donnees.js';
+import { chargerScenarios, chargerBanc, chargerDepannages } from './donnees.js';
 import { CIRCUITS } from './banc-profils.js';
 import { sectionDoutes, brancherSectionDoutes } from './doutes-ecran.js';
 
@@ -39,8 +39,9 @@ function ligneStats(libelle, mode) {
 }
 
 // Interventions : éléments différents réussis, et interventions faites. Ce que « réussi » veut dire dépend du mode :
-// cas de panne sans faute ; panne du banc réparée sans alerte de sécurité ; mesure d'isolement juste, sans alerte.
-const REUSSITE = { panne: n => `${n} sans faute`, banc: n => `${n} réparée${n > 1 ? 's' : ''}`, isolement: n => `${n} réussie${n > 1 ? 's' : ''}` };
+// cas de panne sans faute ; panne du banc réparée sans alerte de sécurité ; mesure d'isolement juste, sans alerte ;
+// dépannage réussi (cause prouvée, aucun geste dangereux).
+const REUSSITE = { panne: n => `${n} sans faute`, banc: n => `${n} réparée${n > 1 ? 's' : ''}`, isolement: n => `${n} réussie${n > 1 ? 's' : ''}`, depannage: n => `${n} réussi${n > 1 ? 's' : ''}` };
 function ligneInterventions(libelle, mode) {
   const s = statsMode(mode);
   const elements = Object.values(s.elements);
@@ -50,15 +51,17 @@ function ligneInterventions(libelle, mode) {
 }
 
 // ---------- Quatre dimensions (lot 2 · étape 2.1, dimensions.js) ----------
-// Domaines de tout le contenu des modules : questions, calculs, cas (contenu.js), mesures d'isolement, pannes des 4 bancs.
+// Domaines de tout le contenu des modules : questions, calculs, cas (contenu.js), mesures d'isolement, pannes des 4 bancs,
+// dépannages.
 // Un fichier indisponible (hors connexion, jamais ouvert) : ses éléments restent classés par leur type d'exercice.
 async function contenuDimensions() {
-  const [base, isolement, bancs] = await Promise.all([
+  const [base, isolement, bancs, depannage] = await Promise.all([
     chargerContenu().catch(() => ({})),
     chargerScenarios().catch(() => []),
-    Promise.all(CIRCUITS.map(c => chargerBanc(c.id).then(b => b.pannes ?? []).catch(() => [])))
+    Promise.all(CIRCUITS.map(c => chargerBanc(c.id).then(b => b.pannes ?? []).catch(() => []))),
+    chargerDepannages().catch(() => [])
   ]);
-  return { ...base, isolement, banc: bancs.flat() };
+  return { ...base, isolement, banc: bancs.flat(), depannage };
 }
 
 function listeDimensions(lignes) {
@@ -180,6 +183,7 @@ export async function renderProfil({ vue, definirTitre }) {
           ${ligneInterventions('Cas de panne', 'panne')}
           ${ligneInterventions('Banc de mesure', 'banc')}
           ${ligneInterventions('Mesure d\'isolement', 'isolement')}
+          ${ligneInterventions('Dépannage', 'depannage')}
         </ul>
         <div class="dimensions" aria-busy="true">
           <h4 class="dimensions-titre">Par dimension</h4>

@@ -73,10 +73,10 @@ export default async function ({ t, url: U, navigateur }) {
     && S.critiqueApres(3, true, false, 5) === undefined && S.critiqueApres(undefined, false, false, 5) === undefined,
     'date enregistrée : posée par une erreur critique (la plus récente), gardée par une erreur ordinaire, effacée par une réussite du même exercice');
 
-  const avecCritique = { version: 3, stats: { panne: { sessions: 1, meilleurScore: 1, derniereSession: T0, elements: { 'vat-procedure': { essais: 2, reussites: 1, recents: '10', critique: T0, boite: 1, revoir: T0 } } } } };
+  const avecCritique = { version: 4, stats: { panne: { sessions: 1, meilleurScore: 1, derniereSession: T0, elements: { 'vat-procedure': { essais: 2, reussites: 1, recents: '10', critique: T0, boite: 1, revoir: T0 } } } } };
   const lu = controler(avecCritique);
   const invalides = ['hier', -1, null, 1e20].map(v => controler({ version: 3, stats: { reco: { sessions: 0, meilleurScore: 0, derniereSession: null, elements: { x: { essais: 1, reussites: 0, critique: v } } } } }));
-  t.ok(lu.anomalies.length === 0 && lu.etat.stats.panne.elements['vat-procedure'].critique === T0 && lu.etat.version === 3
+  t.ok(lu.anomalies.length === 0 && lu.etat.stats.panne.elements['vat-procedure'].critique === T0 && lu.etat.version === 4
     && invalides.every(r => r.anomalies.some(a => a.includes('erreur critique')) && !('critique' in r.etat.stats.reco.elements.x) && r.etat.stats.reco.elements.x.essais === 1),
     'sauvegarde : le champ « critique » (date) est relu tel quel, sans changer de version ni migrer ; une valeur invalide est signalée et écartée, le reste de l\'élément gardé');
 
@@ -137,7 +137,7 @@ export default async function ({ t, url: U, navigateur }) {
     `prochaine séance : « ${pRevoir.desc} » / « ${pBloque.desc} » → fiche du module S01`);
 
   const importeurs = fs.readdirSync(path.join(RACINE, 'js')).filter(f => f.endsWith('.js') && /from\s+['"]\.\/securite\.js['"]/.test(fs.readFileSync(path.join(RACINE, 'js', f), 'utf8'))).sort();
-  t.ok(importeurs.join() === 'banc.js,examen.js,isolement.js,panne.js,quiz.js,xp.js' && MODULES.length === 14,
+  t.ok(importeurs.join() === 'banc.js,depannage-ecran.js,examen.js,isolement.js,panne.js,quiz.js,xp.js' && MODULES.length === 14,
     `securite.js lu par les écrans qui notent une réponse et par xp.js (${importeurs.join(', ')}) ; validation.js (niveaux), les XP et les insignes n'en dépendent pas`);
   // ---------------------------------------------------------------------------------------------------------------
   t.section('S3. Écrans (navigateur) : l\'erreur critique enregistrée par chaque exercice, effacée à la réussite, montrée sur la fiche du module');

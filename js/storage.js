@@ -28,6 +28,7 @@ export function migrer(donnees) {
   // v2 → v3 (modules, option A) : la conversion des acquis demande les niveaux du contenu, chargé plus tard ;
   // elle est appliquée une seule fois, dès que le contenu est là (contenu.js › assurerMigration).
   if (version < 3) resultat.etat.migrationModules = true;
+  // v3 → v4 (dépannage en 7 étapes) : rien à convertir, une sauvegarde v3 n'a pas de suivi du dépannage.
   return resultat;
 }
 

@@ -12,8 +12,10 @@ import { SEUILS } from './seuils.js';
 
 // v2 : validation durcie (journal des séances, jours de réussite, acquis de l'ancienne règle : voir storage.migrer).
 // v3 : modules (journal des séances de module, acquis antérieurs), parcours choisi, objectif quotidien, jokers de série.
-export const VERSION = 3;
-export const MODES = ['reco', 'calcul', 'panne', 'banc', 'isolement', 'examen', 'schema'];
+// v4 : suivi du dépannage en 7 étapes (stats.depannage, lot 4 · 4.4). Rien à convertir : le numéro sert à ce qu'un
+// onglet resté en v3, qui effacerait ce suivi inconnu, passe en lecture seule (« version plus récente ») sans écrire.
+export const VERSION = 4;
+export const MODES = ['reco', 'calcul', 'panne', 'banc', 'isolement', 'depannage', 'examen', 'schema'];
 export const MATIERES = ['auto', 'bakelite', 'porcelaine'];   // auto = suit le réglage clair / sombre du téléphone
 export const PROFILS = ['debutant', 'formation', 'confirme'];
 export const XP_MAX = 10_000_000;      // très au-delà du dernier rang (3 000 XP) : au-delà, c'est une donnée trafiquée
@@ -72,7 +74,7 @@ function filtrerEntrees(objet, chemin, anomalies, valider) {
 
 // Modes de mise en pratique, seuls à porter un transfert : la liste MODES_TRANSFERT de reussites.js, recopiée pour que
 // sauvegarde.js n'importe pas reussites.js (tests/reussites.mjs vérifie que les deux listes restent identiques).
-export const MODES_PRATIQUE = Object.freeze(['panne', 'banc', 'isolement']);
+export const MODES_PRATIQUE = Object.freeze(['panne', 'banc', 'isolement', 'depannage']);
 
 function controlerElement(valeur, chemin, anomalies, mode) {
   if (!estObjet(valeur) || !estEntierPositif(valeur.essais) || !estEntierPositif(valeur.reussites) || valeur.reussites > valeur.essais) {

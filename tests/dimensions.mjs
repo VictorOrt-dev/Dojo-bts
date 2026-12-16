@@ -19,10 +19,11 @@ export default async function ({ t, url: U, navigateur }) {
   const D = await import('../js/dimensions.js');
   const { CIRCUITS } = await import('../js/banc-profils.js');
   const { GENERATEURS } = await import('../js/calcul.js');
-  // Contenu réel, comme le Carnet le charge : questions, calculs, cas, mesures d'isolement, pannes des 4 bancs.
+  // Contenu réel, comme le Carnet le charge : questions, calculs, cas, mesures d'isolement, pannes des 4 bancs, dépannages.
   const contenu = {
     reco: lire('data/reconnaissance.json'), calcul: GENERATEURS, panne: lire('data/pannes.json'),
-    isolement: lire('data/isolement.json'), banc: CIRCUITS.flatMap(c => lire(c.fichier).pannes ?? [])
+    isolement: lire('data/isolement.json'), banc: CIRCUITS.flatMap(c => lire(c.fichier).pannes ?? []),
+    depannage: lire('data/depannage.json')
   };
 
   // ---------------------------------------------------------------------------------------------------------------
@@ -35,7 +36,7 @@ export default async function ({ t, url: U, navigateur }) {
   const index = new Map(D.MODES_DIMENSION.flatMap(m => contenu[m].map(e => [`${m}:${e.id}`, e])));
   const absents = elements.filter(e => !index.has(`${e.mode}:${e.id}`)).map(e => `${e.mode}:${e.id}`);
   const parMode = D.MODES_DIMENSION.map(m => `${m} ${elements.filter(e => e.mode === m).length}`).join(', ');
-  t.ok(elements.length === 213 && absents.length === 0,
+  t.ok(elements.length === 215 && absents.length === 0,
     `${elements.length} éléments dans les 14 modules (${parMode}), tous retrouvés dans les données${absents.length ? ` — absents : ${absents.join(', ')}` : ''}`);
 
   const classes = elements.map(e => ({ ...e, ...D.dimensionsDe(e.mode, index.get(`${e.mode}:${e.id}`)) }));
@@ -46,8 +47,8 @@ export default async function ({ t, url: U, navigateur }) {
 
   const malPlaces = classes.filter(c => c.dimensions[0] !== D.PAR_MODE[c.mode]
     || c.dimensions.includes('securite') !== (index.get(`${c.mode}:${c.id}`).domaines ?? []).includes('securite'));
-  t.ok(D.PAR_MODE.reco === 'connaissances' && D.PAR_MODE.calcul === 'calculs' && ['panne', 'banc', 'isolement'].every(m => D.PAR_MODE[m] === 'diagnostic') && malPlaces.length === 0,
-    `règle appliquée à tout le contenu : reconnaissance → connaissances, calculs → calculs, cas, banc et isolement → diagnostic ; « Sécurité et méthode » en plus exactement pour les contenus du domaine « securite »${malPlaces.length ? ` — écarts : ${malPlaces.map(c => c.id).join(', ')}` : ''}`);
+  t.ok(D.PAR_MODE.reco === 'connaissances' && D.PAR_MODE.calcul === 'calculs' && ['panne', 'banc', 'isolement', 'depannage'].every(m => D.PAR_MODE[m] === 'diagnostic') && malPlaces.length === 0,
+    `règle appliquée à tout le contenu : reconnaissance → connaissances, calculs → calculs, cas, banc, isolement et dépannage → diagnostic ; « Sécurité et méthode » en plus exactement pour les contenus du domaine « securite »${malPlaces.length ? ` — écarts : ${malPlaces.map(c => c.id).join(', ')}` : ''}`);
 
   const explicite = D.dimensionsDe('reco', { dimensions: ['securite', 'securite', 'diagnostic'], domaines: [] });
   const invalide = D.dimensionsDe('reco', { dimensions: ['securite', 'inventee'], domaines: ['securite'] });

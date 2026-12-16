@@ -78,13 +78,39 @@ export default async function ({ t, url: U, navigateur }) {
   const niveaux = (await p.$$eval('.liste-pratique .ligne-meta', l => l.map(x => x.textContent))).map(x => (x.match(/niveau (I+)/)?.[1] ?? '').length);
   t.ok(niveaux.length > 1 && niveaux[0] === Math.min(...niveaux) && niveaux.every((n, i) => i === 0 || n >= niveaux[i - 1]), `fiche S04 : mises en pratique par niveau croissant (${niveaux.join(', ')})`);
 
-  // Banc et mesure d'isolement : même branchement (relevé avant d'enregistrer le résultat, annonce après).
-  const branches = ['panne.js', 'banc.js', 'isolement.js'].filter(f => {
+  // Banc, mesure d'isolement et dépannage (D8) : même branchement (relevé avant d'enregistrer le résultat, annonce après).
+  const branches = ['panne.js', 'banc.js', 'isolement.js', 'depannage-ecran.js'].filter(f => {
     const src = fs.readFileSync(path.join(RACINE, 'js', f), 'utf8');
     const i = src.indexOf('modulesMaitrises()'), j = src.indexOf('noterReponse(', i), k = src.indexOf('feterMaitrisesPratique(maitrisesAvant)', j);
     return i > 0 && j > i && k > j;
   });
-  t.ok(branches.length === 3, `cas, banc et mesure d'isolement : maîtrises relevées avant d'enregistrer le résultat, annoncées après (${branches.join(', ')})`);
+  t.ok(branches.length === 4, `cas, banc, mesure d'isolement et dépannage : maîtrises relevées avant d'enregistrer le résultat, annoncées après (${branches.join(', ')})`);
   t.ok(p.erreurs.length === 0, `aucune erreur JavaScript${p.erreurs.length ? ` (${p.erreurs.join(' | ')})` : ''}`);
   await contexte.close();
+
+  // D8 (lot 4 · 4.4), de bout en bout : S05 a tout sauf sa mise en pratique ; un dépannage réussi du module la donne.
+  const s05 = P.moduleParId('S05');
+  const dep = JSON.parse(fs.readFileSync(path.join(RACINE, 'data/depannage.json'), 'utf8')).find(s => s.id === s05.depannage[0]);
+  const { contexte: c2, page: q } = await nouvellePage(navigateur, { profil: null, serviceWorkers: 'block' });
+  await c2.addInitScript(d => { if (!sessionStorage.getItem('test-pose')) { sessionStorage.setItem('test-pose', '1'); localStorage.setItem('elec-learning:v1', d); } }, JSON.stringify(presqueMaitrise(s05, Date.now() - 3 * 24 * H, AJOUTS_MODULES.length)));
+  const etatS05 = () => q.evaluate(async () => { const P = await import('./js/progression.js'); const e = P.etatModule((await import('./js/storage.js')).lire(), P.moduleParId('S05')); return { maitrise: e.maitrise, pratiqueRequise: e.pratiqueRequise }; });
+  const xpQ = () => q.evaluate(async () => (await import('./js/storage.js')).lire().xp ?? 0);
+  await q.goto(U + '#/entrainement'); await q.waitForSelector('.tabbar');
+  const avant05 = await etatS05(), xp05 = await xpQ();
+  await q.goto(U + `#/entrainement/depannage?s=${dep.id}`); await q.waitForSelector('#dep-suivant');
+  const cocher = async vals => { for (const v of vals) await q.click(`[data-choix="${v}"]`); await q.click('#dep-valider'); };
+  await q.click('#dep-suivant');
+  await cocher(dep.risques.map((r, i) => r.reel ? i : -1).filter(i => i >= 0));
+  await cocher(dep.hypotheses.filter(h => h.plausible).map(h => h.id));
+  await q.click('[data-controle="rampe-differentiel"]'); await q.click('[data-controle="chauffe-eau-ouvert"]');
+  await q.click('#dep-consigne'); await q.click('[data-controle="isolement-resistance"]');
+  await q.click('#dep-finir'); await cocher(['differentiel-trop-sensible', 'autre-appareil']);
+  await q.click(`[data-cause="${dep.cause}"]`); await q.waitForSelector('.bilan-message');
+  const carte05 = await q.waitForSelector('.celebration', { timeout: 3000 }).then(() => q.textContent('.celebration'), () => '');
+  await q.waitForTimeout(300);
+  const gain05 = (await xpQ()) - xp05;
+  t.ok(!avant05.maitrise && avant05.pratiqueRequise && (await etatS05()).maitrise && /Module maîtrisé/.test(carte05) && /S05/.test(carte05) && gain05 === 50 + 100,
+    `D8 : dépannage « ${dep.id} » réussi, S05 maîtrisé, annonce « ${net(carte05).slice(0, 60)}… », ${gain05} XP (50 du dépannage + 100 de bonus)`);
+  t.ok(q.erreurs.length === 0, `D8 : aucune erreur JavaScript${q.erreurs.length ? ` (${q.erreurs.join(' | ')})` : ''}`);
+  await c2.close();
 }

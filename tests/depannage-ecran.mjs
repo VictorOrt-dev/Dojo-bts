@@ -1,6 +1,7 @@
 // Lot 4 · 4.3 : écran du dépannage en 7 étapes (js/depannage-ecran.js), sur les scénarios publiés (data/depannage.json).
 // L'écran ne fait qu'afficher : les règles sont celles du moteur (tests/depannage.mjs). On vérifie ici que l'écran les
-// montre telles quelles : étapes dans l'ordre, refus de sécurité, preuve exigée, rapport, et que rien n'est enregistré.
+// montre telles quelles : étapes dans l'ordre, refus de sécurité, preuve exigée, rapport. Lot 4 · 4.4 : ce qui est
+// enregistré (XP, suivi, erreur critique, séance), le mémo après un échec, le statut dans la liste, la fiche du module.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -27,6 +28,8 @@ export default async function ({ t, url: U, navigateur }) {
   const S2 = scenarios.find(s => s.id === 'convoyeur-thermique-roulement');
   const { contexte, page: p } = await nouvellePage(navigateur);
   const sauvegarde = () => p.evaluate(() => localStorage.getItem('elec-learning:v1'));
+  const lu = async () => JSON.parse(await sauvegarde() ?? '{}');
+  const suivi = async id => (await lu()).stats?.depannage?.elements?.[id];
   const texte = async sel => (await p.textContent(sel)).replace(/\s+/g, ' ').trim();
   const ouvrir = async s => { await p.goto(U + '#/entrainement'); await p.waitForSelector('.modes'); await p.goto(U + `#/entrainement/depannage?s=${s.id}`); await p.waitForSelector('#dep-suivant'); };
   const ton = () => p.getAttribute('#dep-retour', 'data-ton');
@@ -74,7 +77,11 @@ export default async function ({ t, url: U, navigateur }) {
     'rapport : « Dépannage de pro. », 30 min, aucun danger, aucune erreur, aucun contrôle inutile');
   t.ok([S1.conclusion.cause, S1.conclusion.lecon, S1.conclusion.remede].every(x => r1.includes(x.slice(0, 40))) && (await texte('.norme')).includes('NF C 15-100') && !!(await p.$('.piege-terrain')),
     'correction de tuteur : la cause, la leçon, puis remède, piège et norme');
-  t.ok(await sauvegarde() === avant, 'rien n\'est enregistré dans la sauvegarde (suivi : étape suivante du lot 4)');
+  const xp0 = JSON.parse(avant ?? '{}').xp ?? 0;
+  const e1 = await lu(), el1 = await suivi(S1.id);
+  t.ok((e1.xp ?? 0) - xp0 === 50 && (await texte('.bilan-xp')) === '+50 XP' && el1?.essais === 1 && el1.reussites === 1 && el1.critique === undefined
+    && e1.stats.depannage.sessions === 1 && e1.stats.depannage.meilleurScore === 1 && !(await p.$('.zone-memo')),
+    '4.4 · dépannage de pro enregistré : +50 XP (30 + 20 sans erreur ni contrôle inutile), une réussite au suivi, une séance, pas de mémo imposé');
 
   t.section('Lot 4 · 4.3 · la sécurité ne se compense pas');
   await ouvrir(S1);
@@ -95,6 +102,10 @@ export default async function ({ t, url: U, navigateur }) {
   const r2 = await texte('#vue');
   t.ok(r2.includes('Cause prouvée, mais des gestes dangereux.') && /Gestes dangereux\s*3/.test(r2) && await p.locator('.alerte-securite li').count() === 3,
     'cause prouvée avec des gestes dangereux : pas « de pro », les 3 dangers listés');
+  const el2 = await suivi(S1.id);
+  await p.waitForSelector('.zone-memo .memo[data-memo="differentiels"]');
+  t.ok((await lu()).xp - xp0 === 50 && (await texte('.bilan-xp')) === 'Pas d\'XP cette fois' && el2.essais === 2 && el2.reussites === 1 && typeof el2.critique === 'number',
+    '4.4 · geste dangereux : aucune XP, un échec au suivi et une erreur critique datée (sécurité non compensable), la fiche « Différentiels » proposée');
 
   await ouvrir(S1);
   await p.click('#dep-suivant'); await cocher(reels(S1)); await cocher([S1.cause]);
@@ -104,6 +115,8 @@ export default async function ({ t, url: U, navigateur }) {
   const r5 = await texte('#vue');
   t.ok(r5.includes('Cause trouvée et prouvée, raisonnement à revoir.') && !r5.includes('Dépannage de pro.') && /Erreurs de raisonnement\s*2/.test(r5),
     'cause prouvée sans danger mais hypothèses écartées trop vite : pas « de pro », « raisonnement à revoir »');
+  t.ok((await lu()).xp - xp0 === 80 && (await texte('.bilan-xp')) === '+30 XP' && (await suivi(S1.id)).reussites === 2,
+    '4.4 · réussi avec des erreurs de raisonnement : +30 XP, sans le bonus de 20, compté réussi (D7)');
 
   t.section('Lot 4 · 4.3 · une cause sans preuve, une mauvaise cause');
   await ouvrir(S2);
@@ -120,6 +133,35 @@ export default async function ({ t, url: U, navigateur }) {
   await p.click('[data-cause="reglage-relais"]'); await p.waitForSelector('.bilan-message');
   const r4 = await texte('#vue');
   t.ok(r4.includes('Cause à revoir.') && /Erreurs de raisonnement\s*1/.test(r4) && r4.includes(S2.conclusion.cause.slice(0, 30)), 'mauvaise cause : « Cause à revoir. », et la vraie cause expliquée');
+  await p.waitForSelector('.zone-memo .memo[data-memo="depart-moteur"]');
+  const el4 = await suivi(S2.id);
+  t.ok(el4?.essais === 2 && el4.reussites === 0 && el4.critique === undefined && (await lu()).stats.depannage.sessions === 5,
+    '4.4 · échecs sans danger : au suivi (2 essais, 0 réussite), sans erreur critique ; fiche « Départ moteur » proposée ; 5 séances');
+
+  t.section('Lot 4 · 4.4 · suivi visible : liste, accueil, fiche du module, Carnet');
+  await p.goto(U + '#/entrainement/depannage'); await p.waitForSelector('.ligne-depannage');
+  const fins = await p.$$eval('.ligne-depannage', l => l.map(a => [a.getAttribute('href'), a.querySelector('.ligne-fin')?.textContent.trim()]));
+  t.ok(fins.find(([h]) => h.endsWith(S1.id))?.[1] === 'Réussi' && fins.find(([h]) => h.endsWith(S2.id))?.[1] === 'Fait',
+    `liste : « Réussi » pour le dépannage réussi, « Fait » pour celui tenté (${fins.map(f => f[1]).join(', ')})`);
+  await p.goto(U + '#/entrainement'); await p.waitForSelector('.modes .mode-depannage');
+  t.ok((await texte('.modes .mode-depannage .mode-record')) === '1 réussi', 'accueil : le mode affiche « 1 réussi »');
+  await p.goto(U + '#/entrainement/module?m=S05'); await p.waitForSelector('.liste-pratique');
+  const lien = p.locator(`.liste-pratique a[href="#/entrainement/depannage?s=${S1.id}"]`);
+  t.ok(await lien.count() === 1 && (await lien.textContent()).includes('Dépannage') && (await lien.textContent()).includes(S1.titre.slice(0, 20)),
+    'fiche du module S05 : le dépannage dans sa mise en pratique, avec son lien');
+  const metas = await p.$$eval('.liste-pratique .ligne-meta', l => l.map(x => x.textContent.replace(/\s+/g, ' ').trim()));
+  const rangs = metas.map(x => (x.match(/niveau (I+)/)?.[1] ?? '').length);
+  t.ok(metas.includes('Dépannage · niveau I') && rangs.every(n => n > 0) && rangs.every((n, i) => i === 0 || n >= rangs[i - 1]),
+    `fiche du module S05 : mises en pratique par niveau croissant, le dépannage avec son niveau (${metas.join(' ; ')})`);
+  await p.goto(U + '#/profil'); await p.waitForSelector('.dimensions-liste');
+  t.ok(/Dépannage\s*1 réussi · 5 interv\./.test(await texte('#vue')), 'Carnet : ligne « Dépannage », 1 dépannage réussi, 5 interventions');
+  // Révision espacée : le dépannage raté y entre ; une fois dû (date de révision passée), il renvoie à l'intervention.
+  await p.evaluate(id => { const e = JSON.parse(localStorage.getItem('elec-learning:v1')); e.stats.depannage.elements[id].revoir = 1; localStorage.setItem('elec-learning:v1', JSON.stringify(e)); }, S2.id);
+  await p.goto(U + '#/entrainement'); await p.reload(); await p.goto(U + '#/entrainement/revision'); await p.waitForSelector('.bloc-revision[data-mode="depannage"]');
+  const bloc = await texte('.bloc-revision[data-mode="depannage"]');
+  t.ok(bloc.includes('Dépannage') && bloc.includes(S2.titre.slice(0, 20)) && bloc.includes('boîte')
+    && await p.locator(`.bloc-revision[data-mode="depannage"] a.ligne-revision.du[href="#/entrainement/depannage?s=${S2.id}"]`).count() === 1,
+    `révision : bloc « Dépannage » avec le dépannage raté et sa boîte ; dû, il renvoie à l'intervention (« ${bloc.slice(0, 60)}… »)`);
   t.ok(p.erreurs.length === 0, 'aucune erreur dans la console' + (p.erreurs.length ? ' — ' + p.erreurs.join(' | ') : ''));
   await contexte.close();
 }

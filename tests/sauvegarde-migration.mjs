@@ -1,5 +1,5 @@
 // Lot 1 · étape 1.3 — protection de la progression avant migration.
-// M1 (Node, faux stockage injecté dans storage.demarrer) : migrations v1 → v3, v2 → v3 et v1 → v2 → v3 sur des
+// M1 (Node, faux stockage injecté dans storage.demarrer) : migrations v1 → v4, v2 → v4 et v1 → v2 → v4 sur des
 //     sauvegardes RÉELLES (tests/sauvegardes, écrites par les anciennes versions elles-mêmes), conservation des XP,
 //     statistiques, insignes et erreurs à réviser ; instantané pris avant toute modification ; instantané impossible,
 //     migration interrompue, échouée ou invalide, écriture abîmée, stockage indisponible ou plein ; corruption détectée.
@@ -17,9 +17,9 @@ const INST = 'elec-learning:instantane';
 const lire = nom => fs.readFileSync(path.join(RACINE, 'tests/sauvegardes', nom), 'utf8');
 const REELLES = [
   { nom: 'dojo-v1-267c52d.json', cle: ANCIENNE, version: 1, titre: 'v1 sous l\'ancien nom « dojo:v1 » (267c52d)' },
-  { nom: 'v1-e457ae8.json', cle: CLE, version: 1, titre: 'v1 (e457ae8) → v3' },
-  { nom: 'v2-f16b8c2.json', cle: CLE, version: 2, titre: 'v2 (f16b8c2) → v3' },
-  { nom: 'v1-e457ae8-puis-v2-f16b8c2.json', cle: CLE, version: 2, titre: 'v1 → v2 (écrite par l\'app v2) → v3' }
+  { nom: 'v1-e457ae8.json', cle: CLE, version: 1, titre: 'v1 (e457ae8) → v4' },
+  { nom: 'v2-f16b8c2.json', cle: CLE, version: 2, titre: 'v2 (f16b8c2) → v4' },
+  { nom: 'v1-e457ae8-puis-v2-f16b8c2.json', cle: CLE, version: 2, titre: 'v1 → v2 (écrite par l\'app v2) → v4' }
 ];
 const T = Date.UTC(2026, 11, 4, 9);
 const quota = () => Object.assign(new Error('The quota has been exceeded.'), { name: 'QuotaExceededError' });
@@ -72,13 +72,13 @@ export default async function ({ t, url: U, navigateur }) {
     }
   }
 
-  // v1 → v2 → v3 : la sauvegarde passée par l'app v2 donne la même v3 que la conversion directe (rien perdu en route).
+  // v1 → v2 → v4 : la sauvegarde passée par l'app v2 donne la même v4 que la conversion directe (rien perdu en route).
   {
     const direct = JSON.parse(propres['v1-e457ae8.json'].ls.m.get(CLE));
     const chaine = JSON.parse(propres['v1-e457ae8-puis-v2-f16b8c2.json'].ls.m.get(CLE));
     const champs = ['xp', 'stats', 'badges', 'activite', 'acquisAncienneRegle', 'profil', 'socle', 'positionnement', 'jalons', 'fichesVues'];
     const differents = champs.filter(c => !memes(direct[c], chaine[c]));
-    t.ok(differents.length === 0, `v1 → v2 → v3 et v1 → v3 donnent la même progression (${champs.join(', ')})${differents.length ? ` — différents : ${differents.join(', ')}` : ''}`);
+    t.ok(differents.length === 0, `v1 → v2 → v4 et v1 → v4 donnent la même progression (${champs.join(', ')})${differents.length ? ` — différents : ${differents.join(', ')}` : ''}`);
   }
 
   // Lancement suivant : déjà en v3, rien n'est réécrit, l'instantané est gardé.
@@ -87,7 +87,7 @@ export default async function ({ t, url: U, navigateur }) {
     const avant = new Map(ls.m); ls.journal.length = 0;
     const d = S.demarrer(ls, { maintenant: T + 1000 });
     t.ok(d.protection === null && !d.instantane && ls.journal.length === 0 && memes([...ls.m], [...avant]),
-      'lancement suivant (déjà en v3) : aucune écriture, instantané d\'origine conservé');
+      'lancement suivant (déjà en v4) : aucune écriture, instantané d\'origine conservé');
   }
 
   // Cas ordinaire : une sauvegarde v3 saine n'est ni copiée ni réécrite.
@@ -163,7 +163,7 @@ export default async function ({ t, url: U, navigateur }) {
 
   // Écriture abîmée : relue différente → l'origine est remise et vérifiée ; remise impossible → signalé, copie gardée.
   {
-    const ls = faux({ [CLE]: brutV1 }, { relire: (k, v) => (k === CLE && v && v.startsWith('{"version":3') ? v.slice(0, 100) : v) });
+    const ls = faux({ [CLE]: brutV1 }, { relire: (k, v) => (k === CLE && v && v.startsWith('{"version":4') ? v.slice(0, 100) : v) });
     const d = S.demarrer(ls, { maintenant: T });
     t.ok(d.protection?.cause === 'ecriture-annulee' && ls.m.get(CLE) === brutV1, 'sauvegarde convertie relue abîmée : origine remise en place et vérifiée (« ecriture-annulee »)');
     const brutD = lire('dojo-v1-267c52d.json');
@@ -173,7 +173,7 @@ export default async function ({ t, url: U, navigateur }) {
       'même panne sous l\'ancien nom : la clé neuve est retirée, « dojo:v1 » reste intacte');
     let ecritures = 0;
     const lsR = faux({ [CLE]: brutV1 }, {
-      relire: (k, v) => (k === CLE && v && v.startsWith('{"version":3') ? v.slice(0, 100) : v),
+      relire: (k, v) => (k === CLE && v && v.startsWith('{"version":4') ? v.slice(0, 100) : v),
       ecrire: k => (k === CLE && ++ecritures > 1 ? quota() : null)
     });
     const dR = S.demarrer(lsR, { maintenant: T });
@@ -294,7 +294,7 @@ export default async function ({ t, url: U, navigateur }) {
     // Variantes : relecture seulement capricieuse (la sauvegarde convertie était bien écrite) → confirmée au lancement suivant.
     let n = 0;
     const ls = faux({ [CLE]: brutV1 }, {
-      relire: (k, v) => (k === CLE && v && v.startsWith('{"version":3') && n < 2 ? v.slice(0, 100) : v),
+      relire: (k, v) => (k === CLE && v && v.startsWith('{"version":4') && n < 2 ? v.slice(0, 100) : v),
       ecrire: k => (k === CLE && ++n > 1 ? quota() : null)
     });
     const d = S.demarrer(ls, { maintenant: T });
@@ -444,9 +444,9 @@ export default async function ({ t, url: U, navigateur }) {
     await page.goto(U + '#/profil');
     await page.waitForSelector('.copie-securite');
     const bloc = await texte(page, '.copie-securite');
-    t.ok(await page.$('.copie-securite[data-copie="intacte"]') && /Gardée le \d+ \S+ 20\d\d/.test(bloc) && bloc.includes('mise à jour v1 → v3') && bloc.includes('Empreinte vérifiée : intacte')
+    t.ok(await page.$('.copie-securite[data-copie="intacte"]') && /Gardée le \d+ \S+ 20\d\d/.test(bloc) && bloc.includes('mise à jour v1 → v4') && bloc.includes('Empreinte vérifiée : intacte')
       && bloc.includes('205 XP') && bloc.includes('35 réponses') && bloc.includes('25 erreurs à réviser') && bloc.includes('Chasseur de pannes'),
-      'Carnet : copie de sécurité affichée avec sa date, sa raison (« mise à jour v1 → v3 »), son empreinte vérifiée et son contenu (205 XP, 35 réponses, 25 erreurs, insigne)');
+      'Carnet : copie de sécurité affichée avec sa date, sa raison (« mise à jour v1 → v4 »), son empreinte vérifiée et son contenu (205 XP, 35 réponses, 25 erreurs, insigne)');
     t.ok(await page.isHidden('#confirmation-restauration') && await page.getAttribute('#btn-restaurer', 'aria-expanded') === 'false',
       'la restauration n\'est jamais immédiate : le bouton ouvre d\'abord une confirmation (fermée au départ)');
 

@@ -3,7 +3,7 @@
 const JOUR = 24 * 60 * 60 * 1000;
 export const BOITES = 5;
 export const INTERVALLES_JOURS = [0, 1, 3, 7, 15];   // délai avant la révision suivante, boîte 1 à 5
-export const MODES_REVISION = ['reco', 'calcul', 'panne', 'banc', 'isolement'];
+export const MODES_REVISION = ['reco', 'calcul', 'panne', 'banc', 'isolement', 'depannage'];
 
 export const RECENTS = 10;   // réponses récentes gardées par élément (aiguillage de l'accueil)
 

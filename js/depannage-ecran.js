@@ -1,7 +1,7 @@
 // Écran du dépannage en 7 étapes (lot 4 · 4.3) : la liste des scénarios (data/depannage.json), puis une intervention
 // jouée par le moteur pur js/depannage.js (symptôme → risques → hypothèses → contrôles → résultats → interprétation →
 // conclusion). L'écran ne fait qu'afficher : toutes les règles (sécurité, preuve) sont dans le moteur.
-// Rien n'est encore enregistré (ni XP, ni suivi, ni module) : étape suivante du lot 4.
+// Le rapport est enregistré (lot 4 · 4.4) : XP, suivi, révision espacée, mise en pratique du module (D8), mémo.
 
 import { ETAPES, demarrer, jouer, rapport } from './depannage.js';
 import { chargerDepannages } from './donnees.js';
@@ -13,6 +13,10 @@ import { pucesDomaines } from './domaines.js';
 import { blocRisque, risqueComplet, ligneNorme, enSavoirPlus } from './tuteur.js';
 import { melanger } from './hasard.js';
 import { esc } from './util.js';
+import { gagnerXP, noterReponse, noterSession, statsMode } from './xp.js';
+import { estCritique } from './securite.js';
+import { zoneMemo, remplirMemo } from './memos.js';
+import { modulesMaitrises, feterMaitrisesPratique } from './fete-module.js';
 
 const NOMS_ETAPES = { symptome: 'Symptôme', risques: 'Risques', hypotheses: 'Hypothèses', controles: 'Contrôles', resultats: 'Résultats', interpretation: 'Interprétation', conclusion: 'Conclusion' };
 const t = texte => esc(typo(texte));
@@ -22,6 +26,8 @@ export async function renderDepannage({ vue, definirTitre, params }) {
   const scenarios = await chargerDepannages();
   const s = scenarios.find(x => x.id === params?.get('s'));
   if (s) return intervenir(vue, s, scenarios);
+  const suivi = statsMode('depannage').elements;
+  const statut = id => suivi[id]?.reussites ? '<span class="etat-lu">Réussi</span>' : suivi[id]?.essais ? 'Fait' : 'À faire';
   vue.innerHTML = `
     ${frontispice({ surtitre: 'Dépannage en 7 étapes', titre: 'La démarche', italique: 'du dépanneur', chapo: 'Lire le symptôme, repérer les risques, poser les hypothèses, choisir ses contrôles, lire les résultats, puis trouver la cause et la prouver. Un geste dangereux fait échouer l\'intervention, même si la cause est juste.' })}
     ${DIFFICULTES.filter(d => scenarios.some(x => x.niveau === d.n)).map(d => `
@@ -33,6 +39,7 @@ export async function renderDepannage({ vue, definirTitre, params }) {
               <p class="ligne-meta">${pucesDomaines(x.domaines)}${etiquetteNiveau(x.niveau)}</p>
               <h2 class="ligne-titre">${t(x.titre)}</h2>
             </div>
+            <span class="ligne-fin">${statut(x.id)}</span>
           </a>`).join('')}
       </section>`).join('')}`;
 }
@@ -129,6 +136,13 @@ function intervenir(vue, s, scenarios) {
   const conclure = () => {
     const r = rapport(s, etat);
     const c = s.conclusion;
+    // XP : rien sans réussite (D7 : cause prouvée, aucun geste dangereux) ; bonus sans erreur ni contrôle inutile.
+    const xp = r.reussi ? 30 + (r.erreurs.length || r.inutiles.length ? 0 : 20) : 0;
+    if (xp) gagnerXP(xp);
+    const maitrisesAvant = modulesMaitrises();
+    noterReponse('depannage', s.id, r.reussi, { critique: estCritique('depannage', { alertes: r.dangers.length }) });
+    noterSession('depannage', r.reussi ? 1 : 0);
+    feterMaitrisesPratique(maitrisesAvant);   // annonce différée : elle s'affiche par-dessus le rapport
     // « De pro » : réussi (D7) ET sans erreur de raisonnement ; réussi avec des erreurs : le dire.
     const message = r.reussi ? (r.erreurs.length ? 'Cause trouvée et prouvée, raisonnement à revoir.' : 'Dépannage de pro.') : r.prouvee ? `Cause prouvée, mais ${r.dangers.length > 1 ? 'des gestes dangereux' : 'un geste dangereux'}.` : etat.cause === s.cause ? 'Bonne cause, pas encore prouvée.' : 'Cause à revoir.';
     const autre = scenarios[scenarios.indexOf(s) + 1];
@@ -137,6 +151,7 @@ function intervenir(vue, s, scenarios) {
       <section class="bilan" id="dep-retour" tabindex="-1">
         <p class="surtitre">Rapport d'intervention</p>
         <p class="bilan-message">${message}</p>
+        <p class="bilan-xp">${xp ? `+${xp} XP` : 'Pas d\'XP cette fois'}</p>
       </section>
       ${mentionSimulation({ detail: true })}
       ${noteCorrection(`depannage:${s.id}`, { titre: `Dépannage : ${s.titre}` })}
@@ -155,6 +170,7 @@ function intervenir(vue, s, scenarios) {
         <div class="lecon"><p class="lecon-titre">La leçon</p><p>${t(c.lecon)}</p></div>
         ${blocRisque(c.risque, { court: true })}
       </div>
+      ${r.reussi ? '' : zoneMemo('depannage', s.id)}
       ${enSavoirPlus(`
         <div class="lecon"><p class="lecon-titre">Le remède</p><p>${t(c.remede)}</p></div>
         <div class="piege-terrain"><p class="lecon-titre">Le piège</p><p>${t(c.piege)}</p></div>
@@ -166,6 +182,7 @@ function intervenir(vue, s, scenarios) {
         <a class="btn${autre ? '' : ' principal'}" href="#/entrainement/depannage?s=${encodeURIComponent(s.id)}&r=${Date.now()}">Refaire ce dépannage</a>
         <a class="btn" href="#/entrainement/depannage">Tous les dépannages</a>
       </div>`;
+    remplirMemo(vue.querySelector('.zone-memo'));
     window.scrollTo(0, 0);
   };
 

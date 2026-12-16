@@ -113,7 +113,7 @@ export async function recueillir({ horsLigne = false, maintenant = Date.now() } 
     mainLocal: git(['rev-parse', 'origin/main'])
   };
   try { infos.registre = compterRegistre(JSON.parse(lireFichier('data/statuts.json')).elements); } catch { infos.registre = null; }
-  infos.modules = Array.isArray(MODULES) ? { nombre: MODULES.length, elements: MODULES.reduce((n, m) => n + ['reco', 'calcul', 'panne', 'banc', 'isolement'].reduce((s, mode) => s + (m[mode]?.length ?? 0), 0), 0) } : null;
+  infos.modules = Array.isArray(MODULES) ? { nombre: MODULES.length, elements: MODULES.reduce((n, m) => n + ['reco', 'calcul', 'panne', 'banc', 'isolement', 'depannage'].reduce((s, mode) => s + (m[mode]?.length ?? 0), 0), 0) } : null;
   try {
     const cas = JSON.parse(lireFichier('data/pannes.json'));
     const pannesBanc = fs.readdirSync(path.join(RACINE, 'data')).filter(f => /^banc-.*\.json$/.test(f)).flatMap(f => JSON.parse(lireFichier(`data/${f}`)).pannes ?? []);

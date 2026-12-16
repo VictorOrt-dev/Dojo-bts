@@ -34,7 +34,7 @@ export function carteNiveau(etat = stockage.lire()) {
   const { maitrises: n, confirmes } = comptesMaitrise(etat);
   const r = rangFiable(n, confirmes);
   // Le socle fait compte pour une séance (audit D5 : la série et les séances parlent du même entraînement).
-  const sessions = ['reco', 'calcul', 'panne', 'banc', 'isolement', 'examen', 'schema'].reduce((total, mode) => total + statsMode(mode).sessions, 0) + (etat.socle?.fait ? 1 : 0);
+  const sessions = ['reco', 'calcul', 'panne', 'banc', 'isolement', 'depannage', 'examen', 'schema'].reduce((total, mode) => total + statsMode(mode).sessions, 0) + (etat.socle?.fait ? 1 : 0);
   return `
     <section class="carte-rang${r.provisoire ? ' provisoire' : ''}" aria-label="Ton rang">
       ${anneau(r.progression, `<b>${r.index + 1}</b><small>/${r.total}</small>`, 64)}
@@ -64,6 +64,11 @@ function mesuresReussies() {
   return n ? `${n} réussie${n > 1 ? 's' : ''}` : '';
 }
 
+function depannagesReussis() {
+  const n = Object.values(statsMode('depannage').elements).filter(e => e.reussites > 0).length;
+  return n ? `${n} réussi${n > 1 ? 's' : ''}` : '';
+}
+
 function recordExamen() {
   const s = statsMode('examen');
   return s.sessions ? `${deuxChiffres(s.meilleurScore)}/15` : '';
@@ -81,7 +86,7 @@ const MODES = {
   calcul: { titre: 'Calculs flash', desc: 'La valeur à lire avant de mesurer · par domaine et par niveau', record: () => record('calcul') },
   reco: { titre: 'Reconnaissance', desc: 'Symboles normalisés, matériel, repérages · par domaine et par niveau', record: () => record('reco') },
   isolement: { titre: 'Mesure d\'isolement', desc: 'Mégohmmètre 250 / 500 / 1 000 V DC · lecture à 1 min, indice de polarisation', record: () => mesuresReussies() },
-  depannage: { titre: 'Dépannage en 7 étapes', desc: 'Symptôme, risques, hypothèses, contrôles, résultats, cause prouvée · la démarche du dépanneur', record: () => '' },
+  depannage: { titre: 'Dépannage en 7 étapes', desc: 'Symptôme, risques, hypothèses, contrôles, résultats, cause prouvée · la démarche du dépanneur', record: () => depannagesReussis() },
   schema: { titre: 'Schéma électrique', desc: 'Symbole, appareil réel, fonction : 24 appareils, un quiz et un catalogue', record: () => record('schema') },
   examen: { titre: 'Bilan · Examen d\'entraînement', desc: '15 questions et calculs tirés au sort, 15 minutes, sans aide ni correction avant la fin · bilan par compétence', record: () => recordExamen() }
 };
@@ -182,7 +187,7 @@ export async function renderEntrainement({ vue, definirTitre }) {
   // séance, ou le socle tant qu'aucune séance n'est faite. Tant qu'aucune séance n'est faite, le chemin reste « socle,
   // puis première séance » : une notion ratée au socle attend sous « Tout voir » (le bilan du socle annonce sa révision
   // « à quelques jours d'écart »). Tout le reste sous « Tout voir », replié à chaque visite, et annoncé dans son résumé.
-  const commence = ['reco', 'calcul', 'panne', 'banc', 'isolement', 'examen', 'schema'].some(m => statsMode(m).sessions > 0);
+  const commence = ['reco', 'calcul', 'panne', 'banc', 'isolement', 'depannage', 'examen', 'schema'].some(m => statsMode(m).sessions > 0);
   const reprises = debutant ? seriesEnCours().sort((a, b) => b.date - a.date) : [];
   const seance = debutant && prochaine.type === 'revision' ? prochaineModule(etat) : prochaine;   // la révision a sa carte
   const carteSeance = debutant ? carteProchaine(seance, null, { simple: true }) : '';

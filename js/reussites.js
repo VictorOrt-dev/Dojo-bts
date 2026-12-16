@@ -29,7 +29,7 @@ import { SEUILS } from './seuils.js';
 
 const HEURE = 3_600_000;
 export const ECART_DIFFERE_HEURES = 24;
-export const MODES_TRANSFERT = Object.freeze(['panne', 'banc', 'isolement']);
+export const MODES_TRANSFERT = Object.freeze(['panne', 'banc', 'isolement', 'depannage']);
 
 /**
  * @typedef {{ essais?: number, reussites?: number, boite?: number, revoir?: number, assistees?: number,
