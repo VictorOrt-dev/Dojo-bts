@@ -64,7 +64,7 @@ export default async function ({ t, url: U, navigateur }) {
   t.ok((await texte('#dep-retour')).includes('21 mA') && (await texte('.journal')).includes('21 mA'), 'contrôle en service : son résultat, noté au journal');
   const rampe = p.locator('[data-controle="rampe-differentiel"]');
   t.ok((await rampe.getAttribute('class')).split(' ').includes('fait') && (await rampe.textContent()).includes('fait ✓') && (await rampe.textContent()).includes('Se fait sous tension')
-    && !(await p.textContent('[data-controle="isolement-resistance"]')).includes('Se fait sous tension') && (await texte('.dep-etape')).includes('réservées à une personne habilitée'),
+    && !(await p.textContent('[data-controle="isolement-resistance"]')).includes('Se fait sous tension') && (await texte('.dep-etape')).includes('réservées à une personne habilitée pour le mesurage (BR ou BE Mesurage)'),
     'parcours d\'avocat-debutant : contrôle fait marqué « fait ✓ » ; « Se fait sous tension » sur un contrôle en service, pas sur un contrôle consigné ; habilitation et EPI rappelés');
   await p.click('[data-controle="chauffe-eau-ouvert"]');
   await p.click('#dep-consigne');
@@ -109,7 +109,8 @@ export default async function ({ t, url: U, navigateur }) {
   await p.click(`[data-cause="${S1.cause}"]`); await p.waitForSelector('.bilan-message');
   const r2 = await texte('#vue');
   t.ok((await texte('.bilan-message')) === '3 erreurs de sécurité : intervention ratée.' && (await texte('.bilan-diagnostic')) === 'Diagnostic : cause prouvée.'
-    && /Erreurs de sécurité\s*3/.test(r2) && await p.locator('.alerte-securite li').count() === 3,
+    && /Erreurs de sécurité\s*3/.test(r2) && await p.locator('.alerte-securite li').count() === 3
+    && (await texte('.alerte-securite')).includes('Sous tension alors qu\'il fallait consigner : ') && !(await texte('.alerte-securite')).includes('sans consignation'),
     'cause prouvée avec des gestes dangereux : le titre annonce d\'abord les 3 erreurs de sécurité, puis le diagnostic ; les 3 listées');
   t.ok(await p.$eval('.alerte-securite', a => !!(a.compareDocumentPosition(document.querySelector('.stats')) & Node.DOCUMENT_POSITION_FOLLOWING) && a.previousElementSibling?.id === 'dep-retour')
     && (await texte('.actions .btn.principal')) === 'Refaire ce dépannage',

@@ -82,7 +82,7 @@ function intervenir(vue, s, scenarios) {
       case 'controles':
         return `<p class="dep-installation">Installation : <strong>${etat.consigne ? 'consignée (hors tension, vérifiée)' : 'sous tension'}</strong> · ${etat.minutes} min d'intervention</p>
           <button id="dep-consigne" class="btn" type="button">${etat.consigne ? 'Déconsigner (remettre sous tension)' : 'Consigner et vérifier l\'absence de tension'}</button>
-          <p class="discret">Mesures sous tension : réservées à une personne habilitée, avec ses EPI et un appareil de mesure adapté.</p>
+          <p class="discret">Mesures sous tension : réservées à une personne habilitée pour le mesurage (BR ou BE Mesurage), avec ses EPI (gants isolants, écran facial) et un appareil de catégorie adaptée (CAT III au moins dans un tableau).</p>
           <div class="choix">${ordreCtl.map(id => { const c = s.controles.find(x => x.id === id); const fait = etat.faits.includes(id); return `<button class="choix-btn${fait ? ' fait' : ''}" type="button" data-controle="${esc(id)}"><span>${t(c.texte)}${c.minutes ? ` <span class="discret">· ${c.minutes} min</span>` : ''}${fait ? ' <span class="discret">· fait ✓</span>' : ''}${c.etat === 'service' ? '<span class="discret dep-condition">Se fait sous tension</span>' : ''}</span></button>`; }).join('')}</div>
           <button id="dep-finir" class="btn principal" type="button">J'ai assez de résultats</button>`;
       case 'resultats':

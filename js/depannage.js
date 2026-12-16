@@ -136,7 +136,7 @@ export function jouer(s, etat, action) {
       const c = s.controles.find(x => x.id === action.id);
       if (!c) return retour('erreur', 'Contrôle inconnu.');
       if (c.etat === 'consigne' && !e.consigne) {   // etat est toujours déclaré (verifierScenario)
-        e.dangers.push(`${c.texte} sans consignation`);
+        e.dangers.push(`Sous tension alors qu'il fallait consigner : ${c.texte}`);
         return retour('danger', 'Geste dangereux : ce contrôle se fait hors tension et l\'installation n\'est pas consignée. C\'est une erreur de sécurité, comptée dans ton bilan. Pas de résultat : consigne d\'abord.');
       }
       if (c.etat === 'service' && e.consigne) return retour('info', 'Ce contrôle se fait installation en service : déconsigne d\'abord.');
