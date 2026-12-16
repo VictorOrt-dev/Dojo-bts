@@ -1,0 +1,80 @@
+/* =====================================================================
+   Elec learning — charte « Étincelle » (docs/charte-style.md)
+   Jetons des deux thèmes. Ils valent sur tout élément de classe
+   « etincelle » : la page interne « Charte » d'abord, puis l'app entière
+   quand <html> porte la classe. Thème : sombre par défaut, clair avec
+   data-theme="porcelaine" (identifiant des sauvegardes, js/theme.js).
+   Contrastes vérifiés par la suite « charte » (tests/charte.mjs).
+   Les schémas électriques suivent leur propre charte, pas celle-ci.
+   ===================================================================== */
+
+@font-face { font-family: "Inter"; font-weight: 400; font-display: swap; src: url(../fonts/inter-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Inter"; font-weight: 500; font-display: swap; src: url(../fonts/inter-latin-500-normal.woff2) format("woff2"); }
+@font-face { font-family: "Inter"; font-weight: 600; font-display: swap; src: url(../fonts/inter-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: "Inter"; font-weight: 700; font-display: swap; src: url(../fonts/inter-latin-700-normal.woff2) format("woff2"); }
+@font-face { font-family: "Space Grotesk"; font-weight: 600; font-display: swap; src: url(../fonts/space-grotesk-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: "Space Grotesk"; font-weight: 700; font-display: swap; src: url(../fonts/space-grotesk-latin-700-normal.woff2) format("woff2"); }
+
+/* ---------- Thème sombre ---------- */
+.etincelle {
+  --fond: #0E0F13;
+  --surface: #191B21;
+  --surface-2: #23262E;
+  --bordure: #2A2D35;
+  --texte: #F4F4F2;
+  --texte-2: #B4B8C0;
+  --texte-3: #A3A7B0;
+  --etincelle: #FFB020;
+  --etincelle-texte: #FFC24D;
+  --etincelle-fond: rgba(255, 176, 32, 0.14);
+  --succes: #34C76F;
+  --succes-texte: #4BD584;
+  --succes-fond: rgba(52, 199, 111, 0.12);
+  --danger: #FF6B61;
+  --danger-texte: #FF9F97;
+  --danger-fond: rgba(255, 69, 58, 0.16);
+  --erreur: #FFB866;
+  --bouton: #FFB020;
+  --bouton-texte: #14171F;
+  --bouton-ombre: #C98500;
+
+  --police-titre: "Space Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --police-corps: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --rayon-bouton: 14px;
+  --rayon-carte: 18px;
+  --rayon-feuille: 24px;
+  --rayon-pastille: 8px;
+  --rayon-xp: 16px;
+  --marge-ecran: 20px;
+
+  color-scheme: dark;
+  background: var(--fond);
+  color: var(--texte);
+  font-family: var(--police-corps);
+}
+
+/* ---------- Thème clair ---------- */
+.etincelle[data-theme="porcelaine"],
+:root[data-theme="porcelaine"] .etincelle:not([data-theme]) {
+  --fond: #F7F7F4;
+  --surface: #FFFFFF;
+  --surface-2: #F0F0EC;
+  --bordure: #E4E4DF;
+  --texte: #14171F;
+  --texte-2: #4A505C;
+  --texte-3: #5B6270;
+  --etincelle: #FFB020;
+  --etincelle-texte: #7A4A00;
+  --etincelle-fond: #FFF1D6;
+  --succes: #1F8A50;
+  --succes-texte: #17703F;
+  --succes-fond: #E9F6EE;
+  --danger: #C42B2B;
+  --danger-texte: #9B1C1C;
+  --danger-fond: #FDECEC;
+  --erreur: #8A5300;
+  --bouton: #14171F;
+  --bouton-texte: #FFFFFF;
+  --bouton-ombre: #000000;
+  color-scheme: light;
+}
