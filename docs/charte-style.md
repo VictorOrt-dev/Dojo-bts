@@ -172,8 +172,8 @@ Les animations ne doivent jamais ralentir l'apprenant : rien ne bloque un touche
 ## 8. Son
 
 - Sons **générés par le navigateur** (Web Audio API) : aucun fichier, fonctionne hors ligne.
-- **Désactivable** dans les réglages, coupé par défaut si le téléphone est en silencieux quand c'est
-  détectable ; volume modéré.
+- **Désactivable** dans les réglages (« Sons et vibrations » du Carnet, et d'un geste par le haut-parleur de l'en-tête),
+  coupé par défaut si le téléphone est en silencieux quand c'est détectable ; volume modéré.
 
 | Moment | Son |
 |---|---|

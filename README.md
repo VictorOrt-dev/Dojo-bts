@@ -86,7 +86,8 @@ js/contenu.js           chargement du contenu et application unique de la migrat
 js/gamification.js      rangs par modules, XP pondérée, objectif du jour, joker de série (logique pure)
 js/celebration.js       célébrations (module maîtrisé, rang) et bandeaux (objectif, joker)
 js/fete-module.js       module maîtrisé : bonus, célébration et rang, après une séance ou une mise en pratique (cas, banc, mesure, dépannage)
-js/sons.js              sons synthétisés (Web Audio), coupure en un geste
+js/sons.js              sons synthétisés (Web Audio), coupure en un geste, clic au toucher
+js/mouvement.js         mouvement de la charte en JS (étincelle de l'XP vers le score)
 js/schema.js            mode Schéma électrique (catalogue, séances générées) ; données : js/schema-donnees.js
 js/banc-logement.js     banc « tableau d'un logement » : logique de diagnostic sans interface
 js/seuils.js            TOUS les seuils de validation (80 %, 2 séances, 24 h, moitié des cas sur 2 jours, 3 pannes au banc)
@@ -201,6 +202,7 @@ cohérent compte comme un échec. On peut aussi nommer des suites : `node tests/
 | `tests/charte.mjs` | Suite `charte` (Node). Charte « Étincelle » (`docs/charte-style.md`) : **C1** jetons des deux thèmes égaux à ceux de la charte ; **C2** contrastes calculés (WCAG 2.2) : chaque couple texte/fond ≥ 4,5:1, chaque repère d'état ≥ 3:1, fonds translucides composés sur leur surface ; **C3** Inter et Space Grotesk hébergées (woff2, licence OFL), aucune adresse extérieure, feuille et polices hors ligne (`sw.js`) |
 | `tests/charte-page.mjs` | Suite `charte-page` (navigateur). Page interne « Charte » : **P1** deux thèmes, hors navigation, l'app entière sous la charte (`<html class="etincelle">`), titre jamais réécrit par un écran plus lent ; **P2** jetons rendus de chaque thème ; **P3** contraste mesuré sur le rendu (chaque texte sur son fond réel ≥ 4,5:1, 3:1 en grand), aucun texte sous 12 px ; **P4** composants : bouton tactile (48 px, relief, s'enfonce), vrais `<button>`, réponse aux 5 états (icône et mot) et intermédiaire (tilde), deux grands choix, étape faite, barre « circuit », feuille de correction (danger d'abord, « Refaire »), pastilles, carte d'accueil, polices, aucun emoji |
 | `tests/charte-app.mjs` | Suite `charte-app` (navigateur). L'app sous la charte (étape 3) : **A1** accueil et séance, dans les deux thèmes du téléphone : fond, police et couleur du navigateur de la charte, seulement Inter et Space Grotesk, contraste mesuré sur le rendu, aucun texte sous 12 px ; **A2** annonce « Question N sur T » au lecteur d'écran ; **A3** erreur de sécurité (D10) : « Erreur de sécurité » d'abord, réponse marquée « Danger », « Refaire » en principal, l'erreur comptée, le nouvel essai sans effet (score, XP, suivi, série) ; **A4** erreur ordinaire « Pas encore. » sans « Refaire », bonne réponse « Bien vu. » et l'XP ; **A5** accueil de la maquette du porteur (logo, titre d'écran pour le lecteur d'écran seul, carte vedette sombre dans les deux thèmes, nœuds de « Ton parcours » nommés, parcours en toutes lettres, trait ambre de l'onglet actif) ; **A6** écrans intérieurs sans le logo, titres d'écran en Space Grotesk 26 px, aucun bleu de l'ancien thème sur 12 écrans, dans les deux thèmes |
+| `tests/mouvement-son.mjs` | Suite `mouvement-son` (navigateur ; faux AudioContext et faux vibreur, rien n'est joué). **M0** caractérisation du son d'avant l'étape 4 ; **M1** mouvement de la charte mesuré sur le rendu (écran, bonne réponse, tremblement ±4 px, feuille de correction, courant de la barre, étincelle de l'XP et score mis à jour en reconnaissance et en calcul, rien ne bloque un toucher) ; **M2** mouvement réduit : fondus de 100 ms seulement ; **M3** sons (erreur, erreur de sécurité et vibration, clic au toucher, fin de séance réussie ou ratée, son coupé : ni son ni vibration) ; **M4** réglage « Sons et vibrations » du Carnet relié à l'en-tête |
 | `tests/identifiants.mjs` | Suite `identifiants` (Node). Identifiants des contenus figés (invariant 2) : **I1** instantané `tests/ids-figes.json` (11 catégories : questions, calculs, cas, circuits et pannes du banc, isolement, mémos, modules, insignes, appareils, registre) ; **I2** chaque identifiant figé existe encore ; **I3** tout identifiant actuel est dans l'instantané, aucun doublon |
 
 **Intégration continue.** GitHub relance toutes les suites à chaque push sur `main` et sur chaque pull request, en parallèle
@@ -245,6 +247,9 @@ séance de reconnaissance sont repris en détail (suite `charte-app`). L'accueil
 (carte vedette sombre, « Ton parcours » en circuit, carte du banc ; charte, section 5) ; depuis, les autres écrans prennent
 le même style : un seul accent (l'ambre : plus de bleu ni de couleur par parcours), titres d'écran en Space Grotesk 26 px,
 écrans intérieurs avec « Retour » sans le logo (suite `charte-app`, A5 et A6).
+Étape 4 : le mouvement et le son de la charte (sections 7 et 8 ; `js/mouvement.js`, `js/sons.js`, suite `mouvement-son`) :
+écran en fondu et 8 px, bonne réponse qui se remplit, erreur qui tremble, feuille de correction qui glisse, « courant » qui
+avance sur la barre, étincelle de l'XP vers le score ; en mouvement réduit, seulement des fondus de 100 ms.
 
 ### Charte « Graphite » (ancienne : mise en page des écrans pas encore repris en détail)
 
@@ -679,8 +684,11 @@ la cause, la démarche d'un pro et le piège du cas.
   une notion déjà acquise (3 bonnes réponses de suite) ; +100 XP par module maîtrisé.
 - **Objectif du jour** (2 séances par défaut) et **série protégée** : un joker par semaine couvre un jour manqué.
 - **Célébrations** plein écran (module maîtrisé, nouveau rang) et bandeaux discrets (objectif, joker), jamais deux fois.
-- **Sons** synthétisés (Web Audio, aucun fichier), activés par défaut, coupés d'un geste (bouton de l'en-tête), session
-  « ambient » : ils respectent le mode silencieux du téléphone.
+- **Sons** synthétisés (Web Audio, aucun fichier), activés par défaut, coupés d'un geste (bouton de l'en-tête, ou réglage
+  « Sons et vibrations » du Carnet), session « ambient » : ils respectent le mode silencieux du téléphone. Charte, section
+  8 : clic au toucher d'un bouton, deux notes montantes pour une bonne réponse, une note grave pour une erreur, deux notes
+  graves plus marquées et une vibration pour une erreur de sécurité, trois notes à la fin d'une séance réussie (≥ 80 %).
+  La vibration se coupe avec le son.
 - **14 insignes**, dont 6 de progression (premier module, socle, Habitat, Industrie, objectif tenu, semaine de chantier).
 
 ## Mode Schéma électrique (`js/schema.js`, `js/schema-donnees.js`)

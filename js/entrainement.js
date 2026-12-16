@@ -6,6 +6,7 @@ import { lienSeance as lienSeanceModule, texteManque as texteManqueModule, proch
 import { bornier, salutation } from './atelier.js';
 import { rangPour, rangFiable, objectifDuJour, jokerDisponible, joursDeSerie, BONUS_MODULE, FACTEURS, RANGS } from './gamification.js';
 import { serieEnCours } from './badges.js';
+import { SEUILS } from './seuils.js';
 import { assurerMigration } from './contenu.js';
 import { anneau, STATUTS } from './carte.js';
 import { feterModule } from './fete-module.js';
@@ -365,7 +366,8 @@ export function afficherBilan(vue, { score, total = TAILLE_SESSION, xpGagne, onR
       <a class="btn" href="#/entrainement">Retour aux exercices</a>
     </div>`;
   vue.querySelector('#rejouer').addEventListener('click', onRejouer);
-  if (valide) { vibrer(30); jouer('validation'); }
+  if (valide) vibrer(30);
+  if (valide || taux >= SEUILS.niveau.taux) jouer('validation');   // fin de séance réussie : trois notes montantes (charte, section 8)
   window.scrollTo(0, 0);
 }
 

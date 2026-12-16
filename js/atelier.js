@@ -72,8 +72,10 @@ export function bornier(index, resultats, total) {
     bornes += `<span class="borne${etat}"></span>`;
   }
   // --avance : part du fil déjà parcourue jusqu'au nœud en cours (barre « circuit » de la charte Étincelle).
-  const avance = total > 1 ? Math.min(Math.max(index, 0), total - 1) / (total - 1) : 0;
-  return `<div class="bornier" aria-hidden="true" style="--avance: ${Number(avance.toFixed(4))}">${bornes}</div>`;
+  // --avance-avant : jusqu'au nœud précédent, d'où le « courant » part pour avancer (charte, section 7).
+  const part = i => total > 1 ? Math.min(Math.max(i, 0), total - 1) / (total - 1) : 0;
+  const [avance, avant] = [part(index), part(index - 1)].map(x => Number(x.toFixed(4)));
+  return `<div class="bornier" aria-hidden="true" style="--avance: ${avance}; --avance-avant: ${avant}">${bornes}</div>`;
 }
 
 // « Bonjour » ou « Bonsoir », et la date du jour en toutes lettres.

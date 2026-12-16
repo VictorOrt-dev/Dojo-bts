@@ -26,11 +26,12 @@ import { renderCarte, renderModule } from './carte.js';
 import { renderSchema } from './schema.js';
 import { renderCharte } from './charte.js';
 import { chargerStatuts } from './statuts.js';
-import { brancherBoutonSon, jouer } from './sons.js';
+import { brancherBoutonSon, brancherClics, jouer } from './sons.js';
+import { etincelleXP } from './mouvement.js';
 import { activerHorsConnexion } from './mise-a-jour.js';
 import { brancherAlertesStockage } from './alertes-stockage.js';
 import { brancherFelicitations } from './celebration.js';
-import { brancherAnnoncesInsignes } from './insignes.js';
+import { brancherAnnoncesInsignes, vibrer } from './insignes.js';
 import { brancherDoutes } from './doutes-ecran.js';
 
 // Les services (storage.js, xp.js, recompenses.js) n'affichent rien : ils émettent des événements (evenements.js).
@@ -166,7 +167,12 @@ appliquerProfil();
 stockage.demanderPersistance();
 brancherLexique();
 brancherRaccourcisChoix();
-suivreVerdicts(section => jouer(section.matches('.est-juste, .est-bon') ? 'juste' : section.matches('.est-faux, .est-danger, .est-mauvais') ? 'faux' : 'clic'));
+suivreVerdicts(section => {
+  if (section.matches('.est-danger')) { jouer('danger'); vibrer([30, 50, 30]); }   // erreur de sécurité : on doit la sentir
+  else jouer(section.matches('.est-juste, .est-bon') ? 'juste' : section.matches('.est-faux, .est-mauvais') ? 'faux' : 'clic');
+  etincelleXP(section);
+});
+brancherClics();
 brancherBoutonSon(document.getElementById('bouton-son'));
 router();
 

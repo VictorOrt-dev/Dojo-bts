@@ -157,6 +157,8 @@ export async function renderReco({ vue, definirTitre, params }) {
         gain = pondere.gain;
         session.xp += gain;
         gagnerXP(gain);
+        const score = vue.querySelector('.session-score');
+        if (score) score.textContent = `Score ${deuxChiffres(session.score)}`;   // le compteur vers lequel file l'étincelle de l'XP
       }
       sauverSerie();
     }
