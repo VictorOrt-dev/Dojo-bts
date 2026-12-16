@@ -1,0 +1,142 @@
+// Navigateur iPhone 13. Charte « Étincelle », étape 3 : l'app (en-tête, onglets, accueil, séance) passe à la charte.
+// A1 : accueil et séance, dans les deux thèmes du téléphone : fond et police de la charte, couleur du navigateur, contraste
+//      mesuré sur le rendu (4,5:1, 3:1 pour un grand texte), aucun texte sous 12 px, aucune autre police que les deux
+//      de la charte (hors code).
+// A2 : séance : annonce « Question N sur T » pour le lecteur d'écran, l'affichage « 01/08 » lui étant caché.
+// A3 : erreur de sécurité (D10) : verdict « Erreur de sécurité », réponse marquée « Danger », « Refaire » en principal ;
+//      l'erreur est comptée (série, suivi, erreur critique) ; le nouvel essai ne compte pas (ni score, ni XP, ni suivi).
+// A4 : mauvaise réponse sans danger : « Pas encore. », pas de « Refaire » ; bonne réponse : « Bien vu. » et l'XP.
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { nouvellePage, attendreAnimations, RACINE } from './outils.mjs';
+import { mesurerTextes } from './charte-page.mjs';
+
+const qs = JSON.parse(fs.readFileSync(path.join(RACINE, 'data/reconnaissance.json'), 'utf8'));
+const net = s => (s ?? '').replace(/\s+/g, ' ').trim();
+
+export default async function ({ t, url: U, navigateur }) {
+  // Question affichée, retrouvée par son image et son énoncé.
+  const questionAffichee = async p => {
+    await p.waitForSelector('.choix-btn:not([disabled])');
+    const src = await p.getAttribute('.reco-visuel img', 'src');
+    const enonce = (await p.textContent('.question')).replace(/\s/g, '');
+    return qs.find(x => x.image === src && x.question.replace(/\s/g, '') === enonce);
+  };
+  const indexDe = async (p, nom) => (await p.locator('.choix-btn').allTextContents()).map(x => x.replace(/\s/g, '').slice(1)).indexOf(nom.replace(/\s/g, ''));
+  const lire = p => p.evaluate(() => JSON.parse(localStorage.getItem('elec-learning:v1')));
+  const serie = p => p.evaluate(() => JSON.parse(localStorage.getItem('elec-learning:en-cours') ?? '{}'));
+
+  for (const schema of ['dark', 'light']) {
+    const { contexte, page: p } = await nouvellePage(navigateur, { colorScheme: schema });
+    const nom = schema === 'dark' ? 'sombre' : 'clair';
+    const fond = schema === 'dark' ? 'rgb(14, 15, 19)' : 'rgb(247, 247, 244)';
+
+    t.section(`A1 · Accueil et séance sous la charte, téléphone en ${nom}`);
+    for (const [ecran, hash, attente] of [['accueil', '#/entrainement', '#vue .prochaine'], ['séance', '#/entrainement/reco?m=S03', '.choix-btn']]) {
+      await p.goto(U + hash);
+      await p.waitForSelector(attente);
+      await p.evaluate(() => document.fonts.ready);
+      await attendreAnimations(p);
+      const rendu = await p.evaluate(() => ({
+        fond: getComputedStyle(document.body).backgroundColor,
+        police: getComputedStyle(document.body).fontFamily,
+        couleurNav: document.querySelector('meta[name="theme-color"]').content,
+        polices: [...new Set([...document.querySelectorAll('.topbar *, .tabbar *, #vue *')]
+          .filter(el => !el.closest('code, pre, svg') && [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()))
+          .map(el => getComputedStyle(el).fontFamily.split(',')[0].replace(/"/g, '').trim()))]
+      }));
+      t.ok(rendu.fond === fond && /^Inter/.test(rendu.police) && rendu.couleurNav.toUpperCase() === (schema === 'dark' ? '#0E0F13' : '#F7F7F4'),
+        `${ecran} (${nom}) : fond ${rendu.fond}, police ${rendu.police.split(',')[0]}, couleur du navigateur ${rendu.couleurNav}`);
+      t.ok(rendu.polices.every(f => f === 'Inter' || f === 'Space Grotesk'), `${ecran} (${nom}) : seulement Inter et Space Grotesk (${rendu.polices.join(', ')})`);
+      const textes = await p.evaluate(mesurerTextes, '.topbar, .tabbar, #vue');
+      const faibles = textes.filter(x => x.ratio < x.seuil && !/^\s*$/.test(x.texte));
+      t.ok(textes.length > 15 && !faibles.length,
+        `${ecran} (${nom}) : ${textes.length} textes, contraste mesuré suffisant${faibles.length ? ` ; trop faibles : ${faibles.slice(0, 4).map(x => `« ${x.texte} » ${x.ratio.toFixed(2)}`).join(', ')}` : ''}`);
+      const petits = textes.filter(x => x.taille < 12);
+      t.ok(!petits.length, `${ecran} (${nom}) : aucun texte sous 12 px${petits.length ? ` (${petits.slice(0, 3).map(x => `« ${x.texte} » ${x.taille} px`).join(', ')})` : ''}`);
+    }
+    t.ok(!p.erreurs.length, `${nom} : aucune erreur dans la console`);
+    await contexte.close();
+  }
+
+  const { contexte, page: p } = await nouvellePage(navigateur, { colorScheme: 'dark' });
+
+  t.section('A2 · Annonce de la progression pour le lecteur d\'écran');
+  await p.goto(U + '#/entrainement/reco?m=S03');
+  await p.waitForSelector('.choix-btn');
+  const chiffres = await p.evaluate(() => {
+    const c = document.querySelector('.session-chiffres');
+    return { cache: c.querySelector('.visuellement-cache')?.textContent, visible: c.firstElementChild.getAttribute('aria-hidden'), texte: c.firstElementChild.textContent };
+  });
+  t.ok(/^Question 1 sur \d+$/.test(chiffres.cache ?? '') && chiffres.visible === 'true' && /^Question 01\/\d\d$/.test(chiffres.texte),
+    `« ${chiffres.texte} » caché au lecteur d'écran, qui entend « ${chiffres.cache} »`);
+
+  t.section('A3 · Erreur de sécurité : « Erreur de sécurité », « Danger », puis « Refaire » qui ne compte pas');
+  const q = await questionAffichee(p);
+  t.ok(q?.domaines.includes('securite'), `S03 : la première question (${q?.id}) est du domaine sécurité`);
+  const iBon = await indexDe(p, q.nom);
+  const iFaux = (iBon + 1) % 4;
+  const xpAvant = (await lire(p))?.xp ?? 0;
+  await p.locator('.choix-btn').nth(iFaux).click();
+  await p.waitForSelector('#suivant');
+  const feuille = await p.evaluate(() => ({
+    classe: document.querySelector('.explication').className,
+    verdict: document.querySelector('.verdict .tampon').textContent,
+    premier: document.querySelector('.explication').firstElementChild.className,
+    choisi: [...document.querySelectorAll('.choix-btn')].find(b => b.classList.contains('faux'))?.className,
+    etiquette: document.querySelector('.choix-btn.faux .etiquette-danger')?.textContent,
+    refaire: document.querySelector('#refaire') && { texte: document.querySelector('#refaire').textContent, principal: document.querySelector('#refaire').classList.contains('principal') },
+    suivant: document.querySelector('#suivant').classList.contains('principal'),
+    couleur: getComputedStyle(document.querySelector('.verdict .tampon')).color
+  }));
+  t.ok(/est-danger/.test(feuille.classe) && feuille.verdict === 'Erreur de sécurité' && feuille.premier === 'verdict' && feuille.couleur === 'rgb(255, 159, 151)',
+    `feuille : classe « ${feuille.classe} », verdict « ${feuille.verdict} » en premier, en texte « danger » du thème sombre (${feuille.couleur})`);
+  t.ok(/\bdanger\b/.test(feuille.choisi ?? '') && feuille.etiquette === 'Danger', `réponse choisie marquée « ${feuille.etiquette} » (classe « ${feuille.choisi} »), pas la couleur seule`);
+  t.ok(feuille.refaire?.texte === 'Refaire' && feuille.refaire.principal && !feuille.suivant, '« Refaire » en bouton principal, « Question suivante » en second');
+  const apresErreur = await lire(p);
+  const element = apresErreur.stats.reco.elements[q.id];
+  const serieErreur = (await serie(p)).reco;
+  t.ok(typeof element?.critique === 'number' && serieErreur?.resultats?.join() === 'false' && serieErreur.score === 0 && (apresErreur.xp ?? 0) === xpAvant,
+    `l'erreur compte : erreur critique datée, série [${serieErreur?.resultats}], score ${serieErreur?.score}, pas d'XP`);
+
+  await p.click('#refaire');
+  await p.waitForSelector('.choix-btn:not([disabled])');
+  const essai = await questionAffichee(p);
+  t.ok(essai?.id === q.id && !(await p.$('#je-ne-sais-pas')) && net(await p.textContent('.note-refaire')).includes('ne change pas ton score'),
+    `« Refaire » : la même question (${essai?.id}), sans « Je ne sais pas encore », avec la note « nouvel essai »`);
+  await p.locator('.choix-btn').nth(await indexDe(p, q.nom)).click();
+  await p.waitForSelector('#suivant');
+  const apresEssai = await lire(p);
+  const serieEssai = (await serie(p)).reco;
+  t.ok(net(await p.textContent('.verdict')) === 'Bien vu.' && !(await p.$('.verdict .gain')) && !(await p.$('#refaire'))
+    && JSON.stringify(apresEssai.stats.reco.elements[q.id]) === JSON.stringify(element) && (apresEssai.xp ?? 0) === xpAvant
+    && serieEssai.resultats.join() === 'false' && serieEssai.score === 0,
+    'nouvel essai juste : « Bien vu. » sans XP ; suivi, XP, série et score inchangés');
+  await p.click('#suivant');
+  await p.waitForFunction(() => document.querySelector('.visuellement-cache')?.textContent.startsWith('Question 2 '));
+  t.ok(!!(await p.$('#je-ne-sais-pas')) && !(await p.$('.note-refaire')), 'question suivante : « Je ne sais pas encore » revient, plus de note « nouvel essai »');
+
+  t.section('A4 · Mauvaise réponse sans danger, bonne réponse');
+  await p.goto(U + '#/entrainement/reco?m=S06');
+  let r = await questionAffichee(p);
+  for (let i = 0; r.domaines.includes('securite') && i < 12; i++) {
+    await p.locator('.choix-btn').nth(await indexDe(p, r.nom)).click();
+    await p.click('#suivant');
+    r = await questionAffichee(p);
+  }
+  t.ok(!r.domaines.includes('securite'), `S06 : une question hors sécurité (${r.id})`);
+  await p.locator('.choix-btn').nth(((await indexDe(p, r.nom)) + 1) % 4).click();
+  await p.waitForSelector('#suivant');
+  t.ok(/est-faux/.test(await p.getAttribute('.explication', 'class')) && net(await p.textContent('.verdict .tampon')) === 'Pas encore.'
+    && !(await p.$('#refaire')) && !(await p.$('.choix-btn.danger')) && await p.getAttribute('#suivant', 'class') === 'btn principal',
+    'erreur ordinaire : « Pas encore. », ni « Danger » ni « Refaire », « Question suivante » en principal');
+  await p.click('#suivant');
+  const r2 = await questionAffichee(p);
+  await p.locator('.choix-btn').nth(await indexDe(p, r2.nom)).click();
+  await p.waitForSelector('#suivant');
+  t.ok(net(await p.textContent('.verdict .tampon')) === 'Bien vu.' && /^\+\d+ XP/.test(net(await p.textContent('.verdict .gain'))),
+    `bonne réponse : « Bien vu. » et « ${net(await p.textContent('.verdict .gain'))} »`);
+  t.ok(!p.erreurs.length, 'aucune erreur dans la console');
+  await contexte.close();
+}
