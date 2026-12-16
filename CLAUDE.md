@@ -88,6 +88,14 @@ skills (`etape-lot`, `bilan-etape`, `verifier-production`) ; les invariants ci-d
   - un choix de goût ou de vision : style, ton, nouvelle fonctionnalité visible ;
   - tout ce qui coûte de l'argent ou passe par un service extérieur (hors GitHub et ce que le dépôt y utilise déjà :
     pull requests, CI, Sourcery, fusions, Pages).
+- **Force de proposition en ergonomie et en style** (décidé par le porteur le 2026-12-16), comme un designer produit,
+  appuyé sur `avocat-debutant` (ce qui bloque vraiment un débutant, pas un goût personnel) :
+  - ergonomie qui ne change pas le style (libellé plus clair, espacement, ordre des éléments, une action en moins,
+    lisibilité) : appliquée par délégation, listée au bilan ;
+  - ce qui change ce que voit l'apprenant (animation, écran réorganisé, nouveau composant, parcours) : jamais appliqué ;
+    écrit dans `docs/propositions-ux.md` (problème constaté, proposition, capture avant/après si possible, effort),
+    le porteur choisit ;
+  - tout reste dans la charte « Étincelle » ; une idée qui demande de modifier la charte le dit explicitement.
 - **Questions** : toutes regroupées dans un seul message, une fois par jour au maximum. Un doute critique en sécurité y
   va aussi ; le contenu concerné n'est pas publié avant la réponse, le reste du travail continue.
 - **Doutes de contenu non critiques** : dans `docs/doutes-contenu.md`, sans bloquer l'étape en cours.

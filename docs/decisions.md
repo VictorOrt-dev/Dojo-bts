@@ -328,3 +328,23 @@ débutant qui n'avait fait ni le socle ni S01. Règle : `js/progression.js` (`pr
 - Validé par : — (nom du formateur)
 - Le : — (AAAA-MM-JJ)
 - Décision et remarques : —
+
+## D10 · Reconnaissance : une erreur de sécurité se refait aussitôt (charte « Étincelle », étape 3)
+
+**Statut : proposée le 2026-12-16, en attente de l'accord du porteur ; non validée par un formateur.** Origine : la
+charte de style (`docs/charte-style.md`, feuille de correction) : en cas d'erreur de sécurité, le verdict « Erreur de
+sécurité » vient d'abord et le bouton devient « Refaire ». Règle : `js/quiz.js` (`repondre`) ; tests :
+`tests/charte-page.mjs`.
+
+- **Erreur de sécurité** = la règle déjà en place (`estCritique('reco', …)`, D2) : une mauvaise réponse, hors « Je ne
+  sais pas encore », à une question du domaine sécurité. Rien de neuf dans ce qui est compté.
+- **L'erreur compte, comme avant** : score, bornier, révision, erreur critique (D2). « Refaire » ne l'efface pas.
+- **« Refaire »** (bouton principal) repose la même question, réponses mélangées. Ce nouvel essai ne compte pas : ni
+  score, ni XP, ni suivi ; « Je ne sais pas encore » n'y est pas proposé.
+- **« Question suivante »** reste offert en second bouton (interprétation : un débutant seul n'est jamais bloqué).
+
+### Validation
+
+- Validé par : — (nom du formateur)
+- Le : — (AAAA-MM-JJ)
+- Décision et remarques : —

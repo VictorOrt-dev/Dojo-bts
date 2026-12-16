@@ -2,12 +2,12 @@
 // + éléments partagés par les modes d'entraînement.
 
 import { BAREME, lireXP, statsMode, noterSeanceModule } from './xp.js';
-import { lienSeance as lienSeanceModule, texteManque as texteManqueModule, prochaineSeance as prochaineModule, carte as carteModules, resumeParcours, comptesMaitrise } from './progression.js';
+import { lienSeance as lienSeanceModule, texteManque as texteManqueModule, prochaineSeance as prochaineModule, carte as carteModules, resumeParcours, comptesMaitrise, ordreDecouverte, parcoursSuivis } from './progression.js';
 import { bornier, salutation } from './atelier.js';
 import { rangPour, rangFiable, objectifDuJour, jokerDisponible, joursDeSerie, BONUS_MODULE, FACTEURS, RANGS } from './gamification.js';
 import { serieEnCours } from './badges.js';
 import { assurerMigration } from './contenu.js';
-import { anneau, etoiles, icone, STATUTS } from './carte.js';
+import { anneau, STATUTS } from './carte.js';
 import { feterModule } from './fete-module.js';
 import { jouer } from './sons.js';
 import { deuxChiffres } from './mise-en-page.js';
@@ -91,30 +91,37 @@ const MODES = {
   examen: { titre: 'Bilan · Examen d\'entraînement', desc: '15 questions et calculs tirés au sort, 15 minutes, sans aide ni correction avant la fin · bilan par compétence', record: () => recordExamen() }
 };
 
+// Pastille de la carte « Ta prochaine séance » (charte Étincelle) : ce qui la distingue d'une séance ordinaire.
 const TYPES = {
-  decouverte: 'Ta prochaine séance · nouveau module',
-  'en-cours': 'Ta prochaine séance',
-  'a-revoir': 'Ta prochaine séance · à revoir',
-  revision: 'Ta prochaine séance · révision',
-  positionnement: 'Ta prochaine séance · point de départ',
+  decouverte: 'Nouveau module',
+  'en-cours': '',
+  'a-revoir': 'À revoir',
+  revision: 'Révision',
+  positionnement: 'Point de départ',
   libre: 'Entraînement libre'
 };
 
-// Encart « Ta prochaine séance » : calculé par progression.js (modules, prérequis, révision espacée).
-// simple (grand débutant, audit D5) : un seul compteur, ce qui manque pour maîtriser, sous une jauge muette ; ni étoiles,
-// ni seconde ligne qui répète les mêmes nombres.
-function carteProchaine(p, lacune, { simple = false } = {}) {
+const ECLAIR = '<svg class="eclair" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>';
+const LECTURE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>';
+
+// Le module en circuit : un nœud par question, les questions vues en ambre, la suivante plus grosse.
+const circuitQuestions = e => bornier(Math.min(e.vus, e.total - 1), Array(e.vus).fill('juste'), e.total);
+
+// Encart « Ta prochaine séance » : calculé par progression.js (modules, prérequis, révision espacée). Carte vedette de
+// la charte Étincelle, pour tous les profils : un seul compteur (ce qui manque pour maîtriser, audit D5) sous le module en
+// circuit, ni étoiles ni seconde ligne qui répète les mêmes nombres, et le bouton « Commencer la séance ».
+function carteProchaine(p, lacune) {
   const e = p.etat;
-  const texteEtape = !(simple && p.manque);
+  const badge = TYPES[p.type];
   return `
     <a class="prochaine prochaine-${p.type}" href="${p.href}" data-type="${p.type}">
-      <span class="prochaine-surtitre">${esc(TYPES[p.type])}</span>
-      ${p.module ? `<span class="prochaine-module"><span class="pastille-module">${esc(p.module.id)}</span>${simple ? '' : etoiles(e.etoiles)}</span>` : ''}
+      <span class="prochaine-tete"><span class="prochaine-surtitre">Ta prochaine séance</span>${badge ? `<span class="prochaine-badge">${esc(badge)}</span>` : ''}</span>
+      ${p.module ? `<span class="prochaine-module"><span class="pastille-module">${esc(p.module.id)}</span></span>` : ''}
       <span class="prochaine-titre">${esc(p.titre)}</span>
       <span class="prochaine-desc">${esc(p.desc)}</span>
+      ${e && e.total ? `<span class="prochaine-etape"><span class="prochaine-jauge">${circuitQuestions(e)}</span></span>` : ''}
       ${p.manque ? `<span class="prochaine-manque">${e?.maitrise ? '' : 'Pour maîtriser : '}${esc(p.manque)}</span>` : ''}
-      ${e && e.total ? `<span class="prochaine-etape">${texteEtape ? `<span>${e.vus}/${e.total} questions vues · ${e.seancesReussies}/${e.seancesRequises} séances</span>` : ''}<span class="prochaine-jauge" aria-hidden="true"><span style="width: ${Math.round(100 * e.vus / e.total)}%"></span></span></span>` : ''}
-      <span class="prochaine-go" aria-hidden="true">Commencer →</span>
+      <span class="prochaine-go" aria-hidden="true">${LECTURE}${p.type === 'positionnement' ? 'Commencer le test' : 'Commencer la séance'}</span>
     </a>
     ${carteLacune(lacune)}`;
 }
@@ -145,17 +152,33 @@ function tableauDuJour(etat) {
     </section>`;
 }
 
-// Progression par parcours, sur l'accueil.
-function resumeProgression(etat) {
-  const noms = { socle: 'Socle', habitat: 'Habitat', industrie: 'Industrie' };
-  const enCours = carteModules(etat).filter(e => ['en-cours', 'a-revoir'].includes(e.statut)).slice(0, 3);
+// « Ton parcours » : 5 modules en nœuds sur un circuit, dans l'ordre de découverte, à partir du module en cours (charte
+// Étincelle). Le code seul sous le nœud ; le titre et l'état complets pour le lecteur d'écran.
+const NOMS_PARCOURS = { socle: 'Socle', habitat: 'Habitat', industrie: 'Industrie' };
+const COURT = { verrouille: 'À venir', ouvert: 'À venir', 'en-cours': 'En cours', maitrise: 'Maîtrisé', 'a-revoir': 'À revoir' };
+function tonParcours(etat, courant) {
+  const etats = new Map(carteModules(etat).map(e => [e.module.id, e]));
+  const ordre = ordreDecouverte(parcoursSuivis(etat)).map(id => etats.get(id));
+  const debut = Math.max(0, Math.min(ordre.findIndex(e => e.module.id === courant) - 1, ordre.length - 5));   // le précédent, le courant, les suivants
+  const vus = ordre.slice(debut, debut + 5);
   return `
-    <section class="progression-accueil" aria-label="Ta progression">
-      <div class="progression-tete"><h3 class="section-courte">Ta progression</h3><a class="lien-fort" href="#/entrainement/carte">Carte des modules →</a></div>
-      <div class="progression-parcours">${resumeParcours(etat).map(r => `
-        <a class="parcours-tuile parcours-${r.parcours}" href="#/entrainement/carte">${anneau(r.maitrises / r.total, `<b>${r.maitrises}</b><small>/${r.total}</small>`, 48)}<span>${noms[r.parcours]}</span></a>`).join('')}</div>
-      ${enCours.length ? `<ul class="modules-en-cours">${enCours.map(e => `<li><a href="#/entrainement/module?m=${e.module.id}"><span class="pastille-module">${e.module.id}</span><span class="mec-titre">${esc(e.module.titre)}</span><span class="mec-statut statut-${e.statut}">${icone(STATUTS[e.statut].icone)}</span></a></li>`).join('')}</ul>` : ''}
+    <section class="progression-accueil" aria-label="Ton parcours">
+      <div class="progression-tete"><h3 class="section-courte">Ton parcours</h3><a class="tout-voir-lien" href="#/entrainement/carte" aria-label="Tout voir : la carte des modules">Tout voir</a></div>
+      <ol class="parcours-circuit">${vus.map(e => `
+        <li><a class="parcours-noeud statut-${e.statut}${e.module.id === courant ? ' courant' : ''}" href="#/entrainement/module?m=${e.module.id}" aria-label="${esc(`${e.module.id}, ${e.module.titre} : ${STATUTS[e.statut].libelle.toLowerCase()}`)}"><span class="noeud-code" aria-hidden="true">${e.module.id}</span><span class="noeud-etat" aria-hidden="true">${e.module.id === courant && e.statut !== 'a-revoir' && !e.maitrise ? 'En cours' : COURT[e.statut]}</span></a></li>`).join('')}
+      </ol>
+      <p class="parcours-resume">${resumeParcours(etat).map(r => `${NOMS_PARCOURS[r.parcours]} ${r.maitrises}/${r.total}`).join(' · ')} modules maîtrisés</p>
     </section>`;
+}
+
+// Carte du banc de mesure : la pratique, à portée de l'accueil.
+function carteBanc(conseil) {
+  return `
+    <a class="carte-banc" href="#/entrainement/banc">
+      <span class="carte-banc-icone" aria-hidden="true">${ICONES_MODES.banc}</span>
+      <span class="carte-banc-corps"><span class="carte-banc-titre">${MODES.banc.titre}</span><span class="carte-banc-desc">${esc(conseil || 'Une panne t\'attend : trouve-la.')}</span></span>
+      <span class="carte-banc-fleche" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span>
+    </a>`;
 }
 
 export async function renderEntrainement({ vue, definirTitre }) {
@@ -180,6 +203,7 @@ export async function renderEntrainement({ vue, definirTitre }) {
       <span class="carte-socle-surtitre">Avant tout</span>
       <span class="carte-socle-titre">Le socle : 4 piliers en 3 minutes</span>
       <span class="carte-socle-desc">Tension, courant, résistance, phase / neutre / terre, puis 3 questions sans piège.</span>
+      <span class="carte-socle-go" aria-hidden="true">${LECTURE}Commencer le socle</span>
     </a>` : '';
   const rappel = revisionDue ? `<a class="rappel-revision" href="#/entrainement/revision"><strong>À réviser :</strong> ${revisionDue} erreur${revisionDue > 1 ? 's' : ''} à revoir aujourd'hui →</a>` : '';
   // Grand débutant (audit D5) : en tête, une seule carte, son bouton visible sans défiler (décisions du porteur, 10 et
@@ -190,7 +214,7 @@ export async function renderEntrainement({ vue, definirTitre }) {
   const commence = ['reco', 'calcul', 'panne', 'banc', 'isolement', 'depannage', 'examen', 'schema'].some(m => statsMode(m).sessions > 0);
   const reprises = debutant ? seriesEnCours().sort((a, b) => b.date - a.date) : [];
   const seance = debutant && prochaine.type === 'revision' ? prochaineModule(etat) : prochaine;   // la révision a sa carte
-  const carteSeance = debutant ? carteProchaine(seance, null, { simple: true }) : '';
+  const carteSeance = debutant ? carteProchaine(seance, null) : '';
   const pluriel = revisionDue > 1 ? 's' : '';
   // Carte à part (pas « .prochaine ») : l'accueil ne montre qu'un chemin « Ta prochaine séance ».
   const carteRevision = debutant && revisionDue ? `
@@ -198,7 +222,7 @@ export async function renderEntrainement({ vue, definirTitre }) {
       <span class="prochaine-surtitre">Révision du jour</span>
       <span class="prochaine-titre">À réviser</span>
       <span class="prochaine-desc">${revisionDue} erreur${pluriel} passée${pluriel} à revoir aujourd'hui, tous modules mélangés.</span>
-      <span class="prochaine-go" aria-hidden="true">Commencer →</span>
+      <span class="prochaine-go" aria-hidden="true">${LECTURE}Commencer la révision</span>
     </a>` : '';
   const enTete = carteSocle ? 'socle' : reprises.length ? 'reprise' : revisionDue && commence ? 'revision' : 'seance';
   const carteEnTete = { reprise: cartesReprise(reprises.slice(0, 1)), revision: carteRevision, socle: carteSocle, seance: carteSeance }[enTete];
@@ -211,11 +235,13 @@ export async function renderEntrainement({ vue, definirTitre }) {
     [carteLacune(lacune), 'ton point faible repéré']
   ].filter(([html, libelle]) => html && libelle);
   const resume = [...replie.map(([, libelle]) => libelle), 'ta journée', 'ta progression', 'le parcours en 3 blocs', 'l\'entraînement libre'].join(', ');
+  const serie = serieEnCours(joursDeSerie(etat));
+  const courant = (debutant ? seance : prochaine).module?.id;
   const tete = debutant ? `
     <header class="salut salut-simple">
       <p class="salut-date">${esc(jour)}</p>
-      ${pastille}
       <h2 class="salut-titre">${mot}, <em>${esc(rang.nom.toLowerCase())}.</em></h2>
+      <p class="salut-pastilles">${pastille}</p>
     </header>
 
     ${bandeauSauvegarde(etat)}
@@ -224,14 +250,13 @@ export async function renderEntrainement({ vue, definirTitre }) {
       <summary><span class="tout-voir-titre">Tout voir</span><span class="tout-voir-detail">${esc(resume[0].toUpperCase() + resume.slice(1))}</span></summary>
       ${replie.map(([html]) => html).join('')}
       ${tableauDuJour(etat)}
-      ${resumeProgression(etat)}
+      ${tonParcours(etat, courant)}
+      ${carteBanc(conseilDuBanc)}
       ${carteNiveau(etat)}` : `
     <header class="salut">
       <p class="salut-date">${esc(jour)}</p>
-      ${pastille}
       <h2 class="salut-titre">${mot}, <em>${esc(rang.nom.toLowerCase())}.</em></h2>
-      <p class="devise">Simulateur de terrain de l'électricien</p>
-      <p class="devise-sous">De zéro jusqu'au niveau expert : l'électricité du bâtiment et de l'industrie, comme sur le terrain.</p>
+      <p class="salut-pastilles">${pastille}${serie ? `<span class="pastille-serie">${ECLAIR}Série ${serie} jour${serie > 1 ? 's' : ''}</span>` : ''}<span class="pastille-total-xp">${lireXP()} XP</span></p>
     </header>
 
     ${bandeauSauvegarde(etat)}
@@ -241,10 +266,11 @@ export async function renderEntrainement({ vue, definirTitre }) {
       <div class="accueil-principal">
         ${carteProchaine(prochaine, lacune)}
         ${rappel}
-        ${tableauDuJour(etat)}
+        ${tonParcours(etat, courant)}
+        ${carteBanc(conseilDuBanc)}
       </div>
       <div class="accueil-cote">
-        ${resumeProgression(etat)}
+        ${tableauDuJour(etat)}
         ${carteNiveau(etat)}
       </div>
     </div>`;
@@ -309,7 +335,7 @@ const ICONES_MODES = {
 export function enteteSession(numero, score, resultats = [], total = TAILLE_SESSION) {
   return `
     <div class="session-entete">
-      <div class="session-chiffres"><span>Question ${deuxChiffres(numero)}/${deuxChiffres(total)}</span><span class="session-score">Score ${deuxChiffres(score)}</span></div>
+      <div class="session-chiffres"><span aria-hidden="true">Question ${deuxChiffres(numero)}/${deuxChiffres(total)}</span><span class="session-score">Score ${deuxChiffres(score)}</span><span class="visuellement-cache">Question ${numero} sur ${total}</span></div>
       ${bornier(numero - 1, resultats, total)}
     </div>`;
 }
@@ -352,7 +378,7 @@ export function bilanModule({ vue, mod, mode, score, total, xp, rappels, rejouer
     : { href: lienSeanceModule(stockage.lire(), mod), libelle: 'Séance suivante du module' };
   afficherBilan(vue, { score, total, xpGagne: xp, onRejouer: rejouer, suite, valide: nouveau, rappels, tampon: 'Module maîtrisé',
     progression: r && !r.apres.maitrise ? texteManqueModule(r.apres) : null, progressionLibelle: `Pour maîtriser ${mod.id}`, rejouerLibelle: 'Refaire une séance de ce module' });
-  vue.querySelector('.bilan')?.insertAdjacentHTML('afterbegin', `<p class="bilan-module"><span class="pastille-module">Module ${esc(mod.id)}</span> ${esc(mod.titre)}</p>`);
+  vue.querySelector('.bilan')?.insertAdjacentHTML('afterbegin', `<p class="bilan-module"><span class="pastille-module">Module ${esc(mod.id)}</span> <span>${esc(mod.titre)}</span></p>`);
   if (nouveau) vue.querySelector('.tampon-valide')?.insertAdjacentHTML('afterend', r.apres.confirme
     ? '<p class="qualif-maitrise confirme" data-maitrise="confirme">Confirmé : tout le contenu du module est validé.</p>'
     : `<p class="qualif-maitrise provisoire" data-maitrise="provisoire">Provisoire : ${r.apres.aValider} contenu${r.apres.aValider > 1 ? 's' : ''} du module à valider par un formateur.</p>`);

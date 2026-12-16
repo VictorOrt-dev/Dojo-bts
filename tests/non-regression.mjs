@@ -12,7 +12,7 @@ function fichiersDeLApp() {
   const lister = (dossier, ext) => fs.readdirSync(path.join(RACINE, dossier)).filter(f => ext.some(e => f.endsWith(e))).map(f => `${dossier}/${f}`);
   return [
     ...lister('js', ['.js']), ...lister('data', ['.json']), ...lister('fonts', ['.woff2']),
-    ...lister('img', ['.png', '.svg']), ...lister('img/reco', ['.svg']), ...lister('img/banc', ['.svg']),
+    ...lister('img', ['.png', '.svg']), ...lister('img/reco', ['.svg']), ...lister('img/banc', ['.svg']), ...lister('img/icones', ['.svg']),
     ...lister('css', ['.css']), 'index.html', 'manifest.webmanifest'
   ];
 }

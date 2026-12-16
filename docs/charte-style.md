@@ -116,6 +116,19 @@ l'intérieur des « guillemets ».
 
 ### Cartes de l'accueil
 - `--surface`, bordure 2 px, rayon 18 px, une seule action principale par carte.
+- **Carte vedette « Ta prochaine séance »** (maquette du porteur, 2026-12-16) : sombre dans les deux thèmes
+  (`#14171F` en clair, `--surface` sombre avec un bord ambre en sombre), rayon 24 px, bordure 2 px. Dedans : « Ta prochaine
+  séance » et une pastille ambre (« Nouveau module », « À revoir »…), le code du module, son titre et son objectif, le
+  module en circuit (un nœud par question), **une seule ligne de compteurs**, puis le bouton tactile ambre « Commencer la
+  séance ». Pas d'étoiles. Elle reste visible sans défiler, bouton compris, jusqu'à l'iPhone SE.
+- **En-tête de l'accueil** : logo (éclair ambre sur une tuile sombre), « Elec learning », bouton son tactile ; le titre
+  d'écran n'est gardé que pour le lecteur d'écran. Sous le salut (« Bonjour, apprenti. », le rang en ambre) : pastilles
+  du profil, de la série (ambre, si elle a commencé) et de l'XP (neutre). Le grand débutant ne garde que celle du profil
+  (un seul compteur, audit D5).
+- **« Ton parcours »** : cinq modules en nœuds sur un circuit (le précédent, le courant, les suivants), le code et l'état
+  dessous, le titre complet pour le lecteur d'écran, et les parcours nommés en toutes lettres en dessous ; « Tout voir »
+  mène à la carte des modules. Puis la carte du banc de mesure.
+- **Barre d'onglets** : l'onglet actif porte un trait ambre sur le bord haut de la barre, sans fond.
 
 ## 6. Icônes, illustrations, photos
 

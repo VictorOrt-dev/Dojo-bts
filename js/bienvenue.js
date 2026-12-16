@@ -9,7 +9,7 @@ import { PROFILS } from './parcours.js';
 import { esc } from './util.js';
 
 const SUITE = {
-  debutant: 'D\'abord les 4 piliers en 3 minutes (tension, courant, résistance, phase, neutre et terre), puis une séance à la fois.',
+  debutant: 'D\'abord les 4 piliers en 3 minutes (tension, courant, résistance, puis phase, neutre et terre ensemble), puis une séance à la fois.',
   formation: 'On consolide les fondations, puis calculs, cas de panne et banc de mesure.',
   confirme: 'Un test de 12 questions place ton point de départ (les étapes que tu maîtrises sont sautées) ; le banc et les modes avancés sont ouverts.'
 };

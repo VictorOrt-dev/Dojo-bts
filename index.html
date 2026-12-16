@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" class="etincelle">
 <head>
   <meta charset="utf-8">
   <!-- Politique de sécurité : tout vient de l'app elle-même (aucun hôte externe), aucun script en ligne.
        Styles en ligne autorisés (jauges en style="width…"). Vérifiée par la suite P. -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#000000">
+  <meta name="theme-color" content="#0E0F13">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -19,13 +19,13 @@
   <link rel="preload" href="fonts/archivo-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/archivo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/style.css?v=7">
-  <link rel="stylesheet" href="css/etincelle.css?v=1">
+  <link rel="stylesheet" href="css/etincelle.css?v=3">
   <script type="module" src="js/app.js"></script>
 </head>
 <body>
   <header class="topbar">
     <button id="retour" class="retour" type="button" hidden>Retour</button>
-    <p class="marque">Elec learning</p>
+    <p class="marque"><span class="marque-logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></span>Elec learning</p>
     <h1 id="titre">Entraînement</h1>
     <button id="bouton-son" class="bouton-son" type="button" aria-pressed="true" aria-label="Sons activés : toucher pour couper">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path class="son-hp" d="M4 9h4l5-4v14l-5-4H4z"/><path class="son-ondes" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="son-barre" d="M16 9l6 6M22 9l-6 6"/></svg>

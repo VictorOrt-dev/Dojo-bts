@@ -79,14 +79,15 @@ export default async function ({ t, url: U, navigateur }) {
   const doutes = () => p.evaluate(c => JSON.parse(localStorage.getItem(c) ?? 'null'), CLE_DOUTES);
   const repondre = async () => { await p.click('#je-ne-sais-pas'); await p.waitForSelector('.explication .note-statut'); };
 
-  // Pastille discrète : contour fin, sans fond ni capitales, petite.
+  // Pastille discrète : petite, sans capitales ; fond neutre --surface-2 de la charte « Étincelle » (§ Pastilles), qui
+  // remplace depuis l'étape 3 le contour sans fond de D4.
   await p.goto(U + '#/entrainement/reco?n=1'); await p.waitForSelector('.choix-btn:not([disabled])');
   const pastille = await p.evaluate(() => {
     const b = document.querySelector('.badge-statut'); const s = getComputedStyle(b);
     return { texte: b.textContent.trim(), fond: s.backgroundColor, casse: s.textTransform, taille: parseFloat(s.fontSize), hauteur: b.getBoundingClientRect().height };
   });
-  t.ok(pastille.texte === 'À vérifier' && pastille.fond === 'rgba(0, 0, 0, 0)' && pastille.casse === 'none' && pastille.taille === 12 && pastille.hauteur <= 22,
-    `pastille discrète : « ${pastille.texte} », sans fond (${pastille.fond}), sans capitales (${pastille.casse}), ${pastille.taille} px, ${Math.round(pastille.hauteur)} px de haut`);
+  t.ok(pastille.texte === 'À vérifier' && pastille.fond === 'rgb(240, 240, 236)' && pastille.casse === 'none' && pastille.taille === 12 && pastille.hauteur <= 22,
+    `pastille discrète : « ${pastille.texte} », fond neutre de la charte (${pastille.fond}), sans capitales (${pastille.casse}), ${pastille.taille} px, ${Math.round(pastille.hauteur)} px de haut`);
 
   // Première correction non validée : la notice, une fois.
   await repondre(); await attendreAnimations(p);

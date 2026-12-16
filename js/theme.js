@@ -21,7 +21,7 @@ export function appliquerTheme(theme = themeActuel()) {
   const clair = themeEffectif(theme) === 'porcelaine';
   if (clair) document.documentElement.dataset.theme = 'porcelaine';
   else delete document.documentElement.dataset.theme;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', clair ? '#F2F2F4' : '#000000');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', clair ? '#F7F7F4' : '#0E0F13');   // --fond de la charte Étincelle
 }
 
 export function changerTheme(theme) {
