@@ -237,7 +237,7 @@ export default async function ({ t, url: U, navigateur }) {
     await q.keyboard.press('b'); await q.waitForSelector('.explication .verdict');
     await q.waitForTimeout(150);
     const apres = await q.evaluate(() => ({ choisi: [...document.querySelectorAll('.choix-btn')].findIndex(b => b.classList.contains('juste') || b.classList.contains('faux')), focus: document.activeElement.classList.contains('verdict'), annonce: document.getElementById('annonce').textContent }));
-    t.ok(apres.focus && /^(Juste|Pas encore)/.test(apres.annonce), `après une réponse : focus sur le verdict, annonce « ${apres.annonce.slice(0, 60)} »`);
+    t.ok(apres.focus && /^(Bien vu|Pas encore|Erreur de sécurité)/.test(apres.annonce), `après une réponse : focus sur le verdict, annonce « ${apres.annonce.slice(0, 60)} »`);
     t.ok(apres.choisi >= 0, 'touche B : le deuxième choix est joué au clavier');
     await c2.close();
 
