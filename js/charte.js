@@ -47,7 +47,13 @@ function theme(nom, id) {
           ${reponse('D', 'Mauvaise réponse, sans danger', 'faux', { desactive: true })}
           ${reponse('E', 'Réponse dangereuse', 'danger', { desactive: true, danger: true })}
           ${reponse('F', 'Non choisie, après la réponse', '', { desactive: true })}
+          ${reponse('G', 'Acceptable, pas idéale (cas de panne)', 'moyen', { desactive: true })}
         </div>
+      </div>
+
+      <div class="charte-bloc">
+        <h3>Deux grands choix (calculs)</h3>
+        <div class="choix choix-2">${reponse('A', 'Oui')}${reponse('B', 'Non')}</div>
       </div>
 
       <div class="charte-bloc">
@@ -56,6 +62,7 @@ function theme(nom, id) {
           <button class="btn principal" type="button">Continuer</button>
           <button class="btn" type="button">Je ne sais pas encore</button>
           <button class="btn" type="button">Quitter</button>
+          <button class="btn fait" type="button">Étape faite</button>
           <button class="btn danger" type="button">Tout effacer</button>
         </div>
       </div>

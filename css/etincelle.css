@@ -95,7 +95,7 @@
   --principal: var(--bouton);
   --sur-principal: var(--bouton-texte);
   --juste: var(--succes);
-  --faux: var(--danger);
+  --faux: var(--danger);   /* style.css s'en sert aussi pour le danger : rouge par prudence, erreurs ordinaires reprises plus bas */
   --attention: var(--erreur);
   --lien: var(--etincelle-texte);
   --rayon: var(--rayon-bouton);
@@ -178,6 +178,16 @@
 .etincelle .choix-btn.juste::after { --icone: var(--icone-ok); color: var(--succes); }
 .etincelle .choix-btn.faux::after { --icone: var(--icone-non); color: var(--erreur); }
 .etincelle .choix-btn.danger::after { --icone: var(--icone-danger); color: var(--danger); }
+/* Réponse intermédiaire (cas de panne) : un tilde, pas la couleur seule. */
+.etincelle .choix-btn.moyen::after { content: "~"; width: auto; height: auto; -webkit-mask: none; mask: none; background: none; color: var(--erreur); font: 700 22px/1 var(--police-corps); }
+/* Deux grands choix (calculs) : un seul mot centré, sans lettre ni icône ; même poids que la règle commune, placée après. */
+.etincelle .choix-2 .choix-btn { grid-template-columns: 1fr; justify-items: center; min-height: 64px; padding: 10px; font: 700 21px/1.2 var(--police-titre); text-align: center; }
+.etincelle .choix-2 .choix-btn .choix-touche, .etincelle .choix-2 .choix-btn::after { display: none; }
+/* Étape faite (isolement, dépannage) : bordure et texte « succès », la confirmation reste visible. */
+.etincelle .btn.fait, .etincelle .choix-btn.fait { border-color: var(--succes); color: var(--succes-texte); }
+/* Erreurs ordinaires de style.css (saisie, « Pourquoi pas ce choix ») : ambre foncé ; le rouge (--faux = --danger) reste au danger. */
+.etincelle .erreur-saisie { color: var(--erreur); }
+.etincelle .diagnostic { --bord-lecon: var(--erreur); }
 .etincelle .etiquette-danger { display: block; margin-top: 4px; font: 700 12px/1.2 var(--police-corps); color: var(--danger-texte); }
 
 /* ---------- Barre de progression « circuit » (signature) ---------- */

@@ -98,21 +98,33 @@ export default async function ({ t, url: U, navigateur }) {
   const boite = await cible.boundingBox();
   await p.mouse.move(boite.x + boite.width / 2, boite.y + boite.height / 2);
   await p.mouse.down();
-  await p.waitForTimeout(160);
+  // On attend l'état final de la transition (100 ms) au lieu d'une durée fixe : une machine chargée la démarre en retard.
+  await cible.evaluate(e => new Promise(ok => { const fin = Date.now() + 2000; (function lire() { const s = getComputedStyle(e); if ((new DOMMatrix(s.transform).m42 === 2 && parseFloat(s.borderBottomWidth) === 1) || Date.now() > fin) ok(); else requestAnimationFrame(lire); })(); }));
   const enfonce = await cible.evaluate(e => { const s = getComputedStyle(e); return { m: new DOMMatrix(s.transform).m42, bas: parseFloat(s.borderBottomWidth) }; });
   await p.mouse.up();
   t.ok(enfonce.m === 2 && enfonce.bas === 1, `au toucher, le bouton s'enfonce : descend de ${enfonce.m} px, bord inférieur ${enfonce.bas} px`);
 
-  const etats = await p.$$eval('.charte-theme[data-theme="bakelite"] .choix-btn', els => els.map(e => {
+  const etats = await p.$$eval('.charte-theme[data-theme="bakelite"] .choix:not(.choix-2) .choix-btn', els => els.map(e => {
     const apres = getComputedStyle(e, '::after');
     return { classe: e.className, icone: apres.content !== 'none' ? (apres.maskImage || apres.webkitMaskImage) : '', bord: getComputedStyle(e).borderTopColor, texte: e.textContent };
   }));
   const etat = c => etats.find(e => e.classe.split(' ').includes(c));
-  t.ok(['juste', 'faux', 'danger', 'choisie'].every(etat) && etats.length === 6, 'réponse : les états neutre, choisie, bonne, mauvaise, danger et « non choisie » sont montrés');
+  t.ok(['juste', 'faux', 'danger', 'choisie', 'moyen'].every(etat) && etats.length === 7, 'réponse : les états neutre, choisie, bonne, mauvaise, danger, « non choisie » et intermédiaire (cas de panne) sont montrés');
   t.ok(/check\.svg/.test(etat('juste').icone) && /x\.svg/.test(etat('faux').icone) && /triangle-alert\.svg/.test(etat('danger').icone) && /Danger$/.test(etat('danger').texte),
     'réponse : coche pour la bonne, croix pour la mauvaise, triangle et mot « Danger » pour la dangereuse (jamais la couleur seule)');
   t.ok(new Set([etat('juste').bord, etat('faux').bord, etat('danger').bord]).size === 3 && etat('faux').bord === 'rgb(255, 184, 102)',
     'réponse : trois bordures distinctes ; la mauvaise réponse sans danger est ambre foncé (--erreur), pas rouge');
+  const moyen = await p.$eval('.charte-theme[data-theme="bakelite"] .choix-btn.moyen', e => { const a = getComputedStyle(e, '::after'); return { contenu: a.content, masque: a.maskImage || a.webkitMaskImage, couleur: a.color }; });
+  t.ok(moyen.contenu === '"~"' && moyen.masque === 'none' && moyen.couleur === 'rgb(255, 184, 102)',
+    'réponse intermédiaire (cas de panne) : un tilde ambre foncé, pas la couleur seule');
+  const deux = await p.$$eval('.charte-theme[data-theme="porcelaine"] .choix-2 .choix-btn', els => els.map(e => {
+    const s = getComputedStyle(e); const texte = e.querySelector('span:last-child').getBoundingClientRect(); const b = e.getBoundingClientRect();
+    return { colonnes: s.gridTemplateColumns.split(' ').length, touche: getComputedStyle(e.querySelector('.choix-touche')).display, centre: Math.abs((texte.left + texte.right) / 2 - (b.left + b.right) / 2), police: s.fontFamily };
+  }));
+  t.ok(deux.length === 2 && deux.every(d => d.colonnes === 1 && d.touche === 'none' && d.centre < 2 && /^"Space Grotesk"/.test(d.police)),
+    'deux grands choix (calculs) : une seule colonne, sans lettre, mot centré en Space Grotesk');
+  const fait = await p.$eval('.charte-theme[data-theme="porcelaine"] .btn.fait', e => { const s = getComputedStyle(e); return { bord: s.borderTopColor, texte: s.color }; });
+  t.ok(fait.bord === 'rgb(31, 138, 80)' && fait.texte === 'rgb(23, 112, 63)', 'étape faite (isolement, dépannage) : bordure et texte « succès », la confirmation reste visible');
 
   const circuit = await p.$eval('.charte-theme[data-theme="porcelaine"] .bornier', b => {
     const fil = parseFloat(getComputedStyle(b, '::after').width);
@@ -157,6 +169,23 @@ export default async function ({ t, url: U, navigateur }) {
     'polices : questions et titres en Space Grotesk, texte en Inter, chargées depuis l\'app');
   const emoji = await p.$$eval('.charte-theme', els => els.map(e => e.textContent).join(' ').match(/\p{Extended_Pictographic}/u));
   t.ok(!emoji, 'aucun emoji dans les composants (icônes en trait seulement)');
+
+  t.section('P1 · Titre de l\'écran affiché, même quand un écran plus lent finit après lui');
+  // Les questions arrivent 600 ms plus tard : la séance du module S03, quittée tout de suite pour la page « Charte »,
+  // finit de charger après elle et ne doit pas réécrire son titre (« Module S03 »).
+  // Service worker bloqué : sinon il sert le fichier sans passer par l'interception, et rien n'est retardé.
+  const lent = await nouvellePage(navigateur, { serviceWorkers: 'block' });
+  let retardees = 0;
+  await lent.page.route('**/data/reconnaissance.json', async r => { retardees++; await new Promise(ok => setTimeout(ok, 600)); await r.continue(); });
+  await lent.page.goto(U + '#/charte');
+  await lent.page.waitForSelector('.charte-theme');
+  await lent.page.evaluate(() => { location.hash = '#/entrainement/reco?m=S03'; setTimeout(() => { location.hash = '#/charte'; }, 150); });
+  await lent.page.waitForFunction(() => !location.hash.includes('reco') && document.querySelector('.charte-theme'));
+  await lent.page.waitForTimeout(1200);
+  const titreLu = await lent.page.textContent('#titre');
+  t.ok(retardees >= 1 && titreLu === 'Charte' && (await lent.page.title()).startsWith('Charte'),
+    `titre « ${titreLu} » : la séance du module S03, chargée en retard (${retardees} requête retardée), ne réécrit pas le titre de la page affichée`);
+  await lent.contexte.close();
 
   t.section('P1 · Les écrans de l\'app gardent leur style tant que la charte ne leur est pas appliquée');
   await p.goto(U + '#/entrainement');

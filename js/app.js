@@ -110,7 +110,8 @@ async function router() {
   // s'il est toujours d'actualité : un écran lent à charger (données) ne s'affiche jamais par-dessus le suivant.
   const jeton = ++navigation;
   const ecran = vue.cloneNode(false);
-  const ctx = { vue: ecran, definirTitre, id, params, auNettoyage: f => nettoyages.push(f) };
+  // Un écran lent (données) qui finit après une navigation plus récente ne réécrit pas le titre de l'écran affiché.
+  const ctx = { vue: ecran, definirTitre: texte => { if (jeton === navigation) definirTitre(texte); }, id, params, auNettoyage: f => nettoyages.push(f) };
   try {
     switch (page) {
       case 'bienvenue': location.replace('#/entrainement'); break;   // le choix du profil se fait dans le sas
