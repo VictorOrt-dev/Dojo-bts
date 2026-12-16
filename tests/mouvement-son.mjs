@@ -100,7 +100,15 @@ export default async function ({ t, url: U, navigateur }) {
   const noterAnimate = p => p.evaluate(() => {
     window.__animate = [];
     const orig = Element.prototype.animate;
-    Element.prototype.animate = function (k, o) { window.__animate.push({ cible: this.className, duree: o?.duration, delai: o?.delay ?? 0, pointeur: getComputedStyle(this).pointerEvents, cache: this.getAttribute('aria-hidden') }); return orig.call(this, k, o); };
+    Element.prototype.animate = function (k, o) {
+      // Trajet de l'étincelle : départ (left, top) et arrivée (départ + translation), à comparer à la zone visible.
+      const m = /translate\(calc\((-?[\d.]+)px - 50%\), calc\((-?[\d.]+)px - 50%\)\)/.exec(k?.[1]?.transform ?? '');
+      const x = parseFloat(this.style.left), y = parseFloat(this.style.top);
+      const zone = { haut: document.querySelector('.topbar').getBoundingClientRect().bottom, bas: document.querySelector('.tabbar').getBoundingClientRect().top };
+      window.__animate.push({ cible: this.className, duree: o?.duration, delai: o?.delay ?? 0, pointeur: getComputedStyle(this).pointerEvents, cache: this.getAttribute('aria-hidden'),
+        depart: y, arrivee: m ? y + Number(m[2]) : null, zone, monte: m ? Number(m[2]) <= 0 : null, x });
+      return orig.call(this, k, o);
+    };
   });
 
   {
@@ -129,6 +137,8 @@ export default async function ({ t, url: U, navigateur }) {
     await p.waitForTimeout(700);
     const xp = await p.evaluate(() => ({ appels: window.__animate, restes: document.querySelectorAll('.etincelle-xp').length }));
     const vol = xp.appels.find(a => a.cible === 'etincelle-xp'), pouls = xp.appels.find(a => /session-score/.test(a.cible));
+    t.ok(vol && vol.depart >= vol.zone.haut && vol.depart <= vol.zone.bas && vol.arrivee >= vol.zone.haut && vol.arrivee <= vol.zone.bas && vol.monte,
+      `+XP : le trajet de l'étincelle reste visible, même quand la correction fait défiler l'écran (de ${Math.round(vol?.depart)} à ${Math.round(vol?.arrivee)} px, zone ${Math.round(vol?.zone.haut)}–${Math.round(vol?.zone.bas)} px), et monte vers le score`);
     t.ok(juste.score === 'Score 01' && vol && vol.pointeur === 'none' && vol.cache === 'true' && pouls && pouls.delai + pouls.duree === 500 && pouls.delai === vol.duree && xp.restes === 0,
       `+XP : « ${juste.score} » ; l'étincelle file vers le score (${vol?.duree} ms, sans pointeur, cachée au lecteur d'écran), qui pulse ensuite (${pouls?.duree} ms) : ${pouls ? pouls.delai + pouls.duree : '?'} ms en tout, puis l'étincelle s'efface (${xp.restes} restante)`);
 
