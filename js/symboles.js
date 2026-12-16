@@ -84,6 +84,14 @@ function versCercle(x, y, cx, cy, r) {
   return { x: cx + (r * (x - cx)) / d, y: cy + (r * (y - cy)) / d };
 }
 
+/** Moteur triphasé : cercle de centre (20, cy), départs U1 V1 W1 en haut, PE à droite, fins U2 V2 W2 en bas si `six`. */
+function moteur(cy, six) {
+  const haut = [0, 40].map(x => { const p = versCercle(x, 14, 20, cy, 20); return P(`M${x} 0V14L${n(p.x)} ${n(p.y)}`); }).join('');
+  const bas = six ? [0, 40].map(x => { const p = versCercle(x, 66, 20, cy, 20); return P(`M${x} 80V66L${n(p.x)} ${n(p.y)}`); }).join('') + L(20, cy + 20, 20, 80) : '';
+  return `<circle cx="20" cy="${cy}" r="20"/>` + L(20, 0, 20, cy - 20) + haut + bas + P(`M60 0V${cy}H40`) +
+    texte(20, cy + 1, 'M', { taille: 12, ancre: 'middle' }) + texte(20, cy + 12, '3~', { taille: 8, ancre: 'middle' });
+}
+
 /** Bornes d'un appareil multipolaire : pôle i en x = i·ECART_POLES, marquages 1-2, 3-4, 5-6. */
 const bornesPoles = poles => Array.from({ length: poles }, (_, i) => [
   { id: String(2 * i + 1), x: i * ECART_POLES, y: 0 },
@@ -98,10 +106,13 @@ function polesPuissance(qualif, poles) {
     (poles > 1 ? liaison(MILIEU_NO.x, (poles - 1) * ECART_POLES + MILIEU_NO.x, MILIEU_NO.y) : '');
 }
 
+// Extrémité droite de chaque organe placé en x = -18 : la liaison mécanique part de là.
+const BOUT_ORGANE = { poussoir: -14, rotation: -12, thermique: -12 };
+
 /** Contact auxiliaire NO ou NF commandé par un organe placé à gauche (x = -18). */
-function contactCommande(type, organe, extra = '') {
+function contactCommande(type, organe) {
   const m = type === 'NO' ? MILIEU_NO : MILIEU_NF;
-  return fixes(0) + (type === 'NO' ? lameNO(0) : lameNF(0)) + liaison(-14, m.x, m.y) + ORGANE[organe](-18, m.y) + extra;
+  return fixes(0) + (type === 'NO' ? lameNO(0) : lameNF(0)) + liaison(BOUT_ORGANE[organe], m.x, m.y) + ORGANE[organe](-18, m.y);
 }
 
 // ---------- Catalogue ----------
@@ -124,7 +135,7 @@ const multi = (gauche, droite = 7) => poles => [gauche, 0, (poles - 1) * ECART_P
 export const SYMBOLES = [
   // ----- Puissance -----
   {
-    id: 'fusible', nom: 'Fusible', famille: 'puissance', repere: { fr: 'F (FU)', iec: 'FA' }, poles: 3,
+    id: 'fusible', nom: 'Fusible', famille: 'puissance', repere: { fr: 'F (FU)', iec: 'FA' }, poles: 3, sansMarquage: true,
     bornes: bornesPoles, boite: multi(-4, 4),
     trace: poles => pour(poles, dx => L(dx, 0, dx, 40) + `<rect x="${dx - 3}" y="8" width="6" height="24"/>`)
   },
@@ -152,14 +163,23 @@ export const SYMBOLES = [
     id: 'disjoncteur-moteur', nom: 'Disjoncteur-moteur magnéto-thermique', famille: 'puissance', repere: { fr: 'Q (QM)', iec: 'QA' }, poles: 3,
     bornes: bornesPoles, boite: multi(-34, 4),
     trace: poles => polesPuissance('disjoncteur', poles) + liaison(-22, MILIEU_NO.x, MILIEU_NO.y) +
-      `<rect x="-34" y="4" width="12" height="10"/>` + ORGANE.thermique(-29, 9) +
-      `<rect x="-34" y="24" width="12" height="10"/>` + texte(-28, 31.5, 'I>', { taille: 6, ancre: 'middle' }) +
-      L(-22, 9, -18, 9) + L(-22, 29, -18, 29) + L(-18, 9, -18, 29),
+      `<rect x="-34" y="4" width="12" height="10"/>` + texte(-28, 11.5, 'I>', { taille: 6, ancre: 'middle' }) +
+      `<rect x="-34" y="24" width="12" height="10"/>` + ORGANE.thermique(-29, 29) +
+      P('M-22 9H-18V29H-22', TIRETS),
     doute: 'Déclencheurs thermique et magnétique dessinés à gauche, reliés par la liaison mécanique : vérifier la forme attendue par le référentiel (souvent un seul symbole constructeur).'
   },
   {
     id: 'contacteur', nom: 'Contacteur (pôles principaux)', famille: 'puissance', repere: { fr: 'KM', iec: 'QA' }, poles: 3,
     bornes: bornesPoles, boite: multi(-9, 4), trace: poles => polesPuissance('contacteur', poles)
+  },
+  {
+    id: 'interrupteur-differentiel', nom: 'Interrupteur différentiel', famille: 'puissance', repere: { fr: 'Q (ID)', iec: 'FB' }, sansMarquage: true,
+    bornes: () => [{ id: '1', x: 0, y: 0 }, { id: '2', x: 0, y: 60 }, { id: 'N1', x: 20, y: 0 }, { id: 'N2', x: 20, y: 60 }],
+    boite: unPole([-9, 0, 34, 60]),
+    trace: () => pour(2, dx => L(dx, 0, dx, 14) + lameNO(dx) + L(dx, 26, dx, 60)) +
+      `<ellipse cx="10" cy="44" rx="17" ry="5"/>` + P(`M27 44H32V19H${MILIEU_NO.x}`, TIRETS),
+    note: 'Phase et neutre traversent le tore, qui commande l’ouverture des pôles. Pôle neutre marqué N sur l’appareil.',
+    doute: 'Code IEC 81346-2 du différentiel (classe F, -FB ?) et marquage des pôles (1-2 et N-N) : à vérifier.'
   },
   {
     id: 'relais-thermique', nom: 'Relais thermique (éléments)', famille: 'puissance', repere: { fr: 'F (FR)', iec: 'FA' }, poles: 3,
@@ -170,16 +190,21 @@ export const SYMBOLES = [
   },
   {
     id: 'moteur-triphase', nom: 'Moteur asynchrone triphasé', famille: 'puissance', repere: { fr: 'M', iec: 'MA' },
-    bornes: () => [{ id: 'U1', x: 0, y: 0 }, { id: 'V1', x: 20, y: 0 }, { id: 'W1', x: 40, y: 0 }],
-    boite: unPole([-2, 0, 42, 56]),
-    trace: () => {
-      const a = versCercle(0, 14, 20, 36, 20), c = versCercle(40, 14, 20, 36, 20);
-      return `<circle cx="20" cy="36" r="20"/>` + L(20, 0, 20, 16) + P(`M0 0V14L${n(a.x)} ${n(a.y)}`) + P(`M40 0V14L${n(c.x)} ${n(c.y)}`) +
-        texte(20, 37, 'M', { taille: 12, ancre: 'middle' }) + texte(20, 48, '3~', { taille: 8, ancre: 'middle' });
-    }
+    bornes: () => [{ id: 'U1', x: 0, y: 0 }, { id: 'V1', x: 20, y: 0 }, { id: 'W1', x: 40, y: 0 }, { id: 'PE', x: 60, y: 0 }],
+    boite: unPole([-2, 0, 62, 56]),
+    trace: () => moteur(36, false)
   },
   {
-    id: 'transformateur', nom: 'Transformateur monophasé (commande)', famille: 'puissance', repere: { fr: 'T', iec: 'TA' },
+    id: 'moteur-6-bornes', nom: 'Moteur triphasé à 6 bornes (étoile-triangle)', famille: 'puissance', repere: { fr: 'M', iec: 'MA' },
+    bornes: () => [{ id: 'U1', x: 0, y: 0 }, { id: 'V1', x: 20, y: 0 }, { id: 'W1', x: 40, y: 0 }, { id: 'PE', x: 60, y: 0 },
+      { id: 'U2', x: 0, y: 80 }, { id: 'V2', x: 20, y: 80 }, { id: 'W2', x: 40, y: 80 }],
+    boite: unPole([-2, 0, 62, 80]),
+    trace: () => moteur(40, true),
+    note: 'Début des enroulements U1, V1, W1 ; fins U2, V2, W2 (sur la plaque à bornes, W2 U2 V2 sont décalés sous U1 V1 W1 pour les barrettes).',
+    doute: 'Marquage des bornes du moteur (IEC 60034-8) et disposition des fins d’enroulements sur le schéma : à vérifier.'
+  },
+  {
+    id: 'transformateur', nom: 'Transformateur monophasé (commande)', famille: 'puissance', repere: { fr: 'T', iec: 'TA' }, sansMarquage: true,
     bornes: () => [{ id: 'P1', x: 0, y: 0 }, { id: 'P2', x: 20, y: 0 }, { id: 'S1', x: 0, y: 60 }, { id: 'S2', x: 20, y: 60 }],
     boite: unPole([-1, 0, 21, 60]),
     trace: () => {
@@ -189,12 +214,12 @@ export const SYMBOLES = [
         P(`M0 0V10L${n(p1.x)} ${n(p1.y)}`) + P(`M20 0V10L${n(p2.x)} ${n(p2.y)}`) +
         P(`M0 60V50L${n(s1.x)} ${n(s1.y)}`) + P(`M20 60V50L${n(s2.x)} ${n(s2.y)}`);
     },
-    note: 'Marquage des bornes selon le constructeur (ex. 0-230-400 au primaire, 0-24 au secondaire) : non imprimé ici.'
+    note: 'Bornes marquées par le constructeur (ex. 0-230-400 au primaire, 0-24 au secondaire) : rien d’imprimé ici. P1/P2 et S1/S2 sont le marquage d’un transformateur de courant, pas d’un transformateur de commande.'
   },
 
   // ----- Commande -----
   {
-    id: 'contact-no', nom: 'Contact à fermeture (NO)', famille: 'commande', repere: { fr: 'KM, KA', iec: 'QA, KF' }, note: 'Repère de l’appareil qui porte le contact.',
+    id: 'contact-no', nom: 'Contact à fermeture (NO)', famille: 'commande', repere: { fr: 'KM, KA', iec: 'QA, KF' }, note: 'Repère de l’appareil qui porte le contact (aussi le contact de précoupure d’un sectionneur ou le contact auxiliaire d’un disjoncteur-moteur, repère Q).',
     bornes: B2('13', '14'), boite: unPole([-9, 0, 2, 40]), trace: () => fixes(0) + lameNO(0)
   },
   {
@@ -211,13 +236,25 @@ export const SYMBOLES = [
     id: 'no-temporise-travail', nom: 'Contact NO temporisé à la fermeture (travail)', famille: 'commande', repere: { fr: 'KA (KT)', iec: 'KF' },
     bornes: B2('67', '68'), boite: unPole([-19, 0, 2, 40]),
     trace: () => fixes(0) + lameNO(0) + parachute(MILIEU_NO.x, MILIEU_NO.y, -1),
-    doute: 'Sens du parachute : retard au mouvement de fermeture, l’arc derrière le mouvement (à gauche). Marquage 67-68 courant (bloc temporisé), à vérifier selon l’appareil.'
+    doute: 'Sens du parachute : retard au mouvement de fermeture, l’arc derrière le mouvement (à gauche). Marquage 67-68 d’un bloc temporisé ; un temporisateur électronique utilise souvent 15-16-18 : à vérifier selon l’appareil.'
   },
   {
     id: 'no-temporise-repos', nom: 'Contact NO temporisé à l’ouverture (repos)', famille: 'commande', repere: { fr: 'KA (KT)', iec: 'KF' },
     bornes: B2('67', '68'), boite: unPole([-9, 0, 10, 40]),
     trace: () => fixes(0) + lameNO(0) + parachute(MILIEU_NO.x, MILIEU_NO.y, 1),
     doute: 'Sens du parachute : retard au mouvement d’ouverture, l’arc derrière le mouvement (à droite).'
+  },
+  {
+    id: 'nf-temporise-travail', nom: 'Contact NF temporisé à l’ouverture (travail)', famille: 'commande', repere: { fr: 'KA (KT)', iec: 'KF' },
+    bornes: B2('55', '56'), boite: unPole([-1, 0, 18, 40]),
+    trace: () => fixes(0) + lameNF(0) + parachute(MILIEU_NF.x, MILIEU_NF.y, 1),
+    doute: 'Sens du parachute : la lame s’ouvre vers la gauche, l’arc derrière le mouvement (à droite). Marquage 55-56 du bloc temporisé, à vérifier selon l’appareil.'
+  },
+  {
+    id: 'nf-temporise-repos', nom: 'Contact NF temporisé à la fermeture (repos)', famille: 'commande', repere: { fr: 'KA (KT)', iec: 'KF' },
+    bornes: B2('55', '56'), boite: unPole([-10, 0, 8, 40]),
+    trace: () => fixes(0) + lameNF(0) + parachute(MILIEU_NF.x, MILIEU_NF.y, -1),
+    doute: 'Sens du parachute : la lame revient vers la droite, l’arc derrière le mouvement (à gauche).'
   },
   {
     id: 'bp-marche', nom: 'Bouton-poussoir à fermeture (marche)', famille: 'commande', repere: { fr: 'S', iec: 'SF' },
@@ -228,7 +265,7 @@ export const SYMBOLES = [
     bornes: B2('11', '12'), boite: unPole([-18, 0, 8, 40]), trace: () => contactCommande('NF', 'poussoir')
   },
   {
-    id: 'arret-urgence', nom: 'Arrêt d’urgence (coup de poing)', note: 'Contact NF à ouverture positive : flèche dans un cercle.', famille: 'commande', repere: { fr: 'S (AU)', iec: 'SF' },
+    id: 'arret-urgence', nom: 'Arrêt d’urgence (coup de poing)', note: 'Contact NF à ouverture positive : flèche dans un cercle. À accrochage : il reste enfoncé jusqu’au déverrouillage volontaire, ce n’est pas un poussoir fugitif.', famille: 'commande', repere: { fr: 'S (AU)', iec: 'SF' },
     bornes: B2('11', '12'), boite: unPole([-24, 0, 8, 40]),
     trace: () => fixes(0) + lameNF(0) + liaison(-18, MILIEU_NF.x, MILIEU_NF.y) + ORGANE.coupDePoing(-18, MILIEU_NF.y) + ouverturePositive(-7, MILIEU_NF.y),
     doute: 'Accrochage (maintien enfoncé) non représenté : vérifier si le référentiel l’exige sur le symbole.'
@@ -298,7 +335,7 @@ export const SYMBOLES = [
     id: 'jonction', nom: 'Jonction de conducteurs', famille: 'conventions', repere: { fr: '', iec: '' },
     bornes: () => [{ id: 'J', x: 0, y: 0 }], boite: unPole([-2, -2, 2, 2]),
     trace: () => `<circle cx="0" cy="0" r="2"${PLEIN}/>`,
-    note: 'Point noir = conducteurs reliés. Deux traits qui se croisent sans point ne sont pas reliés.'
+    note: 'Point noir = conducteurs reliés. Deux traits qui se croisent sans point ne sont pas reliés. Éviter la jonction en croix avec un point : deux T décalés.'
   },
   {
     id: 'terre', nom: 'Terre', famille: 'conventions', repere: { fr: '', iec: '' },

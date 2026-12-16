@@ -18,8 +18,8 @@ const COL = 150, MARGE = 10, COLONNES = 10, LARGEUR = COLONNES * COL + 2 * MARGE
 // Repère d'exemple montré à gauche de chaque symbole.
 const EXEMPLES = {
   fusible: 'F1', 'sectionneur-fusible': 'Q1', sectionneur: 'Q1', disjoncteur: 'Q2', 'disjoncteur-moteur': 'Q1',
-  contacteur: 'KM1', 'relais-thermique': 'F2', 'moteur-triphase': 'M1', transformateur: 'T1',
-  'contact-no': 'KM1', 'contact-nf': 'KM1', inverseur: 'KA1', 'no-temporise-travail': 'KA2', 'no-temporise-repos': 'KA2',
+  contacteur: 'KM1', 'relais-thermique': 'F2', 'moteur-triphase': 'M1', 'moteur-6-bornes': 'M1', 'interrupteur-differentiel': 'Q1', transformateur: 'T1',
+  'contact-no': 'KM1', 'contact-nf': 'KM1', inverseur: 'KA1', 'no-temporise-travail': 'KA2', 'no-temporise-repos': 'KA2', 'nf-temporise-travail': 'KA2', 'nf-temporise-repos': 'KA2',
   'bp-marche': 'S2', 'bp-arret': 'S1', 'arret-urgence': 'S0', commutateur: 'S3', 'contact-thermique': 'F2',
   bobine: 'KM1', 'bobine-travail': 'KA2', 'bobine-repos': 'KA2', voyant: 'H1', lampe: 'E1', resistance: 'R1', diode: 'V1',
   borne: 'X1:3'

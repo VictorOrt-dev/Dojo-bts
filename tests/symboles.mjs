@@ -35,7 +35,7 @@ export default async function ({ t }) {
   t.ok(SYMBOLES.every(s => familles.includes(s.famille)) && familles.every(f => SYMBOLES.some(s => s.famille === f)),
     'chaque symbole appartient à une famille (puissance, commande, conventions), aucune vide');
   const indispensables = ['fusible', 'sectionneur-fusible', 'sectionneur', 'disjoncteur', 'disjoncteur-moteur', 'contacteur', 'relais-thermique',
-    'moteur-triphase', 'transformateur', 'contact-no', 'contact-nf', 'inverseur', 'no-temporise-travail', 'no-temporise-repos', 'bp-marche', 'bp-arret',
+    'moteur-triphase', 'moteur-6-bornes', 'interrupteur-differentiel', 'transformateur', 'nf-temporise-travail', 'nf-temporise-repos', 'contact-no', 'contact-nf', 'inverseur', 'no-temporise-travail', 'no-temporise-repos', 'bp-marche', 'bp-arret',
     'arret-urgence', 'contact-thermique', 'bobine', 'bobine-travail', 'bobine-repos', 'voyant', 'lampe', 'borne', 'jonction', 'terre-protection'];
   const manquants = indispensables.filter(id => !ids.includes(id));
   t.ok(manquants.length === 0, `symboles du schéma développé présents (démarrage direct, étoile-triangle, temporisation) : ${manquants.join(', ') || 'aucun manquant'}`);
@@ -60,7 +60,7 @@ export default async function ({ t }) {
   t.ok(doutes.every(s => ensemble.includes(`\`${s.id}\``)), 'chaque point douteux est repris dans docs/doutes-contenu.md');
 
   t.section('Y2. Marquage des contacts cohérent avec le dessin (IEC 60947)');
-  const NF = ['contact-nf', 'bp-arret', 'arret-urgence', 'contact-thermique'];
+  const NF = ['contact-nf', 'bp-arret', 'arret-urgence', 'contact-thermique', 'nf-temporise-travail', 'nf-temporise-repos'];
   const NO = ['contact-no', 'bp-marche', 'commutateur', 'no-temporise-travail', 'no-temporise-repos'];
   // Dessin : un contact à ouverture porte la butée horizontale du contact fixe (0, 14) → (6, 14).
   const butee = id => dessiner(id).includes('x1="0" y1="14" x2="6" y2="14"');
@@ -69,8 +69,9 @@ export default async function ({ t }) {
   t.ok(NF.every(id => chiffre(id).every(c => [1, 2, 5, 6].includes(c))) && NO.every(id => chiffre(id).every(c => [3, 4, 7, 8].includes(c))),
     'chiffre des unités : 1-2 ou 5-6 pour l\'ouverture, 3-4 ou 7-8 pour la fermeture');
   t.ok(bornes('inverseur').map(b => b.id).sort().join() === '11,12,14' && bornes('contact-thermique').map(b => b.id).join() === '95,96' &&
-    bornes('bobine').map(b => b.id).join() === 'A1,A2' && bornes('moteur-triphase').map(b => b.id).join() === 'U1,V1,W1',
-    'inverseur 11-12-14, contact du relais thermique 95-96, bobine A1-A2, moteur U1-V1-W1');
+    bornes('bobine').map(b => b.id).join() === 'A1,A2' && bornes('moteur-triphase').map(b => b.id).join() === 'U1,V1,W1,PE' &&
+    bornes('moteur-6-bornes').map(b => b.id).join() === 'U1,V1,W1,PE,U2,V2,W2',
+    'inverseur 11-12-14, contact du relais thermique 95-96, bobine A1-A2, moteurs U1-V1-W1 (+ U2-V2-W2) et PE');
 
   t.section('Y3. Rendu noir sur blanc');
   const rendus = SYMBOLES.map(s => [s.id, dessiner(s.id, { repere: 'K1' })]);
@@ -84,7 +85,9 @@ export default async function ({ t }) {
   const marques = d => [...d.matchAll(/>(\d+)<\/text>/g)].map(m => m[1]).join();
   t.ok(marques(dessiner('contacteur')) === '1,2,3,4,5,6' && marques(dessiner('contacteur', { poles: 1 })) === '1,2' &&
     marques(dessiner('contacteur', { marquages: false })) === '', 'marquages imprimés 1 à 6 (tripolaire), 1-2 (unipolaire), aucun sur demande');
-  t.ok(!/>\s*(1|2|A|K)\s*</.test(dessiner('lampe') + dessiner('resistance') + dessiner('diode')), 'lampe, résistance, diode : pas de marquage inventé');
+  const sansMarque = ['lampe', 'resistance', 'diode', 'fusible', 'transformateur', 'interrupteur-differentiel'];
+  t.ok(sansMarque.every(id => !/<text[^>]*font-size="5"/.test(dessiner(id))) && !/>P1<|>S1</.test(dessiner('transformateur')),
+    `pas de marquage inventé (${sansMarque.join(', ')}) ; pas de P1/S1 de transformateur de courant`);
   let refuse = false;
   try { dessiner('inexistant'); } catch { refuse = true; }
   let refuse2 = false;
