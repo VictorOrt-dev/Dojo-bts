@@ -109,6 +109,10 @@ export default async function ({ t }) {
   // Le calcul lui-même : valeurs de référence du WCAG (noir sur blanc 21:1, gris #767676 sur blanc 4,54:1).
   t.ok(Math.abs(contraste(rgb('#000000'), rgb('#FFFFFF')) - 21) < 0.01 && Math.abs(contraste(rgb('#767676'), rgb('#FFFFFF')) - 4.54) < 0.01,
     'formule de contraste juste : noir sur blanc = 21:1, #767676 sur blanc = 4,54:1 (valeurs de référence du WCAG)');
+  // Couleurs pures : chaque canal a son propre poids (0,2126 R, 0,7152 V, 0,0722 B) ; des poids permutés échouent ici.
+  const references = [['#FF0000', 4.00], ['#008000', 5.14], ['#0000FF', 8.59]];
+  t.ok(references.every(([c, r]) => Math.abs(contraste(rgb(c), rgb('#FFFFFF')) - r) < 0.01),
+    `formule de contraste juste en couleur : rouge #FF0000 = 4,00:1, vert #008000 = 5,14:1, bleu #0000FF = 8,59:1 sur blanc (${references.map(([c]) => contraste(rgb(c), rgb('#FFFFFF')).toFixed(2)).join(', ')})`);
 
   t.section('C3 · Polices hébergées, hors ligne, sans adresse extérieure');
   const sw = lire('sw.js');
@@ -117,6 +121,15 @@ export default async function ({ t }) {
     .map(n => `fonts/${n}-normal.woff2`);
   t.ok(attendues.every(f => polices.includes(f)) && polices.length === attendues.length,
     `Inter (400, 500, 600, 700) et Space Grotesk (600, 700) déclarées en @font-face, ${polices.length} fichiers`);
+  // Chaque fichier sous la bonne famille et la bonne graisse : sinon le navigateur retombe en silence sur system-ui.
+  const faces = [...css.matchAll(/@font-face\s*\{([^}]*)\}/g)].map(([, b]) => ({
+    famille: b.match(/font-family:\s*"([^"]+)"/)?.[1], graisse: b.match(/font-weight:\s*(\d+)/)?.[1], src: b.match(/url\(\.\.\/([^)]+)\)/)?.[1]
+  }));
+  const mauvaises = faces.filter(f => f.src !== `fonts/${f.famille?.toLowerCase().replace(/ /g, '-')}-latin-${f.graisse}-normal.woff2`);
+  t.ok(faces.length === 6 && !mauvaises.length,
+    `chaque @font-face associe la bonne famille et la bonne graisse à son fichier${mauvaises.length ? ` (écarts : ${mauvaises.map(f => `${f.famille} ${f.graisse} → ${f.src}`).join(', ')})` : ''}`);
+  t.ok(/--police-titre:\s*"Space Grotesk"/.test(css) && /--police-corps:\s*"Inter"/.test(css) && /--police:\s*var\(--police-corps\)/.test(css),
+    'sous la charte, titres en Space Grotesk, texte en Inter, et --police (style.css) renvoie à Inter');
   t.ok(polices.every(f => fs.existsSync(path.join(RACINE, f)) && fs.readFileSync(path.join(RACINE, f)).subarray(0, 4).toString() === 'wOF2'),
     'chaque police déclarée existe dans le dépôt, au format woff2');
   t.ok(['LICENSE-Inter.txt', 'LICENSE-Space-Grotesk.txt'].every(f => /SIL Open Font License/.test(lire(`fonts/${f}`))),

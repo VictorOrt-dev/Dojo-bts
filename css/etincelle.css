@@ -46,6 +46,7 @@
   --rayon-pastille: 8px;
   --rayon-xp: 16px;
   --marge-ecran: 20px;
+  --police: var(--police-corps);   /* style.css passe par --police : sous la charte, le texte prend Inter */
 
   color-scheme: dark;
   background: var(--fond);

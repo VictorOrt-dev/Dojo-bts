@@ -229,7 +229,14 @@ modifier `PLAYWRIGHT_VERSION` dans le workflow.
   Ne jamais modifier la ligne `const VERSION = 'dev';` : le déploiement la remplace par le commit publié.
 - **Une fonctionnalité par demande à l'IA, un commit Git dès que ça marche.**
 
-## Charte « Graphite »
+## Charte de style
+
+**Référence : la charte « Étincelle »** (`docs/charte-style.md`, validée par le porteur le 2026-12-16) : tout nouvel écran la
+suit. Jetons des deux thèmes, polices Inter et Space Grotesk dans `css/etincelle.css` ; contrastes vérifiés par la suite
+`charte`. Elle remplace « Graphite » par étapes (plan de la charte, section 10) : jetons et polices, composants, séance et
+accueil, puis le reste des écrans. Les schémas électriques n'en font pas partie (IEC 60617, IEC 81346, noir sur blanc).
+
+### Charte « Graphite » (style actuel des écrans pas encore passés à « Étincelle »)
 
 Sobre, élégante, « haut de gamme technique » : noir profond, surfaces graphite, très peu de couleur.
 
