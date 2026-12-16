@@ -157,8 +157,9 @@ export default async function ({ t, url: U, navigateur }) {
   'pastilles : XP ambre pâle avec un éclair, « Risque » rouge pâle, « Norme » et « à vérifier » neutres');
 
   const carte = await p.$eval('.charte-theme[data-theme="porcelaine"] .prochaine', e => { const s = getComputedStyle(e); return { rayon: s.borderTopLeftRadius, bord: s.borderTopWidth, fond: s.backgroundColor, ombre: s.boxShadow }; });
-  t.ok(carte.rayon === '18px' && carte.bord === '2px' && carte.fond === 'rgb(255, 255, 255)' && carte.ombre === 'none',
-    'carte d\'accueil : surface, bordure 2 px, rayon 18 px, sans ombre ni anneau de couleur');
+  // Maquette du porteur (2026-12-16) : la carte vedette est sombre dans les deux thèmes (#14171F en clair, #191B21 en sombre).
+  t.ok(carte.rayon === '24px' && carte.bord === '2px' && ['rgb(20, 23, 31)', 'rgb(25, 27, 33)'].includes(carte.fond) && carte.ombre === 'none',
+    `carte vedette de l'accueil : fond sombre (${carte.fond}), bordure 2 px, rayon 24 px, sans ombre ni anneau de couleur`);
 
   const polices = await p.evaluate(() => ({
     question: getComputedStyle(document.querySelector('.charte-theme .question')).fontFamily,

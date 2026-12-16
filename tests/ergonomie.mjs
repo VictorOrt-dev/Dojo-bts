@@ -245,9 +245,12 @@ export default async function ({ t, url: U, navigateur }) {
     await s.goto(U + '#/entrainement/banc'); await s.waitForSelector('.console-banc');
     const fixes = await s.evaluate(() => ({ onglets: getComputedStyle(document.querySelector('.tabbar')).display, part: (document.querySelector('.topbar').offsetHeight + document.querySelector('.console-banc').offsetHeight) / innerHeight }));
     t.ok(fixes.onglets === 'none' && fixes.part < 0.62, `iPhone SE, banc : barre d'onglets masquée, éléments fixes ${Math.round(fixes.part * 100)} % de l'écran (72 % avant)`);
+    // L'accroche a quitté l'accueil (maquette du porteur, 2026-12-16) : elle reste dans le Carnet, « À propos ».
     await s.goto(U + '#/entrainement'); await s.waitForSelector('.prochaine');
-    const accroche = await s.textContent('.devise-sous');
-    t.ok(/bâtiment et de l'industrie/.test(accroche) && !/éprouvé/.test(await s.textContent('body')), `accroche : « ${accroche.trim()} » (plus de promesse « éprouvé »)`);
+    const accueilSansPromesse = !/éprouvé/.test(await s.textContent('body'));
+    await s.goto(U + '#/profil'); await s.waitForSelector('.a-propos');
+    const accroche = await s.textContent('.a-propos p:nth-of-type(2)');
+    t.ok(/bâtiment et de l'industrie/.test(accroche) && accueilSansPromesse && !/éprouvé/.test(await s.textContent('body')), `accroche : « ${accroche.trim()} » (plus de promesse « éprouvé », ni à l'accueil ni dans le Carnet)`);
     await c3.close();
   }
 
@@ -277,9 +280,11 @@ export default async function ({ t, url: U, navigateur }) {
       const largeur = document.documentElement.clientWidth;
       const debordent = [...document.querySelectorAll('#vue *')].filter(n => n.getBoundingClientRect().right > largeur + 0.5)
         .map(n => `${n.tagName.toLowerCase()}.${String(n.className).split(' ')[0]}`);
-      const titres = [...document.querySelectorAll('.modules-en-cours .mec-titre')];
+      // « Ton parcours » (maquette du porteur, 2026-12-16) remplace la liste des modules en cours : les modules commencés y
+      // sont des nœuds du circuit, et le titre le plus long est celui de la carte vedette.
+      const titres = [...document.querySelectorAll('.progression-accueil .parcours-noeud.statut-en-cours, .prochaine-titre')];
       return { largeur, page: document.documentElement.scrollWidth, debordent: [...new Set(debordent)].slice(0, 6),
-        modules: titres.length, coupes: titres.filter(x => x.scrollWidth > x.clientWidth).length };
+        modules: document.querySelectorAll('.progression-accueil .parcours-noeud.statut-en-cours').length, coupes: titres.filter(x => x.scrollWidth > x.clientWidth).length };
     });
     t.ok(mesure.page <= mesure.largeur && mesure.debordent.length === 0 && mesure.modules > 0,
       `accueil (${profil}), ${mesure.modules} modules en cours : page de ${mesure.page} px pour un écran de ${mesure.largeur} px, aucun élément au-delà du bord droit${mesure.coupes ? ` (${mesure.coupes} titre(s) longs abrégés par « … »)` : ''}${mesure.debordent.length ? ` — débordent : ${mesure.debordent.join(', ')}` : ''}`);

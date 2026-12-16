@@ -84,7 +84,9 @@
    Pont avec style.css : sous la charte, les anciennes variables prennent
    les jetons « Étincelle » (les écrans pas encore repris suivent les couleurs).
    ===================================================================== */
-.etincelle {
+/* :root.etincelle : même poids que « :root[data-theme="porcelaine"] » de style.css, placé après, donc le pont l'emporte
+   aussi en clair (sinon le bleu des liens et les anciennes couleurs du thème clair restaient). */
+.etincelle, :root.etincelle {
   --texte-1: var(--texte);
   --surface-3: var(--surface-2);
   --filet: var(--bordure);
@@ -357,8 +359,6 @@
 .etincelle .prochaine .pastille-module { background: var(--surface-2); color: var(--texte-2); }
 :root.etincelle .prochaine .etoiles svg:not(.pleine) { stroke: var(--texte-3); }   /* bat le blanc du thème clair */
 .etincelle .prochaine-etape { font: 600 13px/1.3 var(--police-corps); color: var(--texte-3); opacity: 1; }
-.etincelle .prochaine-jauge { background: var(--surface-2); }
-.etincelle .prochaine-jauge span { background: var(--etincelle); }
 .etincelle .prochaine-manque { color: var(--texte-2); opacity: 1; }
 
 /* Erreur de sécurité : « Refaire » au-dessus, « Question suivante » en secondaire. */
@@ -367,3 +367,151 @@
 
 /* Ergonomie : la correction qui défile en vue s'arrête sous la barre du haut collante (le verdict restait caché dessous). */
 .etincelle :is(#explication, #correction, #retour-choix, .explication) { scroll-margin-top: 64px; }   /* barre de 54 px + 10 */
+
+/* =====================================================================
+   Étape 3 bis : l'accueil de la maquette du porteur (2026-12-16).
+   En-tête avec logo, pastilles sous le salut, carte vedette sombre dans les deux thèmes, module en circuit,
+   « Ton parcours » en nœuds, carte du banc, onglet actif marqué d'un trait ambre en haut de la barre.
+   ===================================================================== */
+
+/* ---------- En-tête : logo, bouton son tactile ; le titre d'écran s'efface sur l'accueil (le salut le remplace) ---------- */
+:root.etincelle .marque { display: flex; align-items: center; gap: 12px; }
+:root.etincelle .retour:not([hidden]) + .marque { display: none; }   /* écran intérieur : « Retour » et le titre, comme avant */
+.etincelle .marque-logo {
+  flex: none; display: grid; place-items: center; width: 36px; height: 36px; border: 2px solid var(--bordure); border-radius: 10px;
+  background: var(--surface); color: var(--etincelle);
+}
+:root.etincelle[data-theme="porcelaine"] .marque-logo { border-color: #14171F; background: #14171F; }
+.etincelle .marque-logo svg { width: 18px; height: 18px; fill: currentColor; }
+:root.etincelle .bouton-son {
+  width: 44px; height: 44px; margin-right: 0; border: 2px solid var(--bordure); border-bottom-width: 3px; border-radius: var(--rayon-bouton);
+  background: var(--surface); color: var(--texte);
+}
+:root.etincelle .bouton-son:active { transform: translateY(2px); border-bottom-width: 1px; }
+:root.etincelle body:has(#vue > .salut) #titre {                         /* gardé pour le lecteur d'écran */
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+
+/* ---------- Barre d'onglets : l'onglet actif porte un trait ambre sur le bord haut, sans fond ---------- */
+@media (max-width: 1023px) {   /* sur grand écran, la barre devient une colonne : l'onglet actif y garde son fond */
+  :root.etincelle .tabbar a[aria-current] { background: none; }
+  :root.etincelle .tabbar a::before { top: -10px; width: 28px; height: 3px; border-radius: 0 0 2px 2px; }   /* sur le bord haut : 8 px de marge + 2 px de bordure */
+}
+
+/* ---------- Salut ---------- */
+.etincelle .salut, .etincelle .salut-simple { padding: 18px 0 14px; }
+.etincelle .salut-titre { margin-top: 2px; }
+.etincelle .salut-titre em { color: var(--etincelle-texte); }
+.etincelle .salut-pastilles { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
+.etincelle :is(.salut-pastilles .pastille-profil, .pastille-serie, .pastille-total-xp) {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: 0; padding: 0 14px; border-radius: 22px;   /* cible tactile ≥ 44 px (charte, section 9) */
+  background: var(--surface-2); box-shadow: none; color: var(--texte); font: 600 14px/1 var(--police-corps); text-decoration: none;
+}
+.etincelle .pastille-serie { background: var(--etincelle-fond); color: var(--etincelle-texte); }
+.etincelle .pastille-serie .eclair { width: 15px; height: 15px; fill: var(--etincelle); }
+
+/* ---------- Carte vedette : sombre dans les deux thèmes, bord ambre en sombre ---------- */
+/* Les jetons sont redéfinis dans la carte : pastilles, circuit et textes y prennent les valeurs du thème sombre. */
+.etincelle[class] :is(.prochaine, .carte-revision, .carte-socle) {
+  --fond: #191B21; --surface: #191B21; --surface-2: #23262E; --bordure: #2A2D35;
+  --texte: #F4F4F2; --texte-2: #B4B8C0; --texte-3: #A3A7B0; --etincelle-texte: #FFC24D; --etincelle-fond: rgba(255, 176, 32, 0.14);
+  display: grid; gap: 8px; margin: 4px 0 16px; padding: 20px;
+  border: 2px solid color-mix(in srgb, var(--etincelle) 55%, #2A2D35); border-radius: 24px;
+  background: var(--fond); box-shadow: none; color: var(--texte); text-decoration: none;
+}
+:root.etincelle[data-theme="porcelaine"] :is(.prochaine, .carte-revision, .carte-socle) { --fond: #14171F; border-color: #14171F; }
+.etincelle .prochaine-tete { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.etincelle .prochaine-badge {
+  flex: none; padding: 5px 10px; border-radius: var(--rayon-pastille); background: var(--etincelle-fond); color: var(--etincelle-texte);
+  font: 600 13px/1.2 var(--police-corps);
+}
+.etincelle .prochaine-module { margin-top: 2px; }
+.etincelle .prochaine-titre, .etincelle .carte-socle-titre { font: 700 24px/30px var(--police-titre); letter-spacing: -0.01em; }
+.etincelle .prochaine-etape { margin-top: 6px; opacity: 1; }
+.etincelle[class] .prochaine-jauge { display: block; height: auto; overflow: visible; border-radius: 0; background: none; }
+.etincelle .prochaine-manque { margin-top: 0; font: 500 14px/20px var(--police-corps); color: var(--texte-2); }
+/* Bouton tactile de la charte (bordure 2 px, bord inférieur 3 px, rayon 14 px), en ambre. */
+.etincelle[class] :is(.prochaine, .carte-revision, .carte-socle) :is(.prochaine-go, .carte-socle-go) {
+  display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; margin-top: 10px;
+  border: 2px solid var(--etincelle); border-bottom: 3px solid #C98500; border-radius: var(--rayon-bouton); background: var(--etincelle); color: #14171F;
+  font: 700 17px/1 var(--police-corps);
+}
+.etincelle :is(.prochaine-go, .carte-socle-go) svg { width: 16px; height: 16px; fill: currentColor; }
+.etincelle :is(.prochaine, .carte-revision, .carte-socle):active :is(.prochaine-go, .carte-socle-go) { transform: translateY(2px); border-bottom-width: 1px; margin-bottom: 2px; }
+.etincelle[class] :is(.prochaine, .carte-revision, .carte-socle):active { transform: none; }
+.etincelle .carte-socle-surtitre { color: var(--texte-3); }
+.etincelle .carte-socle-desc { color: var(--texte-2); }
+
+/* ---------- « Ton parcours » : les modules en nœuds sur un circuit ---------- */
+.etincelle .progression-accueil { margin: 22px 0 16px; padding: 0; border: 0; background: none; box-shadow: none; }
+.etincelle .progression-tete { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.etincelle .progression-tete .section-courte { margin: 0; font: 700 19px/1.2 var(--police-titre); color: var(--texte); letter-spacing: -0.01em; text-transform: none; }
+.etincelle .tout-voir-lien { display: inline-flex; align-items: center; min-height: 44px; color: var(--texte-2); font: 600 15px/1 var(--police-corps); text-decoration: none; }
+.etincelle .parcours-circuit { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
+.etincelle .parcours-circuit::before {                                  /* le fil, d'un centre de nœud au dernier */
+  content: ""; position: absolute; top: 26px; left: 10%; right: 10%; height: 2px; background: var(--bordure);
+}
+.etincelle .parcours-circuit li { position: relative; display: flex; justify-content: center; }
+.etincelle .parcours-noeud { display: grid; justify-items: center; gap: 6px; min-width: 44px; color: var(--texte-3); text-decoration: none; }
+.etincelle .noeud-code {
+  display: grid; place-items: center; width: 52px; height: 52px; border: 2px solid var(--bordure); border-radius: 50%;
+  background: var(--surface); color: var(--texte-2); font: 700 16px/1 var(--police-titre);
+}
+.etincelle .noeud-etat { font: 500 13px/1.2 var(--police-corps); white-space: nowrap; }
+.etincelle .parcours-noeud.courant .noeud-code { border: 3px solid var(--etincelle); background: var(--etincelle-fond); color: var(--etincelle-texte); }
+.etincelle .parcours-noeud.courant .noeud-etat { color: var(--etincelle-texte); font-weight: 600; }
+.etincelle .parcours-noeud.statut-maitrise .noeud-code { border-color: var(--etincelle); background: var(--etincelle); color: #14171F; }
+.etincelle .parcours-noeud.statut-a-revoir .noeud-code { border-color: var(--erreur); color: var(--erreur); }
+
+/* ---------- Carte du banc ---------- */
+.etincelle .carte-banc {
+  display: flex; align-items: center; gap: 14px; margin: 0 0 16px; padding: 14px 16px;
+  border: 2px solid var(--bordure); border-bottom-width: 3px; border-radius: var(--rayon-carte); background: var(--surface); color: var(--texte); text-decoration: none;
+}
+.etincelle .carte-banc:active { transform: translateY(2px); border-bottom-width: 1px; margin-bottom: 18px; }
+.etincelle .carte-banc-icone { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 12px; background: var(--etincelle-fond); color: var(--etincelle-texte); }
+.etincelle .carte-banc-icone svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.etincelle .carte-banc-corps { flex: 1; display: grid; gap: 2px; min-width: 0; }
+.etincelle .carte-banc-titre { font: 700 18px/24px var(--police-titre); letter-spacing: -0.01em; }
+.etincelle .carte-banc-desc { font: 400 14px/20px var(--police-corps); color: var(--texte-2); }
+.etincelle .carte-banc-fleche svg { width: 20px; height: 20px; fill: none; stroke: var(--texte-3); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.etincelle[class] .prochaine-jauge .borne { border-radius: 50%; }
+
+/* =====================================================================
+   Étape 5 (demande du porteur, 2026-12-16) : le style de l'accueil sur tous les écrans.
+   ===================================================================== */
+/* Les icônes dessinées en SVG (carte des modules) restent des traits : le masque ne vaut que pour les icônes Lucide. */
+.etincelle svg.icone { -webkit-mask: none; mask: none; background-color: transparent; }
+/* Titres d'écran : Space Grotesk 26 / 32 (charte, section 3), sans dégradé. */
+:root.etincelle .titre-chapitre, :root.etincelle :is(.frontispice-panne, .frontispice-banc) .titre-chapitre { font: 700 26px/32px var(--police-titre); letter-spacing: -0.01em; }
+/* Étapes du socle : l'étape en cours en ambre, comme le nœud courant du circuit. */
+.etincelle .socle-progression li { border-radius: var(--rayon-pastille); box-shadow: inset 0 0 0 2px var(--bordure); font-family: var(--police-corps); }
+.etincelle .socle-progression li.en-cours { background: var(--etincelle); color: #14171F; box-shadow: none; }
+.etincelle .socle-progression li.fait { background: var(--etincelle-fond); color: var(--etincelle-texte); box-shadow: none; }
+/* Un seul accent, l'ambre : les couleurs des parcours et les fonds bleus de l'ancien thème s'effacent. Les noms des
+   parcours restent écrits, la couleur ne porte aucune information seule. */
+:root.etincelle { --c-socle: var(--etincelle-texte); --c-habitat: var(--etincelle-texte); --c-industrie: var(--etincelle-texte); --accent-profil: 255 176 32; }
+/* Bordure dessinée en ombre intérieure : la mise en page du banc ne bouge pas (éléments fixes sur petit écran). */
+.etincelle :is(.bouton-indice, .btn-guide, .tuto-carte, .bandeau-reprise) { background: var(--surface); box-shadow: inset 0 0 0 2px var(--bordure); color: var(--texte); }
+.etincelle .bandeau-reprise .btn { background: var(--surface); box-shadow: none; }
+.etincelle .btn-guide span { background: var(--etincelle); color: #14171F; }
+.etincelle [data-suggere="true"] { box-shadow: inset 0 0 0 2px var(--etincelle), 0 0 0 4px var(--etincelle-fond) !important; }
+.etincelle .dep-etape .choix-btn[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--etincelle); background: var(--etincelle-fond); }
+.etincelle :is(.plaque, .mode-depannage) { --teinte: var(--bordure); }
+.etincelle .tuto-progression li.en-cours { background: var(--etincelle); }
+.etincelle .sas { background: var(--fond); }
+:root.etincelle .sas-titre { font: 700 32px/38px var(--police-titre); letter-spacing: -0.01em; background: none; color: var(--texte); }
+:root.etincelle .sas-titre em { background: none; color: var(--etincelle-texte); -webkit-text-fill-color: currentColor; }
+.etincelle .parcours-resume { margin: 10px 0 0; font: 500 13px/1.4 var(--police-corps); color: var(--texte-3); text-align: center; }
+
+/* Petit écran (iPhone SE, 568 px de haut) : la carte vedette et son bouton restent visibles sans défiler (audit D5). */
+@media (max-height: 700px) {
+  .etincelle .salut, .etincelle .salut-simple { padding: 4px 0 4px; }
+  .etincelle .salut-pastilles { margin-top: 8px; }
+  .etincelle[class] :is(.prochaine, .carte-revision, .carte-socle) { gap: 6px; padding: 14px 16px 16px; }
+  .etincelle .prochaine-titre, .etincelle .carte-socle-titre { font-size: 21px; line-height: 26px; }
+  .etincelle .prochaine-desc { font-size: 14px; line-height: 20px; }
+  .etincelle .prochaine-badge { padding: 3px 8px; }
+  .etincelle .prochaine-etape { margin-top: 2px; }
+  .etincelle[class] :is(.prochaine, .carte-revision, .carte-socle) :is(.prochaine-go, .carte-socle-go) { min-height: 50px; margin-top: 4px; }
+}

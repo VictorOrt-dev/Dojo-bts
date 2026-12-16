@@ -79,12 +79,15 @@ function theme(nom, id) {
       </div>
 
       <div class="charte-bloc">
-        <h3>Carte d'accueil</h3>
+        <h3>Carte vedette de l'accueil</h3>
         <a class="prochaine" href="#/charte" aria-label="Exemple de carte d'accueil">
-          <span class="prochaine-surtitre">Ta prochaine séance</span>
-          <span class="prochaine-titre">Module S03 · la consignation</span>
-          <span class="prochaine-desc">Huit questions, environ cinq minutes.</span>
-          <span class="prochaine-go">Commencer</span>
+          <span class="prochaine-tete"><span class="prochaine-surtitre">Ta prochaine séance</span><span class="prochaine-badge">Nouveau module</span></span>
+          <span class="prochaine-module"><span class="pastille-module">S03</span></span>
+          <span class="prochaine-titre">La consignation</span>
+          <span class="prochaine-desc">Je sais consigner un départ et vérifier l'absence de tension.</span>
+          <span class="prochaine-etape"><span class="prochaine-jauge">${bornier(3, ['juste', 'juste', 'juste'], 8)}</span></span>
+          <span class="prochaine-manque">Pour maîtriser : 3/8 questions vues · 0/2 séances réussies</span>
+          <span class="prochaine-go">Commencer la séance</span>
         </a>
       </div>
 

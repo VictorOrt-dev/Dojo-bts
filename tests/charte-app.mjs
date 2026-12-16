@@ -6,6 +6,11 @@
 // A3 : erreur de sécurité (D10) : verdict « Erreur de sécurité », réponse marquée « Danger », « Refaire » en principal ;
 //      l'erreur est comptée (série, suivi, erreur critique) ; le nouvel essai ne compte pas (ni score, ni XP, ni suivi).
 // A4 : mauvaise réponse sans danger : « Pas encore. », pas de « Refaire » ; bonne réponse : « Bien vu. » et l'XP.
+// A5 : accueil de la maquette du porteur (2026-12-16) : logo dans l'en-tête, titre d'écran gardé pour le lecteur
+//      d'écran, carte vedette sombre dans les deux thèmes, nœuds de « Ton parcours » nommés pour le lecteur d'écran,
+//      parcours nommés en toutes lettres, onglet actif marqué en haut de la barre, sans fond.
+// A6 : le reste des écrans : écrans intérieurs avec « Retour » sans le logo, titres d'écran en Space Grotesk 26 px, et
+//      plus aucun bleu de l'ancien thème (texte, fond, bordure) sur 12 écrans, dans les deux thèmes.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -162,4 +167,60 @@ export default async function ({ t, url: U, navigateur }) {
   t.ok(titre.enfants === 2 && /^Module S06 \S/.test(titre.texte), `rapport : « ${titre.texte} », pastille et titre en deux blocs (${titre.enfants}), le titre n'est pas cassé en colonnes de mots`);
   t.ok(!p.erreurs.length, 'aucune erreur dans la console');
   await contexte.close();
+
+  for (const schema of ['light', 'dark']) {
+    const nom = schema === 'dark' ? 'sombre' : 'clair';
+    const { contexte: c5, page: q } = await nouvellePage(navigateur, { colorScheme: schema });
+    t.section(`A5 · Accueil de la maquette, téléphone en ${nom}`);
+    await q.goto(U + '#/entrainement'); await q.waitForSelector('#vue .prochaine'); await attendreAnimations(q);
+    const a5 = await q.evaluate(() => {
+      const s = (e, p) => e ? getComputedStyle(e, p) : null;
+      const titre = document.getElementById('titre'); const carte = document.querySelector('.prochaine');
+      const actif = document.querySelector('.tabbar a[aria-current]'); const barre = document.querySelector('.tabbar').getBoundingClientRect();
+      const trait = s(actif, '::before');
+      return {
+        logo: !!document.querySelector('.marque .marque-logo svg') && s(document.querySelector('.marque')).display !== 'none',
+        titre: titre.textContent, titreCache: titre.getBoundingClientRect().width <= 1,
+        carte: s(carte).backgroundColor, go: carte.querySelector('.prochaine-go').textContent.trim(), fondGo: s(carte.querySelector('.prochaine-go')).backgroundColor,
+        noeuds: [...document.querySelectorAll('.parcours-noeud')].map(n => n.getAttribute('aria-label')),
+        resume: [...document.querySelectorAll('.parcours-resume')].filter(e => e.checkVisibility()).map(e => e.textContent.trim()).join(),
+        fondActif: s(actif).backgroundColor, trait: s(actif, '::before').backgroundColor,
+        traitEnHaut: actif.getBoundingClientRect().top + parseFloat(trait.top) <= barre.top + 1
+      };
+    });
+    t.ok(a5.logo && a5.titre === 'Entraînement' && a5.titreCache,
+      `en-tête : logo et « Elec learning » ; le titre d'écran « ${a5.titre} » reste pour le lecteur d'écran, sans s'afficher`);
+    t.ok(['rgb(20, 23, 31)', 'rgb(25, 27, 33)'].includes(a5.carte) && a5.go === 'Commencer la séance' && a5.fondGo === 'rgb(255, 176, 32)',
+      `carte vedette sombre en ${nom} (${a5.carte}), bouton ambre « ${a5.go} »`);
+    t.ok(a5.noeuds.length === 5 && a5.noeuds[0] === 'S01, Bases de l\'électricité : à découvrir' && /^Socle 0\/7 · Habitat 0\/3 · Industrie 0\/4 modules maîtrisés$/.test(a5.resume),
+      `« Ton parcours » : nœuds nommés pour le lecteur d'écran (« ${a5.noeuds[0]} »…), parcours en toutes lettres (« ${a5.resume} »)`);
+    t.ok(a5.fondActif === 'rgba(0, 0, 0, 0)' && a5.trait === 'rgb(255, 176, 32)' && a5.traitEnHaut,
+      `onglet actif : trait ambre en haut de la barre (${a5.trait}), sans fond (${a5.fondActif})`);
+
+    t.section(`A6 · Les autres écrans sous la charte, téléphone en ${nom}`);
+    await q.goto(U + '#/entrainement/carte'); await q.waitForSelector('#vue .titre-chapitre');
+    const a6 = await q.evaluate(() => ({ marque: getComputedStyle(document.querySelector('.marque')).display, retour: !document.getElementById('retour').hidden,
+      titre: getComputedStyle(document.querySelector('#vue .titre-chapitre')).font }));
+    t.ok(a6.retour && a6.marque === 'none' && /700 26px \/ 32px "?Space Grotesk/.test(a6.titre),
+      `écran intérieur : « Retour » sans le logo ; titre d'écran ${a6.titre.split(',')[0]}`);
+    const bleus = [];
+    for (const r of ['entrainement/carte', 'entrainement/module?m=S01', 'entrainement/banc', 'profil', 'entrainement/reco', 'entrainement/calcul', 'entrainement/panne',
+      'entrainement/isolement', 'entrainement/depannage', 'entrainement/examen', 'entrainement/memos', 'entrainement/socle']) {
+      await q.goto(U + '#/entrainement'); await q.waitForSelector('#vue .salut');
+      await q.goto(U + '#/' + r); await q.waitForFunction(() => document.querySelector('#vue')?.children.length > 0 && !document.querySelector('#vue .salut'));
+      await attendreAnimations(q);
+      const trouves = await q.evaluate(() => {
+        const bleu = v => /rgba?\((47, 91, 219|110, 149, 255)[,)]/.test(v);
+        return [...document.querySelectorAll('.topbar *, .tabbar *, #vue *')].flatMap(e => {
+          const c = getComputedStyle(e);
+          return ['color', 'backgroundColor', 'borderTopColor', 'borderLeftColor', 'boxShadow', 'backgroundImage', 'textDecorationColor']
+            .filter(k => bleu(c[k]) && !(k.startsWith('border') && c[k.replace('Color', 'Width')] === '0px')).map(k => `${e.tagName.toLowerCase()}.${String(e.className).split(' ')[0]} ${k}`);
+        });
+      });
+      if (trouves.length) bleus.push(`#/${r} : ${[...new Set(trouves)].slice(0, 3).join(', ')}`);
+    }
+    t.ok(!bleus.length, `12 écrans en ${nom} : plus aucun bleu de l'ancien thème${bleus.length ? ' — ' + bleus.join(' ; ') : ''}`);
+    t.ok(!q.erreurs.length, `${nom} : aucune erreur dans la console`);
+    await c5.close();
+  }
 }

@@ -306,17 +306,25 @@ export default async function ({ t, url: U, navigateur }) {
     await contexte.close();
   }
 
-  // Profil « en formation » : l'accueil complet ne change pas.
+  // Profil « en formation » : l'accueil complet, à la maquette du porteur (2026-12-16) : pastilles sous le salut, carte
+  // vedette avec le module en circuit et une seule ligne de compteurs, « Ton parcours », la carte du banc, rien de replié.
+  // Avant : devise, étoiles et seconde ligne de progression sur la carte (retirées par la maquette).
   {
     const { contexte, page: p } = await nouvellePage(navigateur);
     await p.goto(U + '#/entrainement'); await p.waitForSelector('.prochaine');
     const f = await p.evaluate(() => ({
       toutVoir: document.querySelectorAll('.tout-voir').length, devise: !!document.querySelector('.salut .devise'),
       grille: !!document.querySelector('.accueil-grille .accueil-principal .prochaine'), etoiles: !!document.querySelector('.prochaine .etoiles'),
-      etape: !!document.querySelector('.prochaine-etape > span:not(.prochaine-jauge)')
+      etape: !!document.querySelector('.prochaine-etape > span:not(.prochaine-jauge)'),
+      pastilles: [...document.querySelectorAll('.salut-pastilles > *')].map(e => e.textContent.trim()),
+      noeuds: document.querySelectorAll('.prochaine .prochaine-jauge .borne').length,
+      manque: document.querySelectorAll('.prochaine .prochaine-manque').length,
+      parcours: [...document.querySelectorAll('.progression-accueil .parcours-noeud')].map(e => [...e.children].map(c => c.textContent.trim()).join(' ')),
+      banc: document.querySelector('.accueil-principal .carte-banc')?.getAttribute('href')
     }));
-    t.ok(f.toutVoir === 0 && f.devise && f.grille && f.etoiles && f.etape,
-      'profil en formation : accueil inchangé (devise, grille, étoiles et ligne de progression sur la carte, pas de « Tout voir »)');
+    t.ok(f.toutVoir === 0 && !f.devise && f.grille && !f.etoiles && !f.etape && f.noeuds === 12 && f.manque === 1
+        && f.pastilles.join(' | ') === 'En formation | 0 XP' && f.parcours.length === 5 && f.parcours[0] === 'S01 En cours' && f.banc === '#/entrainement/banc',
+      `profil en formation : accueil de la maquette (pastilles « ${f.pastilles.join(' | ')} », carte vedette en grille avec ${f.noeuds} nœuds et une ligne de compteurs, sans étoiles ni devise ; « Ton parcours » : ${f.parcours.join(', ')} ; carte du banc ; pas de « Tout voir »)`);
     await contexte.close();
   }
 }
