@@ -79,3 +79,189 @@
   --bouton-ombre: #000000;
   color-scheme: light;
 }
+
+/* =====================================================================
+   Pont avec style.css : sous la charte, les anciennes variables prennent
+   les jetons « Étincelle » (les écrans pas encore repris suivent les couleurs).
+   ===================================================================== */
+.etincelle {
+  --texte-1: var(--texte);
+  --surface-3: var(--surface-2);
+  --filet: var(--bordure);
+  --filet-fort: color-mix(in srgb, var(--texte) 24%, transparent);
+  --ombre: none;
+  --metal: linear-gradient(var(--texte), var(--texte));        /* plus de dégradé métallique : titres pleins */
+  --metal-gris: linear-gradient(var(--texte-2), var(--texte-2));
+  --principal: var(--bouton);
+  --sur-principal: var(--bouton-texte);
+  --juste: var(--succes);
+  --faux: var(--danger);
+  --attention: var(--erreur);
+  --lien: var(--etincelle-texte);
+  --rayon: var(--rayon-bouton);
+  --touche-h: 48px;
+}
+
+/* =====================================================================
+   Composants (charte, section 5). Icônes : Lucide (licence ISC, img/icones),
+   en masque CSS, couleur = currentColor.
+   ===================================================================== */
+.etincelle .icone, .etincelle .choix-btn::after, .etincelle .verdict::before, .etincelle .gain::before, .etincelle .pastille-xp::before {
+  -webkit-mask: var(--icone) center / contain no-repeat;
+  mask: var(--icone) center / contain no-repeat;
+  background-color: currentColor;
+}
+.etincelle { --icone-ok: url(../img/icones/check.svg); --icone-non: url(../img/icones/x.svg); --icone-danger: url(../img/icones/triangle-alert.svg); --icone-eclair: url(../img/icones/zap.svg); }
+
+/* ---------- Titres ---------- */
+.etincelle .titre-ecran { margin: 8px 0 14px; font: 700 26px/32px var(--police-titre); letter-spacing: -0.01em; color: var(--texte); }
+.etincelle .question { margin: 16px 0 14px; font: 700 21px/28px var(--police-titre); letter-spacing: -0.01em; color: var(--texte); }
+.etincelle .libelle-charte, .etincelle .surtitre { font: 600 13px/1.3 var(--police-corps); letter-spacing: 0; text-transform: none; color: var(--texte-3); }
+
+/* ---------- Bouton tactile (signature) : bordure 2 px, bord inférieur 3 px, s'enfonce au toucher ---------- */
+.etincelle .btn {
+  min-height: 48px;
+  padding: 0 18px;
+  border: 2px solid var(--bordure);
+  border-bottom-width: 3px;
+  border-radius: var(--rayon-bouton);
+  background: var(--surface);
+  box-shadow: none;
+  color: var(--texte);
+  font: 600 16px/1.2 var(--police-corps);
+  letter-spacing: 0;
+  transition: transform 100ms ease-out, border-bottom-width 100ms ease-out, margin 100ms ease-out;
+}
+.etincelle .btn:active:not(:disabled) { transform: translateY(2px); border-bottom-width: 1px; margin-bottom: 2px; background: var(--surface); opacity: 1; }
+.etincelle .btn.principal, .etincelle .btn.valider {
+  border-color: var(--bouton);
+  border-bottom-color: var(--bouton-ombre);
+  background: var(--bouton);
+  color: var(--bouton-texte);
+  font-weight: 700;
+}
+.etincelle .btn.principal:active:not(:disabled), .etincelle .btn.valider:active:not(:disabled) { background: var(--bouton); }
+.etincelle .btn.danger { border-color: var(--danger); background: var(--surface); color: var(--danger-texte); }
+.etincelle .btn.danger:active:not(:disabled) { background: var(--danger-fond); color: var(--danger-texte); }
+
+/* ---------- Réponse (QCM) : neutre, choisie, bonne, mauvaise, danger ---------- */
+.etincelle .choix { gap: 9px; }
+.etincelle .choix-btn {
+  grid-template-columns: 30px 1fr auto;
+  min-height: 56px;
+  padding: 12px 14px 12px 12px;
+  border: 2px solid var(--bordure);
+  border-bottom-width: 3px;
+  border-radius: var(--rayon-bouton);
+  background: var(--surface);
+  box-shadow: none;
+  color: var(--texte);
+  font: 500 15px/20px var(--police-corps);
+  letter-spacing: 0;
+  transition: transform 100ms ease-out, border-bottom-width 100ms ease-out, margin 100ms ease-out;
+}
+.etincelle .choix-btn:active:not(:disabled) { transform: translateY(2px); border-bottom-width: 1px; margin-bottom: 2px; background: var(--surface); }
+.etincelle .choix-touche { width: 30px; height: 30px; border-radius: var(--rayon-pastille); background: var(--surface-2); box-shadow: none; font: 600 13px/1 var(--police-corps); color: var(--texte-2); }
+.etincelle .choix-btn:disabled { opacity: 1; color: var(--texte-2); }
+.etincelle .choix-btn.choisie { border-color: var(--texte); color: var(--texte); font-weight: 600; }
+.etincelle .choix-btn.juste { border-color: var(--succes); background: var(--succes-fond); color: var(--texte); font-weight: 600; }
+.etincelle .choix-btn.faux { border-color: var(--erreur); background: var(--surface); color: var(--texte); font-weight: 600; }
+.etincelle .choix-btn.danger { border-color: var(--danger); background: var(--danger-fond); color: var(--texte); font-weight: 600; }
+.etincelle .choix-btn.moyen { border-color: var(--erreur); background: var(--surface); color: var(--texte); }
+.etincelle .choix-btn.juste .choix-touche { background: var(--succes-texte); color: var(--surface); }   /* --succes en clair : 4,37:1 sous la lettre */
+.etincelle .choix-btn.faux .choix-touche, .etincelle .choix-btn.moyen .choix-touche { background: var(--erreur); color: var(--surface); }
+.etincelle .choix-btn.danger .choix-touche { background: var(--danger); color: var(--surface); }
+.etincelle .choix-btn::after { content: none; }
+.etincelle .choix-btn.juste::after, .etincelle .choix-btn.faux::after, .etincelle .choix-btn.danger::after {
+  content: ""; width: 22px; height: 22px; font: inherit;
+}
+.etincelle .choix-btn.juste::after { --icone: var(--icone-ok); color: var(--succes); }
+.etincelle .choix-btn.faux::after { --icone: var(--icone-non); color: var(--erreur); }
+.etincelle .choix-btn.danger::after { --icone: var(--icone-danger); color: var(--danger); }
+.etincelle .etiquette-danger { display: block; margin-top: 4px; font: 700 12px/1.2 var(--police-corps); color: var(--danger-texte); }
+
+/* ---------- Barre de progression « circuit » (signature) ---------- */
+.etincelle .bornier { height: 22px; margin: 0 2px; }
+.etincelle .bornier::before { left: 4px; right: 4px; height: 3px; margin-top: -1.5px; border-radius: 2px; background: var(--bordure); }
+.etincelle .bornier::after {          /* le fil déjà parcouru, jusqu'au nœud en cours */
+  content: ""; position: absolute; left: 4px; top: 50%; height: 3px; margin-top: -1.5px; border-radius: 2px;
+  width: calc((100% - 8px) * var(--avance, 0)); background: var(--etincelle);
+}
+.etincelle .borne { z-index: 1; width: 8px; height: 8px; background: var(--bordure); box-shadow: none; }
+.etincelle .borne.juste, .etincelle .borne.faux, .etincelle .borne.moyen, .etincelle .borne.decouverte { width: 10px; height: 10px; background: var(--etincelle); box-shadow: none; }
+.etincelle .borne.courante { width: 16px; height: 16px; background: var(--etincelle); box-shadow: 0 0 0 4px var(--fond); }
+.etincelle .session-chiffres { font: 600 13px/1 var(--police-corps); color: var(--texte-3); }
+.etincelle .session-score { color: var(--texte); }
+
+/* ---------- Feuille de correction : surface, bord supérieur 2 px, rayon 24 px en haut ---------- */
+.etincelle .explication {
+  margin: 18px calc(-1 * var(--marge-ecran)) 0;
+  padding: 20px var(--marge-ecran) 16px;
+  border-top: 2px solid var(--bordure);
+  border-radius: var(--rayon-feuille) var(--rayon-feuille) 0 0;
+  background: var(--surface);
+  color: var(--texte);
+  font: 400 15px/22px var(--police-corps);
+}
+.etincelle .verdict { align-items: center; gap: 10px; margin: 0 0 12px; }
+.etincelle .verdict::before { content: ""; flex: none; width: 26px; height: 26px; --icone: var(--icone-ok); }
+.etincelle .tampon { font: 700 21px/1.2 var(--police-titre); letter-spacing: -0.01em; }
+.etincelle .est-juste .verdict, .etincelle .est-juste .tampon { color: var(--succes-texte); }
+.etincelle .est-faux .verdict, .etincelle .est-faux .tampon, .etincelle .est-moyen .verdict, .etincelle .est-moyen .tampon { color: var(--erreur); }
+.etincelle .est-faux .verdict::before, .etincelle .est-moyen .verdict::before { --icone: var(--icone-non); }
+.etincelle .est-danger { border-top-color: var(--danger); }
+.etincelle .est-danger .verdict, .etincelle .est-danger .tampon { color: var(--danger-texte); }
+.etincelle .est-danger .verdict::before { --icone: var(--icone-danger); color: var(--danger); }
+.etincelle .est-decouverte .verdict, .etincelle .est-decouverte .tampon { color: var(--texte); }
+.etincelle .est-decouverte .verdict::before { content: none; }
+.etincelle .explication .action-collee::before { background: linear-gradient(transparent, var(--surface) 45%); }
+
+/* ---------- Pastilles ---------- */
+.etincelle .gain, .etincelle .pastille-xp {
+  display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px 5px 8px;
+  border-radius: var(--rayon-xp); background: var(--etincelle-fond); color: var(--etincelle-texte);
+  font: 700 13px/1.2 var(--police-corps); letter-spacing: 0; text-transform: none;
+}
+.etincelle .verdict .gain { margin-left: auto; }
+.etincelle .gain::before, .etincelle .pastille-xp::before { content: ""; flex: none; width: 14px; height: 14px; --icone: var(--icone-eclair); }
+.etincelle .est-danger .gain { background: var(--danger-fond); color: var(--danger-texte); }
+.etincelle .est-danger .gain::before { --icone: var(--icone-danger); }
+.etincelle .pastille-risque, .etincelle .norme, .etincelle .badge-statut {
+  display: inline-flex; align-items: center; gap: 6px; width: max-content; max-width: 100%; margin: 6px 6px 0 0; padding: 4px 9px;
+  border-radius: var(--rayon-pastille); box-shadow: none; font: 600 13px/1.35 var(--police-corps); letter-spacing: 0;
+}
+.etincelle .pastille-risque { background: var(--danger-fond); color: var(--danger-texte); }
+.etincelle .norme { background: var(--surface-2); color: var(--texte-2); }
+.etincelle .norme span { font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--texte-2); }
+.etincelle .badge-statut { padding: 3px 8px; background: var(--surface-2); color: var(--texte-2); font-size: 12px; font-weight: 500; }
+.etincelle .badge-statut::before { content: none; }
+
+/* ---------- Carte d'accueil : surface, bordure 2 px, rayon 18 px, une action principale ---------- */
+/* [class] : même poids que « :root[data-profil] .prochaine » (anneau du profil, style.css), placé après : la charte l'emporte. */
+.etincelle[class] .prochaine, .etincelle[class] .carte-revision, .etincelle[class] .carte-accueil {
+  border: 2px solid var(--bordure);
+  border-radius: var(--rayon-carte);
+  background: var(--surface);
+  box-shadow: none;
+  color: var(--texte);
+}
+.etincelle .prochaine-titre { font: 700 21px/28px var(--police-titre); letter-spacing: -0.01em; }
+.etincelle .prochaine-surtitre { font: 600 13px/1.3 var(--police-corps); color: var(--texte-3); opacity: 1; }
+.etincelle .prochaine-desc { font: 400 15px/22px var(--police-corps); color: var(--texte-2); opacity: 1; }
+.etincelle .prochaine-go {
+  min-height: 48px; border: 2px solid var(--bouton); border-bottom: 3px solid var(--bouton-ombre); border-radius: var(--rayon-bouton);
+  background: var(--bouton); color: var(--bouton-texte); font: 700 16px/1 var(--police-corps);
+}
+
+/* ---------- Page interne « Charte » (#/charte, hors navigation) ---------- */
+.charte-theme { margin: 0 calc(-1 * var(--marge-ecran, 20px)) 18px; padding: 18px var(--marge-ecran, 20px) 24px; border-radius: var(--rayon-carte); }
+.charte-theme > h2 { margin: 0 0 4px; font: 700 21px/28px var(--police-titre); }
+.charte-bloc { margin: 22px 0 0; }
+.charte-bloc > h3 { margin: 0 0 10px; font: 600 13px/1.3 var(--police-corps); color: var(--texte-3); }
+.charte-nuancier { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.charte-nuancier li { display: flex; align-items: center; gap: 8px; font: 500 12px/1.3 var(--police-corps); color: var(--texte-2); }
+.charte-nuancier i { flex: none; width: 28px; height: 28px; border: 2px solid var(--bordure); border-radius: var(--rayon-pastille); background: var(--c); }
+.charte-pastilles { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.charte-pastilles > * { margin: 0; }
+.charte-theme .explication { margin-bottom: 0; }
+.charte-theme .action-collee { position: static; }
