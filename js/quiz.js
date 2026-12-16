@@ -113,12 +113,14 @@ export async function renderReco({ vue, definirTitre, params }) {
       <div class="choix">
         ${choix.map((c, i) => `<button class="choix-btn" type="button"><span class="choix-touche">${TOUCHES[i]}</span><span>${esc(typo(c))}</span></button>`).join('')}
       </div>
-      <button type="button" id="je-ne-sais-pas" class="je-ne-sais-pas">Je ne sais pas encore</button>
+      ${session.refaire
+        ? '<p class="note-refaire">Nouvel essai, après une erreur de sécurité : il ne change pas ton score.</p>'
+        : '<button type="button" id="je-ne-sais-pas" class="je-ne-sais-pas">Je ne sais pas encore</button>'}
       <div id="explication"></div>`;
 
     vue.querySelectorAll('.choix-btn').forEach((bouton, i) =>
       bouton.addEventListener('click', () => repondre(q, choix, i)));
-    vue.querySelector('#je-ne-sais-pas').addEventListener('click', () => repondre(q, choix, null));
+    vue.querySelector('#je-ne-sais-pas')?.addEventListener('click', () => repondre(q, choix, null));
     vue.querySelector('#reprendre-serie')?.addEventListener('click', () => { if (reprendre(enCours)) poursuivre(); else afficherQuestion(); });
     window.scrollTo(0, 0);
   };
@@ -129,26 +131,35 @@ export async function renderReco({ vue, definirTitre, params }) {
     const decouverte = iChoisi === null;
     const choisi = decouverte ? null : choix[iChoisi];
     const juste = choisi === q.nom;
+    // Erreur de sécurité (D10) : verdict rouge en tête, puis « Refaire ».
+    const danger = estCritique('reco', { reussi: juste, domaines: q.domaines, decouverte });
+    // Nouvel essai après une erreur de sécurité : l'erreur est déjà comptée, cet essai ne compte pas (ni score, ni XP).
+    const essai = session.refaire;
     vue.querySelector('#je-ne-sais-pas')?.remove();
     vue.querySelectorAll('.choix-btn').forEach((b, i) => {
       b.disabled = true;
       if (choix[i] === q.nom) b.classList.add('juste');
-      else if (i === iChoisi) b.classList.add('faux');
+      else if (i === iChoisi) {
+        b.classList.add('faux');
+        if (danger) { b.classList.add('danger'); b.lastElementChild.insertAdjacentHTML('beforeend', '<span class="etiquette-danger">Danger</span>'); }
+      }
     });
 
-    session.resultats.push(juste);
-    if (q.rappel) session.rappelsReussis = (session.rappelsReussis ?? 0) + (juste ? 1 : 0);
-    vue.querySelectorAll('.borne')[session.index].className = `borne ${juste ? 'juste' : decouverte ? 'faux decouverte' : 'faux'}`;
     const pondere = gainPondere('reco', q.id, difficulte(q.niveau).xp);   // avant d'enregistrer la réponse
-    noterReponse('reco', q.id, juste, { critique: estCritique('reco', { reussi: juste, domaines: q.domaines, decouverte }) });
     let gain = 0;
-    if (juste) {
-      session.score++;
-      gain = pondere.gain;
-      session.xp += gain;
-      gagnerXP(gain);
+    if (!essai) {
+      session.resultats.push(juste);
+      if (q.rappel) session.rappelsReussis = (session.rappelsReussis ?? 0) + (juste ? 1 : 0);
+      vue.querySelectorAll('.borne')[session.index].className = `borne ${juste ? 'juste' : decouverte ? 'faux decouverte' : 'faux'}`;
+      noterReponse('reco', q.id, juste, { critique: danger });
+      if (juste) {
+        session.score++;
+        gain = pondere.gain;
+        session.xp += gain;
+        gagnerXP(gain);
+      }
+      sauverSerie();
     }
-    sauverSerie();
 
     const lecon = `<div class="lecon"><p class="lecon-titre">Explication</p><p>${esc(typo(q.explication))}</p></div>`;
     const ficheTechnique = `
@@ -166,7 +177,7 @@ export async function renderReco({ vue, definirTitre, params }) {
     const derniere = session.index === session.questions.length - 1;
     const zone = vue.querySelector('#explication');
     zone.innerHTML = `
-      <section class="explication ${decouverte ? 'est-decouverte' : juste ? 'est-juste' : 'est-faux'}">
+      <section class="explication ${decouverte ? 'est-decouverte' : juste ? 'est-juste' : danger ? 'est-danger' : 'est-faux'}">
         ${decouverte
           ? `<p class="verdict"><span class="tampon tampon-decouverte">On le découvre ensemble.</span></p>
              <div class="essentiel">
@@ -177,9 +188,9 @@ export async function renderReco({ vue, definirTitre, params }) {
              <p class="note-decouverte">Pas de point perdu : cette question reviendra dans ta révision, puis dans une séance, pour l'ancrer.</p>
              ${enSavoirPlus(`${risqueComplet(q.risque)}${ficheTechnique}`, 'Le risque, en vrai, et la fiche technique')}`
           : juste
-          ? `<p class="verdict"><span class="tampon">Juste.</span><span class="gain">+${gain} XP${pondere.raison ? ` · ${pondere.raison}` : ''}</span></p>
+          ? `<p class="verdict"><span class="tampon">Bien vu.</span>${essai ? '' : `<span class="gain">+${gain} XP${pondere.raison ? ` · ${pondere.raison}` : ''}</span>`}</p>
              ${enSavoirPlus(`${lecon}${blocRisque(q.risque)}${ficheTechnique}`, 'Pourquoi c\'est ça, et le risque')}`
-          : `<p class="verdict"><span class="tampon">Pas encore.</span></p>
+          : `<p class="verdict"><span class="tampon">${danger ? 'Erreur de sécurité' : 'Pas encore.'}</span></p>
              <div class="essentiel">
                <p class="attendu">Il fallait reconnaître : <strong>${esc(typo(q.nom))}</strong>.</p>
                ${blocPourquoi(pourquoi.court)}
@@ -188,14 +199,16 @@ export async function renderReco({ vue, definirTitre, params }) {
              ${zoneMemo('reco', q.id)}
              ${enSavoirPlus(`${pourquoi.complet || !pourquoiPas ? '' : blocPourquoi(pourquoiPas)}${lecon}${risqueComplet(q.risque)}${ficheTechnique}`)}`}
         ${noteCorrection(`reco:${q.id}`, { titre: `Reconnaissance : ${q.nom}` })}
-        <div class="action-collee"><button id="suivant" class="btn principal" type="button">${derniere ? 'Voir le rapport' : 'Question suivante'}</button></div>
+        <div class="action-collee">${danger ? '<button id="refaire" class="btn principal" type="button">Refaire</button>' : ''}<button id="suivant" class="btn${danger ? '' : ' principal'}" type="button">${derniere ? 'Voir le rapport' : 'Question suivante'}</button></div>
       </section>`;
     remplirMemo(zone.querySelector('.zone-memo'));
     zone.querySelector('#suivant').addEventListener('click', suivant);
+    zone.querySelector('#refaire')?.addEventListener('click', () => { session.refaire = true; afficherQuestion(); });
     zone.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   };
 
   const suivant = () => {
+    session.refaire = false;
     session.index++;
     if (session.index < session.questions.length) return afficherQuestion();
 

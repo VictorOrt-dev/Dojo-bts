@@ -309,7 +309,7 @@ const ICONES_MODES = {
 export function enteteSession(numero, score, resultats = [], total = TAILLE_SESSION) {
   return `
     <div class="session-entete">
-      <div class="session-chiffres"><span>Question ${deuxChiffres(numero)}/${deuxChiffres(total)}</span><span class="session-score">Score ${deuxChiffres(score)}</span></div>
+      <div class="session-chiffres"><span aria-hidden="true">Question ${deuxChiffres(numero)}/${deuxChiffres(total)}</span><span class="session-score">Score ${deuxChiffres(score)}</span><span class="visuellement-cache">Question ${numero} sur ${total}</span></div>
       ${bornier(numero - 1, resultats, total)}
     </div>`;
 }
