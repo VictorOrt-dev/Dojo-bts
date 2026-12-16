@@ -15,6 +15,7 @@ const SUITES = {
   'outillage': { fichier: './outillage.mjs', navigateur: false, titre: 'Outillage de Claude Code : sous-agents, tableau de bord, lanceur parallèle (Node)' },
   'depannage': { fichier: './depannage.mjs', navigateur: false, titre: 'Moteur de dépannage en 7 étapes, lot 4 (Node)' },
   'depannage-ecran': { fichier: './depannage-ecran.mjs', navigateur: true, titre: 'Écran du dépannage en 7 étapes, lot 4 (navigateur iPhone 13)' },
+  'symboles': { fichier: './symboles.mjs', navigateur: false, titre: 'Lot 5 · bibliothèque de symboles des schémas : IEC 60617, IEC 81346, noir sur blanc (Node)' },
   'charte': { fichier: './charte.mjs', navigateur: false, titre: 'Charte « Étincelle » : jetons des deux thèmes, contrastes, polices hébergées (Node)' },
   'charte-page': { fichier: './charte-page.mjs', navigateur: true, titre: 'Charte « Étincelle » : page interne, composants, contraste mesuré sur le rendu (navigateur iPhone 13)' },
   'charte-app': { fichier: './charte-app.mjs', navigateur: true, titre: 'Charte « Étincelle » : accueil et séance sous la charte, erreur de sécurité et « Refaire » (navigateur iPhone 13)' },
