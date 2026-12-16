@@ -281,7 +281,8 @@ formateur.** Moteur : `js/depannage.js` ; tests : `tests/depannage.mjs`.
 
 ## D8 · Dépannage en 7 étapes : XP, suivi et mise en pratique d'un module (lot 4 · 4.4)
 
-**Statut : proposée par Claude le 2026-12-15 (délégation) ; non validée par un formateur.** Écran :
+**Statut : proposée par Claude le 2026-12-15 (délégation), tranchée par le porteur le 2026-12-16 ; non validée par un
+formateur.** Écran :
 `js/depannage-ecran.js` ; règle : `js/progression.js` ; tests : `tests/depannage-ecran.mjs`, `tests/progression.mjs`.
 
 - **Réussi** veut dire réussi selon D7 : cause prouvée, sans aucun geste dangereux. Les erreurs de raisonnement
@@ -294,7 +295,10 @@ formateur.** Moteur : `js/depannage.js` ; tests : `tests/depannage.mjs`.
   ou de geste dangereux.
 - **Suivi** : révision espacée après un échec, mémos « Différentiels » et « Départ moteur » proposés après un échec,
   dimension « Diagnostic » (et « Sécurité » pour les deux scénarios, du domaine sécurité), ligne au Carnet.
-- **Question au formateur** : un dépannage réussi avec des erreurs de raisonnement doit-il valoir mise en pratique ?
+- **Tranché par le porteur le 2026-12-16** : un dépannage avec des erreurs de raisonnement compte comme mise en
+  pratique s'il n'y a aucune erreur « danger » (aucun geste dangereux). C'est la règle déjà appliquée par « réussi »
+  (D7) ; tests : `tests/depannage-ecran.mjs` (réussi avec erreurs de raisonnement, échec avec geste dangereux),
+  `tests/progression.mjs` (un dépannage réussi met S05 en pratique, un raté non).
 
 ### Validation
 

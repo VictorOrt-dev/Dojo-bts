@@ -16,7 +16,7 @@ Mis à jour en fin de session (skill `clore-session`), 40 lignes au plus. Récap
 - Goût (parcours d'avocat-debutant, V1 · 9) : noms des rangs et insignes ; séance proposée qui ne compte pas avant 24 h
   et « Belle séance. » à 6/8 ; « À vérifier » et « Objectifs à relire avec le formateur » montrés au débutant.
 - Lot 4 : consignation en un bouton au banc et dans le dépannage : la décomposer en étapes à chaque intervention ?
-- Au formateur : arrêt seul ou étiquette = « danger » ? sectionneur ouvert en charge ? seuils proportionnels ? D8 (raisonnement) ?
+- Au formateur : arrêt seul ou étiquette = « danger » ? sectionneur ouvert en charge ? seuils proportionnels ?
 
 ## Garde-fou : gelé par le porteur le 2026-12-08, sauf défaut bloquant. Défauts mineurs connus
 - non vus : alias git qui fait un add (`git -c alias.x=add x f`), sonde dans `$(…)`, « Validé par : la tutrice jeanne
