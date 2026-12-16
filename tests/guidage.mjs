@@ -52,7 +52,8 @@ export default async function ({ t, url: U, navigateur }) {
         calcul: { sessions: 1, meilleurScore: 8, derniereSession: 1, niveaux: { 1: 8 }, elements: { ohm: { essais: 3, reussites: 3 } } } };
       localStorage.setItem('elec-learning:v1', JSON.stringify(e));
     });
-    await p.goto(U + '#/entrainement'); await p.waitForSelector('.prochaine');
+    // D9 (porteur, 2026-12-16) : socle pas fait, il garde la tête ; la séance se lit sous « Tout voir ».
+    await p.goto(U + '#/entrainement'); await p.click('.tout-voir > summary'); await p.waitForSelector('.prochaine');
     t.ok(!(await p.$('.lacune')) && (await p.getAttribute('.prochaine', 'href')).includes('?m=S01'),
       'sans lacune : pas d\'encart « point faible », la prochaine séance suit la carte des modules (S01)');
     await contexte.close();
