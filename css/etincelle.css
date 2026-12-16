@@ -243,7 +243,7 @@
 .etincelle .pastille-risque { background: var(--danger-fond); color: var(--danger-texte); }
 .etincelle .norme { background: var(--surface-2); color: var(--texte-2); }
 .etincelle .norme span { font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--texte-2); }
-.etincelle .badge-statut { padding: 3px 8px; background: var(--surface-2); color: var(--texte-2); font-size: 12px; font-weight: 500; }
+.etincelle .badge-statut { padding: 2px 8px; background: var(--surface-2); box-shadow: none; color: var(--texte-2); font-size: 12px; line-height: 1.3; font-weight: 500; }   /* discrète (D4) */
 .etincelle .badge-statut::before { content: none; }
 
 /* ---------- Carte d'accueil : surface, bordure 2 px, rayon 18 px, une action principale ---------- */
@@ -275,3 +275,92 @@
 .charte-pastilles > * { margin: 0; }
 .charte-theme .explication { margin-bottom: 0; }
 .charte-theme .action-collee { position: static; }
+
+/* =====================================================================
+   Étape 3 : l'app passe à la charte (<html class="etincelle">).
+   Écrans repris : la séance (question, correction) et l'accueil.
+   « :root.etincelle » l'emporte sur les « :root[data-theme] … » de style.css.
+   ===================================================================== */
+:root.etincelle { --accent: var(--etincelle); --or: var(--etincelle); --mono: var(--police-corps); }   /* deux polices seulement */
+:root.etincelle body { font-variant-numeric: tabular-nums; }
+.etincelle :is(code, pre) { font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+:root.etincelle body { font: 400 15px/22px var(--police-corps); }
+
+/* ---------- En-tête et onglets ---------- */
+:root.etincelle .topbar { background: color-mix(in srgb, var(--fond) 88%, transparent); border-bottom: 2px solid var(--bordure); }
+:root.etincelle .marque { font: 700 18px/1 var(--police-titre); letter-spacing: -0.01em; }
+:root.etincelle .topbar h1 { font: 600 13px/1 var(--police-corps); color: var(--texte-3); }
+:root.etincelle .tabbar { background: color-mix(in srgb, var(--fond) 90%, transparent); border-top: 2px solid var(--bordure); }
+:root.etincelle .tabbar a { color: var(--texte-3); font: 600 12px/1 var(--police-corps); }
+:root.etincelle .tabbar a[aria-current] { color: var(--texte); background: var(--surface-2); box-shadow: none; }
+:root.etincelle .tabbar a[aria-current]::before { background: var(--etincelle); }
+
+/* ---------- Pastilles et libellés communs ---------- */
+.etincelle .pastille-module, .etincelle .niv, .etincelle .pastille-revision, .etincelle .pastille-profil {
+  border-radius: var(--rayon-pastille); background: var(--surface-2); box-shadow: none; color: var(--texte-2);
+  font: 600 13px/1.2 var(--police-corps); letter-spacing: 0; text-transform: none;
+}
+.etincelle .pastille-revision { background: var(--etincelle-fond); color: var(--etincelle-texte); }
+.etincelle .pastille-profil-point { background: var(--etincelle); }
+.etincelle .reco-legende, .etincelle .rang-surtitre, .etincelle .carte-socle-surtitre, .etincelle .carte-reprise-surtitre {
+  font: 600 13px/1.3 var(--police-corps); letter-spacing: 0; text-transform: none; color: var(--texte-3);
+}
+
+/* ---------- Séance : question ---------- */
+.etincelle .planche { padding: 12px; border: 2px solid var(--bordure); border-radius: var(--rayon-carte); background: #F0F0EC; box-shadow: none; }
+.etincelle .je-ne-sais-pas {
+  min-height: 48px; border: 2px solid var(--bordure); border-bottom-width: 3px; border-radius: var(--rayon-bouton);
+  background: var(--surface); box-shadow: none; color: var(--texte-2); font: 600 15px/1.2 var(--police-corps);
+}
+.etincelle .je-ne-sais-pas:active { transform: translateY(2px); border-bottom-width: 1px; margin-bottom: 2px; background: var(--surface); }
+
+/* ---------- Séance : correction (pas de cartes à bordure colorée à gauche) ---------- */
+.etincelle :is(.lecon, .diagnostic, .piege-terrain, .risque) { margin: 12px 0 0; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+.etincelle .lecon-titre { font: 600 13px/1.3 var(--police-corps); letter-spacing: 0; color: var(--texte-3); }
+.etincelle .diagnostic .lecon-titre { color: var(--erreur); }
+.etincelle .risque .lecon-titre {           /* pastille « Risque » */
+  display: inline-flex; padding: 3px 9px; border-radius: var(--rayon-pastille); background: var(--danger-fond); color: var(--danger-texte);
+}
+.etincelle .alerte-securite { padding: 14px 16px; border: 2px solid var(--danger); border-radius: var(--rayon-bouton); background: var(--danger-fond); box-shadow: none; }
+.etincelle .alerte-securite .lecon-titre { color: var(--danger-texte); }
+.etincelle .attendu { font-size: 15px; color: var(--texte-2); }
+.etincelle .approfondir summary { border: 2px solid var(--bordure); border-radius: var(--rayon-bouton); background: var(--surface); box-shadow: none; font: 600 15px/1.3 var(--police-corps); }
+.etincelle .approfondir summary::after { font-family: var(--police-corps); }
+.etincelle .note-statut { border-radius: var(--rayon-bouton); background: var(--surface-2); }
+.etincelle .signaler-doute { border: 2px solid var(--bordure); box-shadow: none; font: 600 14px/1 var(--police-corps); }
+.etincelle .tampon-decouverte { color: var(--texte); }
+
+/* ---------- Accueil ---------- */
+.etincelle .salut-titre { font: 700 26px/32px var(--police-titre); letter-spacing: -0.01em; }
+.etincelle .salut-simple .salut-titre { font-size: 26px; }
+:root.etincelle :is(.titre-chapitre, .salut-titre, .bilan-score, .niveau-xp .valeur) { background: none; color: var(--texte); }   /* pas de texte en dégradé */
+.etincelle .salut-titre em { background: none; color: var(--texte-2); }
+.etincelle .salut-date { font: 600 13px/1.3 var(--police-corps); color: var(--texte-3); }
+.etincelle .devise, .etincelle .devise-sous { color: var(--texte-2); }
+.etincelle .devise::before { background: var(--etincelle); box-shadow: none; }   /* le rouge reste au danger */
+.etincelle .plaque::before, .etincelle .mode::before { content: none; }       /* pas de lueur ni de dégradé */
+.etincelle :is(.mode, .plaque, .tuile, .parcours-tuile, .carte-socle, .carte-reprise, .rang) {
+  border: 2px solid var(--bordure); border-radius: var(--rayon-carte); background: var(--surface); box-shadow: none;
+}
+.etincelle .mode-titre, .etincelle .rang-nom, .etincelle .carte-socle-titre, .etincelle .carte-reprise-titre { font: 700 18px/24px var(--police-titre); letter-spacing: -0.01em; }
+.etincelle .mode-desc, .etincelle .tuile-detail, .etincelle .rang-detail { color: var(--texte-2); font-size: 13px; }
+.etincelle .mode-icone { border-radius: 12px; background: var(--surface-2); box-shadow: none; color: var(--texte); }
+.etincelle .tuile-titre { font: 600 14px/1.25 var(--police-corps); }
+.etincelle .tuile-serie.active .tuile-flamme { background: var(--etincelle-fond); }
+.etincelle .tuile-serie.active .tuile-flamme svg { fill: var(--etincelle); stroke: var(--etincelle); }
+.etincelle .anneau-valeur { stroke: var(--etincelle); }
+.etincelle .anneau-contenu { font: 700 15px/1 var(--police-titre); }
+.etincelle .niveau-xp .valeur { font: 700 30px/1 var(--police-titre); }
+.etincelle .tout-voir { border-top: 2px solid var(--bordure); }
+.etincelle .tout-voir-titre { font: 700 16px/1.3 var(--police-titre); }
+.etincelle .tout-voir > summary::after { font-family: var(--police-corps); color: var(--texte-3); }
+.etincelle .prochaine .pastille-module { background: var(--surface-2); color: var(--texte-2); }
+:root.etincelle .prochaine .etoiles svg:not(.pleine) { stroke: var(--texte-3); }   /* bat le blanc du thème clair */
+.etincelle .prochaine-etape { font: 600 13px/1.3 var(--police-corps); color: var(--texte-3); opacity: 1; }
+.etincelle .prochaine-jauge { background: var(--surface-2); }
+.etincelle .prochaine-jauge span { background: var(--etincelle); }
+.etincelle .prochaine-manque { color: var(--texte-2); opacity: 1; }
+
+/* Erreur de sécurité : « Refaire » au-dessus, « Question suivante » en secondaire. */
+.etincelle .action-collee:has(#refaire) { display: grid; gap: 10px; }
+.etincelle .note-refaire { margin: 12px 0 0; font-size: 14px; color: var(--texte-2); }

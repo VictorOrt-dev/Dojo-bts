@@ -1,5 +1,5 @@
 // Navigateur iPhone 13. Charte « Étincelle », étape 2 : composants et page interne « Charte » (#/charte).
-// P1 : la page affiche les deux thèmes, hors de la navigation, sans erreur ; les écrans de l'app gardent leur style.
+// P1 : la page affiche les deux thèmes, hors de la navigation, sans erreur ; l'app entière est sous la charte (étape 3).
 // P2 : les jetons rendus dans chaque bloc sont ceux de son thème, quel que soit le thème du téléphone.
 // P3 : contraste mesuré sur le rendu : chaque texte de la page atteint 4,5:1 sur son fond réel (3:1 pour un grand texte),
 //      et aucun texte n'est sous 12 px.
@@ -14,7 +14,7 @@ const SOMBRE = { '--fond': '#0E0F13', '--surface': '#191B21', '--texte': '#F4F4F
 
 // Contraste et fonds réels, calculés dans la page : couleur du texte contre le premier fond opaque des ancêtres, les fonds
 // translucides composés au passage (formule de luminance relative du WCAG 2.2).
-function mesurerTextes() {
+export function mesurerTextes(racines = '.charte-theme') {
   const rgba = c => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return null; const [r, g, b, a = 1] = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return { r, g, b, a }; };
   const sur = (h, b) => ({ r: h.r * h.a + b.r * (1 - h.a), g: h.g * h.a + b.g * (1 - h.a), b: h.b * h.a + b.b * (1 - h.a), a: 1 });
   const lin = c => { const s = c / 255; return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; };
@@ -28,7 +28,7 @@ function mesurerTextes() {
     return couches.reverse().reduce((dessous, c) => sur(c, dessous), { r: 255, g: 255, b: 255, a: 1 });
   };
   const resultats = [];
-  for (const theme of document.querySelectorAll('.charte-theme')) {
+  for (const theme of document.querySelectorAll(racines)) {
     const marcheur = document.createTreeWalker(theme, NodeFilter.SHOW_TEXT, { acceptNode: n => n.textContent.trim() ? 1 : 2 });
     for (let n = marcheur.nextNode(); n; n = marcheur.nextNode()) {
       const el = n.parentElement;
@@ -39,7 +39,7 @@ function mesurerTextes() {
       const [a, b] = [lum(coul), lum(fond)].sort((x, y) => y - x);
       const taille = parseFloat(st.fontSize);
       const grand = taille >= 24 || (taille >= 18.66 && Number(st.fontWeight) >= 700);
-      resultats.push({ theme: theme.dataset.theme, texte: n.textContent.trim().slice(0, 40), ratio: (a + 0.05) / (b + 0.05), seuil: grand ? 3 : 4.5, taille });
+      resultats.push({ theme: theme.dataset.theme ?? theme.id, texte: n.textContent.trim().slice(0, 40), ratio: (a + 0.05) / (b + 0.05), seuil: grand ? 3 : 4.5, taille });
     }
   }
   return resultats;
@@ -187,12 +187,12 @@ export default async function ({ t, url: U, navigateur }) {
     `titre « ${titreLu} » : la séance du module S03, chargée en retard (${retardees} requête retardée), ne réécrit pas le titre de la page affichée`);
   await lent.contexte.close();
 
-  t.section('P1 · Les écrans de l\'app gardent leur style tant que la charte ne leur est pas appliquée');
+  t.section('P1 · L\'app entière est sous la charte (étape 3)');
   await p.goto(U + '#/entrainement');
   await p.waitForSelector('.tabbar');
   const accueil = await p.evaluate(() => ({ police: getComputedStyle(document.body).fontFamily, fond: getComputedStyle(document.body).backgroundColor, classe: document.documentElement.classList.contains('etincelle') }));
-  t.ok(/^Archivo/.test(accueil.police) && accueil.fond === 'rgb(0, 0, 0)' && !accueil.classe,
-    `accueil : toujours Archivo sur fond noir (${accueil.fond}), la charte n'est pas encore appliquée à l'app`);
+  t.ok(/^Inter/.test(accueil.police) && accueil.fond === 'rgb(14, 15, 19)' && accueil.classe,
+    `accueil : Inter sur le fond sombre de la charte (${accueil.fond}), <html class="etincelle">`);
   t.ok(!p.erreurs.length, 'aucune erreur dans la console');
   await contexte.close();
 }
