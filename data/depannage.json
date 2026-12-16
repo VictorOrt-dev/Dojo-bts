@@ -72,7 +72,7 @@
       },
       {
         "id": "chauffe-eau-ouvert",
-        "texte": "Ouvrir le seul disjoncteur du chauffe-eau, réarmer, puis faire tourner le lave-linge et le reste de la rangée",
+        "texte": "Couper (ouvrir) le seul disjoncteur du chauffe-eau, réarmer le différentiel, puis faire tourner le lave-linge et le reste de la rangée",
         "minutes": 10,
         "etat": "service",
         "resultat": "Le différentiel tient une heure, lave-linge en marche : le reste de la rangée est hors de cause.",
@@ -167,7 +167,7 @@
     "controles": [
       {
         "id": "plaque-reglage",
-        "texte": "Armoire consignée : lire la plaque du moteur et le réglage du relais thermique",
+        "texte": "Armoire consignée : lire le réglage du relais thermique et le comparer à la plaque du moteur",
         "minutes": 2,
         "etat": "consigne",
         "resultat": "Plaque : 4 kW, 400 V, 8,1 A. Relais réglé à 8,1 A : le réglage est juste.",

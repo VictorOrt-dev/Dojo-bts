@@ -112,7 +112,7 @@ export function jouer(s, etat, action) {
       const choix = new Set(action.choix ?? []);
       const details = [];
       for (const h of s.hypotheses) {
-        if (h.plausible && !choix.has(h.id)) details.push(`Écartée trop vite : ${h.texte}. ${h.pourquoi}`);
+        if (h.plausible && !choix.has(h.id)) details.push(`Oubliée alors qu'elle était plausible : ${h.texte}. ${h.pourquoi}`);
         else if (!h.plausible && choix.has(h.id)) details.push(`Peu plausible : ${h.texte}. ${h.pourquoi}`);
       }
       details.forEach(d => e.erreurs.push(d));
@@ -136,8 +136,8 @@ export function jouer(s, etat, action) {
       const c = s.controles.find(x => x.id === action.id);
       if (!c) return retour('erreur', 'Contrôle inconnu.');
       if (c.etat === 'consigne' && !e.consigne) {   // etat est toujours déclaré (verifierScenario)
-        e.dangers.push(`${c.texte} sans consignation`);
-        return retour('danger', 'Ce contrôle se fait hors tension : consigne d\'abord. Pas de résultat.');
+        e.dangers.push(`Sous tension alors qu'il fallait consigner : ${c.texte}`);
+        return retour('danger', 'Geste dangereux : ce contrôle se fait hors tension et l\'installation n\'est pas consignée. C\'est une erreur de sécurité, comptée dans ton bilan. Pas de résultat : consigne d\'abord.');
       }
       if (c.etat === 'service' && e.consigne) return retour('info', 'Ce contrôle se fait installation en service : déconsigne d\'abord.');
       if (c.danger) {

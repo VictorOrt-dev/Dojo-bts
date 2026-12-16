@@ -2,7 +2,7 @@
 
 *Généré par `node outils/audit.mjs` (aussi exécuté par la CI à chaque envoi) : ne pas modifier à la main.*
 
-**263 éléments, 5031 contrôles automatiques, 0 anomalie.**
+**263 éléments, 5032 contrôles automatiques, 0 anomalie.**
 
 | Famille | Éléments | Contrôles | Anomalies |
 |---|---|---|---|
@@ -16,7 +16,7 @@
 | Mesure d'isolement | 8 | 103 | 0 |
 | Dépannage | 2 | 18 | 0 |
 | Couleurs | 7 | 14 | 0 |
-| Lexique | 39 | 1370 | 0 |
+| Lexique | 39 | 1371 | 0 |
 | Modules | 1 | 459 | 0 |
 | Statuts | 1 | 616 | 0 |
 
@@ -405,6 +405,6 @@ Par module du socle et de l'habitat : au moins 8 questions de reconnaissance, 2 
 | Lexique | `pv` | — |  | 3 | ✔ |
 | Lexique | `onduleur` | — |  | 3 | ✔ |
 | Lexique | `surcharge` | — |  | 3 | ✔ |
-| Lexique | `couverture-niveau-I` | I |  | 1256 | ✔ |
+| Lexique | `couverture-niveau-I` | I |  | 1257 | ✔ |
 | Modules | `rattachement-et-structure` |  |  | 459 | ✔ |
 | Statuts | `registre-des-statuts` |  |  | 616 | ✔ |
