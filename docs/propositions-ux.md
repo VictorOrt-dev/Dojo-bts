@@ -1,0 +1,136 @@
+# Propositions d'ergonomie et de style (à choisir par le porteur)
+
+Section « Délégation » de `CLAUDE.md` : ce qui change ce que voit l'apprenant (animation, écran réorganisé, nouveau
+composant, parcours) n'est jamais appliqué sans ton choix. Chaque proposition part d'un blocage constaté par
+`avocat-debutant`, joué en débutant seul sur iPhone SE et iPhone 13, en clair et en sombre. Les captures « après » sont des
+maquettes : la page est modifiée dans le navigateur, le code de l'app ne l'est pas. Tout reste dans la charte
+« Étincelle », sauf mention **Charte à modifier**.
+
+Effort : **petit** (moins d'une demi-journée, tests compris), **moyen** (une journée), **gros** (plusieurs jours).
+
+Les améliorations d'ergonomie sans changement de style sont, elles, appliquées par délégation et listées dans le bilan de
+chaque étape. Celles du 2026-12-16 (charte, étape 3) :
+- le verdict n'est plus caché sous la barre du haut après une réponse ;
+- la note « nouvel essai » dit que l'erreur de sécurité revient en révision ;
+- « La bonne réponse : » remplace « Il fallait reconnaître : » ;
+- le titre du rapport de module n'est plus cassé en colonnes de mots ;
+- « Choisis une source » remplace « Touche une source » ;
+- les 4 piliers se lisent comme 4.
+
+## Sécurité d'abord
+
+### P1 · Après une erreur de sécurité, le risque en entier (statut : proposée le 2026-12-16)
+
+- **Problème constaté** : la correction coupe le risque à 26 mots (correction en deux temps, essentiel ≤ 70 mots). Sur
+  l'écran « Erreur de sécurité », la coupe tombe souvent juste avant la conséquence humaine :
+  - « non cadenassé… » cache « quelqu'un peut le refermer pendant que tu as les mains dans l'armoire » ;
+  - « le détecteur peut ne rien indiquer… » cache « Tu le touches, tu es électrisé. »
+  Le débutant retient « ça ne se voit pas », pas « ça électrise ».
+- **Proposition** : sur une erreur de sécurité seulement, afficher le risque en entier dans l'essentiel (et le retirer
+  de « En savoir plus »). Les autres corrections gardent la coupe.
+- **Règle touchée** : l'essentiel peut dépasser 70 mots sur une erreur de sécurité (à noter dans `docs/decisions.md`). La
+  charte n'est pas modifiée.
+- **Effort** : petit (`js/quiz.js`, puis la même chose dans le cas de panne et le banc).
+
+![P1 avant/après](propositions-ux/p1.png)
+
+### P2 · L'étiquette « Danger » sur la réponse choisie (statut : proposée)
+
+- **Problème constaté** : collée sous la réponse (« Interrupteur / Danger »), elle se lit comme une propriété de
+  l'appareil (« un interrupteur, c'est dangereux »), pas comme « ta confusion est dangereuse ».
+- **Proposition** : « Confusion dangereuse », même couleur, même icône.
+- **Charte à modifier** : section 6, état « danger », libellé « Danger ».
+- **Effort** : petit.
+
+![P2 avant/après](propositions-ux/p2.png)
+
+### P3 · Rappel de l'habilitation sous une erreur de sécurité qui porte sur un geste (statut : proposée)
+
+- **Problème constaté** : des questions se lisent comme une marche à suivre (« entre quels points fais-tu la VAT ? »),
+  et ni la question ni la correction ne rappellent que ce geste est réservé à une personne habilitée. L'app le dit au
+  premier lancement et en fin de socle, plus ensuite.
+- **Proposition** : une ligne fixe sous la correction d'une erreur de sécurité : « Ce geste s'apprend en formation, avec
+  un formateur, et exige l'habilitation électrique. » Encadré `--danger`, sans icône de plus.
+- **Nouveau composant** : dans la charte (couleurs et rayon existants). Il faut décider quelles questions « portent sur un
+  geste » : toutes celles du domaine sécurité (simple), ou une marque par question (au formateur).
+- **Effort** : petit (toutes les erreurs de sécurité) ; moyen (marque par question).
+
+![P3 avant/après](propositions-ux/p3.png)
+
+## Petit écran (iPhone SE)
+
+### P4 · « Refaire » et « Question suivante » côte à côte quand l'écran est bas (statut : proposée)
+
+- **Problème constaté** : sur iPhone SE, les deux boutons collés (≈ 190 px), l'en-tête et les onglets laissent environ
+  250 px de lecture sur 568.
+- **Proposition** : sous 700 px de haut, les deux boutons sur une ligne (« Refaire » à gauche, en principal). On gagne
+  environ 60 px de lecture.
+- **Charte** : les boutons gardent 48 px, leur relief et leurs couleurs ; seule leur disposition change.
+- **Effort** : petit.
+
+![P4 avant/après](propositions-ux/p4.png)
+
+### P5 · Les réponses visibles plus tôt avant de répondre (statut : proposée)
+
+- **Problème constaté** : avant de répondre, on ne voit que la réponse A, même sur iPhone 13. Sur SE, la première
+  question fait 1,8 hauteur d'écran.
+- **Proposition a (petite)** : sous 700 px de haut, image plus basse (22 % de l'écran), légende « Planche · Matériel »
+  et puce de domaine masquées. Gain d'environ 120 px : on voit l'énoncé, pas encore les réponses (maquette).
+- **Proposition b (moyenne, écran réorganisé)** : l'énoncé au-dessus de l'image, et l'image en vignette qu'on touche
+  pour l'agrandir. Les réponses A et B arrivent sans défiler.
+- **Effort** : petit (a) ; moyen (b).
+
+![P5 avant/après (a)](propositions-ux/p5.png)
+
+## Lisibilité des indicateurs
+
+### P6 · L'accueil dit combien d'erreurs de sécurité sont à revoir (statut : proposée)
+
+- **Problème constaté** : après les séances, l'accueil affiche « 6 erreurs passées à revoir aujourd'hui, tous modules
+  mélangés ». L'erreur de sécurité de S01 n'apparaît que sous « Tout voir », celle de S03 n'est pas rappelée.
+- **Proposition** : « 6 erreurs à revoir aujourd'hui, dont 2 de sécurité ». Le chiffre « sécurité » en `--danger-texte`.
+  À vérifier avant : que la révision du jour contient bien ces erreurs critiques.
+- **Effort** : petit à moyen.
+
+### P7 · Indicateurs qui se contredisent (statut : proposée, rejoint la décision ouverte « indicateurs », lot 7)
+
+- **Problème constaté** :
+  - « Belle séance. » au-dessus de « 1 erreur de sécurité à corriger » (rapport S03) ;
+  - « 0/2 séances réussies » après une séance à 8/8 questions vues ;
+  - « Séances 4 » mais « Modules 0 » ;
+  - un anneau « 4/2 » pour l'objectif du jour ;
+  - « la prochaine séance compte dans 24 h », sans explication.
+- **Proposition** :
+  - anneau plein avec « 4 séances (objectif : 2) » ;
+  - pas de « Belle séance. » quand une erreur de sécurité reste à corriger (« Séance faite. Une erreur de sécurité à
+    reprendre. ») ;
+  - une phrase sous « 24 h » : « Une notion s'ancre mieux après une nuit : la séance de demain comptera pour la
+    maîtrise. »
+- **Effort** : petit (libellés) ; le ton de « Belle séance. » est déjà une décision de goût ouverte.
+
+### P8 · Deux boutons du rapport qui semblent dire la même chose (statut : proposée)
+
+- **Problème constaté** : « Séance suivante du module » et « Refaire une séance de ce module » se ressemblent pour un
+  débutant. Sur SE, les trois boutons du rapport sont hors écran.
+- **Proposition** :
+  - « Continuer le module » (la suite conseillée) ;
+  - « Rejouer ces questions » (même activité) ;
+  - les boutons remontés juste sous le score.
+- **Effort** : petit (libellés) ; petit à moyen (ordre).
+
+## Correction de « Je ne sais pas encore »
+
+### P9 · Une correction plus courte quand on découvre (statut : proposée)
+
+- **Problème constaté** : la correction S03 de « Je ne sais pas encore » fait 293 mots, soit 4,1 écrans sur SE, avec le
+  mémo déplié d'office et du jargon (MALT-CC, NF C 18-510, HTA, onduleur).
+- **Proposition** : mémo replié sauf sa première ligne (« Comprendre la notion : … + »), et les sigles reliés au lexique.
+- **Effort** : moyen.
+
+## Socle
+
+### P10 · « Commencer mon parcours » trop bas sur petit écran (statut : proposée)
+
+- **Problème constaté** : le bouton de fin du socle est à 1,9 écran du haut sur iPhone SE.
+- **Proposition** : le bouton remonté sous le résultat du mini-quiz, ou rendu collant comme « Question suivante ».
+- **Effort** : petit.
