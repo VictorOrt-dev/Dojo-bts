@@ -64,7 +64,7 @@ export default async function ({ t, url: U, navigateur }) {
   t.ok((await texte('#dep-retour')).includes('21 mA') && (await texte('.journal')).includes('21 mA'), 'contrôle en service : son résultat, noté au journal');
   const rampe = p.locator('[data-controle="rampe-differentiel"]');
   t.ok((await rampe.getAttribute('class')).split(' ').includes('fait') && (await rampe.textContent()).includes('fait ✓') && (await rampe.textContent()).includes('Se fait sous tension')
-    && !(await p.textContent('[data-controle="isolement-resistance"]')).includes('Se fait sous tension') && (await texte('.dep-etape')).includes('réservées à une personne habilitée pour le mesurage (BR ou BE Mesurage)'),
+    && !(await p.textContent('[data-controle="isolement-resistance"]')).includes('Se fait sous tension') && (await texte('.dep-etape')).includes('réservées à une personne habilitée pour le mesurage (BR ou BE Mesurage)') && (await texte('.dep-etape')).includes('tension assignée'),
     'parcours d\'avocat-debutant : contrôle fait marqué « fait ✓ » ; « Se fait sous tension » sur un contrôle en service, pas sur un contrôle consigné ; habilitation et EPI rappelés');
   await p.click('[data-controle="chauffe-eau-ouvert"]');
   await p.click('#dep-consigne');
