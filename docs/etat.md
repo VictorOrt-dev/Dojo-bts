@@ -5,7 +5,7 @@ Mis à jour en fin de session (skill `clore-session`), 40 lignes au plus. Récap
 ## En production
 - Commit de main, version en ligne, contenu, registre, pull requests : `node outils/tableau-de-bord.mjs` (à l'ouverture).
 - En ligne : lots 1 et 2 (2.1 à 2.3) ; relecture sécurité (#10, #11) ; D5 (#14, #16) ; D4 (#17) ; outils tiers (#18) ; D2
-  (#19, #21) ; BP1 à BP8 (#20) ; D6 (#24) ; délégation (#22, #25) ; V1 bâtiment complète (#26 à #33) ; lot 4 (#35 à #40).
+  (#19, #21) ; BP1 à BP8 (#20) ; D6 (#24) ; délégation (#22, #25) ; V1 bâtiment complète (#26 à #33) ; lot 4 (#35 à #42).
 - CI (B1, B3 : PR #12, #15) : un job « Tests automatisés », suites en parallèle (≈ 4 min). Sourcery : lu avant fusion (BP4).
 - main protégée (« Protection de main », sans exception) : pull request, « Tests automatisés » verts, branche à jour
   avec main, ni suppression ni push forcé. Échec passager de Pages : deux nouvelles tentatives automatiques ; si les
@@ -32,7 +32,7 @@ Mis à jour en fin de session (skill `clore-session`), 40 lignes au plus. Récap
 ## Feuille de route (directive de pilotage) : en cours, lot 4
 - Lot 3 : onglets faits (V1 · 8) ; IndexedDB attend le journal d'erreurs (2.4) : sauvegarde au plafond 175 Ko (≈ 5 Mo).
 - Lot 4 · 4.1 relecture sécurité du banc (#35) ; 4.2 moteur pur (#36, D7) ; 4.3 écran (choix du porteur le 15) ; 4.4 XP,
-  suivi, mémos, S05 et I02 (#38, D8), sauvegarde v4 (retour en v3 : lecture seule) ; parcours d'avocat-debutant (#40).
+  suivi, mémos, S05 et I02 (#38, D8), sauvegarde v4 (retour en v3 : lecture seule) ; avocat-debutant (#40) ; D9 (#42).
   Lot 5 · schémas SVG : attend ta charte de style. Lot 6 · sans formateur : la sécurité vient de l'app. Lot 7 · finition.
 
 ## Décisions ouvertes (au porteur, sauf mention)
