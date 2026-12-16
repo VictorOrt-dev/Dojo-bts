@@ -24,6 +24,7 @@ import * as stockage from './storage.js';
 import { esc, brancherRaccourcisChoix, suivreVerdicts } from './util.js';
 import { renderCarte, renderModule } from './carte.js';
 import { renderSchema } from './schema.js';
+import { renderCharte } from './charte.js';
 import { chargerStatuts } from './statuts.js';
 import { brancherBoutonSon, jouer } from './sons.js';
 import { activerHorsConnexion } from './mise-a-jour.js';
@@ -136,6 +137,7 @@ async function router() {
         location.replace(location.hash.replace('#/dojo', '#/entrainement'));
         break;
       case 'profil': await renderProfil(ctx); break;
+      case 'charte': renderCharte(ctx); break;   // page interne de la charte Étincelle, hors navigation
       default: location.replace('#/entrainement');
     }
   } catch (err) {
