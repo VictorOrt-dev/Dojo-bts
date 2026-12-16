@@ -114,7 +114,7 @@ export async function renderReco({ vue, definirTitre, params }) {
         ${choix.map((c, i) => `<button class="choix-btn" type="button"><span class="choix-touche">${TOUCHES[i]}</span><span>${esc(typo(c))}</span></button>`).join('')}
       </div>
       ${session.refaire
-        ? '<p class="note-refaire">Nouvel essai, après une erreur de sécurité : il ne change pas ton score.</p>'
+        ? '<p class="note-refaire">Nouvel essai pour t\'entraîner : il ne change pas ton score. L\'erreur de sécurité reste à corriger : la question reviendra dans ta révision.</p>'
         : '<button type="button" id="je-ne-sais-pas" class="je-ne-sais-pas">Je ne sais pas encore</button>'}
       <div id="explication"></div>`;
 
@@ -192,7 +192,7 @@ export async function renderReco({ vue, definirTitre, params }) {
              ${enSavoirPlus(`${lecon}${blocRisque(q.risque)}${ficheTechnique}`, 'Pourquoi c\'est ça, et le risque')}`
           : `<p class="verdict"><span class="tampon">${danger ? 'Erreur de sécurité' : 'Pas encore.'}</span></p>
              <div class="essentiel">
-               <p class="attendu">Il fallait reconnaître : <strong>${esc(typo(q.nom))}</strong>.</p>
+               <p class="attendu">La bonne réponse : <strong>${esc(typo(q.nom))}</strong>.</p>
                ${blocPourquoi(pourquoi.court)}
                ${blocRisque(q.risque, { court: true })}
              </div>

@@ -352,7 +352,7 @@ export function bilanModule({ vue, mod, mode, score, total, xp, rappels, rejouer
     : { href: lienSeanceModule(stockage.lire(), mod), libelle: 'Séance suivante du module' };
   afficherBilan(vue, { score, total, xpGagne: xp, onRejouer: rejouer, suite, valide: nouveau, rappels, tampon: 'Module maîtrisé',
     progression: r && !r.apres.maitrise ? texteManqueModule(r.apres) : null, progressionLibelle: `Pour maîtriser ${mod.id}`, rejouerLibelle: 'Refaire une séance de ce module' });
-  vue.querySelector('.bilan')?.insertAdjacentHTML('afterbegin', `<p class="bilan-module"><span class="pastille-module">Module ${esc(mod.id)}</span> ${esc(mod.titre)}</p>`);
+  vue.querySelector('.bilan')?.insertAdjacentHTML('afterbegin', `<p class="bilan-module"><span class="pastille-module">Module ${esc(mod.id)}</span> <span>${esc(mod.titre)}</span></p>`);
   if (nouveau) vue.querySelector('.tampon-valide')?.insertAdjacentHTML('afterend', r.apres.confirme
     ? '<p class="qualif-maitrise confirme" data-maitrise="confirme">Confirmé : tout le contenu du module est validé.</p>'
     : `<p class="qualif-maitrise provisoire" data-maitrise="provisoire">Provisoire : ${r.apres.aValider} contenu${r.apres.aValider > 1 ? 's' : ''} du module à valider par un formateur.</p>`);

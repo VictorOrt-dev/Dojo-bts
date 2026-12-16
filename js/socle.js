@@ -106,7 +106,7 @@ export function renderSocle({ vue, definirTitre, params }) {
   const interaction = p => {
     if (p.id === 'tension') return `
       <div class="socle-jeu" role="group" aria-label="Choisis une source de tension">
-        <p class="socle-consigne">Touche une source pour voir sa tension :</p>
+        <p class="socle-consigne">Choisis une source pour voir sa tension :</p>
         <div class="socle-sources">${SOURCES.map(x => `<button type="button" class="btn" data-source="${x.id}" aria-pressed="${s.source === x.id}">${esc(x.nom)}</button>`).join('')}</div>
         ${s.source ? (x => `<p class="socle-verdict ${x.niveau}" role="status"><strong class="mono">${esc(nb(x.tension, 1))} V</strong> · ${esc(typo(x.verdict))}</p>`)(SOURCES.find(x => x.id === s.source)) : ''}
       </div>`;

@@ -115,7 +115,7 @@ export default async function ({ t, url: U, navigateur }) {
   await p.click('#refaire');
   await p.waitForSelector('.choix-btn:not([disabled])');
   const essai = await questionAffichee(p);
-  t.ok(essai?.id === q.id && !(await p.$('#je-ne-sais-pas')) && net(await p.textContent('.note-refaire')).includes('ne change pas ton score'),
+  t.ok(essai?.id === q.id && !(await p.$('#je-ne-sais-pas')) && net(await p.textContent('.note-refaire')).includes('ne change pas ton score') && net(await p.textContent('.note-refaire')).includes('reviendra dans ta révision'),
     `« Refaire » : la même question (${essai?.id}), sans « Je ne sais pas encore », avec la note « nouvel essai »`);
   await p.locator('.choix-btn').nth(await indexDe(p, q.nom)).click();
   await p.waitForSelector('#suivant');
@@ -141,14 +141,25 @@ export default async function ({ t, url: U, navigateur }) {
   await p.locator('.choix-btn').nth(((await indexDe(p, r.nom)) + 1) % 4).click();
   await p.waitForSelector('#suivant');
   t.ok(/est-faux/.test(await p.getAttribute('.explication', 'class')) && net(await p.textContent('.verdict .tampon')) === 'Pas encore.'
-    && !(await p.$('#refaire')) && !(await p.$('.choix-btn.danger')) && await p.getAttribute('#suivant', 'class') === 'btn principal',
-    'erreur ordinaire : « Pas encore. », ni « Danger » ni « Refaire », « Question suivante » en principal');
+    && !(await p.$('#refaire')) && !(await p.$('.choix-btn.danger')) && await p.getAttribute('#suivant', 'class') === 'btn principal'
+    && net(await p.textContent('.attendu')) === `La bonne réponse : ${r.nom}.`,
+    `erreur ordinaire : « Pas encore. », « La bonne réponse : ${r.nom}. », ni « Danger » ni « Refaire », « Question suivante » en principal`);
   await p.click('#suivant');
   const r2 = await questionAffichee(p);
   await p.locator('.choix-btn').nth(await indexDe(p, r2.nom)).click();
   await p.waitForSelector('#suivant');
   t.ok(net(await p.textContent('.verdict .tampon')) === 'Bien vu.' && /^\+\d+ XP/.test(net(await p.textContent('.verdict .gain'))),
     `bonne réponse : « Bien vu. » et « ${net(await p.textContent('.verdict .gain'))} »`);
+  // Fin de séance : le titre du module (avec ses mots du lexique) reste une seule ligne de texte à côté de sa pastille.
+  for (let i = 0; i < 12 && !(await p.$('.bilan')); i++) {
+    await p.click('#suivant');
+    await p.waitForSelector('.choix-btn:not([disabled]), .bilan');
+    if (await p.$('.bilan')) break;
+    await p.locator('.choix-btn').nth(await indexDe(p, (await questionAffichee(p)).nom)).click();
+  }
+  await p.waitForSelector('.bilan-module');
+  const titre = await p.$eval('.bilan-module', b => ({ enfants: b.children.length, texte: b.textContent.replace(/\s+/g, ' ').trim() }));
+  t.ok(titre.enfants === 2 && /^Module S06 \S/.test(titre.texte), `rapport : « ${titre.texte} », pastille et titre en deux blocs (${titre.enfants}), le titre n'est pas cassé en colonnes de mots`);
   t.ok(!p.erreurs.length, 'aucune erreur dans la console');
   await contexte.close();
 }
