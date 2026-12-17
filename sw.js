@@ -180,8 +180,6 @@ const FICHIERS = [
   'img/photos/differentiel.webp',
   'img/photos/disjoncteur-modulaire.webp',
   'img/photos/lampe.webp',
-  'img/photos/megohmmetre.webp',
-  'img/photos/multimetre.webp',
   'img/photos/prise.webp',
   'img/reco/sym-arret-urgence.svg',
   'img/reco/sym-contacteur-poles.svg',

@@ -5,6 +5,7 @@
 //     suit la photo, pas le dessin.
 // P2 (navigateur) : une question affiche la photo dans l'emplacement 16:10 (800 × 500, fond #F0F0EC et rayon 18 px dans
 //     les deux thèmes), avec son texte alternatif et la légende de ses couleurs ; une question sans photo garde son dessin.
+// P2 bis (navigateur) : mode Schéma, les symboles restent des dessins normalisés, les photos ne montrent que l'aspect réel.
 // P3 (navigateur) : la page Crédits, ouverte depuis le Carnet, liste chaque photo avec son auteur, sa licence, sa source et
 //     sa retouche ; « Retour » ramène au Carnet.
 
@@ -20,11 +21,12 @@ export default async function ({ t, url: U, navigateur }) {
   const { PHOTOS, lienLicence, sourceVisuel } = await import('../js/photos.js');
   const { legendeCouleurs, IMAGES_COULEURS } = await import('../js/couleurs.js');
   const qs = JSON.parse(lire('data/reconnaissance.json'));
+  const { APPAREILS } = await import('../js/schema-donnees.js');
   const sw = lire('sw.js');
   const entrees = Object.entries(PHOTOS);
 
   t.section('P1 · Fichiers, crédits et textes alternatifs');
-  t.ok(entrees.length === 9, `${entrees.length} photos déclarées (9 attendues)`);
+  t.ok(entrees.length === 7, `${entrees.length} photos déclarées (7 attendues)`);
   for (const [dessin, p] of entrees) {
     const fichier = path.join(RACINE, p.src);
     const octets = fs.existsSync(fichier) ? fs.readFileSync(fichier) : Buffer.alloc(0);
@@ -48,16 +50,24 @@ export default async function ({ t, url: U, navigateur }) {
       || q.question === 'Quel est ce matériel ?' && plat(p.alt).includes(plat(q.nom).split(' ')[0]));
     t.ok(net(p.alt).length >= 40 && !/image|photo/i.test(p.alt) && revele.length === 0,
       `${nom} : texte alternatif descriptif, sans la réponse des ${montrent.length} questions qui le montrent${revele.length ? ' — révèle : ' + revele.map(q => q.id).join(', ') : ''}`);
+    // Mode Schéma, « Quel est cet appareil ? » : la planche montre la photo, la réponse est le nom de l'appareil.
+    const appareils = APPAREILS.filter(a => a.materiel === dessin);
+    const nomme = appareils.filter(a => plat(p.alt).includes(plat(a.nom).split(' ')[0]));
+    t.ok(appareils.length > 0 ? nomme.length === 0 : true,
+      `${nom} : texte alternatif sans le nom du mode Schéma (${appareils.map(a => a.nom).join(', ') || 'absent du mode Schéma'})${nomme.length ? ' — révèle : ' + nomme.map(a => a.nom).join(', ') : ''}`);
     const legende = legendeCouleurs(dessin);
     t.ok(p.couleurs.length ? p.couleurs.every(([c, partie]) => legende.includes(`ech-${c}`) && legende.includes(partie)) : legende === '',
       `${nom} : légende des couleurs tirée de la photo (${p.couleurs.length ? p.couleurs.map(c => c[1]).join(', ') : 'aucune, rien sous l\'image'})`);
   }
-  // Un dessin légendé dont la photo ne montre pas ces couleurs (témoin rouge du disjoncteur, bouton rouge du contrôleur
-  // d'isolement, orange sur la photo) : sa légende disparaît avec lui.
+  // Un dessin légendé dont la photo ne montre pas ces couleurs (témoin rouge du disjoncteur) : sa légende disparaît avec lui.
   const perdues = entrees.filter(([d, p]) => IMAGES_COULEURS[d] && !p.couleurs.length).map(([d]) => d);
-  t.ok(perdues.length === 2 && perdues.every(d => legendeCouleurs(d) === ''), `légende de la photo, pas du dessin : ${perdues.map(d => d.replace('img/reco/', '')).join(', ')}`);
+  t.ok(perdues.length === 1 && perdues.every(d => legendeCouleurs(d) === ''), `légende de la photo, pas du dessin : ${perdues.map(d => d.replace('img/reco/', '')).join(', ')}`);
   t.ok(!PHOTOS['img/reco/mat-capteur.svg'] && !PHOTOS['img/reco/mat-cadenas.svg'],
     'le détecteur et le cadenas de consignation gardent leur dessin (photos à prendre par le porteur)');
+  // Relecture du 2026-12-17 : une photo qui contredirait une question de sécurité garde le dessin (multimètre à 600 V et
+  // pointes nues face à « CAT III 1000 V » ; contrôleur d'isolement réglé sur 1000 V face aux 500 V enseignés).
+  t.ok(!PHOTOS['img/reco/mat-multimetre.svg'] && !PHOTOS['img/reco/mat-megohmmetre.svg'],
+    'le multimètre et le contrôleur d\'isolement gardent leur dessin (photos à prendre en atelier)');
 
   // Une question en révision, seule à réviser : on sait laquelle s'affiche.
   const reviser = (p, id) => p.addInitScript(id => {
@@ -101,6 +111,21 @@ export default async function ({ t, url: U, navigateur }) {
       t.ok(!vu.photo && vu.src === 'img/reco/mat-capteur.svg' && vu.alt === 'Image à identifier', `question sans photo : le dessin reste (${vu.src})`);
       await contexte.close();
     }
+  }
+
+  t.section('P2 bis · Mode Schéma : symboles dessinés, photos côté aspect réel');
+  {
+    const { contexte, page: p } = await nouvellePage(navigateur);
+    await p.goto(U + '#/entrainement/schema?vue=catalogue'); await p.waitForSelector('.catalogue img', { state: 'attached' });
+    const imgs = await p.$$eval('.catalogue img', l => l.map(i => ({ src: i.getAttribute('src'), alt: i.alt })));
+    const symboles = imgs.filter(i => i.alt.startsWith('Symbole')), aspects = imgs.filter(i => i.alt.startsWith('Aspect réel'));
+    const attendues = APPAREILS.filter(a => PHOTOS[a.materiel]).map(a => PHOTOS[a.materiel].src);
+    t.ok(symboles.length > 0 && symboles.every(i => /^img\/reco\/sym-[a-z0-9-]+\.svg$/.test(i.src)),
+      `catalogue : les ${symboles.length} symboles restent des dessins normalisés (sym-*.svg)`);
+    t.ok(attendues.length === 6 && attendues.every(s => aspects.some(i => i.src === s)) && aspects.every(i => i.src.startsWith('img/photos/') ? attendues.includes(i.src) : /^img\/reco\/mat-/.test(i.src)),
+      `catalogue : ${attendues.length} photos du côté « Aspect réel », les autres appareils gardent leur dessin`);
+    t.ok(p.erreurs.length === 0, 'catalogue : aucune erreur dans la console' + (p.erreurs.length ? ' — ' + p.erreurs.join(' | ') : ''));
+    await contexte.close();
   }
 
   t.section('P3 · Page Crédits, depuis le Carnet');

@@ -7,7 +7,7 @@ import { APPAREILS } from './schema-donnees.js';
 import { chargerQuestions } from './donnees.js';
 import { gagnerXP, noterSession } from './xp.js';
 import { afficherBilan, enteteSession } from './entrainement.js';
-import { frontispice, typo } from './mise-en-page.js';
+import { deuxChiffres, frontispice, typo } from './mise-en-page.js';
 import { melanger } from './hasard.js';
 import { esc } from './util.js';
 import { planche, sourceVisuel } from './photos.js';
@@ -127,7 +127,11 @@ function jouer(vue, definirTitre, R) {
       if (q.choix[j].valeur === q.bonne) b.classList.add('juste'); else if (j === i) b.classList.add('faux');
     });
     s.resultats.push(juste);
-    if (juste) { s.score++; s.xp += XP_BONNE; gagnerXP(XP_BONNE); }
+    if (juste) {
+      s.score++; s.xp += XP_BONNE; gagnerXP(XP_BONNE);
+      const score = vue.querySelector('.session-score');
+      if (score) score.textContent = `Score ${deuxChiffres(s.score)}`;   // le compteur vers lequel file l'étincelle de l'XP
+    }
     const derniere = s.index === questions.length - 1;
     vue.querySelector('#explication').innerHTML = `
       <section class="explication ${juste ? 'est-juste' : 'est-faux'}">

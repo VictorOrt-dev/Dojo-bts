@@ -254,7 +254,7 @@ le même style : un seul accent (l'ambre : plus de bleu ni de couleur par parcou
 Étape 4 : le mouvement et le son de la charte (sections 7 et 8 ; `js/mouvement.js`, `js/sons.js`, suite `mouvement-son`) :
 écran en fondu et 8 px, bonne réponse qui se remplit, erreur qui tremble, feuille de correction qui glisse, « courant » qui
 avance sur la barre, étincelle de l'XP vers le score ; en mouvement réduit, seulement des fondus de 100 ms.
-Photos du matériel (section 6 ; `js/photos.js`, `js/credits.js`, suite `photos`) : 9 photos de Wikimedia Commons sous
+Photos du matériel (section 6 ; `js/photos.js`, `js/credits.js`, suite `photos`) : 7 photos de Wikimedia Commons sous
 licence libre remplacent à l'affichage leur dessin `mat-*.svg` (les données gardent le chemin du dessin : retirer une
 entrée de `PHOTOS` remet le dessin). Recadrées en 16:10, marquages qui donneraient la réponse et logos masqués par une
 pastille neutre ; crédits dans l'écran Crédits du Carnet.

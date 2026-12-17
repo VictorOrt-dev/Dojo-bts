@@ -173,6 +173,25 @@ export default async function ({ t, url: U, navigateur }) {
     await p.waitForSelector('#suivant'); await p.waitForTimeout(700);
     const calcul = { juste: !!(await p.$('.explication.est-juste')), score: await p.textContent('.session-score'), vol: await p.evaluate(() => window.__animate.some(a => a.cible === 'etincelle-xp')) };
     t.ok(calcul.juste && calcul.score === 'Score 01' && calcul.vol, `calculs : bonne réponse, « ${calcul.score} » tout de suite, et l'étincelle de l'XP`);
+    // Erreur de sécurité dans un cas de panne : le verdict porte « Alerte sécurité » à la place du gain, sans étincelle.
+    const cas = JSON.parse(fs.readFileSync(path.join(RACINE, 'data/pannes.json'), 'utf8')).find(c => c.id === 'differentiel-perceuse');
+    const danger = cas.etapes[0].choix.findIndex(c => c.verdict === 'danger');
+    await p.goto(U + '#/entrainement/panne?c=differentiel-perceuse'); await p.waitForSelector('.choix-btn');
+    await noterAnimate(p);
+    await p.click(`.choix-btn[data-i="${danger}"]`); await p.waitForSelector('.explication.est-danger'); await p.waitForTimeout(500);
+    const alerte = await p.evaluate(() => ({ verdict: document.querySelector('.verdict').textContent, vol: window.__animate.some(a => a.cible === 'etincelle-xp'), restes: document.querySelectorAll('.etincelle-xp').length }));
+    t.ok(danger >= 0 && alerte.verdict.includes('Alerte sécurité') && !alerte.vol && alerte.restes === 0,
+      `cas de panne, erreur de sécurité : « ${alerte.verdict.replace(/\s+/g, ' ').trim()} », aucune étincelle de récompense`);
+    // Mode Schéma : le score change aussi au moment de la bonne réponse.
+    await p.goto(U + '#/entrainement/schema?seance=1'); await p.waitForSelector('.choix-btn');
+    let schema = null;
+    for (let i = 0; i < 10 && !schema; i++) {
+      await p.waitForSelector('.choix-btn:not([disabled])'); await noterAnimate(p);
+      await p.locator('.choix-btn').first().click(); await p.waitForSelector('#explication .explication'); await p.waitForTimeout(500);
+      if (await p.$('.explication.est-juste')) schema = { score: await p.textContent('.session-score'), vol: await p.evaluate(() => window.__animate.some(a => a.cible === 'etincelle-xp')) };
+      else await p.click('#suivant');
+    }
+    t.ok(schema?.score === 'Score 01' && schema.vol, `mode Schéma : première bonne réponse, « ${schema?.score} » tout de suite, et l'étincelle de l'XP`);
     t.ok(!p.erreurs.length, 'mouvement : aucune erreur dans la console');
     await contexte.close();
   }

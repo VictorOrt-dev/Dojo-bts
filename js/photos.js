@@ -8,7 +8,7 @@
 import { esc } from './util.js';
 
 const RETOUCHE = 'Recadrée en 16:10 ; marquages et logos masqués par des pastilles neutres. Version retouchée diffusée sous la même licence.';
-const CC = { 'CC BY-SA 2.0': 'https://creativecommons.org/licenses/by-sa/2.0/deed.fr', 'CC BY-SA 3.0': 'https://creativecommons.org/licenses/by-sa/3.0/deed.fr',
+const CC = { 'CC BY-SA 3.0': 'https://creativecommons.org/licenses/by-sa/3.0/deed.fr',
   'CC BY-SA 4.0': 'https://creativecommons.org/licenses/by-sa/4.0/deed.fr' };
 const commons = fichier => `https://commons.wikimedia.org/wiki/File:${fichier}`;
 
@@ -36,23 +36,14 @@ export const PHOTOS = {
     couleurs: [['rouge', 'Coup de poing'], ['jaune', 'Fond']], auteur: 'Stahlkocher', licence: 'CC BY-SA 3.0',
     source: commons('Not-Aus_Betätiger.jpg'), retouche: 'Recadrée en 16:10. Version retouchée diffusée sous la même licence.'
   },
-  'img/reco/mat-multimetre.svg': {
-    src: 'img/photos/multimetre.webp', nom: 'Multimètre',
-    alt: 'Appareil portatif jaune et noir : écran en haut, commutateur rotatif au centre, deux cordons rouge et noir branchés en bas.',
-    couleurs: [], auteur: 'oomlout', licence: 'CC BY-SA 2.0', source: commons('Digital_Multimeter.jpg'), retouche: RETOUCHE
-  },
+
   'img/reco/mat-prise.svg': {
     src: 'img/photos/prise.webp', nom: 'Prise de courant 2P+T',
-    alt: 'Socle de prise encastré à plaque blanche, vu de face : deux trous ronds et une broche métallique qui dépasse en haut.',
+    alt: 'Socle encastré à plaque blanche, vu de face : deux trous ronds et une broche métallique qui dépasse en haut.',
     couleurs: [], auteur: 'Etienne Rastoul (FF7Sephiroth)', licence: 'Domaine public',
     source: commons('French-power-socket.jpg'), retouche: 'Recadrée en 16:10 ; logo masqué par une pastille neutre.'
   },
-  'img/reco/mat-megohmmetre.svg': {
-    src: 'img/photos/megohmmetre.webp', nom: "Contrôleur d'isolement",
-    alt: 'Façade d’un appareil de mesure : bouton orange « TEST » en haut, commutateur rotatif gradué 50, 100, 250, 500 et 1000 V.',
-    couleurs: [], auteur: 'wdwd', licence: 'CC BY-SA 4.0', source: commons('Isolationsmessgerät_1507.jpg'),
-    retouche: 'Recadrée en 16:10 sur le commutateur et le bouton de test. Version retouchée diffusée sous la même licence.'
-  },
+
   'img/reco/mat-borne-irve.svg': {
     src: 'img/photos/borne-irve.webp', nom: 'Borne de recharge murale',
     alt: 'Boîtier mural à façade noire brillante, câble gris enroulé sous lui avec sa fiche de recharge.',
@@ -61,7 +52,7 @@ export const PHOTOS = {
   },
   'img/reco/mat-lampe.svg': {
     src: 'img/photos/lampe.webp', nom: 'Lampe à incandescence',
-    alt: 'Ampoule en verre clair allumée, filament visible, vissée dans une douille métallique, sur fond sombre.',
+    alt: 'Globe de verre clair allumé, filament visible, vissé dans une douille métallique, sur fond sombre.',
     couleurs: [], auteur: 'Sasha Taylor', licence: 'CC BY-SA 4.0', source: commons('2015-03-07_-_Thinktank_-_Sasha_Taylor_-_240.JPG'),
     retouche: 'Recadrée en 16:10, complétée sur les côtés par la teinte du fond ; marquage masqué par une pastille neutre. Version retouchée diffusée sous la même licence.'
   }

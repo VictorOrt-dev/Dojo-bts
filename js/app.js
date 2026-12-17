@@ -171,8 +171,8 @@ stockage.demanderPersistance();
 brancherLexique();
 brancherRaccourcisChoix();
 suivreVerdicts(section => {
-  if (section.matches('.est-danger')) { jouer('danger'); vibrer([30, 50, 30]); }   // erreur de sécurité : on doit la sentir
-  else jouer(section.matches('.est-juste, .est-bon') ? 'juste' : section.matches('.est-faux, .est-mauvais') ? 'faux' : 'clic');
+  if (section.matches('.est-danger')) { jouer('danger'); vibrer([30, 50, 30]); return; }   // erreur de sécurité : on doit la sentir, sans étincelle
+  jouer(section.matches('.est-juste, .est-bon') ? 'juste' : section.matches('.est-faux, .est-mauvais') ? 'faux' : 'clic');
   etincelleXP(section);
 });
 brancherClics();

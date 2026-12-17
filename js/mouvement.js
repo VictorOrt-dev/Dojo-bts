@@ -8,7 +8,7 @@ const reduit = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 export function etincelleXP(section) {
   const gain = section?.querySelector('.verdict .gain');
   const score = document.querySelector('#vue .session-score');
-  if (!gain || !score || reduit()) return;
+  if (!/^\s*\+/.test(gain?.textContent ?? '') || !score || reduit()) return;   // un gain d'XP (« +10 XP »), jamais « Alerte sécurité »
   const a = gain.getBoundingClientRect(), b = score.getBoundingClientRect();
   // Sur téléphone, la correction défile en vue : le gain peut être encore sous le bord, le score déjà sous la barre du
   // haut. Le trajet reste dans la zone visible, entre la barre du haut et les onglets ; il monte vers le score.
