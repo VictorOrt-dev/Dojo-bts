@@ -9,7 +9,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { RACINE, nouvellePage } from './outils.mjs';
+import { RACINE, nouvellePage, imageQuestion } from './outils.mjs';
 
 const H = 3_600_000;
 const net = x => String(x ?? '').replace(/[\s  ]+/g, ' ').trim();
@@ -168,7 +168,7 @@ export default async function ({ t, url: U, navigateur }) {
   // Répond juste à la question affichée (identifiée par son image et son énoncé).
   const repondreJuste = async p => {
     await p.waitForSelector('.choix-btn:not([disabled])');
-    const src = await p.getAttribute('.reco-visuel img', 'src');
+    const src = await imageQuestion(p);
     const question = (await p.textContent('.question')).replace(/\s/g, '');
     const q = qs.find(x => x.image === src && x.question.replace(/\s/g, '') === question);
     const textes = (await p.locator('.choix-btn').allTextContents()).map(x => x.replace(/\s/g, '').slice(1));

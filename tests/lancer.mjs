@@ -18,6 +18,8 @@ const SUITES = {
   'charte': { fichier: './charte.mjs', navigateur: false, titre: 'Charte « Étincelle » : jetons des deux thèmes, contrastes, polices hébergées (Node)' },
   'charte-page': { fichier: './charte-page.mjs', navigateur: true, titre: 'Charte « Étincelle » : page interne, composants, contraste mesuré sur le rendu (navigateur iPhone 13)' },
   'charte-app': { fichier: './charte-app.mjs', navigateur: true, titre: 'Charte « Étincelle » : accueil et séance sous la charte, erreur de sécurité et « Refaire » (navigateur iPhone 13)' },
+  'mouvement-son': { fichier: './mouvement-son.mjs', navigateur: true, titre: 'Charte « Étincelle » : mouvement et son, réglages, mouvement réduit (navigateur iPhone 13)' },
+  'photos': { fichier: './photos.mjs', navigateur: true, titre: 'Photos du matériel : fichiers, crédits, textes alternatifs, emplacement 16:10, page Crédits (Node + navigateur iPhone 13)' },
   'identifiants': { fichier: './identifiants.mjs', navigateur: false, titre: 'Identifiants des contenus figés : instantané tests/ids-figes.json (Node)' },
   'non-regression': { fichier: './non-regression.mjs', navigateur: true, titre: 'Non-régression (navigateur iPhone 13)' },
   'banc': { fichier: './banc.mjs', navigateur: true, titre: 'Parcours du banc de mesure (navigateur iPhone 13)' },

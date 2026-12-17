@@ -1,6 +1,6 @@
 // Q. Rappels d'erreurs glissés dans les séances ordinaires ; R. Bilan · examen blanc chronométré.
 
-import { nouvellePage } from './outils.mjs';
+import { nouvellePage, imageQuestion } from './outils.mjs';
 
 const net = x => String(x).replace(/[\s  ]+/g, ' ').trim();
 const JOUR = 86_400_000;
@@ -35,7 +35,7 @@ export default async function ({ t, url: U, navigateur }) {
     const vus = [];
     for (let i = 0; i < 10; i++) {
       await p.waitForSelector('.choix-btn:not([disabled])');
-      vus.push({ rappel: net(await p.textContent('.niveau-seance')).includes('Rappel d\'erreur'), image: await p.getAttribute('.planche img', 'src') });
+      vus.push({ rappel: net(await p.textContent('.niveau-seance')).includes('Rappel d\'erreur'), image: await imageQuestion(p, '.planche img') });
       await p.click('.choix-btn >> nth=0'); await p.click('#suivant');
     }
     await p.waitForSelector('.bilan');

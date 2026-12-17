@@ -70,7 +70,7 @@ export default async function ({ t, url: U, navigateur }) {
     await p.click('.tout-voir > summary'); await p.waitForSelector('.tout-voir .blocs-parcours', { state: 'visible' });
     const ouvert = await compteurs(p);
     t.ok(bilan === 'Mini-quiz sans faute.' && ouvert.objectif === '1/2' && ouvert.serie === 'Série : 1 jour' && ouvert.seances === '1',
-      `fin du socle sans faute : « ${bilan} » (plus « Socle validé » à côté de « Socle 0/7 ») ; le socle compte comme une séance : objectif ${ouvert.objectif}, « ${ouvert.serie} », séances ${ouvert.seances}`);
+      `fin du socle sans faute : « ${bilan} » (plus « Socle validé » à côté de « Socle commun 0/7 ») ; le socle compte comme une séance : objectif ${ouvert.objectif}, « ${ouvert.serie} », séances ${ouvert.seances}`);
 
     await p.goto(U + '#/profil'); await p.waitForSelector('.section-lexique');
     await p.goto(U + '#/entrainement'); await p.waitForSelector('.prochaine');
@@ -325,6 +325,24 @@ export default async function ({ t, url: U, navigateur }) {
     t.ok(f.toutVoir === 0 && !f.devise && f.grille && !f.etoiles && !f.etape && f.noeuds === 12 && f.manque === 1
         && f.pastilles.join(' | ') === 'En formation | 0 XP' && f.parcours.length === 5 && f.parcours[0] === 'S01 En cours' && f.banc === '#/entrainement/banc',
       `profil en formation : accueil de la maquette (pastilles « ${f.pastilles.join(' | ')} », carte vedette en grille avec ${f.noeuds} nœuds et une ligne de compteurs, sans étoiles ni devise ; « Ton parcours » : ${f.parcours.join(', ')} ; carte du banc ; pas de « Tout voir »)`);
+    await contexte.close();
+  }
+
+  // Profil « en formation », séance quittée en route (parcours d'avocat-debutant, 2026-12-16) : la carte « À reprendre »
+  // vient sous la carte vedette, dont le bouton reste visible sans défiler. Avant : au-dessus, le bouton passait sous la
+  // barre d'onglets sur iPhone 13.
+  {
+    const { contexte, page: p } = await nouvellePage(navigateur);
+    await p.goto(U + '#/entrainement/reco?m=S01');
+    for (let i = 0; i < 3; i++) { await p.click('#je-ne-sais-pas'); await p.click('#suivant'); }
+    await p.goto(U + '#/entrainement'); await p.waitForSelector('#vue .carte-reprise'); await attendreAnimations(p);
+    const r = await p.evaluate(() => {
+      const cartes = [...document.querySelectorAll('#vue .prochaine, #vue .carte-reprise')].map(e => e.className.split(' ')[0]);
+      const go = document.querySelector('.prochaine-go').getBoundingClientRect(), barre = document.querySelector('.tabbar').getBoundingClientRect();
+      return { cartes, bas: Math.round(go.bottom), barre: Math.round(barre.top) };
+    });
+    t.ok(r.cartes.join() === 'prochaine,carte-reprise' && r.bas <= r.barre,
+      `en formation, une séance quittée : la carte vedette d'abord, « À reprendre » dessous (${r.cartes.join(', ')}) ; « Commencer la séance » visible sans défiler (bas à ${r.bas} px, barre à ${r.barre} px)`);
     await contexte.close();
   }
 }

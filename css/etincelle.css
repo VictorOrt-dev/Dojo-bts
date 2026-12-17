@@ -404,11 +404,12 @@
 .etincelle .salut-titre em { color: var(--etincelle-texte); }
 .etincelle .salut-pastilles { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
 .etincelle :is(.salut-pastilles .pastille-profil, .pastille-serie, .pastille-total-xp) {
-  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: 0; padding: 0 14px; border-radius: 22px;   /* cible tactile ≥ 44 px (charte, section 9) */
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: 0; padding: 0 14px; border-radius: 22px;   /* le profil est un lien : cible tactile ≥ 44 px (charte, section 9) */
   background: var(--surface-2); box-shadow: none; color: var(--texte); font: 600 14px/1 var(--police-corps); text-decoration: none;
 }
-.etincelle .pastille-serie { background: var(--etincelle-fond); color: var(--etincelle-texte); }
-.etincelle .pastille-serie .eclair { width: 15px; height: 15px; fill: var(--etincelle); }
+.etincelle .salut-pastilles :is(.pastille-serie, .pastille-total-xp) { align-self: center; min-height: 32px; padding: 0 12px 0 10px; border-radius: 16px; }   /* simples indicateurs */
+.etincelle .salut-pastilles .pastille-serie { background: var(--etincelle-fond); color: var(--etincelle-texte); }
+.etincelle :is(.pastille-serie, .pastille-total-xp) .eclair { flex: none; width: 15px; height: 15px; fill: var(--etincelle); }
 
 /* ---------- Carte vedette : sombre dans les deux thèmes, bord ambre en sombre ---------- */
 /* Les jetons sont redéfinis dans la carte : pastilles, circuit et textes y prennent les valeurs du thème sombre. */
@@ -515,3 +516,46 @@
   .etincelle .prochaine-etape { margin-top: 2px; }
   .etincelle[class] :is(.prochaine, .carte-revision, .carte-socle) :is(.prochaine-go, .carte-socle-go) { min-height: 50px; margin-top: 4px; }
 }
+
+/* ---------- Étape 4 : mouvement (charte, section 7). Court, il aide à comprendre ; rien ne bloque un toucher. ---------- */
+/* Changement d'écran : fondu et léger glissement de 8 px, 200 ms (un seul mouvement, plus de décalage bloc par bloc). */
+.etincelle .vue { animation: none; }
+.etincelle .vue > *, .etincelle .vue > *:nth-child(n) { animation: ecran 200ms ease-out both; animation-delay: 0ms; }
+@keyframes ecran { from { opacity: 0; transform: translateY(8px); } }
+/* Bonne réponse : le fond vert se remplit, la coche se trace, 200 ms. */
+.etincelle .choix-btn.juste { animation: remplir-juste 200ms ease-out; }
+.etincelle .choix-btn.juste::after { animation: tracer 200ms ease-out; }
+@keyframes remplir-juste { from { background-color: var(--surface); border-color: var(--bordure); } }
+@keyframes tracer { from { clip-path: inset(0 100% 0 0); } }
+/* Mauvaise réponse : léger tremblement horizontal, ±4 px, deux fois, 250 ms. */
+.etincelle .choix-btn.faux { animation: trembler 250ms ease-in-out; }
+@keyframes trembler { 20%, 60% { transform: translateX(-4px); } 40%, 80% { transform: translateX(4px); } }
+/* Feuille de correction : glisse du bas avec un très léger rebond, 280 ms (sans « both » : la feuille ne garde aucun
+   transform, qui casserait le bouton collé en bas). */
+.etincelle .explication { animation: feuille 280ms cubic-bezier(0.2, 0.9, 0.3, 1.1); }
+@keyframes feuille { from { opacity: 0; transform: translateY(24px); } }
+/* Progression : le « courant » avance sur le fil du nœud précédent au nœud en cours, qui s'allume, 400 ms. */
+.etincelle .session-entete .bornier::after { animation: courant 400ms ease-in-out; }
+@keyframes courant { from { width: calc((100% - 8px) * var(--avance-avant, 0)); } }
+.etincelle .session-entete .borne.courante { animation: allumer 400ms ease-in-out; }
+@keyframes allumer { 0%, 50% { background: var(--bordure); box-shadow: 0 0 0 4px var(--fond); transform: scale(.5); } }
+/* +XP : l'étincelle qui file vers le score (js/mouvement.js). */
+.etincelle-xp {
+  position: fixed; z-index: 30; width: 10px; height: 10px; border-radius: 50%; pointer-events: none;
+  background: var(--etincelle); box-shadow: 0 0 10px 2px color-mix(in srgb, var(--etincelle) 60%, transparent);
+}
+.etincelle .session-score { display: inline-block; }
+/* Mouvement réduit : plus de glissement, de tremblement ni d'étincelle ; seulement des fondus de 100 ms. */
+@media (prefers-reduced-motion: reduce) {
+  :root.etincelle .vue > *, :root.etincelle .explication { animation: fondu 100ms ease-out !important; }
+}
+.etincelle .reglage-titre { margin: 18px 0 8px; font: 700 15px/1.3 var(--police-corps); color: var(--texte); }
+
+/* Photos du matériel (charte § 6) : emplacement 16:10 sans marge, rayon 18 px, bordure 2 px, fond clair même en sombre. */
+.etincelle .planche.photo { padding: 0; overflow: hidden; }
+.etincelle .planche.photo img { aspect-ratio: 16 / 10; width: 100%; height: auto; max-height: none; object-fit: cover; border-radius: 0; }
+.liste-credits { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 12px; }
+.credit { display: grid; grid-template-columns: 112px 1fr; gap: 12px; align-items: start; padding: 12px; border: 2px solid var(--bordure); border-radius: var(--rayon-carte); background: var(--surface); }
+.credit img { width: 112px; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 10px; background: #F0F0EC; }
+.credit p { margin: 0 0 4px; }
+.credit-nom { font-weight: 600; }

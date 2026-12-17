@@ -18,7 +18,7 @@ import { zoneMemo, remplirMemo } from './memos.js';
 import * as stockage from './storage.js';
 import { entier, parmi, melanger } from './hasard.js';
 import { esc } from './util.js';
-import { typo } from './mise-en-page.js';
+import { typo, deuxChiffres } from './mise-en-page.js';
 import * as reprise from './reprise.js';
 
 export const TOLERANCE = 0.02;  // ±2 %
@@ -1603,6 +1603,8 @@ export function renderCalcul({ vue, definirTitre, auNettoyage, params }) {
       session.score++;
       session.xp += gain;
       gagnerXP(gain);
+      const score = vue.querySelector('.session-score');
+      if (score) score.textContent = `Score ${deuxChiffres(session.score)}`;   // le compteur vers lequel file l'étincelle de l'XP
     }
     sauverSerie();
 

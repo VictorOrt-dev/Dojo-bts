@@ -33,7 +33,8 @@ function note(c, frequence, debut, duree, type = 'sine', volume = 0.07) {
 // [fréquence (Hz), décalage (s), durée (s), forme, volume]
 const MOTIFS = {
   juste: [[784, 0, 0.11], [1175, 0.07, 0.2]],
-  faux: [[247, 0, 0.16, 'triangle', 0.06], [208, 0.09, 0.24, 'triangle', 0.06]],
+  faux: [[220, 0, 0.2, 'triangle', 0.06]],                                   // une note grave courte, jamais agressive
+  danger: [[196, 0, 0.18, 'triangle', 0.1], [147, 0.16, 0.3, 'triangle', 0.1]],  // erreur de sécurité : deux notes graves, plus marquées
   clic: [[1400, 0, 0.035, 'square', 0.015]],
   validation: [[659, 0, 0.12], [880, 0.1, 0.12], [1319, 0.2, 0.32]],
   celebration: [[523, 0, 0.14], [659, 0.11, 0.14], [784, 0.22, 0.14], [1047, 0.33, 0.5], [1319, 0.33, 0.5, 'sine', 0.035]],
@@ -48,19 +49,32 @@ export function jouer(nom) {
   for (const [f, dt, d, type, v] of MOTIFS[nom] ?? []) note(c, f, t + dt, d, type, v);
 }
 
-// Bouton de l'en-tête : un geste pour couper ou remettre le son.
+// Bouton de l'en-tête : un geste pour couper ou remettre le son (et la vibration).
+function majBouton(bouton = document.getElementById('bouton-son')) {
+  if (!bouton) return;
+  const actif = sonActif();
+  bouton.setAttribute('aria-pressed', String(actif));
+  bouton.setAttribute('aria-label', actif ? 'Sons activés : toucher pour couper' : 'Sons coupés : toucher pour activer');
+  bouton.classList.toggle('coupe', !actif);
+}
+
+// Réglage du son, depuis l'en-tête ou le Carnet : enregistré, le bouton de l'en-tête suit ; un clic quand on le remet.
+export function changerSon(actif) {
+  stockage.modifier(e => { e.preferences = { ...e.preferences, son: actif }; });
+  majBouton();
+  jouer('clic');
+}
+
 export function brancherBoutonSon(bouton) {
   if (!bouton) return;
-  const maj = () => {
-    const actif = sonActif();
-    bouton.setAttribute('aria-pressed', String(actif));
-    bouton.setAttribute('aria-label', actif ? 'Sons activés : toucher pour couper' : 'Sons coupés : toucher pour activer');
-    bouton.classList.toggle('coupe', !actif);
-  };
-  bouton.addEventListener('click', () => {
-    stockage.modifier(e => { e.preferences = { ...e.preferences, son: !sonActif() }; });
-    maj();
-    jouer('clic');
-  });
-  maj();
+  bouton.addEventListener('click', () => changerSon(!sonActif()));
+  majBouton(bouton);
+}
+
+// Toucher (charte, section 8) : un clic court et sec sur les boutons. Pas sur une réponse (son verdict suit) ni sur un
+// réglage du son (il joue son propre clic quand il remet le son).
+export function brancherClics() {
+  document.addEventListener('click', e => {
+    if (e.target.closest?.('button:not(.choix-btn, #bouton-son, [data-son]), a.btn, .prochaine-go, .carte-socle-go')) jouer('clic');
+  }, true);
 }

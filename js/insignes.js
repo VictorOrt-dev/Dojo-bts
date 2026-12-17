@@ -8,8 +8,9 @@ import { INSIGNES_SENSIBLES, NOTE_INSIGNE } from './simulation.js';
 import { ecouter } from './evenements.js';
 import { esc } from './util.js';
 
-// Retour haptique bref, seulement après un geste de l'utilisateur (les navigateurs refusent sinon).
-export const vibrer = ms => { try { if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.(ms); } catch { /* pas de vibreur : sans effet */ } };
+// Retour haptique bref, seulement après un geste de l'utilisateur (les navigateurs refusent sinon), et coupé avec le
+// son (charte, section 8 : « désactivable avec le son »).
+export const vibrer = ms => { try { if (navigator.userActivation?.hasBeenActive && stockage.lire().preferences?.son !== false) navigator.vibrate?.(ms); } catch { /* pas de vibreur : sans effet */ } };
 
 // Annonce d'un insigne : l'icône se pose comme un tampon, puis le bandeau s'efface. Jamais bloquant.
 function annoncer(b) {

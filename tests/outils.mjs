@@ -106,3 +106,10 @@ export function attendreAnimations(page, max = 3000) {
     new Promise(r => setTimeout(r, max))
   ]).then(() => undefined), max);
 }
+
+// Image de la question affichée, sous son chemin de data/ : une photo de js/photos.js remplace le dessin à l'écran.
+export async function imageQuestion(page, selecteur = '.reco-visuel img') {
+  const src = await page.getAttribute(selecteur, 'src');
+  const { PHOTOS } = await import('../js/photos.js');
+  return Object.keys(PHOTOS).find(k => PHOTOS[k].src === src) ?? src;
+}

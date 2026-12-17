@@ -5,6 +5,7 @@ import { exporter } from './partage.js';
 import { carteNiveau, TAILLE_SESSION } from './entrainement.js';
 import { statsMode } from './xp.js';
 import { themeActuel, changerTheme, appliquerTheme } from './theme.js';
+import { sonActif, changerSon } from './sons.js';
 import { LEXIQUE } from './lexique.js';
 import { appliquerProfil } from './bienvenue.js';
 import { frontispice, titreSection, ligneEtat, deuxChiffres, typo } from './mise-en-page.js';
@@ -240,6 +241,12 @@ export async function renderProfil({ vue, definirTitre }) {
           <button type="button" data-theme="porcelaine" aria-pressed="${theme === 'porcelaine'}">Clair</button>
         </div>
         <p class="discret petit espace">${typo('Auto : suit le réglage clair / sombre du téléphone. Sombre : noir profond, économe sur écran OLED. Clair : lisible en plein soleil.')}</p>
+        <p class="reglage-titre" id="titre-son">Sons et vibrations</p>
+        <div class="selecteur selecteur-son" role="group" aria-labelledby="titre-son">
+          <button type="button" data-son="oui" aria-pressed="${sonActif()}">Activés</button>
+          <button type="button" data-son="non" aria-pressed="${!sonActif()}">Coupés</button>
+        </div>
+        <p class="discret petit espace">${typo('Un clic discret au toucher, un son à chaque réponse, deux notes graves pour une erreur de sécurité. Aussi d\'un geste : le haut-parleur en haut de l\'écran.')}</p>
       </div>
     </section>
 
@@ -289,6 +296,7 @@ export async function renderProfil({ vue, definirTitre }) {
       ${mentionSimulation({ detail: true })}
       <p class="discret petit">Contenu en cours de relecture par un formateur. Une erreur, un doute ? Signale-le : la sécurité ne tolère pas l'à-peu-près.</p>
       <p class="discret petit">Chaque mise à jour passe un audit d'intégrité automatique : normes citées avec leur édition, calculs recalculés, seuils de mesure, blocs « Le risque, en vrai » et « Le piège en armoire ».</p>
+      <p class="petit"><a href="#/credits">Crédits des photos</a></p>
     </section>`;
 
   const afficher = (texte, etatMessage) => {
@@ -302,6 +310,10 @@ export async function renderProfil({ vue, definirTitre }) {
     renderProfil({ vue, definirTitre });
   }));
 
+  vue.querySelectorAll('.selecteur button[data-son]').forEach(b => b.addEventListener('click', () => {
+    changerSon(b.dataset.son === 'oui');
+    vue.querySelectorAll('.selecteur button[data-son]').forEach(x => x.setAttribute('aria-pressed', x === b));
+  }));
   vue.querySelectorAll('.selecteur button[data-theme]').forEach(b => b.addEventListener('click', () => {
     changerTheme(b.dataset.theme);
     vue.querySelectorAll('.selecteur button[data-theme]').forEach(x => x.setAttribute('aria-pressed', x === b));

@@ -1,6 +1,6 @@
 // O. Insignes de terrain, séries de jours et retours visuels (vitrine du Carnet, persistance dans localStorage).
 
-import { nouvellePage } from './outils.mjs';
+import { nouvellePage, imageQuestion } from './outils.mjs';
 
 const net = x => String(x).replace(/[\s  ]+/g, ' ').trim();
 
@@ -10,7 +10,7 @@ export default async function ({ t, url: U, navigateur }) {
   const etat = p => p.evaluate(() => JSON.parse(localStorage.getItem('elec-learning:v1')));
   const repondre = async (p, juste) => {
     await p.waitForSelector('.choix-btn:not([disabled])');
-    const src = await p.getAttribute('.reco-visuel img', 'src');
+    const src = await imageQuestion(p);
     const question = (await p.textContent('.question')).replace(/\s/g, '');
     const q = qs.find(x => x.image === src && x.question.replace(/\s/g, '') === question);
     const textes = (await p.locator('.choix-btn').allTextContents()).map(x => x.replace(/\s/g, '').slice(1));
