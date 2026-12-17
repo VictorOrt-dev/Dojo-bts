@@ -137,6 +137,14 @@ export default async function ({ t }) {
     'nombre de conducteurs : un trait oblique par conducteur jusqu\'à 3, au-delà un trait et le nombre');
   t.ok(traits({ n: 2, x: 10, y: 20 }).includes('x1="6" y1="20.5" x2="14" y2="16.5"') && traits({ n: 1, sens: 'horizontal' }).includes('x1="-2" y1="4" x2="2" y2="-4"'),
     'traits obliques posés en travers du conducteur, vertical ou horizontal');
+  let invalide = 0;
+  for (const n of [0, -1, 2.5, undefined]) { try { traits({ n }); } catch { invalide++; } }
+  t.ok(invalide === 4, 'nombre de conducteurs invalide (0, négatif, décimal, absent) : erreur explicite');
+  const note = id => symbole(id).note ?? '';
+  t.ok(['id-30ma-ac', 'id-30ma-a'].every(id => /surintensités/.test(note(id)) && /type A : aussi les fuites redressées/.test(note(id))) &&
+    /ne remplace pas les 30 mA/.test(note('disjoncteur-branchement')) && /plombé/.test(note('disjoncteur-branchement')) &&
+    /dispositif de déconnexion/.test(note('parafoudre')) && /neutre est coupé/.test(note('disjoncteur-divisionnaire')),
+    'notes de sécurité : différentiel sans protection contre les surintensités, types AC et A, AGCP ≠ 30 mA, parafoudre protégé, neutre coupé');
   t.ok(obliques(dessiner('disjoncteur-divisionnaire')) >= 2 && />Ph\+N</.test(dessiner('disjoncteur-divisionnaire')), 'disjoncteur divisionnaire : deux traits (phase + neutre) et « Ph+N »');
 
   t.section('Y6. Planche publiée et branchement');

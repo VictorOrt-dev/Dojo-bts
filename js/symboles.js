@@ -373,26 +373,28 @@ export const SYMBOLES = [
     id: 'disjoncteur-branchement', nom: 'Disjoncteur de branchement (AGCP)', famille: 'unifilaire', repere: { fr: 'AGCP', iec: 'QA' }, sansMarquage: true,
     bornes: B2('1', '2', 60), boite: unPole([-14, 0, 9, 60]),
     trace: () => L(0, 0, 0, 14) + lameNO(0) + QUALIF.disjoncteur(0) + L(0, 26, 0, 60) + TORE,
-    note: 'Appareil général de commande et de protection, différentiel en schéma TT ; sensibilité et calibre écrits à côté.',
+    note: 'Appareil général de commande et de protection, différentiel en schéma TT ; sensibilité et calibre écrits à côté. Son différentiel (souvent 500 mA, sélectif) ne protège pas les personnes : il ne remplace pas les 30 mA. Appareil du distributeur, réglage plombé : on n’y touche pas.',
     doute: 'Dessin du disjoncteur différentiel (croix et tore) de mémoire. Sensibilité usuelle (500 mA, sélectif) non imprimée : à vérifier.'
   },
   {
     id: 'id-30ma-ac', nom: 'Interrupteur différentiel 30 mA type AC', famille: 'unifilaire', repere: { fr: 'Q (ID)', iec: 'FB' }, sansMarquage: true,
     bornes: B2('1', '2', 60), boite: unPole([-14, 0, 30, 60]),
     trace: () => L(0, 0, 0, 14) + lameNO(0) + L(0, 26, 0, 60) + TORE + texte(11, 42, 'IΔn 30 mA') + texte(11, 50, 'type AC'),
+    note: 'Ne protège pas contre les surintensités (pas de croix) : protégé en amont, selon la coordination donnée par le fabricant. Type AC : fuites alternatives sinusoïdales seulement ; type A : aussi les fuites redressées (continu pulsé). Circuits où le type A est exigé : NF C 15-100 en vigueur.',
     doute: 'Même dessin que l’interrupteur différentiel (tore). Le type est écrit en lettres : les pictogrammes de marquage (IEC 61008-1) ne sont pas dessinés. Code -FB à vérifier.'
   },
   {
     id: 'id-30ma-a', nom: 'Interrupteur différentiel 30 mA type A', famille: 'unifilaire', repere: { fr: 'Q (ID)', iec: 'FB' }, sansMarquage: true,
     bornes: B2('1', '2', 60), boite: unPole([-14, 0, 30, 60]),
     trace: () => L(0, 0, 0, 14) + lameNO(0) + L(0, 26, 0, 60) + TORE + texte(11, 42, 'IΔn 30 mA') + texte(11, 50, 'type A'),
+    note: 'Ne protège pas contre les surintensités (pas de croix) : protégé en amont, selon la coordination donnée par le fabricant. Type AC : fuites alternatives sinusoïdales seulement ; type A : aussi les fuites redressées (continu pulsé). Circuits où le type A est exigé : NF C 15-100 en vigueur.',
     doute: 'Même dessin et même doute que l’interrupteur différentiel type AC.'
   },
   {
     id: 'disjoncteur-divisionnaire', nom: 'Disjoncteur divisionnaire phase + neutre', famille: 'unifilaire', repere: { fr: 'Q', iec: 'QA' }, sansMarquage: true,
     bornes: B2('1', '2'), boite: unPole([-9, 0, 20, 40]),
     trace: () => polesPuissance('disjoncteur', 1) + traits({ x: 0, y: 33, n: 2 }) + texte(6, 23, 'Ph+N'),
-    note: 'Deux traits obliques : deux conducteurs, phase et neutre ; seule la phase est protégée. Calibre écrit à côté.',
+    note: 'Deux traits obliques : deux conducteurs, phase et neutre ; seule la phase est protégée, mais le neutre est coupé en même temps qu’elle. Calibre écrit à côté. La canalisation en aval porte aussi le PE (trois traits).',
     doute: 'Notation « Ph+N » et deux traits sur le symbole : usage français de mémoire, à vérifier.'
   },
   {
@@ -415,8 +417,8 @@ export const SYMBOLES = [
     id: 'parafoudre', nom: 'Parafoudre', famille: 'unifilaire', repere: { fr: 'F', iec: 'FC' }, sansMarquage: true,
     bornes: () => [{ id: '1', x: 0, y: 0 }, { id: 'PE', x: 0, y: 40 }], boite: unPole([-5, 0, 5, 40]),
     trace: () => L(0, 0, 0, 10) + `<rect x="-5" y="10" width="10" height="20"/>` + L(0, 13, 0, 22) + P('M-2.5 22H2.5L0 27Z', PLEIN) + L(0, 30, 0, 40),
-    note: 'Raccordé entre la ligne et la terre (PE).',
-    doute: 'De mémoire : rectangle et flèche vers la terre. Forme IEC 60617 et code -FC à vérifier.'
+    note: 'Protège phase et neutre par rapport à la terre (PE). Toujours associé au dispositif de déconnexion (disjoncteur ou fusible) prescrit par son fabricant ; raccordements les plus courts possible.',
+    doute: 'De mémoire : rectangle et flèche vers la terre. Forme IEC 60617, code -FC, place dans le tableau et longueur maximale des raccordements (NF C 15-100) à vérifier.'
   },
 
   // ----- Repérage et conventions -----
@@ -491,6 +493,7 @@ export function bornes(id, { x = 0, y = 0, poles } = {}) {
  * @param {{ x?: number, y?: number, n: number, sens?: string }} o
  */
 export function traits({ x = 0, y = 0, n, sens = 'vertical' }) {
+  if (!Number.isInteger(n) || n < 1) throw new Error(`Nombre de conducteurs invalide : ${n}`);
   const k = n <= 3 ? n : 1;
   const v = sens === 'vertical';
   const marques = Array.from({ length: k }, (_, i) => {
@@ -536,7 +539,7 @@ export function folio({ largeur, hauteur, colonnes, titre, folio: numero, marge 
   const nums = Array.from({ length: colonnes }, (_, i) =>
     (i ? L(marge + i * pas, marge, marge + i * pas, marge + bande) : '') +
     texte(marge + (i + 0.5) * pas, marge + 11.5, String(i + 1), { taille: 9, ancre: 'middle' })).join('');
-  const cw = 660, ch = 18 + 12 * lignes.length, cx = largeur - marge - cw, cy = hauteur - marge - ch;
+  const cw = Math.min(660, l), ch = 18 + 12 * lignes.length, cx = largeur - marge - cw, cy = hauteur - marge - ch;
   return `<g class="folio" fill="none" stroke="#000" stroke-width="1">` +
     `<rect x="${marge}" y="${marge}" width="${l}" height="${hauteur - 2 * marge}"/>` + L(marge, marge + bande, marge + l, marge + bande) + nums +
     `<rect x="${cx}" y="${cy}" width="${cw}" height="${ch}"/>` + L(cx + cw - 50, cy, cx + cw - 50, cy + ch) +
