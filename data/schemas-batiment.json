@@ -4,7 +4,7 @@
   {
    "id": "simple-allumage",
    "titre": "Simple allumage",
-   "largeur": 220,
+   "largeur": 260,
    "hauteur": 250,
    "colonnes": 4,
    "statut": "en-relecture",
@@ -51,12 +51,12 @@
     {
      "x": 34,
      "y": 44,
-     "t": "depuis le disjoncteur du circuit d'éclairage"
+     "t": "L et N : même disjoncteur Ph+N, en aval d'un différentiel 30 mA"
     },
     {
      "x": 34,
      "y": 198,
-     "t": "X1 : borne de terre du luminaire (DCL)."
+     "t": "X1 : borne de terre du point lumineux (luminaire de classe I)"
     }
    ],
    "representation": "schéma développé"
@@ -64,8 +64,8 @@
   {
    "id": "va-et-vient",
    "titre": "Va-et-vient",
-   "largeur": 240,
-   "hauteur": 250,
+   "largeur": 260,
+   "hauteur": 300,
    "colonnes": 4,
    "statut": "en-relecture",
    "appareils": [
@@ -74,26 +74,27 @@
      "symbole": "inverseur",
      "x": 120,
      "y": 70,
-     "marquages": false
+     "marquages": false,
+     "retourne": true
     },
     {
      "repere": "S2",
      "symbole": "inverseur",
      "x": 180,
-     "y": 70,
+     "y": 130,
      "marquages": false
     },
     {
      "repere": "E1",
      "symbole": "lampe",
      "x": 180,
-     "y": 120
+     "y": 180
     },
     {
      "repere": "X1",
      "symbole": "borne",
      "x": 210,
-     "y": 140
+     "y": 200
     }
    ],
    "potentiels": [
@@ -105,30 +106,30 @@
     {
      "nom": "N",
      "x": 30,
-     "y": 170
+     "y": 230
     },
     {
      "nom": "PE",
      "x": 30,
-     "y": 185
+     "y": 245
     }
    ],
-   "conducteurs": [[[30,50],[80,50],[80,110],[120,110]],[[110,70],[110,60],[180,60],[180,70]],[[120,70],[120,65],[170,65],[170,70]],[[180,110],[180,120]],[[180,160],[180,170],[30,170]],[[30,185],[210,185],[210,140]]],
+   "conducteurs": [[[30,50],[120,50],[120,70]],[[110,110],[110,125],[170,125],[170,130]],[[120,110],[120,118],[180,118],[180,130]],[[180,170],[180,180]],[[180,220],[180,230],[30,230]],[[30,245],[210,245],[210,200]]],
    "textes": [
     {
      "x": 34,
      "y": 44,
-     "t": "depuis le disjoncteur du circuit d'éclairage"
+     "t": "L et N : même disjoncteur Ph+N, en aval d'un différentiel 30 mA"
     },
     {
      "x": 126,
-     "y": 57,
+     "y": 115,
      "t": "navettes"
     },
     {
      "x": 34,
-     "y": 198,
-     "t": "X1 : borne de terre du luminaire (DCL)."
+     "y": 258,
+     "t": "X1 : borne de terre du point lumineux (luminaire de classe I)"
     }
    ],
    "representation": "schéma développé"
@@ -137,7 +138,7 @@
    "id": "telerupteur",
    "titre": "Télérupteur, trois poussoirs",
    "largeur": 300,
-   "hauteur": 310,
+   "hauteur": 340,
    "colonnes": 5,
    "statut": "en-relecture",
    "appareils": [
@@ -203,12 +204,22 @@
     {
      "x": 34,
      "y": 44,
-     "t": "depuis le disjoncteur du circuit d'éclairage"
+     "t": "L et N : même disjoncteur Ph+N, en aval d'un différentiel 30 mA"
     },
     {
      "x": 34,
      "y": 268,
-     "t": "X1 : borne de terre du luminaire (DCL)."
+     "t": "X1 : borne de terre du point lumineux (luminaire de classe I)"
+    },
+    {
+     "x": 34,
+     "y": 280,
+     "t": "Poussoirs seulement : un interrupteur laisserait la bobine sous tension."
+    },
+    {
+     "x": 34,
+     "y": 290,
+     "t": "Bobine et contact de KL1 dessinés ensemble (liaison en tirets)."
     }
    ],
    "representation": "schéma développé"

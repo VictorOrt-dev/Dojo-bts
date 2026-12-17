@@ -90,6 +90,10 @@ export default async function ({ t }) {
   const sansMarque = ['lampe', 'resistance', 'diode', 'fusible', 'transformateur', 'interrupteur-differentiel'];
   t.ok(sansMarque.every(id => !/<text[^>]*font-size="5"/.test(dessiner(id))) && !/>P1<|>S1</.test(dessiner('transformateur')),
     `pas de marquage inventé (${sansMarque.join(', ')}) ; pas de P1/S1 de transformateur de courant`);
+  const inv = bornes('inverseur', { retourne: true, x: 100, y: 50 }).map(b => `${b.id}@${b.x},${b.y}`).join(' ');
+  const invR = dessiner('inverseur', { retourne: true, repere: 'S1' });
+  t.ok(inv === '14@90,90 12@100,90 11@100,50' && invR.includes('<g transform="translate(0 40) scale(1 -1)">') && invR.includes('>S1</text>') &&
+    invR.indexOf('>S1</text>') > invR.indexOf('</g>'), 'symbole retourné haut-bas : bornes recalculées (commun en haut), repère lisible hors de la symétrie');
   let refuse = false;
   try { dessiner('inexistant'); } catch { refuse = true; }
   let refuse2 = false;

@@ -458,31 +458,40 @@ function trouver(id) {
 /**
  * Dessine un symbole en (x, y), coordonnées de sa première borne.
  * @param {string} id
- * @param {{ x?: number, y?: number, repere?: string, poles?: number, marquages?: boolean, actif?: boolean }} [o]
+ * @param {{ x?: number, y?: number, repere?: string, poles?: number, marquages?: boolean, actif?: boolean, retourne?: boolean }} [o]
  * @returns {string} un groupe SVG `<g class="sym">`, noir, sans couleur.
  */
-export function dessiner(id, { x = 0, y = 0, repere = '', poles, marquages = true, actif = false } = {}) {
+export function dessiner(id, { x = 0, y = 0, repere = '', poles, marquages = true, actif = false, retourne = false } = {}) {
   const s = trouver(id);
   const np = s.poles ? Math.max(1, poles ?? s.poles) : 1;
   const [xmin, ymin, , ymax] = s.boite(np);
+  // Retourné : symétrie haut-bas du dessin seul ; textes recalculés pour rester lisibles.
+  const h = ymin + ymax;
   const etiquettes = marquages
-    ? (s.sansMarquage || ['conventions', 'architecture'].includes(s.famille) ? [] : s.bornes(np)).map(b => texte(b.x + 2.5, b.y === 0 ? 6 : b.y - 2, b.id, { taille: 5 })).join('')
+    ? (s.sansMarquage || ['conventions', 'architecture'].includes(s.famille) ? [] : bornesPlacees(s, np, 0, 0, retourne))
+      .map(b => texte(b.x + 2.5, b.y === (retourne ? h : 0) ? b.y + (retourne ? -2 : 6) : b.y + (retourne ? 6 : -2), b.id, { taille: 5 })).join('')
     : '';
   const nom = repere ? texte(xmin - 4, (ymin + ymax) / 2 + 3, repere, { taille: 8, ancre: 'end', gras: true }) : '';
+  const trace = retourne ? `<g transform="translate(0 ${n(h)}) scale(1 -1)">${s.trace(np)}</g>` : s.trace(np);
   return `<g class="sym${actif ? ' actif' : ''}" data-symbole="${id}" transform="translate(${n(x)} ${n(y)})" fill="none" stroke="#000" stroke-width="${TRAIT}" stroke-linecap="butt" stroke-linejoin="miter">` +
-    s.trace(np) + etiquettes + nom + '</g>';
+    trace + etiquettes + nom + '</g>';
+}
+
+/** Bornes d'un symbole en (x, y), retourné haut-bas si demandé (y devient ymin + ymax − y). */
+function bornesPlacees(s, np, x, y, retourne) {
+  const [, ymin, , ymax] = s.boite(np);
+  return s.bornes(np).map(b => ({ ...b, x: b.x + x, y: (retourne ? ymin + ymax - b.y : b.y) + y }));
 }
 
 /**
  * Bornes d'un symbole placé en (x, y) : pour raccorder les conducteurs sur la grille.
  * @param {string} id
- * @param {{ x?: number, y?: number, poles?: number }} [o]
+ * @param {{ x?: number, y?: number, poles?: number, retourne?: boolean }} [o]
  * @returns {Borne[]}
  */
-export function bornes(id, { x = 0, y = 0, poles } = {}) {
+export function bornes(id, { x = 0, y = 0, poles, retourne = false } = {}) {
   const s = trouver(id);
-  const np = s.poles ? Math.max(1, poles ?? s.poles) : 1;
-  return s.bornes(np).map(b => ({ ...b, x: b.x + x, y: b.y + y }));
+  return bornesPlacees(s, s.poles ? Math.max(1, poles ?? s.poles) : 1, x, y, retourne);
 }
 
 // ---------- Conventions du schéma développé (IEC 61082-1) ----------

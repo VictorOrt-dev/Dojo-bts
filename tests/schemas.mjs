@@ -37,6 +37,9 @@ export default async function ({ t }) {
   t.ok(anomalies(enLAir).some(a => /bout en l'air/.test(a)) && anomalies(biais).some(a => /en biais/.test(a)) &&
     anomalies(nonRaccorde).includes('S1:14 non raccordée') && anomalies({ ...nonRaccorde, appareils: [{ ...contact.appareils[0], libres: ['14'] }] }).length === 0,
   'défauts détectés : bout en l\'air, segment en biais, borne non raccordée (sauf borne déclarée libre)');
+  const avecTexte = (x, y, txt) => anomalies({ ...contact, textes: [{ x, y, t: txt }] }).filter(a => /hors du cadre/.test(a)).length;
+  t.ok(avecTexte(10, 100, 'Court') === 0 && avecTexte(10, 100, 'x'.repeat(60)) === 1 && avecTexte(10, 165, 'Court') === 1 && avecTexte(10, 25, 'Court') === 1,
+    'texte hors du cadre détecté : trop long à droite, dans le cartouche, dans le bandeau du haut (un texte qui tient passe)');
 
   t.section('Z2. Données des schémas du bâtiment');
   const donnees = JSON.parse(lire('data/schemas-batiment.json')).schemas;
@@ -52,7 +55,7 @@ export default async function ({ t }) {
   t.section('Z3. Chaque schéma est électriquement juste');
   const ATTENDU = {
     'simple-allumage': [['=L', 'S1:13'], ['S1:14', 'E1:1'], ['E1:2', '=N'], ['=PE', 'X1:X']],
-    'va-et-vient': [['=L', 'S1:11'], ['S1:14', 'S2:12'], ['S1:12', 'S2:14'], ['S2:11', 'E1:1'], ['E1:2', '=N'], ['=PE', 'X1:X']],
+    'va-et-vient': [['=L', 'S1:11'], ['S1:14', 'S2:14'], ['S1:12', 'S2:12'], ['S2:11', 'E1:1'], ['E1:2', '=N'], ['=PE', 'X1:X']],
     telerupteur: [['=L', 'S1:13', 'S2:13', 'S3:13', 'KL1:1'], ['S1:14', 'S2:14', 'S3:14', 'KL1:A1'], ['KL1:A2', 'E1:2', '=N'], ['KL1:2', 'E1:1'], ['=PE', 'X1:X']]
   };
   for (const s of donnees) {
@@ -63,6 +66,12 @@ export default async function ({ t }) {
   t.ok(surNeutre.length === 0, `aucun contact de commande sur le neutre (la commande coupe la phase) : ${surNeutre.join(', ') || 'aucun'}`);
   t.ok(donnees.every(s => equipotentielles(s).some(g => g.includes('=N') && g.includes('E1:2'))), 'le neutre arrive directement à la lampe, sans contact');
   t.ok(donnees.every(s => nets(equipotentielles(s).filter(g => g.includes('=PE'))) === '[["=PE","X1:X"]]'), 'le PE ne va qu\'à la borne de terre du luminaire, jamais à un contact');
+  const vv = donnees.find(s => s.id === 'va-et-vient');
+  const y = (rep, id) => { const a = vv.appareils.find(x => x.repere === rep); return bornes(a.symbole, a).find(b => b.id === id).y; };
+  t.ok(y('S1', '11') < y('S1', '14') && y('S2', '11') > y('S2', '14'), 'va-et-vient lu de haut en bas : commun de S1 en haut (côté L), commun de S2 en bas (côté lampe)');
+  t.ok(donnees.every(s => s.textes.some(x => /L et N : même disjoncteur Ph\+N/.test(x.t) && /30 mA/.test(x.t))),
+    'source : L et N du même disjoncteur, en aval d\'un différentiel 30 mA (jamais un neutre pris ailleurs)');
+  t.ok(donnees.find(s => s.id === 'telerupteur').textes.some(x => /Poussoirs seulement/.test(x.t)), 'télérupteur : jamais d\'interrupteur à la place des poussoirs');
 
   t.section('Z4. Rendu noir sur blanc');
   const rendu = dessinerSchema(donnees[0]);

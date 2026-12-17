@@ -7,12 +7,15 @@
 import { dessiner, bornes, texte, traits, folio, STYLE, POLICE } from './symboles.js';
 
 /**
- * @typedef {{ repere: string, symbole: string, x: number, y: number, poles?: number, marquages?: boolean, libres?: string[] }} Appareil
+ * @typedef {{ repere: string, symbole: string, x: number, y: number, poles?: number, marquages?: boolean, retourne?: boolean, libres?: string[] }} Appareil
  * @typedef {{ nom: string, x: number, y: number }} Potentiel
  * @typedef {{ id: string, titre: string, representation?: string, largeur: number, hauteur: number, colonnes?: number, folio?: string,
  *   appareils: Appareil[], conducteurs: number[][][], potentiels?: Potentiel[], textes?: { x: number, y: number, t: string }[],
  *   traits?: { x: number, y: number, n: number, sens?: string }[] }} Schema
  */
+
+/** Hauteur du cartouche d'un schéma (une ligne de mention) et marge du folio. */
+const CARTOUCHE = 4 + 34;
 
 const cle = (x, y) => `${+x.toFixed(2)},${+y.toFixed(2)}`;
 
@@ -27,7 +30,7 @@ function surSegment(px, py, a, b) {
 
 /** Bornes de tous les appareils, avec leur position absolue et leur nom « repère:borne ». */
 function toutesBornes(def) {
-  return def.appareils.flatMap(a => bornes(a.symbole, { x: a.x, y: a.y, poles: a.poles }).map(b => ({ ...b, nom: `${a.repere}:${b.id}` })));
+  return def.appareils.flatMap(a => bornes(a.symbole, { x: a.x, y: a.y, poles: a.poles, retourne: a.retourne }).map(b => ({ ...b, nom: `${a.repere}:${b.id}` })));
 }
 
 /** Points de jonction à dessiner : bout de conducteur sur l'intérieur d'un autre, ou trois bouts réunis. */
@@ -91,6 +94,10 @@ export function anomalies(def) {
       if (!ancrages.has(k) && !surAutre && bouts.filter(b => b === k).length < 2) liste.push(`conducteur ${i} : bout en l'air en ${k}`);
     }
   });
+  // Textes : estimés à 0,55 × taille par caractère (police sans empattement), dans le cadre et au-dessus du cartouche.
+  for (const t of def.textes ?? []) {
+    if (t.x + t.t.length * 6 * 0.55 > def.largeur - 6 || t.y > def.hauteur - CARTOUCHE - 2 || t.y < 30) liste.push(`texte hors du cadre : « ${t.t.slice(0, 30)}… »`);
+  }
   const libres = new Set(def.appareils.flatMap(a => (a.libres ?? []).map(id => `${a.repere}:${id}`)));
   for (const b of bs) if (!sommets.has(cle(b.x, b.y)) && !libres.has(b.nom)) liste.push(`${b.nom} non raccordée`);
   return liste;
@@ -107,7 +114,7 @@ export function dessinerSchema(def, { couleur = false, actif = '', echelle = 2 }
     ...def.conducteurs.map(c => `<polyline points="${c.map(p => p.join(',')).join(' ')}"/>`),
     ...jonctions(def).map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.8" fill="#000" stroke="none"/>`)
   ].join('');
-  const appareils = def.appareils.map(a => dessiner(a.symbole, { x: a.x, y: a.y, repere: a.repere, poles: a.poles, marquages: a.marquages ?? true, actif: a.repere === actif })).join('');
+  const appareils = def.appareils.map(a => dessiner(a.symbole, { x: a.x, y: a.y, repere: a.repere, poles: a.poles, marquages: a.marquages ?? true, actif: a.repere === actif, retourne: a.retourne })).join('');
   const etiquettes = (def.potentiels ?? []).map(p => texte(p.x - 3, p.y + 2.5, p.nom, { taille: 7, ancre: 'end', gras: true })).join('');
   const notes = (def.textes ?? []).map(t => texte(t.x, t.y, t.t, { taille: 6 })).join('');
   const obliques = (def.traits ?? []).map(t => traits(t)).join('');
