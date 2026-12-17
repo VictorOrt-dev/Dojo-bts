@@ -66,8 +66,8 @@ export default async function ({ t }) {
     anomalies({ ...contact, conducteurs: [...contact.conducteurs, [[0, 50], [0, 90], [0, 70]]] }).some(a => /revient sur lui-même/.test(a)),
     'défauts détectés : croisement par deux sommets (relié par le calcul, pas par le dessin), symbole à texte retourné, segment nul, demi-tour');
   const avecBout = { ...parSommets, conducteurs: [...parSommets.conducteurs, [[50, 50], [80, 50], [80, 80]]], potentiels: [...parSommets.potentiels, { nom: 'E', x: 80, y: 80 }] };
-  t.ok(!anomalies(avecBout).some(a => /liaison sans point/.test(a)) && JSON.stringify(jonctions(avecBout)) === '[[50,50]]',
-    'sommet commun où arrive le bout d\'un troisième conducteur : point de jonction dessiné, aucune anomalie');
+  t.ok(!anomalies(avecBout).some(a => /liaison sans point/.test(a)) && anomalies(avecBout).some(a => /segments superposés/.test(a)) && JSON.stringify(jonctions(avecBout)) === '[[50,50]]',
+    'sommet commun où arrive le bout d\'un troisième conducteur : point de jonction dessiné, pas de « liaison sans point » (le recouvrement, inévitable ici, est signalé à part)');
 
   t.section('Z2. Données des schémas du bâtiment');
   const donnees = JSON.parse(lire('data/schemas-batiment.json')).schemas;
