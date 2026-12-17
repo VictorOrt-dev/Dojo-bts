@@ -123,10 +123,12 @@ l'intérieur des « guillemets ».
   séance ». Pas d'étoiles. Elle reste visible sans défiler, bouton compris, jusqu'à l'iPhone SE.
 - **En-tête de l'accueil** : logo (éclair ambre sur une tuile sombre), « Elec learning », bouton son tactile ; le titre
   d'écran n'est gardé que pour le lecteur d'écran. Sous le salut (« Bonjour, apprenti. », le rang en ambre) : pastilles
-  du profil, de la série (ambre, si elle a commencé) et de l'XP (neutre). Le grand débutant ne garde que celle du profil
+  du profil (un lien vers le Carnet : 44 px), de la série (ambre, si elle a commencé) et de l'XP (éclair ambre
+  décoratif, texte neutre) ; ces deux dernières ne sont que des indicateurs : 32 px. Le grand débutant ne garde que celle du profil
   (un seul compteur, audit D5).
 - **« Ton parcours »** : cinq modules en nœuds sur un circuit (le précédent, le courant, les suivants), le code et l'état
-  dessous, le titre complet pour le lecteur d'écran, et les parcours nommés en toutes lettres en dessous ; « Tout voir »
+  dessous, le titre complet pour le lecteur d'écran, et les parcours nommés en toutes lettres en dessous (« Socle commun »,
+  pas « Socle » : le socle des 4 piliers est autre chose) ; « Tout voir »
   mène à la carte des modules. Puis la carte du banc de mesure.
 - **Barre d'onglets** : l'onglet actif porte un trait ambre sur le bord haut de la barre, sans fond.
 
@@ -137,7 +139,8 @@ l'intérieur des « guillemets ».
   Couleur = `currentColor`.
 - **Illustrations** : dessins au trait dans le style des icônes (trait 2 px, coins arrondis,
   l'ambre comme seul accent). Pas de personnages, pas de mascotte pour l'instant.
-- **Photos de matériel** (étape à venir, prévue dès maintenant) :
+- **Photos de matériel** (7 intégrées le 2026-12-17, `js/photos.js` ; les marquages qui donneraient la réponse
+  et les logos sont masqués par une pastille neutre `#F0F0EC`, jamais par un flou) :
   - emplacement standard au-dessus des réponses : ratio **16:10**, rayon 18 px, bordure 2 px
     `--bordure`, fond `#F0F0EC` (y compris en sombre : une photo garde son fond clair) ;
   - légende facultative en 12 px sous la photo, crédit dans la page de crédits ;
@@ -171,8 +174,8 @@ Les animations ne doivent jamais ralentir l'apprenant : rien ne bloque un touche
 ## 8. Son
 
 - Sons **générés par le navigateur** (Web Audio API) : aucun fichier, fonctionne hors ligne.
-- **Désactivable** dans les réglages, coupé par défaut si le téléphone est en silencieux quand c'est
-  détectable ; volume modéré.
+- **Désactivable** dans les réglages (« Sons et vibrations » du Carnet, et d'un geste par le haut-parleur de l'en-tête),
+  coupé par défaut si le téléphone est en silencieux quand c'est détectable ; volume modéré.
 
 | Moment | Son |
 |---|---|

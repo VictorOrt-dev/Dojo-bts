@@ -326,6 +326,12 @@ export default async function ({ t }) {
     && abregees.length === 2 && abregees.every(f => f.includes('Sourcery')),
     `CLAUDE.md › Délégation : fusion seulement CI verte ET revue de Sourcery terminée, remarques triées (BP4), sur le dernier commit ; formes abrégées (invariant 6, mode auto) alignées (${abregees.length} trouvées)`);
 
+  // O7 bis (porteur, 2026-12-17) : Sourcery indisponible, la relecture du diff par code-reviewer la remplace.
+  const relecteurCode = path.join(RACINE, '.claude/agents/code-reviewer.md');
+  t.ok(/Sourcery indisponible[^.]*: la relecture du diff entier par le sous-agent `code-reviewer` la remplace, sur le dernier commit poussé \(une correction poussée ensuite se relit à son tour\), remarques triées de même/.test(delegation)
+    && fs.existsSync(relecteurCode) && /^name: code-reviewer$/m.test(fs.readFileSync(relecteurCode, 'utf8')),
+    'CLAUDE.md › Délégation : Sourcery indisponible, la relecture du diff entier par le sous-agent code-reviewer (présent dans .claude/agents/) la remplace, sur le dernier commit poussé');
+
   // ---------------------------------------------------------------------------------------------------------------
   t.section('O8. V1 « bâtiment complet » (outils/v1.mjs) : critères par module, audit et tableau de bord');
   const { V1, etatV1, resumeV1 } = await import('../outils/v1.mjs');

@@ -71,7 +71,7 @@ export default async function ({ t, url: U, navigateur }) {
     t.ok((await carte()).includes('Étape 2/4 · Pose les pointes') && await cible('.pointe.rouge') === 1 && await q.isVisible('#mesurer'),
       'étape 2 : l\'appareil s\'ouvre, la pointe rouge est mise en surbrillance');
     await q.click('#tuto-schema'); await q.waitForSelector('.bulle-schema[open]');
-    t.ok(await q.evaluate(() => { const i = document.querySelector('.bulle-schema img'); return i.complete && i.naturalWidth > 0; }) && await q.isVisible('.bulle-schema [data-fermer]'),
+    t.ok(await q.evaluate(() => new Promise(r => { const i = document.querySelector('.bulle-schema img'); i.complete ? r(i.naturalWidth > 0) : (i.onload = () => r(i.naturalWidth > 0), i.onerror = () => r(false)); })) && await q.isVisible('.bulle-schema [data-fermer]'),
       'étape 2 : « Voir le schéma de l\'armoire » ouvre le schéma en grand, sans quitter l\'appareil');
     await q.click('.bulle-schema [data-fermer]');
     await q.selectOption('#rouge', 'x1');

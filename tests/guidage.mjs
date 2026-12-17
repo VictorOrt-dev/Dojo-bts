@@ -1,6 +1,6 @@
 // N. Guidage dynamique de l'accueil (lacune par domaine) et fiches mémo (corrections, Carnet).
 
-import { nouvellePage } from './outils.mjs';
+import { nouvellePage, imageQuestion } from './outils.mjs';
 
 const net = x => String(x).replace(/[\s\u00A0\u202F]+/g, ' ').trim();
 
@@ -63,7 +63,7 @@ export default async function ({ t, url: U, navigateur }) {
   const { contexte, page: p } = await nouvellePage(navigateur);
   const qs = await (await fetch(U + 'data/reconnaissance.json')).json();
   await p.goto(U + '#/entrainement/reco?n=1'); await p.waitForSelector('.choix-btn');
-  const src = await p.getAttribute('.reco-visuel img', 'src');
+  const src = await imageQuestion(p);
   const question = (await p.textContent('.question')).replace(/\s/g, '');
   const q = qs.find(x => x.image === src && x.question.replace(/\s/g, '') === question);
   const textes = (await p.locator('.choix-btn').allTextContents()).map(x => x.replace(/\s/g, '').slice(1));

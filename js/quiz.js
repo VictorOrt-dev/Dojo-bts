@@ -16,6 +16,7 @@ import * as stockage from './storage.js';
 import { deuxChiffres, typo } from './mise-en-page.js';
 import { melanger } from './hasard.js';
 import { legendeCouleurs } from './couleurs.js';
+import { planche } from './photos.js';
 import * as reprise from './reprise.js';
 import { aReviser, rappelsPourSeance, intercaler } from './leitner.js';
 import { zoneMemo, remplirMemo } from './memos.js';
@@ -103,7 +104,7 @@ export async function renderReco({ vue, definirTitre, params }) {
       <p class="niveau-seance">${revision ? `<span class="pastille-revision">Révision</span> ${etiquetteNiveau(q.niveau)}` : q.rappel ? `<span class="pastille-revision" title="Une erreur d'il y a quelques jours, glissée dans ta séance">Rappel d'erreur</span> ${etiquetteNiveau(q.niveau)}` : mod ? `<span class="pastille-module">Module ${mod.id}</span> ${etiquetteNiveau(q.niveau)}` : etiquetteNiveau(niveau, { long: true })}${dom ? ` ${pucesDomaines([dom])}` : ''}</p>
       ${enteteSession(session.index + 1, session.score, session.resultats, session.questions.length)}
       <figure class="reco-visuel ${q.type === 'symbole' ? 'symbole' : 'materiel'}">
-        <div class="planche"><img src="${esc(q.image)}" alt="Image à identifier"></div>
+        ${planche(q.image)}
         ${legendeCouleurs(q.image)}
         <figcaption class="reco-legende">Planche ${deuxChiffres(session.index + 1)} · ${LEGENDES[q.type] ?? ''}</figcaption>
         <p class="reco-domaines">${pucesDomaines(q.domaines)}</p>
@@ -157,6 +158,8 @@ export async function renderReco({ vue, definirTitre, params }) {
         gain = pondere.gain;
         session.xp += gain;
         gagnerXP(gain);
+        const score = vue.querySelector('.session-score');
+        if (score) score.textContent = `Score ${deuxChiffres(session.score)}`;   // le compteur vers lequel file l'étincelle de l'XP
       }
       sauverSerie();
     }

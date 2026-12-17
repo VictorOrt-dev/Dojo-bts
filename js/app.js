@@ -25,12 +25,14 @@ import { esc, brancherRaccourcisChoix, suivreVerdicts } from './util.js';
 import { renderCarte, renderModule } from './carte.js';
 import { renderSchema } from './schema.js';
 import { renderCharte } from './charte.js';
+import { renderCredits } from './credits.js';
 import { chargerStatuts } from './statuts.js';
-import { brancherBoutonSon, jouer } from './sons.js';
+import { brancherBoutonSon, brancherClics, jouer } from './sons.js';
+import { etincelleXP } from './mouvement.js';
 import { activerHorsConnexion } from './mise-a-jour.js';
 import { brancherAlertesStockage } from './alertes-stockage.js';
 import { brancherFelicitations } from './celebration.js';
-import { brancherAnnoncesInsignes } from './insignes.js';
+import { brancherAnnoncesInsignes, vibrer } from './insignes.js';
 import { brancherDoutes } from './doutes-ecran.js';
 
 // Les services (storage.js, xp.js, recompenses.js) n'affichent rien : ils émettent des événements (evenements.js).
@@ -61,6 +63,7 @@ function lireHash() {
 // Page vers laquelle revient le bouton "Retour" (null = pas de bouton).
 function pageParente({ page, id }) {
   if (page === 'entrainement' && id) return '#/entrainement';
+  if (page === 'credits') return '#/profil';
   return null;
 }
 
@@ -139,6 +142,7 @@ async function router() {
         break;
       case 'profil': await renderProfil(ctx); break;
       case 'charte': renderCharte(ctx); break;   // page interne de la charte Étincelle, hors navigation
+      case 'credits': renderCredits(ctx); break;   // crédits des photos, depuis le Carnet
       default: location.replace('#/entrainement');
     }
   } catch (err) {
@@ -166,7 +170,12 @@ appliquerProfil();
 stockage.demanderPersistance();
 brancherLexique();
 brancherRaccourcisChoix();
-suivreVerdicts(section => jouer(section.matches('.est-juste, .est-bon') ? 'juste' : section.matches('.est-faux, .est-danger, .est-mauvais') ? 'faux' : 'clic'));
+suivreVerdicts(section => {
+  if (section.matches('.est-danger')) { jouer('danger'); vibrer([30, 50, 30]); return; }   // erreur de sécurité : on doit la sentir, sans étincelle
+  jouer(section.matches('.est-juste, .est-bon') ? 'juste' : section.matches('.est-faux, .est-mauvais') ? 'faux' : 'clic');
+  etincelleXP(section);
+});
+brancherClics();
 brancherBoutonSon(document.getElementById('bouton-son'));
 router();
 

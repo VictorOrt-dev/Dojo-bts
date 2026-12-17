@@ -11,7 +11,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
-import { RACINE, nouvellePage } from './outils.mjs';
+import { RACINE, nouvellePage, imageQuestion } from './outils.mjs';
 
 const lire = f => JSON.parse(fs.readFileSync(path.join(RACINE, f), 'utf8'));
 const net = x => String(x ?? '').replace(/[\s\u00a0\u202f]+/g, ' ').trim();
@@ -218,7 +218,7 @@ export default async function ({ t, url: U, navigateur }) {
     // Reconnaissance (domaine sécurité) : une mauvaise réponse, puis « Je ne sais pas encore ».
     const question = async () => {
       await p.waitForSelector('.choix-btn:not([disabled])');
-      const src = await p.getAttribute('.reco-visuel img', 'src');
+      const src = await imageQuestion(p);
       const enonce = (await p.textContent('.question')).replace(/\s/g, '');
       return qs.find(x => x.image === src && x.question.replace(/\s/g, '') === enonce);
     };

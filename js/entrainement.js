@@ -6,6 +6,7 @@ import { lienSeance as lienSeanceModule, texteManque as texteManqueModule, proch
 import { bornier, salutation } from './atelier.js';
 import { rangPour, rangFiable, objectifDuJour, jokerDisponible, joursDeSerie, BONUS_MODULE, FACTEURS, RANGS } from './gamification.js';
 import { serieEnCours } from './badges.js';
+import { SEUILS } from './seuils.js';
 import { assurerMigration } from './contenu.js';
 import { anneau, STATUTS } from './carte.js';
 import { feterModule } from './fete-module.js';
@@ -154,7 +155,7 @@ function tableauDuJour(etat) {
 
 // « Ton parcours » : 5 modules en nœuds sur un circuit, dans l'ordre de découverte, à partir du module en cours (charte
 // Étincelle). Le code seul sous le nœud ; le titre et l'état complets pour le lecteur d'écran.
-const NOMS_PARCOURS = { socle: 'Socle', habitat: 'Habitat', industrie: 'Industrie' };
+const NOMS_PARCOURS = { socle: 'Socle commun', habitat: 'Habitat', industrie: 'Industrie' };   // « Socle commun » : pas le socle des 4 piliers
 const COURT = { verrouille: 'À venir', ouvert: 'À venir', 'en-cours': 'En cours', maitrise: 'Maîtrisé', 'a-revoir': 'À revoir' };
 function tonParcours(etat, courant) {
   const etats = new Map(carteModules(etat).map(e => [e.module.id, e]));
@@ -256,15 +257,15 @@ export async function renderEntrainement({ vue, definirTitre }) {
     <header class="salut">
       <p class="salut-date">${esc(jour)}</p>
       <h2 class="salut-titre">${mot}, <em>${esc(rang.nom.toLowerCase())}.</em></h2>
-      <p class="salut-pastilles">${pastille}${serie ? `<span class="pastille-serie">${ECLAIR}Série ${serie} jour${serie > 1 ? 's' : ''}</span>` : ''}<span class="pastille-total-xp">${lireXP()} XP</span></p>
+      <p class="salut-pastilles">${pastille}${serie ? `<span class="pastille-serie">${ECLAIR}Série ${serie} jour${serie > 1 ? 's' : ''}</span>` : ''}<span class="pastille-total-xp">${ECLAIR}${lireXP()} XP</span></p>
     </header>
 
     ${bandeauSauvegarde(etat)}
     ${carteSocle}
-    ${cartesReprise()}
     <div class="accueil-grille">
       <div class="accueil-principal">
         ${carteProchaine(prochaine, lacune)}
+        ${cartesReprise()}
         ${rappel}
         ${tonParcours(etat, courant)}
         ${carteBanc(conseilDuBanc)}
@@ -365,7 +366,8 @@ export function afficherBilan(vue, { score, total = TAILLE_SESSION, xpGagne, onR
       <a class="btn" href="#/entrainement">Retour aux exercices</a>
     </div>`;
   vue.querySelector('#rejouer').addEventListener('click', onRejouer);
-  if (valide) { vibrer(30); jouer('validation'); }
+  if (valide) vibrer(30);
+  if (valide || taux >= SEUILS.niveau.taux) jouer('validation');   // fin de séance réussie : trois notes montantes (charte, section 8)
   window.scrollTo(0, 0);
 }
 

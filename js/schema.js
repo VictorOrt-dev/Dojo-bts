@@ -7,9 +7,10 @@ import { APPAREILS } from './schema-donnees.js';
 import { chargerQuestions } from './donnees.js';
 import { gagnerXP, noterSession } from './xp.js';
 import { afficherBilan, enteteSession } from './entrainement.js';
-import { frontispice, typo } from './mise-en-page.js';
+import { deuxChiffres, frontispice, typo } from './mise-en-page.js';
 import { melanger } from './hasard.js';
 import { esc } from './util.js';
+import { planche, sourceVisuel } from './photos.js';
 import { moduleParId } from './progression.js';
 import { badgeStatut, noteCorrection } from './statuts.js';
 
@@ -59,7 +60,7 @@ export function genererSeance(appareils, roles, hasard = melanger, n = TAILLE) {
   });
 }
 
-const vignette = (src, alt) => `<img src="${esc(src)}" alt="${esc(alt)}" loading="lazy">`;
+const vignette = (src, alt) => `<img src="${esc(sourceVisuel(src))}" alt="${esc(alt)}" loading="lazy">`;
 
 async function roles() {
   const qs = await chargerQuestions();
@@ -109,7 +110,7 @@ function jouer(vue, definirTitre, R) {
     vue.innerHTML = `
       <p class="niveau-seance"><span class="pastille-module">Schéma électrique</span></p>
       ${enteteSession(s.index + 1, s.score, s.resultats, questions.length)}
-      <figure class="reco-visuel ${q.type.startsWith('symbole') ? 'symbole' : 'materiel'}"><div class="planche">${vignette(q.image, 'Image à identifier')}</div></figure>
+      <figure class="reco-visuel ${q.type.startsWith('symbole') ? 'symbole' : 'materiel'}">${planche(q.image)}</figure>
       ${badgeStatut(`appareil:${q.appareil.id}`)}
       <h2 class="question">${esc(q.enonce)}</h2>
       <div class="choix${enImages ? ' choix-images' : ''}">
@@ -126,7 +127,11 @@ function jouer(vue, definirTitre, R) {
       if (q.choix[j].valeur === q.bonne) b.classList.add('juste'); else if (j === i) b.classList.add('faux');
     });
     s.resultats.push(juste);
-    if (juste) { s.score++; s.xp += XP_BONNE; gagnerXP(XP_BONNE); }
+    if (juste) {
+      s.score++; s.xp += XP_BONNE; gagnerXP(XP_BONNE);
+      const score = vue.querySelector('.session-score');
+      if (score) score.textContent = `Score ${deuxChiffres(s.score)}`;   // le compteur vers lequel file l'étincelle de l'XP
+    }
     const derniere = s.index === questions.length - 1;
     vue.querySelector('#explication').innerHTML = `
       <section class="explication ${juste ? 'est-juste' : 'est-faux'}">

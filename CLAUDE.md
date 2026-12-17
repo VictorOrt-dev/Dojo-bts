@@ -67,7 +67,8 @@ locales. En ligne : https://victorort-dev.github.io/Dojo-bts/ (dépôt `VictorOr
    deux dimensions (`a-verifier` est réservé au contenu existant ; skill `ajouter-contenu`).
 6. **Rien sur main sans son accord.** Travaille sur une branche, pousse-la, attends « accord pour fusionner ». Une
    fusion dans main déploie en production. La délégation ci-dessous vaut cet accord quand la CI est verte, la revue
-   de Sourcery terminée sur le dernier commit et ses remarques triées, et qu'aucun invariant n'est touché.
+   de Sourcery (ou, Sourcery indisponible, la relecture de `code-reviewer`) terminée sur le dernier commit et ses
+   remarques triées, et qu'aucun invariant n'est touché.
 7. Aucun contenu pédagogique existant modifié sans demande, sauf une correction plus prudente ou plus exacte (statut
    « à vérifier », notée au bilan) ; fonctions d'accessibilité préservées.
 
@@ -84,6 +85,9 @@ skills (`etape-lot`, `bilan-etape`, `verifier-production`) ; les invariants ci-d
   - l'ordre des étapes à l'intérieur de la feuille de route validée ;
   - les fusions, quand la CI est verte et que la revue Sourcery est finie, les deux sur le dernier commit poussé
     (remarques triées : BP4 ; puis la CI de main et la vérification de la production).
+    Sourcery indisponible (quota épuisé, panne) : la relecture du diff entier par le sous-agent `code-reviewer`
+    la remplace, sur le dernier commit poussé (une correction poussée ensuite se relit à son tour), remarques triées
+    de même et notées dans la pull request (décidé par le porteur le 2026-12-17).
 - **Tu t'arrêtes et tu me demandes seulement pour :**
   - un choix de goût ou de vision : style, ton, nouvelle fonctionnalité visible ;
   - tout ce qui coûte de l'argent ou passe par un service extérieur (hors GitHub et ce que le dépôt y utilise déjà :
@@ -165,7 +169,8 @@ skills (`etape-lot`, `bilan-etape`, `verifier-production`) ; les invariants ci-d
 `/etape-lot` (mener une étape), `/bilan-etape` (bilan avant accord), `/verifier-production` (après une fusion),
 `/ajouter-contenu` (exercice ou mémo), `/clore-session` (fin de session, met à jour `docs/etat.md`).
 Sous-agents (`.claude/agents/`) : `avocat-debutant` (joue l'app comme un débutant complet et seul),
-`relecteur-technique` (liste les erreurs techniques probables, lecture seule, ne valide jamais rien).
+`relecteur-technique` (liste les erreurs techniques probables, lecture seule, ne valide jamais rien),
+`code-reviewer` (relit le diff d'une pull request quand Sourcery est indisponible, lecture seule).
 
 ## Outils tiers : Ponytail, Graphify, Agent skills (installés le 2026-12-10 ; détails : `.claude/OUTILS-TIERS.md`)
 
