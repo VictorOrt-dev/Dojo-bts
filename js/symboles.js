@@ -539,7 +539,7 @@ export function folio({ largeur, hauteur, colonnes, titre, folio: numero, marge 
   const nums = Array.from({ length: colonnes }, (_, i) =>
     (i ? L(marge + i * pas, marge, marge + i * pas, marge + bande) : '') +
     texte(marge + (i + 0.5) * pas, marge + 11.5, String(i + 1), { taille: 9, ancre: 'middle' })).join('');
-  const cw = Math.min(660, l), ch = 18 + 12 * lignes.length, cx = largeur - marge - cw, cy = hauteur - marge - ch;
+  const cw = Math.min(660, l), ch = Math.max(34, 18 + 12 * lignes.length), cx = largeur - marge - cw, cy = hauteur - marge - ch;
   return `<g class="folio" fill="none" stroke="#000" stroke-width="1">` +
     `<rect x="${marge}" y="${marge}" width="${l}" height="${hauteur - 2 * marge}"/>` + L(marge, marge + bande, marge + l, marge + bande) + nums +
     `<rect x="${cx}" y="${cy}" width="${cw}" height="${ch}"/>` + L(cx + cw - 50, cy, cx + cw - 50, cy + ch) +

@@ -1,0 +1,217 @@
+{
+ "_note": "Schémas du bâtiment (lot 5 · 5.2), dessinés par js/schemas.js avec js/symboles.js. Contenu en relecture, non validé par un formateur.",
+ "schemas": [
+  {
+   "id": "simple-allumage",
+   "titre": "Simple allumage",
+   "largeur": 220,
+   "hauteur": 250,
+   "colonnes": 4,
+   "statut": "en-relecture",
+   "appareils": [
+    {
+     "repere": "S1",
+     "symbole": "contact-no",
+     "x": 120,
+     "y": 70,
+     "marquages": false
+    },
+    {
+     "repere": "E1",
+     "symbole": "lampe",
+     "x": 120,
+     "y": 120
+    },
+    {
+     "repere": "X1",
+     "symbole": "borne",
+     "x": 160,
+     "y": 140
+    }
+   ],
+   "potentiels": [
+    {
+     "nom": "L",
+     "x": 30,
+     "y": 50
+    },
+    {
+     "nom": "N",
+     "x": 30,
+     "y": 170
+    },
+    {
+     "nom": "PE",
+     "x": 30,
+     "y": 185
+    }
+   ],
+   "conducteurs": [[[30,50],[120,50],[120,70]],[[120,110],[120,120]],[[120,160],[120,170],[30,170]],[[30,185],[160,185],[160,140]]],
+   "textes": [
+    {
+     "x": 34,
+     "y": 44,
+     "t": "depuis le disjoncteur du circuit d'éclairage"
+    },
+    {
+     "x": 34,
+     "y": 198,
+     "t": "X1 : borne de terre du luminaire (DCL)."
+    }
+   ],
+   "representation": "schéma développé"
+  },
+  {
+   "id": "va-et-vient",
+   "titre": "Va-et-vient",
+   "largeur": 240,
+   "hauteur": 250,
+   "colonnes": 4,
+   "statut": "en-relecture",
+   "appareils": [
+    {
+     "repere": "S1",
+     "symbole": "inverseur",
+     "x": 120,
+     "y": 70,
+     "marquages": false
+    },
+    {
+     "repere": "S2",
+     "symbole": "inverseur",
+     "x": 180,
+     "y": 70,
+     "marquages": false
+    },
+    {
+     "repere": "E1",
+     "symbole": "lampe",
+     "x": 180,
+     "y": 120
+    },
+    {
+     "repere": "X1",
+     "symbole": "borne",
+     "x": 210,
+     "y": 140
+    }
+   ],
+   "potentiels": [
+    {
+     "nom": "L",
+     "x": 30,
+     "y": 50
+    },
+    {
+     "nom": "N",
+     "x": 30,
+     "y": 170
+    },
+    {
+     "nom": "PE",
+     "x": 30,
+     "y": 185
+    }
+   ],
+   "conducteurs": [[[30,50],[80,50],[80,110],[120,110]],[[110,70],[110,60],[180,60],[180,70]],[[120,70],[120,65],[170,65],[170,70]],[[180,110],[180,120]],[[180,160],[180,170],[30,170]],[[30,185],[210,185],[210,140]]],
+   "textes": [
+    {
+     "x": 34,
+     "y": 44,
+     "t": "depuis le disjoncteur du circuit d'éclairage"
+    },
+    {
+     "x": 126,
+     "y": 57,
+     "t": "navettes"
+    },
+    {
+     "x": 34,
+     "y": 198,
+     "t": "X1 : borne de terre du luminaire (DCL)."
+    }
+   ],
+   "representation": "schéma développé"
+  },
+  {
+   "id": "telerupteur",
+   "titre": "Télérupteur, trois poussoirs",
+   "largeur": 300,
+   "hauteur": 310,
+   "colonnes": 5,
+   "statut": "en-relecture",
+   "appareils": [
+    {
+     "repere": "S1",
+     "symbole": "bp-marche",
+     "x": 80,
+     "y": 70,
+     "marquages": false
+    },
+    {
+     "repere": "S2",
+     "symbole": "bp-marche",
+     "x": 120,
+     "y": 70,
+     "marquages": false
+    },
+    {
+     "repere": "S3",
+     "symbole": "bp-marche",
+     "x": 160,
+     "y": 70,
+     "marquages": false
+    },
+    {
+     "repere": "KL1",
+     "symbole": "telerupteur",
+     "x": 230,
+     "y": 140
+    },
+    {
+     "repere": "E1",
+     "symbole": "lampe",
+     "x": 230,
+     "y": 190
+    },
+    {
+     "repere": "X1",
+     "symbole": "borne",
+     "x": 260,
+     "y": 210
+    }
+   ],
+   "potentiels": [
+    {
+     "nom": "L",
+     "x": 30,
+     "y": 50
+    },
+    {
+     "nom": "N",
+     "x": 30,
+     "y": 240
+    },
+    {
+     "nom": "PE",
+     "x": 30,
+     "y": 255
+    }
+   ],
+   "conducteurs": [[[30,50],[230,50],[230,140]],[[80,50],[80,70]],[[120,50],[120,70]],[[160,50],[160,70]],[[80,110],[80,125],[200,125],[200,140]],[[120,110],[120,125]],[[160,110],[160,125]],[[200,180],[200,240]],[[30,240],[230,240]],[[230,180],[230,190]],[[230,230],[230,240]],[[30,255],[260,255],[260,210]]],
+   "textes": [
+    {
+     "x": 34,
+     "y": 44,
+     "t": "depuis le disjoncteur du circuit d'éclairage"
+    },
+    {
+     "x": 34,
+     "y": 268,
+     "t": "X1 : borne de terre du luminaire (DCL)."
+    }
+   ],
+   "representation": "schéma développé"
+  }
+ ]
+}
