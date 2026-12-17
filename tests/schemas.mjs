@@ -59,6 +59,12 @@ export default async function ({ t }) {
   t.ok(anomalies(superposes).some(a => /segments superposés/.test(a)) && anomalies(potentielSeul).includes('potentiel N non raccordé') &&
     anomalies({ ...contact, conducteurs: [...contact.conducteurs, []] }).some(a => /moins de deux points/.test(a)) && avecTexte(2, 100, 'Court') === 1,
     'défauts détectés : segments superposés, potentiel posé hors d\'un sommet, conducteur vide, texte qui sort à gauche');
+  const parSommets = { ...base, appareils: [], conducteurs: [[[0, 50], [50, 50], [100, 50]], [[50, 0], [50, 50], [50, 100]]], potentiels: [{ nom: 'A', x: 0, y: 50 }, { nom: 'B', x: 100, y: 50 }, { nom: 'C', x: 50, y: 0 }, { nom: 'D', x: 50, y: 100 }] };
+  const retourneTexte = { ...contact, appareils: [{ repere: 'Q1', symbole: 'disjoncteur-divisionnaire', x: 50, y: 50, retourne: true }] };
+  t.ok(anomalies(parSommets).includes('liaison sans point de jonction en 50,50') && anomalies(retourneTexte).some(a => /symbole à texte retourné/.test(a)) &&
+    anomalies({ ...contact, conducteurs: [...contact.conducteurs, [[0, 50], [0, 50]]] }).some(a => /longueur nulle/.test(a)) &&
+    anomalies({ ...contact, conducteurs: [...contact.conducteurs, [[0, 50], [0, 90], [0, 70]]] }).some(a => /revient sur lui-même/.test(a)),
+    'défauts détectés : croisement par deux sommets (relié par le calcul, pas par le dessin), symbole à texte retourné, segment nul, demi-tour');
 
   t.section('Z2. Données des schémas du bâtiment');
   const donnees = JSON.parse(lire('data/schemas-batiment.json')).schemas;
@@ -77,14 +83,14 @@ export default async function ({ t }) {
     'va-et-vient': [['=L', 'S1:11'], ['S1:14', 'S2:14'], ['S1:12', 'S2:12'], ['S2:11', 'E1:1'], ['E1:2', '=N'], ['=PE', 'X1:X']],
     telerupteur: [['=L', 'S1:13', 'S2:13', 'S3:13', 'KL1:1'], ['S1:14', 'S2:14', 'S3:14', 'KL1:A1'], ['KL1:A2', 'E1:2', '=N'], ['KL1:2', 'E1:1'], ['=PE', 'X1:X']],
     'tableau-logement': [['=Arrivée', 'AGCP:1'], ['AGCP:2', 'Q1:1', 'Q2:1', 'Q6:1'], ['Q1:2', 'F1:1'], ['F1:PE', '=PE'], ['Q2:2', 'Q3:1', 'Q4:1', 'Q5:1', 'Q9:1'],
-      ['Q3:2', 'KM1:1'], ['Q9:2', 'P1:13'], ['P1:14', 'KM1:A1'], ['KM1:A2', '=N'], ['KM1:2', '=C1'], ['Q4:2', '=C2'], ['Q5:2', '=C3'], ['Q6:2', 'Q7:1', 'Q8:1'], ['Q7:2', '=C4'], ['Q8:2', '=C5']],
+      ['Q3:2', 'KM1:1'], ['Q9:2', 'P1:13'], ['P1:14', 'KM1:A1'], ['KM1:A2', '=N de Q9'], ['KM1:2', '=C1'], ['Q4:2', '=C2'], ['Q5:2', '=C3'], ['Q6:2', 'Q7:1', 'Q8:1'], ['Q7:2', '=C4'], ['Q8:2', '=C5']],
     'plan-chambre': [['=C2', 'E1:C', 'S1:C'], ['=C3', 'P1:C', 'P2:C', 'P3:C']],
     'plan-couloir': [['TD:C', 'E1:C', 'S1:C', 'S2:C']]
   };
   for (const s of donnees) {
     t.ok(ATTENDU[s.id] && nets(equipotentielles(s)) === nets(ATTENDU[s.id]), `${s.id} : équipotentielles attendues (${ATTENDU[s.id]?.map(g => g.join('-')).join(' | ')})`);
   }
-  const commandes = s => s.appareils.filter(a => /^(S|KL)\d/.test(a.repere)).map(a => a.repere);
+  const commandes = s => s.appareils.filter(a => /^(S|KL|KM|P)\d/.test(a.repere)).map(a => a.repere);
   const surNeutre = donnees.flatMap(s => equipotentielles(s).filter(g => g.includes('=N')).flatMap(g => g.filter(b => commandes(s).some(r => b.startsWith(`${r}:`) && !/:A2$/.test(b))).map(b => `${s.id} ${b}`)));
   t.ok(surNeutre.length === 0, `aucun contact de commande sur le neutre (la commande coupe la phase) : ${surNeutre.join(', ') || 'aucun'}`);
   const developpes = donnees.filter(s => s.representation === 'schéma développé');
@@ -147,8 +153,8 @@ export default async function ({ t }) {
   t.ok(['C4', 'C5'].every(c => amont(c).includes('id-30ma-a')) && /Plaque de cuisson/.test(tab.textes.find(x => x.t.startsWith('C4')).t) && /Lave-linge/.test(tab.textes.find(x => x.t.startsWith('C5')).t),
     'plaque de cuisson (C4) et lave-linge (C5) sous le 30 mA type A');
   t.ok(amont('C1').includes('contacteur-jour-nuit') && netsTab.some(g => g.includes('KM1:A1') && g.includes('P1:14')) && netsTab.some(g => g.includes('P1:13') && g.includes('Q9:2')) &&
-    netsTab.some(g => g.includes('Q9:1') && g.some(b => /^Q\d+:2$/.test(b) && /^id-30ma-/.test(symboleDe(b.split(':')[0])))) && netsTab.some(g => g.includes('=N') && g.includes('KM1:A2')),
-    'chauffe-eau (C1) par le contacteur jour/nuit ; bobine alimentée par son disjoncteur (Q9, sous un 30 mA) à travers le contact heures creuses du compteur (P1, contact sec)');
+    netsTab.some(g => g.includes('Q9:1') && g.some(b => /^Q\d+:2$/.test(b) && /^id-30ma-/.test(symboleDe(b.split(':')[0])))) && netsTab.some(g => g.includes('=N de Q9') && g.includes('KM1:A2')),
+    'chauffe-eau (C1) par le contacteur jour/nuit ; bobine alimentée par son disjoncteur (Q9, sous un 30 mA) à travers le contact heures creuses du compteur (P1, contact sec), retour par le neutre de Q9');
   t.ok(netsTab.some(g => g.includes('F1:1') && g.some(b => /^Q\d+:2$/.test(b) && symboleDe(b.split(':')[0]) === 'disjoncteur-divisionnaire')) && netsTab.some(g => g.includes('F1:PE') && g.includes('=PE')),
     'parafoudre derrière son propre disjoncteur (dispositif de déconnexion), raccordé au PE');
   const calibres = { C1: /20 A, 3G2,5/, C2: /10 A, 3G1,5/, C3: /20 A, 3G2,5/, C4: /32 A, 3G6/, C5: /20 A, 3G2,5/ };

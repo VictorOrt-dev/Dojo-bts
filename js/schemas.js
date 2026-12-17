@@ -90,7 +90,10 @@ export function anomalies(def) {
   const bouts = def.conducteurs.flatMap(c => [c[0], c[c.length - 1]].map(p => cle(p[0], p[1])));
   const sommets = new Set(def.conducteurs.flatMap(c => c.map(p => cle(p[0], p[1]))));
   def.conducteurs.forEach((c, i) => {
-    c.forEach((p, k) => { if (k && p[0] !== c[k - 1][0] && p[1] !== c[k - 1][1]) liste.push(`conducteur ${i} : segment en biais`); });
+    c.forEach((p, k) => {
+      if (k && p[0] !== c[k - 1][0] && p[1] !== c[k - 1][1]) liste.push(`conducteur ${i} : segment en biais`);
+      if (k && p[0] === c[k - 1][0] && p[1] === c[k - 1][1]) liste.push(`conducteur ${i} : segment de longueur nulle`);
+    });
     for (const p of [c[0], c[c.length - 1]]) {
       const k = cle(p[0], p[1]);
       const surAutre = def.conducteurs.some((d, j) => j !== i && d.some((q, m) => cle(q[0], q[1]) === k || (m > 0 && surSegment(p[0], p[1], d[m - 1], d[m]))));
@@ -106,9 +109,15 @@ export function anomalies(def) {
   segments.forEach((u, m) => segments.slice(m + 1).forEach(v => {
     const recouvre = (axe, autre) => u.a[axe] === u.b[axe] && v.a[axe] === v.b[axe] && u.a[axe] === v.a[axe] &&
       Math.min(Math.max(u.a[autre], u.b[autre]), Math.max(v.a[autre], v.b[autre])) > Math.max(Math.min(u.a[autre], u.b[autre]), Math.min(v.a[autre], v.b[autre]));
-    if (recouvre(0, 1) || recouvre(1, 0)) liste.push(`conducteurs ${u.i} et ${v.i} : segments superposés`);
+    if (recouvre(0, 1) || recouvre(1, 0)) liste.push(u.i === v.i ? `conducteur ${u.i} : segment qui revient sur lui-même` : `conducteurs ${u.i} et ${v.i} : segments superposés`);
   }));
   for (const p of def.potentiels ?? []) if (!sommets.has(cle(p.x, p.y))) liste.push(`potentiel ${p.nom} non raccordé`);
+  // Sommet intérieur commun à deux conducteurs, sans bout : le calcul les relie, le dessin (sans point) dit le contraire.
+  const interieurs = new Map();
+  def.conducteurs.forEach((c, i) => c.slice(1, -1).forEach(p => { const k = cle(p[0], p[1]); interieurs.set(k, new Set([...(interieurs.get(k) ?? []), i])); }));
+  for (const [k, is] of interieurs) if (is.size > 1 && !bouts.includes(k)) liste.push(`liaison sans point de jonction en ${k}`);
+  // Le texte d'un symbole retourné sortirait en miroir.
+  for (const a of def.appareils) if (a.retourne && symbole(a.symbole)?.trace(a.poles ?? 1).includes('<text')) liste.push(`${a.repere} : symbole à texte retourné (illisible en miroir)`);
   const libres = new Set(def.appareils.flatMap(a => (a.libres ?? []).map(id => `${a.repere}:${id}`)));
   for (const b of bs) if (!sommets.has(cle(b.x, b.y)) && !libres.has(b.nom)) liste.push(`${b.nom} non raccordée`);
   return liste;

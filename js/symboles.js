@@ -466,14 +466,14 @@ export function dessiner(id, { x = 0, y = 0, repere = '', poles, marquages = tru
   const s = trouver(id);
   const np = s.poles ? Math.max(1, poles ?? s.poles) : 1;
   const [xmin, ymin, , ymax] = s.boite(np);
-  // Retourné : symétrie haut-bas du dessin seul, autour du milieu des bornes (elles restent sur la grille) ; textes
-  // recalculés pour rester lisibles.
+  // Retourné : symétrie haut-bas du dessin seul, autour du milieu des bornes (elles restent sur la grille) ; marquages et
+  // repère recalculés pour rester lisibles. Le texte propre au dessin (Ph+N, M 3~…) sortirait en miroir : anomalies() le refuse.
   const h = axe(s, np);
   const [yhaut, ybas] = retourne ? [h - ymax, h - ymin] : [ymin, ymax];
-  const etiquettes = marquages
-    ? (s.sansMarquage || ['conventions', 'architecture'].includes(s.famille) ? [] : bornesPlacees(s, np, 0, 0, retourne))
-      .map(b => texte(b.x + 2.5, b.y === (retourne ? h : 0) ? b.y + (retourne ? -2 : 6) : b.y + (retourne ? 6 : -2), b.id, { taille: 5 })).join('')
-    : '';
+  // Marquage sous la borne du haut, au-dessus des autres : toujours à l'intérieur du symbole.
+  const placees = marquages && !s.sansMarquage && !['conventions', 'architecture'].includes(s.famille) ? bornesPlacees(s, np, 0, 0, retourne) : [];
+  const haut = Math.min(...placees.map(b => b.y));
+  const etiquettes = placees.map(b => texte(b.x + 2.5, b.y === haut ? b.y + 6 : b.y - 2, b.id, { taille: 5 })).join('');
   const nom = repere ? texte(xmin - 4, (yhaut + ybas) / 2 + 3, repere, { taille: 8, ancre: 'end', gras: true }) : '';
   const trace = retourne ? `<g transform="translate(0 ${n(h)}) scale(1 -1)">${s.trace(np)}</g>` : s.trace(np);
   return `<g class="sym${actif ? ' actif' : ''}" data-symbole="${id}" transform="translate(${n(x)} ${n(y)})" fill="none" stroke="#000" stroke-width="${TRAIT}" stroke-linecap="butt" stroke-linejoin="miter">` +
