@@ -65,6 +65,9 @@ export default async function ({ t }) {
     anomalies({ ...contact, conducteurs: [...contact.conducteurs, [[0, 50], [0, 50]]] }).some(a => /longueur nulle/.test(a)) &&
     anomalies({ ...contact, conducteurs: [...contact.conducteurs, [[0, 50], [0, 90], [0, 70]]] }).some(a => /revient sur lui-même/.test(a)),
     'défauts détectés : croisement par deux sommets (relié par le calcul, pas par le dessin), symbole à texte retourné, segment nul, demi-tour');
+  const avecBout = { ...parSommets, conducteurs: [...parSommets.conducteurs, [[50, 50], [80, 50], [80, 80]]], potentiels: [...parSommets.potentiels, { nom: 'E', x: 80, y: 80 }] };
+  t.ok(!anomalies(avecBout).some(a => /liaison sans point/.test(a)) && JSON.stringify(jonctions(avecBout)) === '[[50,50]]',
+    'sommet commun où arrive le bout d\'un troisième conducteur : point de jonction dessiné, aucune anomalie');
 
   t.section('Z2. Données des schémas du bâtiment');
   const donnees = JSON.parse(lire('data/schemas-batiment.json')).schemas;
@@ -90,8 +93,8 @@ export default async function ({ t }) {
   for (const s of donnees) {
     t.ok(ATTENDU[s.id] && nets(equipotentielles(s)) === nets(ATTENDU[s.id]), `${s.id} : équipotentielles attendues (${ATTENDU[s.id]?.map(g => g.join('-')).join(' | ')})`);
   }
-  const commandes = s => s.appareils.filter(a => /^(S|KL|KM|P)\d/.test(a.repere)).map(a => a.repere);
-  const surNeutre = donnees.flatMap(s => equipotentielles(s).filter(g => g.includes('=N')).flatMap(g => g.filter(b => commandes(s).some(r => b.startsWith(`${r}:`) && !/:A2$/.test(b))).map(b => `${s.id} ${b}`)));
+  const commandes = s => s.appareils.filter(a => symbole(a.symbole).famille !== 'architecture' && /^(S|KL|KM|P)\d/.test(a.repere)).map(a => a.repere);
+  const surNeutre = donnees.flatMap(s => equipotentielles(s).filter(g => g.some(b => /^=N( |$)/.test(b))).flatMap(g => g.filter(b => commandes(s).some(r => b.startsWith(`${r}:`) && !/:A2$/.test(b))).map(b => `${s.id} ${b}`)));
   t.ok(surNeutre.length === 0, `aucun contact de commande sur le neutre (la commande coupe la phase) : ${surNeutre.join(', ') || 'aucun'}`);
   const developpes = donnees.filter(s => s.representation === 'schéma développé');
   t.ok(developpes.length === 3, `schémas développés : ${developpes.map(s => s.id).join(', ')} (les vérifications suivantes leur sont propres)`);

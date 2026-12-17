@@ -77,7 +77,9 @@ export function equipotentielles(def) {
 }
 
 /**
- * Défauts de dessin : bout de conducteur en l'air, borne non raccordée (sauf `libres`), segment ni horizontal ni vertical.
+ * Défauts de dessin : bout de conducteur en l'air, borne ou potentiel non raccordé (sauf bornes `libres`), segment en biais,
+ * nul, superposé ou qui revient sur lui-même, conducteur vide, liaison sans point de jonction, symbole à texte retourné,
+ * texte hors du cadre.
  * @param {Schema} def
  * @returns {string[]}
  */
@@ -117,7 +119,10 @@ export function anomalies(def) {
   def.conducteurs.forEach((c, i) => c.slice(1, -1).forEach(p => { const k = cle(p[0], p[1]); interieurs.set(k, new Set([...(interieurs.get(k) ?? []), i])); }));
   for (const [k, is] of interieurs) if (is.size > 1 && !bouts.includes(k)) liste.push(`liaison sans point de jonction en ${k}`);
   // Le texte d'un symbole retourné sortirait en miroir.
-  for (const a of def.appareils) if (a.retourne && symbole(a.symbole)?.trace(a.poles ?? 1).includes('<text')) liste.push(`${a.repere} : symbole à texte retourné (illisible en miroir)`);
+  for (const a of def.appareils) {
+    const s = symbole(a.symbole);
+    if (a.retourne && s?.trace(s.poles ? Math.max(1, a.poles ?? s.poles) : 1).includes('<text')) liste.push(`${a.repere} : symbole à texte retourné (illisible en miroir)`);
+  }
   const libres = new Set(def.appareils.flatMap(a => (a.libres ?? []).map(id => `${a.repere}:${id}`)));
   for (const b of bs) if (!sommets.has(cle(b.x, b.y)) && !libres.has(b.nom)) liste.push(`${b.nom} non raccordée`);
   return liste;
