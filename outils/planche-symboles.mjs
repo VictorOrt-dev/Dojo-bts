@@ -8,7 +8,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SYMBOLES, STYLE, POLICE, dessiner, renvoi, tableContacts, folio, texte } from '../js/symboles.js';
+import { SYMBOLES, STYLE, POLICE, dessiner, renvoi, tableContacts, folio, texte, traits } from '../js/symboles.js';
 
 export const RACINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const FICHIER = 'docs/symboles/planche-symboles.svg';
@@ -22,7 +22,9 @@ const EXEMPLES = {
   'contact-no': 'KM1', 'contact-nf': 'KM1', inverseur: 'KA1', 'no-temporise-travail': 'KA2', 'no-temporise-repos': 'KA2', 'nf-temporise-travail': 'KA2', 'nf-temporise-repos': 'KA2',
   'bp-marche': 'S2', 'bp-arret': 'S1', 'arret-urgence': 'S0', commutateur: 'S3', 'contact-thermique': 'F2',
   bobine: 'KM1', 'bobine-travail': 'KA2', 'bobine-repos': 'KA2', voyant: 'H1', lampe: 'E1', resistance: 'R1', diode: 'V1',
-  borne: 'X1:3'
+  borne: 'X1:3',
+  'disjoncteur-branchement': 'Q0', 'id-30ma-ac': 'Q1', 'id-30ma-a': 'Q1', 'disjoncteur-divisionnaire': 'Q2', telerupteur: 'KL1',
+  'contacteur-jour-nuit': 'KM1', parafoudre: 'F1'
 };
 
 /** Coupe un libellé en lignes d'au plus `max` caractères. */
@@ -74,12 +76,13 @@ export function planche() {
   corps += texte(MARGE + 8, y + 46, 'Pôles et conducteurs verticaux, bornes sur une grille de 10 ; contacts dessinés au repos (appareil non alimenté, non actionné). Colonnes numérotées en haut : référence des renvois « folio.colonne ».', { taille: 10 });
   y += 58;
 
-  const familles = [['puissance', 'Circuit de puissance'], ['commande', 'Circuit de commande'], ['conventions', 'Repérage et conventions']];
+  const familles = [['puissance', 'Circuit de puissance'], ['commande', 'Circuit de commande'], ['architecture', 'Bâtiment : schéma architectural (plan)'],
+    ['unifilaire', 'Bâtiment : tableau en unifilaire'], ['conventions', 'Repérage et conventions']];
   for (const [famille, titre] of familles) {
     corps += section(titre, y); y += 22;
     const liste = SYMBOLES.filter(s => s.famille === famille);
     const cellules = liste.map((s, i) => ({ f: yy => celluleSymbole(s, i % COLONNES, yy) }));
-    if (famille === 'conventions') cellules.push(...demonstrations());
+    cellules.push(...demonstrations(famille, liste.length));
     for (let i = 0; i < cellules.length; i += COLONNES) {
       cellules.slice(i, i + COLONNES).forEach(c => { corps += c.f(y); });
       y += CELLULE;
@@ -96,10 +99,14 @@ export function planche() {
     `<style>\n${STYLE}\n</style>\n<rect width="${LARGEUR}" height="${hauteur}" fill="#fff"/>\n${cadre}\n${corps}\n</svg>\n`;
 }
 
-// Démonstrations des conventions qui ne sont pas des symboles isolés (rangées après les symboles de conventions).
-function demonstrations() {
-  const n = SYMBOLES.filter(s => s.famille === 'conventions').length;
-  const d = [
+// Démonstrations des conventions qui ne sont pas des symboles isolés, rangées après les symboles de leur famille.
+const LIGNE = (x1, y1, x2, y2) => `<g stroke="#000" stroke-width="1.5"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/></g>`;
+const DEMOS = {
+  unifilaire: [
+    { titre: 'Trois conducteurs', sous: 'un trait par conducteur', dessin: LIGNE(0, -20, 0, 20) + traits({ n: 3 }), boite: [-20, -22, 20, 22] },
+    { titre: 'Cinq conducteurs', sous: 'un trait et le nombre', dessin: LIGNE(0, -20, 0, 20) + traits({ n: 5 }), boite: [-20, -22, 20, 22] }
+  ],
+  conventions: [
     {
       titre: 'Croisement sans liaison', sous: 'pas de point',
       dessin: '<g stroke="#000" stroke-width="1.5"><line x1="-15" y1="0" x2="15" y2="0"/><line x1="0" y1="-15" x2="0" y2="15"/></g>', boite: [-20, -16, 20, 16]
@@ -125,8 +132,11 @@ function demonstrations() {
       titre: 'Élément actif, couleur désactivée', sous: 'trait épaissi',
       dessin: `<g class="schema">${dessiner('contact-no', { repere: 'KM1', actif: true })}</g>`, boite: [-30, -2, 10, 42]
     }
-  ];
-  return d.map((c, k) => ({ f: y => cellule((n + k) % COLONNES, y, c.dessin, c.boite, c.titre, c.sous, false) }));
+  ]
+};
+
+function demonstrations(famille, n) {
+  return (DEMOS[famille] ?? []).map((c, k) => ({ f: y => cellule((n + k) % COLONNES, y, c.dessin, c.boite, c.titre, c.sous, false) }));
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

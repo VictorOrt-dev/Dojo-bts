@@ -127,7 +127,9 @@ function contactCommande(type, organe) {
  *   bornes: (poles: number) => Borne[], trace: (poles: number) => string, boite: (poles: number) => number[],
  *   note?: string, doute?: string, sansMarquage?: boolean }} Symbole */
 
-const B2 = (a, b) => () => [{ id: a, x: 0, y: 0 }, { id: b, x: 0, y: 40 }];
+const B2 = (a, b, h = 40) => () => [{ id: a, x: 0, y: 0 }, { id: b, x: 0, y: h }];
+// Tore différentiel sous le contact (unifilaire), relié à la lame par la liaison mécanique.
+const TORE = `<ellipse cx="0" cy="44" rx="8" ry="3.5"/>` + P(`M-8 44H-14V${MILIEU_NO.y}H${MILIEU_NO.x}`, TIRETS);
 const unPole = boite => () => boite;
 const multi = (gauche, droite = 7) => poles => [gauche, 0, (poles - 1) * ECART_POLES + droite, 40];
 
@@ -323,6 +325,100 @@ export const SYMBOLES = [
     doute: 'Code IEC 81346 de la diode (-RA) : à vérifier.'
   },
 
+  // ----- Bâtiment : schémas architecturaux (plan) -----
+  // Une seule borne, en (0, 0) : l'arrivée de la canalisation. Sur un plan, l'appareil se repère par son circuit, pas
+  // par une lettre : pas de repère. Prise et interrupteur reprennent les symboles déjà publiés (img/reco).
+  {
+    id: 'prise-2pt-plan', nom: 'Prise de courant 2P+T (plan)', famille: 'architecture', repere: { fr: '', iec: '' },
+    bornes: () => [{ id: 'C', x: 0, y: 0 }], boite: unPole([-12, -25, 12, 0]),
+    trace: () => L(0, 0, 0, -10) + L(-12, -10, 12, -10) + P('M-10 -10A10 10 0 0 1 10 -10') + L(0, -20, 0, -25),
+    doute: 'Forme française (trait de terre au sommet), reprise de sym-prise : l’IEC 60617 dessine peut-être le contact de protection autrement (trait parallèle au diamètre). À vérifier.'
+  },
+  {
+    id: 'interrupteur-plan', nom: 'Interrupteur simple allumage (plan)', famille: 'architecture', repere: { fr: '', iec: '' },
+    bornes: () => [{ id: 'C', x: 0, y: 0 }], boite: unPole([-3, -15, 19, 3]),
+    trace: () => `<circle cx="0" cy="0" r="3"/>` + L(2.12, -2.12, 15, -15) + L(15, -15, 18.5, -11.5),
+    doute: 'Repris de sym-interrupteur (« symbole à relire » dans le mode Schéma) : à vérifier dans IEC 60617.'
+  },
+  {
+    id: 'va-et-vient-plan', nom: 'Interrupteur va-et-vient (plan)', famille: 'architecture', repere: { fr: '', iec: '' },
+    bornes: () => [{ id: 'C', x: 0, y: 0 }], boite: unPole([-19, -15, 19, 15]),
+    trace: () => `<circle cx="0" cy="0" r="3"/>` + L(2.12, -2.12, 15, -15) + L(15, -15, 18.5, -11.5) + L(-2.12, 2.12, -15, 15) + L(-15, 15, -18.5, 11.5),
+    doute: 'De mémoire : trait traversant le cercle, un crochet à chaque bout. À vérifier dans IEC 60617.'
+  },
+  {
+    id: 'bp-plan', nom: 'Bouton-poussoir (plan)', famille: 'architecture', repere: { fr: '', iec: '' },
+    bornes: () => [{ id: 'C', x: 0, y: 0 }], boite: unPole([-4, -4, 4, 4]),
+    trace: () => `<circle cx="0" cy="0" r="4"/><circle cx="0" cy="0" r="1.6"/>`,
+    doute: 'De mémoire : cercle et petit cercle concentrique. À vérifier dans IEC 60617.'
+  },
+  {
+    id: 'point-lumineux-plan', nom: 'Point lumineux (plan)', famille: 'architecture', repere: { fr: '', iec: '' },
+    bornes: () => [{ id: 'C', x: 0, y: 0 }], boite: unPole([-6, -6, 6, 6]),
+    trace: () => `<circle cx="0" cy="0" r="6"/>` + L(-4.24, -4.24, 4.24, 4.24) + L(4.24, -4.24, -4.24, 4.24),
+    note: 'Symbole général de la lampe, comme la question « point lumineux » déjà publiée.',
+    doute: 'Sur un plan, l’usage français dessine souvent une simple croix pour le point de centre (DCL) : à vérifier.'
+  },
+  {
+    id: 'tableau-plan', nom: 'Tableau de répartition (plan)', famille: 'architecture', repere: { fr: '', iec: '' },
+    bornes: () => [{ id: 'C', x: 0, y: 0 }], boite: unPole([-14, -12, 14, 0]),
+    trace: () => `<rect x="-14" y="-12" width="28" height="12"/>`,
+    note: 'Rectangle d’appareil, désignation écrite par le schéma (TD, TGBT).',
+    doute: 'Symbole exact du tableau sur un plan (rectangle en partie noirci ou hachuré ?) non retenu faute de source : à vérifier.'
+  },
+
+  // ----- Bâtiment : tableau en unifilaire -----
+  // Un seul trait pour tous les conducteurs du circuit ; leur nombre se note avec des traits obliques (traits()).
+  {
+    id: 'disjoncteur-branchement', nom: 'Disjoncteur de branchement (AGCP)', famille: 'unifilaire', repere: { fr: 'AGCP', iec: 'QA' }, sansMarquage: true,
+    bornes: B2('1', '2', 60), boite: unPole([-14, 0, 9, 60]),
+    trace: () => L(0, 0, 0, 14) + lameNO(0) + QUALIF.disjoncteur(0) + L(0, 26, 0, 60) + TORE,
+    note: 'Appareil général de commande et de protection, différentiel en schéma TT ; sensibilité et calibre écrits à côté.',
+    doute: 'Dessin du disjoncteur différentiel (croix et tore) de mémoire. Sensibilité usuelle (500 mA, sélectif) non imprimée : à vérifier.'
+  },
+  {
+    id: 'id-30ma-ac', nom: 'Interrupteur différentiel 30 mA type AC', famille: 'unifilaire', repere: { fr: 'Q (ID)', iec: 'FB' }, sansMarquage: true,
+    bornes: B2('1', '2', 60), boite: unPole([-14, 0, 30, 60]),
+    trace: () => L(0, 0, 0, 14) + lameNO(0) + L(0, 26, 0, 60) + TORE + texte(11, 42, 'IΔn 30 mA') + texte(11, 50, 'type AC'),
+    doute: 'Même dessin que l’interrupteur différentiel (tore). Le type est écrit en lettres : les pictogrammes de marquage (IEC 61008-1) ne sont pas dessinés. Code -FB à vérifier.'
+  },
+  {
+    id: 'id-30ma-a', nom: 'Interrupteur différentiel 30 mA type A', famille: 'unifilaire', repere: { fr: 'Q (ID)', iec: 'FB' }, sansMarquage: true,
+    bornes: B2('1', '2', 60), boite: unPole([-14, 0, 30, 60]),
+    trace: () => L(0, 0, 0, 14) + lameNO(0) + L(0, 26, 0, 60) + TORE + texte(11, 42, 'IΔn 30 mA') + texte(11, 50, 'type A'),
+    doute: 'Même dessin et même doute que l’interrupteur différentiel type AC.'
+  },
+  {
+    id: 'disjoncteur-divisionnaire', nom: 'Disjoncteur divisionnaire phase + neutre', famille: 'unifilaire', repere: { fr: 'Q', iec: 'QA' }, sansMarquage: true,
+    bornes: B2('1', '2'), boite: unPole([-9, 0, 20, 40]),
+    trace: () => polesPuissance('disjoncteur', 1) + traits({ x: 0, y: 33, n: 2 }) + texte(6, 23, 'Ph+N'),
+    note: 'Deux traits obliques : deux conducteurs, phase et neutre ; seule la phase est protégée. Calibre écrit à côté.',
+    doute: 'Notation « Ph+N » et deux traits sur le symbole : usage français de mémoire, à vérifier.'
+  },
+  {
+    id: 'telerupteur', nom: 'Télérupteur', famille: 'unifilaire', repere: { fr: 'KL (TL)', iec: 'QA' }, sansMarquage: true,
+    bornes: () => [{ id: 'A1', x: -30, y: 0 }, { id: 'A2', x: -30, y: 40 }, { id: '1', x: 0, y: 0 }, { id: '2', x: 0, y: 40 }],
+    boite: unPole([-40, 0, 2, 40]),
+    trace: () => L(-30, 0, -30, 15) + `<rect x="-40" y="15" width="20" height="10"/>` + L(-30, 25, -30, 40) + liaison(-20, MILIEU_NO.x, MILIEU_NO.y) + fixes(0) + lameNO(0),
+    note: 'Bobine (commandée par les poussoirs) et contact de puissance.',
+    doute: 'Bobine générale : le qualificatif IEC 60617 du relais à impulsion n’est pas dessiné (forme non vérifiée). Repère KL ou TL et code -QA à vérifier.'
+  },
+  {
+    id: 'contacteur-jour-nuit', nom: 'Contacteur jour/nuit (heures creuses)', famille: 'unifilaire', repere: { fr: 'KM', iec: 'QA' }, sansMarquage: true,
+    bornes: () => [{ id: 'A1', x: -30, y: 0 }, { id: 'A2', x: -30, y: 40 }, { id: '1', x: 0, y: 0 }, { id: '2', x: 0, y: 40 }],
+    boite: unPole([-40, 0, 4, 40]),
+    trace: () => L(-30, 0, -30, 15) + `<rect x="-40" y="15" width="20" height="10"/>` + L(-30, 25, -30, 40) + liaison(-20, MILIEU_NO.x, MILIEU_NO.y) + fixes(0) + lameNO(0) + QUALIF.contacteur(0),
+    note: 'Bobine commandée par le contact heures creuses du compteur.',
+    doute: 'Commutateur manuel 0-1-Auto non dessiné. Dessin en unifilaire de mémoire : à vérifier.'
+  },
+  {
+    id: 'parafoudre', nom: 'Parafoudre', famille: 'unifilaire', repere: { fr: 'F', iec: 'FC' }, sansMarquage: true,
+    bornes: () => [{ id: '1', x: 0, y: 0 }, { id: 'PE', x: 0, y: 40 }], boite: unPole([-5, 0, 5, 40]),
+    trace: () => L(0, 0, 0, 10) + `<rect x="-5" y="10" width="10" height="20"/>` + L(0, 13, 0, 22) + P('M-2.5 22H2.5L0 27Z', PLEIN) + L(0, 30, 0, 40),
+    note: 'Raccordé entre la ligne et la terre (PE).',
+    doute: 'De mémoire : rectangle et flèche vers la terre. Forme IEC 60617 et code -FC à vérifier.'
+  },
+
   // ----- Repérage et conventions -----
   {
     id: 'borne', nom: 'Borne de bornier', famille: 'conventions', repere: { fr: 'X', iec: 'XD' },
@@ -368,7 +464,7 @@ export function dessiner(id, { x = 0, y = 0, repere = '', poles, marquages = tru
   const np = s.poles ? Math.max(1, poles ?? s.poles) : 1;
   const [xmin, ymin, , ymax] = s.boite(np);
   const etiquettes = marquages
-    ? (s.sansMarquage || s.famille === 'conventions' ? [] : s.bornes(np)).map(b => texte(b.x + 2.5, b.y === 0 ? 6 : b.y - 2, b.id, { taille: 5 })).join('')
+    ? (s.sansMarquage || ['conventions', 'architecture'].includes(s.famille) ? [] : s.bornes(np)).map(b => texte(b.x + 2.5, b.y === 0 ? 6 : b.y - 2, b.id, { taille: 5 })).join('')
     : '';
   const nom = repere ? texte(xmin - 4, (ymin + ymax) / 2 + 3, repere, { taille: 8, ancre: 'end', gras: true }) : '';
   return `<g class="sym${actif ? ' actif' : ''}" data-symbole="${id}" transform="translate(${n(x)} ${n(y)})" fill="none" stroke="#000" stroke-width="${TRAIT}" stroke-linecap="butt" stroke-linejoin="miter">` +
@@ -388,6 +484,21 @@ export function bornes(id, { x = 0, y = 0, poles } = {}) {
 }
 
 // ---------- Conventions du schéma développé (IEC 61082-1) ----------
+
+/**
+ * Nombre de conducteurs d'un trait unifilaire : un trait oblique par conducteur jusqu'à 3, au-delà un seul trait et le
+ * nombre. `sens` : direction du conducteur (vertical ou horizontal).
+ * @param {{ x?: number, y?: number, n: number, sens?: string }} o
+ */
+export function traits({ x = 0, y = 0, n, sens = 'vertical' }) {
+  const k = n <= 3 ? n : 1;
+  const v = sens === 'vertical';
+  const marques = Array.from({ length: k }, (_, i) => {
+    const d = (i - (k - 1) / 2) * 3;
+    return v ? L(x - 4, y + d + 2, x + 4, y + d - 2) : L(x + d - 2, y + 4, x + d + 2, y - 4);
+  }).join('');
+  return `<g class="traits" fill="none" stroke="#000" stroke-width="1">${marques}${n > 3 ? texte(v ? x + 6 : x + 3, v ? y + 2 : y - 6, String(n), { taille: 7 }) : ''}</g>`;
+}
 
 /**
  * Renvoi : le conducteur continue ailleurs. `vers` = « folio.colonne » (ex. 2.3), flèche vers la droite ou la gauche.

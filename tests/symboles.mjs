@@ -4,6 +4,7 @@
 // Y3 : rendu noir sur blanc, SVG bien formé, repères échappés, multipolaire, symbole inconnu refusé.
 // Y4 : couleur réservée à l'interaction et désactivable (classe « couleur »), trait épaissi sans elle.
 // Y5 : conventions du schéma développé (renvoi, table des contacts, folio à colonnes numérotées).
+// Y7 : bâtiment (V1) : plan, tableau en unifilaire, nombre de conducteurs par traits obliques.
 // Y6 : planche publiée à jour (docs/symboles/planche-symboles.svg), branchement (types, hors ligne, logique pure).
 
 import fs from 'node:fs';
@@ -26,12 +27,12 @@ const couleurs = svg => new Set([...svg.matchAll(/(?:fill|stroke)="([^"]+)"/g)].
 
 export default async function ({ t }) {
   const S = await import('../js/symboles.js');
-  const { SYMBOLES, PAS, dessiner, bornes, renvoi, tableContacts, folio, STYLE, TRAIT, TRAIT_ACTIF, COULEUR_INTERACTION } = S;
+  const { SYMBOLES, PAS, dessiner, bornes, symbole, renvoi, tableContacts, folio, STYLE, TRAIT, TRAIT_ACTIF, COULEUR_INTERACTION } = S;
 
   t.section('Y1. Catalogue');
   const ids = SYMBOLES.map(s => s.id);
   t.ok(new Set(ids).size === ids.length && ids.every(id => /^[a-z0-9]+(-[a-z0-9]+)*$/.test(id)), `${ids.length} symboles, identifiants uniques en minuscules`);
-  const familles = ['puissance', 'commande', 'conventions'];
+  const familles = ['puissance', 'commande', 'architecture', 'unifilaire', 'conventions'];
   t.ok(SYMBOLES.every(s => familles.includes(s.famille)) && familles.every(f => SYMBOLES.some(s => s.famille === f)),
     'chaque symbole appartient à une famille (puissance, commande, conventions), aucune vide');
   const indispensables = ['fusible', 'sectionneur-fusible', 'sectionneur', 'disjoncteur', 'disjoncteur-moteur', 'contacteur', 'relais-thermique',
@@ -42,8 +43,9 @@ export default async function ({ t }) {
   const codeIec = c => c === '' || /^[A-Z]{2}(, [A-Z]{2})*$/.test(c);
   t.ok(SYMBOLES.every(s => s.nom.length > 3 && typeof s.repere?.fr === 'string' && codeIec(s.repere.iec)),
     'nom, repère d\'usage français et code IEC 81346-2 (classe + sous-classe, deux lettres) pour chaque symbole');
-  t.ok(SYMBOLES.filter(s => s.famille !== 'conventions').every(s => s.repere.fr && s.repere.iec),
-    'tout appareil (puissance, commande) a ses deux repères');
+  t.ok(SYMBOLES.filter(s => !['conventions', 'architecture'].includes(s.famille)).every(s => s.repere.fr && s.repere.iec) &&
+    SYMBOLES.filter(s => s.famille === 'architecture').every(s => !s.repere.fr && !s.repere.iec),
+    'tout appareil (puissance, commande, unifilaire) a ses deux repères ; sur un plan, aucun (repéré par son circuit)');
   const surGrille = [];
   for (const s of SYMBOLES) for (const p of [1, 2, 3, 4]) {
     const b = bornes(s.id, { poles: p });
@@ -113,6 +115,29 @@ export default async function ({ t }) {
   const f = folio({ largeur: 620, hauteur: 300, colonnes: 6, titre: 'Essai', folio: '3' });
   t.ok([1, 2, 3, 4, 5, 6].every(i => f.includes(`>${i}</text>`)) && !f.includes('>7</text>') && f.includes('>Essai<') && bienForme(f),
     'folio : colonnes numérotées 1 à n, cartouche avec titre et numéro');
+
+  t.section('Y7. Bâtiment (V1) : plan, tableau en unifilaire, nombre de conducteurs');
+  const { traits } = S;
+  const plan = ['prise-2pt-plan', 'interrupteur-plan', 'va-et-vient-plan', 'bp-plan', 'point-lumineux-plan', 'tableau-plan'];
+  const tableau = ['disjoncteur-branchement', 'id-30ma-ac', 'id-30ma-a', 'disjoncteur-divisionnaire', 'telerupteur', 'contacteur-jour-nuit', 'parafoudre'];
+  const absents = [...plan, ...tableau].filter(id => !ids.includes(id));
+  t.ok(absents.length === 0 && plan.every(id => symbole(id).famille === 'architecture') && tableau.every(id => symbole(id).famille === 'unifilaire'),
+    `symboles du bâtiment demandés par le porteur, dans leur famille : ${absents.join(', ') || 'tous présents'}`);
+  t.ok(plan.every(id => bornes(id).length === 1 && !/<text/.test(dessiner(id))), 'plan : une seule borne (arrivée de la canalisation), aucun marquage imprimé');
+  const ac = dessiner('id-30ma-ac'), a = dessiner('id-30ma-a');
+  t.ok(/>type AC</.test(ac) && />type A</.test(a) && !/>type A</.test(ac) && [ac, a].every(d => />IΔn 30 mA</.test(d) && d.includes('<ellipse')),
+    'interrupteurs différentiels : tore, IΔn 30 mA, type AC et type A distingués en toutes lettres');
+  t.ok(['disjoncteur-branchement', 'id-30ma-ac', 'id-30ma-a'].every(id => bornes(id).map(b => b.y).join() === '0,60') && dessiner('disjoncteur-branchement').includes('<ellipse'),
+    'AGCP et différentiels : tore sous le contact, bornes en 0 et 60');
+  t.ok(['telerupteur', 'contacteur-jour-nuit'].every(id => bornes(id).map(b => b.id).join() === 'A1,A2,1,2' && /<rect/.test(dessiner(id))),
+    'télérupteur et contacteur jour/nuit : bobine (A1-A2) et contact de puissance');
+  t.ok(symbole('telerupteur').doute?.includes('relais à impulsion') && symbole('parafoudre').doute, 'formes non vérifiées signalées (télérupteur, parafoudre)');
+  const obliques = d => (d.match(/<line/g) ?? []).length;
+  t.ok([1, 2, 3].every(k => obliques(traits({ n: k })) === k && !/<text/.test(traits({ n: k }))) && obliques(traits({ n: 5 })) === 1 && />5<\/text>/.test(traits({ n: 5 })),
+    'nombre de conducteurs : un trait oblique par conducteur jusqu\'à 3, au-delà un trait et le nombre');
+  t.ok(traits({ n: 2, x: 10, y: 20 }).includes('x1="6" y1="20.5" x2="14" y2="16.5"') && traits({ n: 1, sens: 'horizontal' }).includes('x1="-2" y1="4" x2="2" y2="-4"'),
+    'traits obliques posés en travers du conducteur, vertical ou horizontal');
+  t.ok(obliques(dessiner('disjoncteur-divisionnaire')) >= 2 && />Ph\+N</.test(dessiner('disjoncteur-divisionnaire')), 'disjoncteur divisionnaire : deux traits (phase + neutre) et « Ph+N »');
 
   t.section('Y6. Planche publiée et branchement');
   const { planche, FICHIER } = await import('../outils/planche-symboles.mjs');
