@@ -138,7 +138,7 @@
    "id": "telerupteur",
    "titre": "Télérupteur, trois poussoirs",
    "largeur": 300,
-   "hauteur": 340,
+   "hauteur": 350,
    "colonnes": 5,
    "statut": "en-relecture",
    "appareils": [
@@ -220,9 +220,479 @@
      "x": 34,
      "y": 290,
      "t": "Bobine et contact de KL1 dessinés ensemble (liaison en tirets)."
+    },
+    {
+     "x": 100,
+     "y": 178,
+     "t": "KL1 : télérupteur †"
+    },
+    {
+     "x": 34,
+     "y": 300,
+     "t": "† : bobine dessinée en symbole général, à vérifier avec le formateur."
     }
    ],
    "representation": "schéma développé"
+  },
+  {
+   "id": "tableau-logement",
+   "titre": "Tableau d'un logement, depuis l'AGCP",
+   "representation": "schéma unifilaire",
+   "largeur": 500,
+   "hauteur": 560,
+   "colonnes": 8,
+   "statut": "en-relecture",
+   "appareils": [
+    {
+     "repere": "AGCP",
+     "symbole": "disjoncteur-branchement",
+     "x": 60,
+     "y": 60
+    },
+    {
+     "repere": "Q1",
+     "symbole": "disjoncteur-divisionnaire",
+     "x": 100,
+     "y": 140
+    },
+    {
+     "repere": "F1",
+     "symbole": "parafoudre",
+     "x": 100,
+     "y": 190
+    },
+    {
+     "repere": "Q2",
+     "symbole": "id-30ma-ac",
+     "x": 220,
+     "y": 140
+    },
+    {
+     "repere": "Q9",
+     "symbole": "disjoncteur-divisionnaire",
+     "x": 130,
+     "y": 220
+    },
+    {
+     "repere": "P1",
+     "symbole": "contact-no",
+     "x": 130,
+     "y": 270,
+     "marquages": false
+    },
+    {
+     "repere": "Q3",
+     "symbole": "disjoncteur-divisionnaire",
+     "x": 190,
+     "y": 220
+    },
+    {
+     "repere": "KM1",
+     "symbole": "contacteur-jour-nuit",
+     "x": 190,
+     "y": 330
+    },
+    {
+     "repere": "Q4",
+     "symbole": "disjoncteur-divisionnaire",
+     "x": 250,
+     "y": 220
+    },
+    {
+     "repere": "Q5",
+     "symbole": "disjoncteur-divisionnaire",
+     "x": 310,
+     "y": 220
+    },
+    {
+     "repere": "Q6",
+     "symbole": "id-30ma-a",
+     "x": 420,
+     "y": 140
+    },
+    {
+     "repere": "Q7",
+     "symbole": "disjoncteur-divisionnaire",
+     "x": 390,
+     "y": 220
+    },
+    {
+     "repere": "Q8",
+     "symbole": "disjoncteur-divisionnaire",
+     "x": 450,
+     "y": 220
+    }
+   ],
+   "potentiels": [
+    {
+     "nom": "Arrivée",
+     "x": 60,
+     "y": 45
+    },
+    {
+     "nom": "PE",
+     "x": 100,
+     "y": 240
+    },
+    {
+     "nom": "N",
+     "x": 160,
+     "y": 380
+    },
+    {
+     "nom": "C1",
+     "x": 190,
+     "y": 400
+    },
+    {
+     "nom": "C2",
+     "x": 250,
+     "y": 400
+    },
+    {
+     "nom": "C3",
+     "x": 310,
+     "y": 400
+    },
+    {
+     "nom": "C4",
+     "x": 390,
+     "y": 400
+    },
+    {
+     "nom": "C5",
+     "x": 450,
+     "y": 400
+    }
+   ],
+   "conducteurs": [[[60,45],[60,60]],[[60,120],[60,130],[420,130]],[[100,130],[100,140]],[[100,180],[100,190]],[[100,230],[100,240]],[[220,130],[220,140]],[[220,200],[220,210]],[[130,210],[310,210]],[[130,210],[130,220]],[[190,210],[190,220]],[[250,210],[250,220]],[[310,210],[310,220]],[[130,260],[130,270]],[[130,310],[130,320],[160,320],[160,330]],[[160,370],[160,380]],[[190,260],[190,330]],[[190,370],[190,400]],[[250,260],[250,400]],[[310,260],[310,400]],[[420,130],[420,140]],[[420,200],[420,210]],[[390,210],[450,210]],[[390,210],[390,220]],[[450,210],[450,220]],[[390,260],[390,400]],[[450,260],[450,400]]],
+   "traits": [
+    {
+     "x": 60,
+     "y": 52,
+     "n": 2
+    },
+    {
+     "x": 80,
+     "y": 130,
+     "n": 2,
+     "sens": "horizontal"
+    },
+    {
+     "x": 190,
+     "y": 385,
+     "n": 3
+    },
+    {
+     "x": 250,
+     "y": 330,
+     "n": 3
+    },
+    {
+     "x": 310,
+     "y": 330,
+     "n": 3
+    },
+    {
+     "x": 390,
+     "y": 330,
+     "n": 3
+    },
+    {
+     "x": 450,
+     "y": 330,
+     "n": 3
+    }
+   ],
+   "textes": [
+    {
+     "x": 74,
+     "y": 92,
+     "t": "500 mA sélectif ; calibre réglé et plombé par le distributeur †"
+    },
+    {
+     "x": 231,
+     "y": 198,
+     "t": "40 A †"
+    },
+    {
+     "x": 431,
+     "y": 198,
+     "t": "40 A †"
+    },
+    {
+     "x": 136,
+     "y": 252,
+     "t": "2 A †"
+    },
+    {
+     "x": 196,
+     "y": 252,
+     "t": "20 A"
+    },
+    {
+     "x": 256,
+     "y": 252,
+     "t": "10 A"
+    },
+    {
+     "x": 316,
+     "y": 252,
+     "t": "20 A"
+    },
+    {
+     "x": 396,
+     "y": 252,
+     "t": "32 A"
+    },
+    {
+     "x": 456,
+     "y": 252,
+     "t": "20 A"
+    },
+    {
+     "x": 34,
+     "y": 422,
+     "t": "C1 Chauffe-eau : 20 A, 3G2,5 ; KM1 le met sous tension en heures creuses."
+    },
+    {
+     "x": 34,
+     "y": 432,
+     "t": "Q9 et P1 commandent la bobine de KM1 : P1 est le contact heures creuses du compteur, un contact sec (sans tension)."
+    },
+    {
+     "x": 34,
+     "y": 442,
+     "t": "C2 Éclairage : 10 A, 3G1,5."
+    },
+    {
+     "x": 34,
+     "y": 452,
+     "t": "C3 Prises 2P+T : 20 A, 3G2,5 (nombre de prises limité par la norme †)."
+    },
+    {
+     "x": 34,
+     "y": 462,
+     "t": "C4 Plaque de cuisson : 32 A, 3G6, sous le 30 mA type A."
+    },
+    {
+     "x": 34,
+     "y": 472,
+     "t": "C5 Lave-linge : 20 A, 3G2,5, sous le 30 mA type A."
+    },
+    {
+     "x": 34,
+     "y": 482,
+     "t": "Q1 + F1 : parafoudre, s'il est exigé, avec le dispositif de déconnexion prescrit par son fabricant †."
+    },
+    {
+     "x": 34,
+     "y": 492,
+     "t": "AGCP : dans le panneau de contrôle (GTL), en amont du tableau. On peut l'ouvrir pour tout couper ; son réglage, jamais."
+    },
+    {
+     "x": 34,
+     "y": 502,
+     "t": "Nombre et calibre des 30 mA, circuits qui exigent le type A : selon l'édition en vigueur de la NF C 15-100 †."
+    },
+    {
+     "x": 34,
+     "y": 512,
+     "t": "† : point dessiné de mémoire, à vérifier avec le formateur."
+    }
+   ]
+  },
+  {
+   "id": "plan-chambre",
+   "titre": "Chambre : éclairage et prises",
+   "representation": "schéma architectural",
+   "largeur": 380,
+   "hauteur": 350,
+   "colonnes": 6,
+   "statut": "en-relecture",
+   "murs": [[[80,150],[80,60],[340,60],[340,260],[80,260],[80,180]]],
+   "appareils": [
+    {
+     "repere": "E1",
+     "symbole": "point-lumineux-plan",
+     "x": 210,
+     "y": 160
+    },
+    {
+     "repere": "S1",
+     "symbole": "interrupteur-plan",
+     "x": 90,
+     "y": 200
+    },
+    {
+     "repere": "P1",
+     "symbole": "prise-2pt-plan",
+     "x": 200,
+     "y": 260
+    },
+    {
+     "repere": "P2",
+     "symbole": "prise-2pt-plan",
+     "x": 300,
+     "y": 260
+    },
+    {
+     "repere": "P3",
+     "symbole": "prise-2pt-plan",
+     "x": 300,
+     "y": 60,
+     "retourne": true
+    }
+   ],
+   "potentiels": [
+    {
+     "nom": "C2",
+     "x": 60,
+     "y": 110
+    },
+    {
+     "nom": "C3",
+     "x": 60,
+     "y": 255
+    }
+   ],
+   "conducteurs": [[[60,110],[210,110],[210,160]],[[210,160],[210,200],[90,200]],[[60,255],[335,255],[335,65],[300,65],[300,60]],[[200,255],[200,260]],[[300,255],[300,260]]],
+   "traits": [
+    {
+     "x": 150,
+     "y": 110,
+     "n": 3,
+     "sens": "horizontal"
+    },
+    {
+     "x": 150,
+     "y": 200,
+     "n": 2,
+     "sens": "horizontal"
+    },
+    {
+     "x": 150,
+     "y": 255,
+     "n": 3,
+     "sens": "horizontal"
+    },
+    {
+     "x": 335,
+     "y": 160,
+     "n": 3
+    }
+   ],
+   "textes": [
+    {
+     "x": 84,
+     "y": 168,
+     "t": "porte"
+    },
+    {
+     "x": 34,
+     "y": 286,
+     "t": "C2 : éclairage, depuis le tableau (10 A, 3G1,5). C3 : prises 2P+T, depuis le tableau (20 A, 3G2,5)."
+    },
+    {
+     "x": 34,
+     "y": 296,
+     "t": "Traits obliques : nombre de conducteurs. Lampe et prises : Ph, N, PE ; interrupteur : phase et retour."
+    },
+    {
+     "x": 34,
+     "y": 306,
+     "t": "Prises et éclairage sur deux circuits."
+    }
+   ]
+  },
+  {
+   "id": "plan-couloir",
+   "titre": "Couloir : va-et-vient",
+   "representation": "schéma architectural",
+   "largeur": 500,
+   "hauteur": 280,
+   "colonnes": 8,
+   "statut": "en-relecture",
+   "murs": [[[100,170],[60,170],[60,88],[440,88],[440,170],[400,170]],[[130,170],[370,170]]],
+   "appareils": [
+    {
+     "repere": "TD",
+     "symbole": "tableau-plan",
+     "x": 170,
+     "y": 100
+    },
+    {
+     "repere": "E1",
+     "symbole": "point-lumineux-plan",
+     "x": 250,
+     "y": 130
+    },
+    {
+     "repere": "S1",
+     "symbole": "va-et-vient-plan",
+     "x": 80,
+     "y": 130
+    },
+    {
+     "repere": "S2",
+     "symbole": "va-et-vient-plan",
+     "x": 420,
+     "y": 130
+    }
+   ],
+   "conducteurs": [[[170,100],[170,112],[250,112],[250,130]],[[250,130],[80,130]],[[250,130],[420,130]]],
+   "traits": [
+    {
+     "x": 210,
+     "y": 112,
+     "n": 3,
+     "sens": "horizontal"
+    },
+    {
+     "x": 160,
+     "y": 130,
+     "n": 3,
+     "sens": "horizontal"
+    },
+    {
+     "x": 340,
+     "y": 130,
+     "n": 3,
+     "sens": "horizontal"
+    }
+   ],
+   "textes": [
+    {
+     "x": 104,
+     "y": 182,
+     "t": "porte"
+    },
+    {
+     "x": 374,
+     "y": 182,
+     "t": "porte"
+    },
+    {
+     "x": 34,
+     "y": 198,
+     "t": "TD : tableau de répartition. Va-et-vient : allumer et éteindre depuis les deux bouts du couloir."
+    },
+    {
+     "x": 34,
+     "y": 208,
+     "t": "Trois conducteurs vers chaque va-et-vient (phase ou retour, deux navettes), par la boîte du point lumineux †."
+    },
+    {
+     "x": 34,
+     "y": 218,
+     "t": "Traits obliques : nombre de conducteurs (vers la lampe : Ph, N, PE ; aucun PE vers un va-et-vient †)."
+    },
+    {
+     "x": 34,
+     "y": 228,
+     "t": "† : point dessiné de mémoire, à vérifier avec le formateur."
+    }
+   ]
   }
  ]
 }

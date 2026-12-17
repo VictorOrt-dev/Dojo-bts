@@ -3,6 +3,7 @@
 //
 //   node outils/dessiner-schemas.mjs               réécrit docs/schemas/*.svg
 //   node outils/dessiner-schemas.mjs --png <f>     et une capture PNG de tous les schémas (Playwright, densité 2)
+//   ... --png <f> --seulement id1,id2              capture limitée à ces schémas
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -27,7 +28,9 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     const { chromium } = createRequire(import.meta.url)('playwright');
     const navigateur = await chromium.launch();
     const page = await navigateur.newPage({ viewport: { width: 1400, height: 600 }, deviceScaleFactor: 2 });
-    await page.setContent(`<!doctype html><body style="margin:0;background:#fff;display:flex;flex-wrap:wrap;gap:16px;padding:16px;width:1368px">${rendus.map(([, svg]) => svg).join('')}</body>`);
+    const j = process.argv.indexOf('--seulement');
+    const choisis = j > 0 ? rendus.filter(([s]) => process.argv[j + 1].split(',').includes(s.id)) : rendus;
+    await page.setContent(`<!doctype html><body style="margin:0;background:#fff;display:flex;flex-wrap:wrap;gap:16px;padding:16px;width:1368px">${choisis.map(([, svg]) => svg).join('')}</body>`);
     await page.screenshot({ path: process.argv[i + 1], fullPage: true });
     await navigateur.close();
     console.log(`Capture : ${process.argv[i + 1]}`);
