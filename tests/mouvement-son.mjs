@@ -183,9 +183,12 @@ export default async function ({ t, url: U, navigateur }) {
     t.ok(danger >= 0 && alerte.verdict.includes('Alerte sécurité') && !alerte.vol && alerte.restes === 0,
       `cas de panne, erreur de sécurité : « ${alerte.verdict.replace(/\s+/g, ' ').trim()} », aucune étincelle de récompense`);
     // Mode Schéma : le score change aussi au moment de la bonne réponse.
-    await p.goto(U + '#/entrainement/schema?seance=1'); await p.waitForSelector('.choix-btn');
     let schema = null;
-    for (let i = 0; i < 10 && !schema; i++) {
+    for (let i = 0; i < 50 && !schema; i++) {
+      if (i % 10 === 0) {   // nouvelle séance : le premier choix est juste une fois sur 4, une séance peut n'en avoir aucun
+        await p.goto(U + '#/entrainement'); await p.waitForSelector('#vue .prochaine');
+        await p.goto(U + '#/entrainement/schema?seance=1');
+      }
       await p.waitForSelector('.choix-btn:not([disabled])'); await noterAnimate(p);
       await p.locator('.choix-btn').first().click(); await p.waitForSelector('#explication .explication'); await p.waitForTimeout(500);
       if (await p.$('.explication.est-juste')) schema = { score: await p.textContent('.session-score'), vol: await p.evaluate(() => window.__animate.some(a => a.cible === 'etincelle-xp')) };

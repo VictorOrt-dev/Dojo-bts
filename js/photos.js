@@ -36,14 +36,12 @@ export const PHOTOS = {
     couleurs: [['rouge', 'Coup de poing'], ['jaune', 'Fond']], auteur: 'Stahlkocher', licence: 'CC BY-SA 3.0',
     source: commons('Not-Aus_Betätiger.jpg'), retouche: 'Recadrée en 16:10. Version retouchée diffusée sous la même licence.'
   },
-
   'img/reco/mat-prise.svg': {
     src: 'img/photos/prise.webp', nom: 'Prise de courant 2P+T',
     alt: 'Socle encastré à plaque blanche, vu de face : deux trous ronds et une broche métallique qui dépasse en haut.',
     couleurs: [], auteur: 'Etienne Rastoul (FF7Sephiroth)', licence: 'Domaine public',
     source: commons('French-power-socket.jpg'), retouche: 'Recadrée en 16:10 ; logo masqué par une pastille neutre.'
   },
-
   'img/reco/mat-borne-irve.svg': {
     src: 'img/photos/borne-irve.webp', nom: 'Borne de recharge murale',
     alt: 'Boîtier mural à façade noire brillante, câble gris enroulé sous lui avec sa fiche de recharge.',

@@ -66,8 +66,9 @@ export default async function ({ t, url: U, navigateur }) {
     'le détecteur et le cadenas de consignation gardent leur dessin (photos à prendre par le porteur)');
   // Relecture du 2026-12-17 : une photo qui contredirait une question de sécurité garde le dessin (multimètre à 600 V et
   // pointes nues face à « CAT III 1000 V » ; contrôleur d'isolement réglé sur 1000 V face aux 500 V enseignés).
-  t.ok(!PHOTOS['img/reco/mat-multimetre.svg'] && !PHOTOS['img/reco/mat-megohmmetre.svg'],
-    'le multimètre et le contrôleur d\'isolement gardent leur dessin (photos à prendre en atelier)');
+  t.ok(!PHOTOS['img/reco/mat-multimetre.svg'] && !PHOTOS['img/reco/mat-megohmmetre.svg']
+    && sourceVisuel('img/reco/mat-megohmmetre.svg') === 'img/reco/mat-megohmmetre.svg' && legendeCouleurs('img/reco/mat-megohmmetre.svg').includes(IMAGES_COULEURS['img/reco/mat-megohmmetre.svg'][0][1]),
+    'le multimètre et le contrôleur d\'isolement gardent leur dessin, et le contrôleur sa légende des couleurs (photos à prendre en atelier)');
 
   // Une question en révision, seule à réviser : on sait laquelle s'affiche.
   const reviser = (p, id) => p.addInitScript(id => {
