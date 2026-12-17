@@ -326,7 +326,8 @@ export const SYMBOLES = [
   },
 
   // ----- Bâtiment : schémas architecturaux (plan) -----
-  // Une seule borne, en (0, 0) : l'arrivée de la canalisation. Sur un plan, l'appareil se repère par son circuit, pas
+  // Une seule borne, en (0, 0) : l'arrivée de la canalisation. Cercles remplis de blanc : la canalisation qui arrive au
+  // centre passe dessous. Sur un plan, l'appareil se repère par son circuit, pas
   // par une lettre : pas de repère. Prise et interrupteur reprennent les symboles déjà publiés (img/reco).
   {
     id: 'prise-2pt-plan', nom: 'Prise de courant 2P+T (plan)', famille: 'architecture', repere: { fr: '', iec: '' },
@@ -337,25 +338,25 @@ export const SYMBOLES = [
   {
     id: 'interrupteur-plan', nom: 'Interrupteur simple allumage (plan)', famille: 'architecture', repere: { fr: '', iec: '' },
     bornes: () => [{ id: 'C', x: 0, y: 0 }], boite: unPole([-3, -15, 19, 3]),
-    trace: () => `<circle cx="0" cy="0" r="3"/>` + L(2.12, -2.12, 15, -15) + L(15, -15, 18.5, -11.5),
+    trace: () => `<circle cx="0" cy="0" r="3" fill="#fff"/>` + L(2.12, -2.12, 15, -15) + L(15, -15, 18.5, -11.5),
     doute: 'Repris de sym-interrupteur (« symbole à relire » dans le mode Schéma) : à vérifier dans IEC 60617.'
   },
   {
     id: 'va-et-vient-plan', nom: 'Interrupteur va-et-vient (plan)', famille: 'architecture', repere: { fr: '', iec: '' },
     bornes: () => [{ id: 'C', x: 0, y: 0 }], boite: unPole([-19, -15, 19, 15]),
-    trace: () => `<circle cx="0" cy="0" r="3"/>` + L(2.12, -2.12, 15, -15) + L(15, -15, 18.5, -11.5) + L(-2.12, 2.12, -15, 15) + L(-15, 15, -18.5, 11.5),
+    trace: () => `<circle cx="0" cy="0" r="3" fill="#fff"/>` + L(2.12, -2.12, 15, -15) + L(15, -15, 18.5, -11.5) + L(-2.12, 2.12, -15, 15) + L(-15, 15, -18.5, 11.5),
     doute: 'De mémoire : trait traversant le cercle, un crochet à chaque bout. À vérifier dans IEC 60617.'
   },
   {
     id: 'bp-plan', nom: 'Bouton-poussoir (plan)', famille: 'architecture', repere: { fr: '', iec: '' },
     bornes: () => [{ id: 'C', x: 0, y: 0 }], boite: unPole([-4, -4, 4, 4]),
-    trace: () => `<circle cx="0" cy="0" r="4"/><circle cx="0" cy="0" r="1.6"/>`,
+    trace: () => `<circle cx="0" cy="0" r="4" fill="#fff"/><circle cx="0" cy="0" r="1.6"/>`,
     doute: 'De mémoire : cercle et petit cercle concentrique. À vérifier dans IEC 60617.'
   },
   {
     id: 'point-lumineux-plan', nom: 'Point lumineux (plan)', famille: 'architecture', repere: { fr: '', iec: '' },
     bornes: () => [{ id: 'C', x: 0, y: 0 }], boite: unPole([-6, -6, 6, 6]),
-    trace: () => `<circle cx="0" cy="0" r="6"/>` + L(-4.24, -4.24, 4.24, 4.24) + L(4.24, -4.24, -4.24, 4.24),
+    trace: () => `<circle cx="0" cy="0" r="6" fill="#fff"/>` + L(-4.24, -4.24, 4.24, 4.24) + L(4.24, -4.24, -4.24, 4.24),
     note: 'Symbole général de la lampe, comme la question « point lumineux » déjà publiée.',
     doute: 'Sur un plan, l’usage français dessine souvent une simple croix pour le point de centre (DCL) : à vérifier.'
   },
@@ -373,7 +374,7 @@ export const SYMBOLES = [
     id: 'disjoncteur-branchement', nom: 'Disjoncteur de branchement (AGCP)', famille: 'unifilaire', repere: { fr: 'AGCP', iec: 'QA' }, sansMarquage: true,
     bornes: B2('1', '2', 60), boite: unPole([-14, 0, 9, 60]),
     trace: () => L(0, 0, 0, 14) + lameNO(0) + QUALIF.disjoncteur(0) + L(0, 26, 0, 60) + TORE,
-    note: 'Appareil général de commande et de protection, différentiel en schéma TT ; sensibilité et calibre écrits à côté. Son différentiel (souvent 500 mA, sélectif) ne protège pas les personnes : il ne remplace pas les 30 mA. Appareil du distributeur, réglage plombé : on n’y touche pas.',
+    note: 'Appareil général de commande et de protection, différentiel en schéma TT ; sensibilité et calibre écrits à côté. Son différentiel (souvent 500 mA, sélectif) ne protège pas les personnes : il ne remplace pas les 30 mA. Appareil du distributeur : on peut l’ouvrir pour couper toute l’installation, mais son réglage est plombé : on ne le modifie jamais.',
     doute: 'Dessin du disjoncteur différentiel (croix et tore) de mémoire. Sensibilité usuelle (500 mA, sélectif) non imprimée : à vérifier.'
   },
   {
@@ -465,22 +466,30 @@ export function dessiner(id, { x = 0, y = 0, repere = '', poles, marquages = tru
   const s = trouver(id);
   const np = s.poles ? Math.max(1, poles ?? s.poles) : 1;
   const [xmin, ymin, , ymax] = s.boite(np);
-  // Retourné : symétrie haut-bas du dessin seul ; textes recalculés pour rester lisibles.
-  const h = ymin + ymax;
+  // Retourné : symétrie haut-bas du dessin seul, autour du milieu des bornes (elles restent sur la grille) ; textes
+  // recalculés pour rester lisibles.
+  const h = axe(s, np);
+  const [yhaut, ybas] = retourne ? [h - ymax, h - ymin] : [ymin, ymax];
   const etiquettes = marquages
     ? (s.sansMarquage || ['conventions', 'architecture'].includes(s.famille) ? [] : bornesPlacees(s, np, 0, 0, retourne))
       .map(b => texte(b.x + 2.5, b.y === (retourne ? h : 0) ? b.y + (retourne ? -2 : 6) : b.y + (retourne ? 6 : -2), b.id, { taille: 5 })).join('')
     : '';
-  const nom = repere ? texte(xmin - 4, (ymin + ymax) / 2 + 3, repere, { taille: 8, ancre: 'end', gras: true }) : '';
+  const nom = repere ? texte(xmin - 4, (yhaut + ybas) / 2 + 3, repere, { taille: 8, ancre: 'end', gras: true }) : '';
   const trace = retourne ? `<g transform="translate(0 ${n(h)}) scale(1 -1)">${s.trace(np)}</g>` : s.trace(np);
   return `<g class="sym${actif ? ' actif' : ''}" data-symbole="${id}" transform="translate(${n(x)} ${n(y)})" fill="none" stroke="#000" stroke-width="${TRAIT}" stroke-linecap="butt" stroke-linejoin="miter">` +
     trace + etiquettes + nom + '</g>';
 }
 
-/** Bornes d'un symbole en (x, y), retourné haut-bas si demandé (y devient ymin + ymax − y). */
+/** Axe du retournement haut-bas : la somme de la plus haute et de la plus basse borne (y devient axe − y). */
+function axe(s, np) {
+  const ys = s.bornes(np).map(b => b.y);
+  return Math.min(...ys) + Math.max(...ys);
+}
+
+/** Bornes d'un symbole en (x, y), retourné haut-bas si demandé (y devient axe − y). */
 function bornesPlacees(s, np, x, y, retourne) {
-  const [, ymin, , ymax] = s.boite(np);
-  return s.bornes(np).map(b => ({ ...b, x: b.x + x, y: (retourne ? ymin + ymax - b.y : b.y) + y }));
+  const h = axe(s, np);
+  return s.bornes(np).map(b => ({ ...b, x: b.x + x, y: (retourne ? h - b.y : b.y) + y }));
 }
 
 /**
@@ -501,15 +510,15 @@ export function bornes(id, { x = 0, y = 0, poles, retourne = false } = {}) {
  * nombre. `sens` : direction du conducteur (vertical ou horizontal).
  * @param {{ x?: number, y?: number, n: number, sens?: string }} o
  */
-export function traits({ x = 0, y = 0, n, sens = 'vertical' }) {
-  if (!Number.isInteger(n) || n < 1) throw new Error(`Nombre de conducteurs invalide : ${n}`);
-  const k = n <= 3 ? n : 1;
+export function traits({ x = 0, y = 0, n: nombre, sens = 'vertical' }) {
+  if (!Number.isInteger(nombre) || nombre < 1) throw new Error(`Nombre de conducteurs invalide : ${nombre}`);
+  const k = nombre <= 3 ? nombre : 1;
   const v = sens === 'vertical';
   const marques = Array.from({ length: k }, (_, i) => {
     const d = (i - (k - 1) / 2) * 3;
     return v ? L(x - 4, y + d + 2, x + 4, y + d - 2) : L(x + d - 2, y + 4, x + d + 2, y - 4);
   }).join('');
-  return `<g class="traits" fill="none" stroke="#000" stroke-width="1">${marques}${n > 3 ? texte(v ? x + 6 : x + 3, v ? y + 2 : y - 6, String(n), { taille: 7 }) : ''}</g>`;
+  return `<g class="traits" fill="none" stroke="#000" stroke-width="1">${marques}${nombre > 3 ? texte(v ? x + 6 : x + 3, v ? y + 2 : y - 6, String(nombre), { taille: 7 }) : ''}</g>`;
 }
 
 /**

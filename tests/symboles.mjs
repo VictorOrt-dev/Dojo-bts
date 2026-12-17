@@ -34,7 +34,7 @@ export default async function ({ t }) {
   t.ok(new Set(ids).size === ids.length && ids.every(id => /^[a-z0-9]+(-[a-z0-9]+)*$/.test(id)), `${ids.length} symboles, identifiants uniques en minuscules`);
   const familles = ['puissance', 'commande', 'architecture', 'unifilaire', 'conventions'];
   t.ok(SYMBOLES.every(s => familles.includes(s.famille)) && familles.every(f => SYMBOLES.some(s => s.famille === f)),
-    'chaque symbole appartient à une famille (puissance, commande, conventions), aucune vide');
+    'chaque symbole appartient à une famille (puissance, commande, architecture, unifilaire, conventions), aucune vide');
   const indispensables = ['fusible', 'sectionneur-fusible', 'sectionneur', 'disjoncteur', 'disjoncteur-moteur', 'contacteur', 'relais-thermique',
     'moteur-triphase', 'moteur-6-bornes', 'interrupteur-differentiel', 'transformateur', 'nf-temporise-travail', 'nf-temporise-repos', 'contact-no', 'contact-nf', 'inverseur', 'no-temporise-travail', 'no-temporise-repos', 'bp-marche', 'bp-arret',
     'arret-urgence', 'contact-thermique', 'bobine', 'bobine-travail', 'bobine-repos', 'voyant', 'lampe', 'borne', 'jonction', 'terre-protection'];
@@ -52,6 +52,9 @@ export default async function ({ t }) {
     if (!b.every(x => x.x % PAS === 0 && x.y % PAS === 0) || new Set(b.map(x => x.id)).size !== b.length || b.some(x => !x.id)) surGrille.push(`${s.id}/${p}`);
   }
   t.ok(surGrille.length === 0, `bornes sur la grille de ${PAS}, nommées et distinctes, pour 1 à 4 pôles : ${surGrille.join(', ') || 'toutes'}`);
+  const horsGrilleRetourne = SYMBOLES.filter(s => !bornes(s.id, { retourne: true }).every(b => b.x % PAS === 0 && b.y % PAS === 0)).map(s => s.id);
+  t.ok(horsGrilleRetourne.length === 0 && bornes('prise-2pt-plan', { x: 300, y: 60, retourne: true })[0].y === 60,
+    `retourné haut-bas, chaque symbole garde ses bornes sur la grille (symétrie autour du milieu des bornes) : ${horsGrilleRetourne.join(', ') || 'tous'}`);
   t.ok(bornes('contacteur', { x: 30, y: 50 }).map(b => `${b.id}@${b.x},${b.y}`).join(' ') === '1@30,50 2@30,90 3@50,50 4@50,90 5@70,50 6@70,90',
     'contacteur placé en (30, 50) : pôles 1-2, 3-4, 5-6 tous les 20, de haut en bas');
   t.ok(bornes('contacteur', { poles: 4 }).map(b => b.id).join() === '1,2,3,4,5,6,7,8' && bornes('bobine', { poles: 3 }).length === 2,

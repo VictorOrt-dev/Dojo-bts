@@ -4,14 +4,14 @@
 // un croisement sans bout commun n'est pas une liaison (IEC 61082-1).
 // equipotentielles() calcule ce qui est relié à quoi : les tests vérifient ainsi que le schéma est électriquement juste.
 
-import { dessiner, bornes, texte, traits, folio, STYLE, POLICE } from './symboles.js';
+import { dessiner, bornes, symbole, texte, traits, folio, xml, STYLE, POLICE } from './symboles.js';
 
 /**
  * @typedef {{ repere: string, symbole: string, x: number, y: number, poles?: number, marquages?: boolean, retourne?: boolean, libres?: string[] }} Appareil
  * @typedef {{ nom: string, x: number, y: number }} Potentiel
  * @typedef {{ id: string, titre: string, representation?: string, largeur: number, hauteur: number, colonnes?: number, folio?: string,
  *   appareils: Appareil[], conducteurs: number[][][], potentiels?: Potentiel[], textes?: { x: number, y: number, t: string }[],
- *   traits?: { x: number, y: number, n: number, sens?: string }[] }} Schema
+ *   traits?: { x: number, y: number, n: number, sens?: string }[], murs?: number[][][] }} Schema
  */
 
 /** Hauteur du cartouche d'un schéma (une ligne de mention) et marge du folio. */
@@ -38,7 +38,8 @@ export function jonctions(def) {
   const bouts = def.conducteurs.flatMap((c, i) => [{ p: c[0], i }, { p: c[c.length - 1], i }]);
   const points = new Map();
   for (const { p, i } of bouts) {
-    const touche = def.conducteurs.some((c, j) => j !== i && c.some((_, k) => k > 0 && surSegment(p[0], p[1], c[k - 1], c[k])));
+    const touche = def.conducteurs.some((c, j) => j !== i && c.some((q, k) => (k > 0 && surSegment(p[0], p[1], c[k - 1], c[k])) ||
+      (k > 0 && k < c.length - 1 && cle(q[0], q[1]) === cle(p[0], p[1]))));
     const k = cle(p[0], p[1]);
     const n = bouts.filter(b => cle(b.p[0], b.p[1]) === k).length;
     if (touche || n >= 3) points.set(k, p);
@@ -82,6 +83,8 @@ export function equipotentielles(def) {
  */
 export function anomalies(def) {
   const liste = [];
+  const courts = def.conducteurs.map((c, i) => (c.length < 2 ? `conducteur ${i} : moins de deux points` : '')).filter(Boolean);
+  if (courts.length) return courts;
   const bs = toutesBornes(def);
   const ancrages = new Set([...bs.map(b => cle(b.x, b.y)), ...(def.potentiels ?? []).map(p => cle(p.x, p.y))]);
   const bouts = def.conducteurs.flatMap(c => [c[0], c[c.length - 1]].map(p => cle(p[0], p[1])));
@@ -96,8 +99,16 @@ export function anomalies(def) {
   });
   // Textes : estimés à 0,55 × taille par caractère (police sans empattement), dans le cadre et au-dessus du cartouche.
   for (const t of def.textes ?? []) {
-    if (t.x + t.t.length * 6 * 0.55 > def.largeur - 6 || t.y > def.hauteur - CARTOUCHE - 2 || t.y < 30) liste.push(`texte hors du cadre : « ${t.t.slice(0, 30)}… »`);
+    if (t.x < 6 || t.x + t.t.length * 6 * 0.55 > def.largeur - 6 || t.y > def.hauteur - CARTOUCHE - 2 || t.y < 30) liste.push(`texte hors du cadre : « ${t.t.slice(0, 30)}… »`);
   }
+  // Deux segments colinéaires qui se recouvrent : le dessin les montrerait reliés, le calcul non.
+  const segments = def.conducteurs.flatMap((c, i) => c.slice(1).map((p, k) => ({ i, a: c[k], b: p })));
+  segments.forEach((u, m) => segments.slice(m + 1).forEach(v => {
+    const recouvre = (axe, autre) => u.a[axe] === u.b[axe] && v.a[axe] === v.b[axe] && u.a[axe] === v.a[axe] &&
+      Math.min(Math.max(u.a[autre], u.b[autre]), Math.max(v.a[autre], v.b[autre])) > Math.max(Math.min(u.a[autre], u.b[autre]), Math.min(v.a[autre], v.b[autre]));
+    if (recouvre(0, 1) || recouvre(1, 0)) liste.push(`conducteurs ${u.i} et ${v.i} : segments superposés`);
+  }));
+  for (const p of def.potentiels ?? []) if (!sommets.has(cle(p.x, p.y))) liste.push(`potentiel ${p.nom} non raccordé`);
   const libres = new Set(def.appareils.flatMap(a => (a.libres ?? []).map(id => `${a.repere}:${id}`)));
   for (const b of bs) if (!sommets.has(cle(b.x, b.y)) && !libres.has(b.nom)) liste.push(`${b.nom} non raccordée`);
   return liste;
@@ -109,18 +120,22 @@ export function anomalies(def) {
  * @param {{ couleur?: boolean, actif?: string, echelle?: number }} [o] actif : repère de l'appareil mis en évidence
  */
 export function dessinerSchema(def, { couleur = false, actif = '', echelle = 2 } = {}) {
-  const { largeur: l, hauteur: h } = def;
+  const [l, h] = [Number(def.largeur), Number(def.hauteur)];
+  const pts = c => c.map(p => p.map(Number).join(',')).join(' ');
+  const murs = (def.murs ?? []).map(m => `<polyline points="${pts(m)}"/>`).join('');
   const corps = [
-    ...def.conducteurs.map(c => `<polyline points="${c.map(p => p.join(',')).join(' ')}"/>`),
-    ...jonctions(def).map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.8" fill="#000" stroke="none"/>`)
+    ...def.conducteurs.map(c => `<polyline points="${pts(c)}"/>`),
+    ...jonctions(def).map(([x, y]) => `<circle cx="${Number(x)}" cy="${Number(y)}" r="1.8" fill="#000" stroke="none"/>`)
   ].join('');
-  const appareils = def.appareils.map(a => dessiner(a.symbole, { x: a.x, y: a.y, repere: a.repere, poles: a.poles, marquages: a.marquages ?? true, actif: a.repere === actif, retourne: a.retourne })).join('');
+  // Sur un plan, un appareil se lit par sa canalisation, pas par un repère : le repère ne sert qu'aux calculs.
+  const appareils = def.appareils.map(a => dessiner(a.symbole, { x: a.x, y: a.y, repere: symbole(a.symbole)?.famille === 'architecture' ? '' : a.repere, poles: a.poles, marquages: a.marquages ?? true, actif: a.repere === actif, retourne: a.retourne })).join('');
   const etiquettes = (def.potentiels ?? []).map(p => texte(p.x - 3, p.y + 2.5, p.nom, { taille: 7, ancre: 'end', gras: true })).join('');
   const notes = (def.textes ?? []).map(t => texte(t.x, t.y, t.t, { taille: 6 })).join('');
   const obliques = (def.traits ?? []).map(t => traits(t)).join('');
   const cadre = folio({ largeur: l, hauteur: h, colonnes: def.colonnes ?? 6, titre: `${def.titre} · ${def.representation ?? 'schéma développé'}`,
     folio: def.folio ?? '1', marge: 4, lignes: ['En relecture, non validé par un formateur.'] });
-  return `<svg xmlns="http://www.w3.org/2000/svg" class="schema${couleur ? ' couleur' : ''}" viewBox="0 0 ${l} ${h}" width="${l * echelle}" height="${h * echelle}" font-family="${POLICE}" data-schema="${def.id}">` +
+  return `<svg xmlns="http://www.w3.org/2000/svg" class="schema${couleur ? ' couleur' : ''}" viewBox="0 0 ${l} ${h}" width="${l * echelle}" height="${h * echelle}" font-family="${POLICE}" data-schema="${xml(def.id)}">` +
     `<style>${STYLE}</style><rect width="${l}" height="${h}" fill="#fff"/>${cadre}` +
+    (murs ? `<g class="murs" fill="none" stroke="#000" stroke-width="3">${murs}</g>` : '') +
     `<g class="conducteurs" fill="none" stroke="#000" stroke-width="1.2">${corps}</g>${appareils}${etiquettes}${notes}${obliques}</svg>\n`;
 }
