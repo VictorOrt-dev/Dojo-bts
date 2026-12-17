@@ -84,6 +84,8 @@ skills (`etape-lot`, `bilan-etape`, `verifier-production`) ; les invariants ci-d
   - l'ordre des étapes à l'intérieur de la feuille de route validée ;
   - les fusions, quand la CI est verte et que la revue Sourcery est finie, les deux sur le dernier commit poussé
     (remarques triées : BP4 ; puis la CI de main et la vérification de la production).
+    Sourcery indisponible (quota épuisé, panne) : la relecture du diff entier par le sous-agent `code-reviewer`
+    la remplace, remarques triées de même et notées dans la pull request (décidé par le porteur le 2026-12-17).
 - **Tu t'arrêtes et tu me demandes seulement pour :**
   - un choix de goût ou de vision : style, ton, nouvelle fonctionnalité visible ;
   - tout ce qui coûte de l'argent ou passe par un service extérieur (hors GitHub et ce que le dépôt y utilise déjà :
