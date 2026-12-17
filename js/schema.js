@@ -10,6 +10,7 @@ import { afficherBilan, enteteSession } from './entrainement.js';
 import { frontispice, typo } from './mise-en-page.js';
 import { melanger } from './hasard.js';
 import { esc } from './util.js';
+import { planche, sourceVisuel } from './photos.js';
 import { moduleParId } from './progression.js';
 import { badgeStatut, noteCorrection } from './statuts.js';
 
@@ -59,7 +60,7 @@ export function genererSeance(appareils, roles, hasard = melanger, n = TAILLE) {
   });
 }
 
-const vignette = (src, alt) => `<img src="${esc(src)}" alt="${esc(alt)}" loading="lazy">`;
+const vignette = (src, alt) => `<img src="${esc(sourceVisuel(src))}" alt="${esc(alt)}" loading="lazy">`;
 
 async function roles() {
   const qs = await chargerQuestions();
@@ -109,7 +110,7 @@ function jouer(vue, definirTitre, R) {
     vue.innerHTML = `
       <p class="niveau-seance"><span class="pastille-module">Schéma électrique</span></p>
       ${enteteSession(s.index + 1, s.score, s.resultats, questions.length)}
-      <figure class="reco-visuel ${q.type.startsWith('symbole') ? 'symbole' : 'materiel'}"><div class="planche">${vignette(q.image, 'Image à identifier')}</div></figure>
+      <figure class="reco-visuel ${q.type.startsWith('symbole') ? 'symbole' : 'materiel'}">${planche(q.image)}</figure>
       ${badgeStatut(`appareil:${q.appareil.id}`)}
       <h2 class="question">${esc(q.enonce)}</h2>
       <div class="choix${enImages ? ' choix-images' : ''}">

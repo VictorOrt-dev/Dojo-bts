@@ -550,3 +550,12 @@
   :root.etincelle .vue > *, :root.etincelle .explication { animation: fondu 100ms ease-out !important; }
 }
 .etincelle .reglage-titre { margin: 18px 0 8px; font: 700 15px/1.3 var(--police-corps); color: var(--texte); }
+
+/* Photos du matériel (charte § 6) : emplacement 16:10 sans marge, rayon 18 px, bordure 2 px, fond clair même en sombre. */
+.etincelle .planche.photo { padding: 0; overflow: hidden; }
+.etincelle .planche.photo img { aspect-ratio: 16 / 10; width: 100%; height: auto; max-height: none; object-fit: cover; border-radius: 0; }
+.liste-credits { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 12px; }
+.credit { display: grid; grid-template-columns: 112px 1fr; gap: 12px; align-items: start; padding: 12px; border: 2px solid var(--bordure); border-radius: var(--rayon-carte); background: var(--surface); }
+.credit img { width: 112px; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 10px; background: #F0F0EC; }
+.credit p { margin: 0 0 4px; }
+.credit-nom { font-weight: 600; }

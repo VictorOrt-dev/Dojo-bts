@@ -296,6 +296,7 @@ export async function renderProfil({ vue, definirTitre }) {
       ${mentionSimulation({ detail: true })}
       <p class="discret petit">Contenu en cours de relecture par un formateur. Une erreur, un doute ? Signale-le : la sécurité ne tolère pas l'à-peu-près.</p>
       <p class="discret petit">Chaque mise à jour passe un audit d'intégrité automatique : normes citées avec leur édition, calculs recalculés, seuils de mesure, blocs « Le risque, en vrai » et « Le piège en armoire ».</p>
+      <p class="petit"><a href="#/credits">Crédits des photos</a></p>
     </section>`;
 
   const afficher = (texte, etatMessage) => {

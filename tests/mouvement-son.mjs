@@ -15,7 +15,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { nouvellePage, attendreAnimations, RACINE } from './outils.mjs';
+import { nouvellePage, attendreAnimations, RACINE, imageQuestion } from './outils.mjs';
 
 const qs = JSON.parse(fs.readFileSync(path.join(RACINE, 'data/reconnaissance.json'), 'utf8'));
 
@@ -49,7 +49,7 @@ function ecouter() {
 export default async function ({ t, url: U, navigateur }) {
   const questionAffichee = async p => {
     await p.waitForSelector('.choix-btn:not([disabled])');
-    const src = await p.getAttribute('.reco-visuel img', 'src');
+    const src = await imageQuestion(p);
     const enonce = (await p.textContent('.question')).replace(/\s/g, '');
     return qs.find(x => x.image === src && x.question.replace(/\s/g, '') === enonce);
   };

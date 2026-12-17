@@ -25,6 +25,7 @@ import { esc, brancherRaccourcisChoix, suivreVerdicts } from './util.js';
 import { renderCarte, renderModule } from './carte.js';
 import { renderSchema } from './schema.js';
 import { renderCharte } from './charte.js';
+import { renderCredits } from './credits.js';
 import { chargerStatuts } from './statuts.js';
 import { brancherBoutonSon, brancherClics, jouer } from './sons.js';
 import { etincelleXP } from './mouvement.js';
@@ -62,6 +63,7 @@ function lireHash() {
 // Page vers laquelle revient le bouton "Retour" (null = pas de bouton).
 function pageParente({ page, id }) {
   if (page === 'entrainement' && id) return '#/entrainement';
+  if (page === 'credits') return '#/profil';
   return null;
 }
 
@@ -140,6 +142,7 @@ async function router() {
         break;
       case 'profil': await renderProfil(ctx); break;
       case 'charte': renderCharte(ctx); break;   // page interne de la charte Étincelle, hors navigation
+      case 'credits': renderCredits(ctx); break;   // crédits des photos, depuis le Carnet
       default: location.replace('#/entrainement');
     }
   } catch (err) {

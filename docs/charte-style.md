@@ -139,7 +139,8 @@ l'intérieur des « guillemets ».
   Couleur = `currentColor`.
 - **Illustrations** : dessins au trait dans le style des icônes (trait 2 px, coins arrondis,
   l'ambre comme seul accent). Pas de personnages, pas de mascotte pour l'instant.
-- **Photos de matériel** (étape à venir, prévue dès maintenant) :
+- **Photos de matériel** (9 intégrées le 2026-12-17, `js/photos.js` ; les marquages qui donneraient la réponse
+  et les logos sont masqués par une pastille neutre `#F0F0EC`, jamais par un flou) :
   - emplacement standard au-dessus des réponses : ratio **16:10**, rayon 18 px, bordure 2 px
     `--bordure`, fond `#F0F0EC` (y compris en sombre : une photo garde son fond clair) ;
   - légende facultative en 12 px sous la photo, crédit dans la page de crédits ;

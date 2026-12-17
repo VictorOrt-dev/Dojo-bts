@@ -3,6 +3,7 @@
 // (IEC 60757 : BN, BU, GNYE, BK…). L'audit (outils/audit.mjs) vérifie qu'aucune image colorée n'en est privée.
 
 import { esc } from './util.js';
+import { PHOTOS } from './photos.js';
 
 export const COULEURS = {
   marron: { nom: 'Marron', code: 'BN' },
@@ -31,7 +32,7 @@ export const TEINTES_SIGNIFIANTES = ['#7c4a22', '#60a5fa', '#3b82f6', '#16a34a',
 export const nomCouleur = c => `${COULEURS[c].nom} (${COULEURS[c].code})`;
 
 export function legendeCouleurs(image) {
-  const l = IMAGES_COULEURS[image];
-  if (!l) return '';
+  const l = PHOTOS[image] ? PHOTOS[image].couleurs : IMAGES_COULEURS[image];   // une photo a ses propres couleurs
+  if (!l?.length) return '';
   return `<p class="legende-couleurs">${l.map(([c, ou]) => `<span class="couleur"><span class="echantillon ech-${c}" aria-hidden="true"></span>${esc(ou)} : <strong>${esc(nomCouleur(c))}</strong></span>`).join('')}</p>`;
 }

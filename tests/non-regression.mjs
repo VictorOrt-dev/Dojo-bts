@@ -5,7 +5,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { RACINE, nouvellePage } from './outils.mjs';
+import { RACINE, nouvellePage, imageQuestion } from './outils.mjs';
 
 // Fichiers que l'app doit mettre en cache pour marcher hors connexion (comparés à la liste FICHIERS de sw.js).
 function fichiersDeLApp() {
@@ -13,7 +13,7 @@ function fichiersDeLApp() {
   return [
     ...lister('js', ['.js']), ...lister('data', ['.json']), ...lister('fonts', ['.woff2']),
     ...lister('img', ['.png', '.svg']), ...lister('img/reco', ['.svg']), ...lister('img/banc', ['.svg']), ...lister('img/icones', ['.svg']),
-    ...lister('css', ['.css']), 'index.html', 'manifest.webmanifest'
+    ...lister('img/photos', ['.webp']), ...lister('css', ['.css']), 'index.html', 'manifest.webmanifest'
   ];
 }
 
@@ -152,7 +152,7 @@ export default async function ({ t, url: U, navigateur }) {
   const jouer = async (bon, controle) => {
     for (let i = 0; i < 10; i++) {
       await p.waitForSelector('.choix-btn:not([disabled])');
-      const src = await p.getAttribute('.reco-visuel img', 'src');
+      const src = await imageQuestion(p);
       const question = await p.textContent('.question');
       const norm = s => s.replace(/\s+/g, ' ').trim();
       const q = qs.find(x => x.image === src && norm(question) === norm(x.question).replace(/\s+\?/, ' ?') || x.image === src && norm(question).replace(/\s/g, '') === x.question.replace(/\s/g, ''));
@@ -250,7 +250,7 @@ export default async function ({ t, url: U, navigateur }) {
   let horsDomaine = 0;
   for (let i = 0; i < nbHta; i++) {
     await p.waitForSelector('.choix-btn:not([disabled])');
-    const src = await p.getAttribute('.reco-visuel img', 'src');
+    const src = await imageQuestion(p);
     const question = (await p.textContent('.question')).replace(/\s/g, '');
     const q = qs.find(x => x.image === src && x.question.replace(/\s/g, '') === question);
     if (!q?.domaines.includes('hta')) horsDomaine++;

@@ -1,7 +1,7 @@
 // J. Premier lancement et parcours guidé, dans l'interface : « Où en es-tu ? », « Ta prochaine séance »,
 // déblocage souple (mentions, jamais de verrou), test de positionnement, réglage du profil dans le Carnet.
 
-import { nouvellePage, attendreAnimations } from './outils.mjs';
+import { nouvellePage, attendreAnimations, imageQuestion } from './outils.mjs';
 
 export default async function ({ t, url: U, navigateur }) {
   t.section('J. Premier lancement et parcours guidé');
@@ -70,7 +70,7 @@ export default async function ({ t, url: U, navigateur }) {
   const vuesSeance = [];
   for (let i = 0; i < S01.reco.length; i++) {
     await p.waitForSelector('.choix-btn:not([disabled])');
-    const src = await p.getAttribute('.reco-visuel img', 'src');
+    const src = await imageQuestion(p);
     const question = (await p.textContent('.question')).replace(/\s/g, '');
     const q = qs.find(x => x.image === src && x.question.replace(/\s/g, '') === question);
     vuesSeance.push(q.id);
@@ -141,7 +141,7 @@ export default async function ({ t, url: U, navigateur }) {
   await p3.goto(U + '#/profil'); await p3.waitForSelector('.revision-carnet');
   t.ok((await p3.textContent('.revision-carnet')).includes('aucune erreur'), 'Carnet : « À réviser » vide au départ');
   await p3.goto(U + '#/entrainement/reco?n=1'); await p3.waitForSelector('.choix-btn');
-  const src = await p3.getAttribute('.reco-visuel img', 'src');
+  const src = await imageQuestion(p3);
   const question = (await p3.textContent('.question')).replace(/\s/g, '');
   const rate = qs.find(x => x.image === src && x.question.replace(/\s/g, '') === question);
   const textes = (await p3.locator('.choix-btn').allTextContents()).map(x => x.replace(/\s/g, '').slice(1));
