@@ -407,6 +407,15 @@ export const SYMBOLES = [
     doute: 'Bobine générale : le qualificatif IEC 60617 du relais à impulsion n’est pas dessiné (forme non vérifiée). Repère KL ou TL et code -QA à vérifier.'
   },
   {
+    id: 'minuterie', nom: 'Minuterie d’éclairage', famille: 'unifilaire', repere: { fr: 'KA', iec: 'KF' }, sansMarquage: true,
+    bornes: () => [{ id: 'A1', x: -30, y: 0 }, { id: 'A2', x: -30, y: 40 }, { id: '1', x: 0, y: 0 }, { id: '2', x: 0, y: 40 }],
+    boite: unPole([-50, 0, 11, 40]),
+    trace: () => L(-30, 0, -30, 15) + `<rect x="-40" y="15" width="20" height="10"/><rect x="-50" y="15" width="10" height="10" fill="#000"/>` +
+      L(-30, 25, -30, 40) + liaison(-20, MILIEU_NO.x, MILIEU_NO.y) + fixes(0) + lameNO(0) + parachute(MILIEU_NO.x, MILIEU_NO.y, 1),
+    note: 'Bobine (commandée par les poussoirs) et contact de l’éclairage : le contact se ferme à l’appui et s’ouvre après la durée réglée.',
+    doute: 'Dessinée en relais temporisé à la chute (bobine et contact temporisé à l’ouverture) : pas de symbole IEC 60617 propre à la minuterie vérifié. Repère et code -KF à vérifier.'
+  },
+  {
     id: 'contacteur-jour-nuit', nom: 'Contacteur jour/nuit (heures creuses)', famille: 'unifilaire', repere: { fr: 'KM', iec: 'QA' }, sansMarquage: true,
     bornes: () => [{ id: 'A1', x: -30, y: 0 }, { id: 'A2', x: -30, y: 40 }, { id: '1', x: 0, y: 0 }, { id: '2', x: 0, y: 40 }],
     boite: unPole([-40, 0, 4, 40]),

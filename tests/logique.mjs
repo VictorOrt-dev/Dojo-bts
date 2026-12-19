@@ -39,7 +39,7 @@ export default async function ({ t }) {
   t.ok(troncon(vvEteint, [110, 110], [110, 125]).etat === 'tension' && !vvEteint.recepteurs.E1.sousTension,
     'va-et-vient éteint : une navette reste sous tension sans courant, la lampe ne l\'est pas');
 
-  const sansDefaut = ['simple-allumage', 'va-et-vient', 'telerupteur'].flatMap(id => {
+  const sansDefaut = ['simple-allumage', 'va-et-vient', 'telerupteur', 'minuterie'].flatMap(id => {
     const c = commandes(S(id));
     return [...Array(1 << c.length).keys()].flatMap(m => {
       const r = simuler(S(id), { actionnes: c.filter((_, i) => (m >> i) & 1) });
@@ -47,7 +47,7 @@ export default async function ({ t }) {
       return [...r.anomalies, ...(eteintSousTension ? ['récepteur éteint sous tension'] : [])].map(a => `${id} ${m} : ${a}`);
     });
   });
-  t.ok(sansDefaut.length === 0 && ['simple-allumage', 'va-et-vient', 'telerupteur'].every(id => dangers(S(id)).length === 0),
+  t.ok(sansDefaut.length === 0 && ['simple-allumage', 'va-et-vient', 'telerupteur', 'minuterie'].every(id => dangers(S(id)).length === 0),
     `schémas du lot 5 : aucune anomalie ni danger, dans toutes les positions ; lampe éteinte jamais sous tension : ${sansDefaut.join(' ; ') || 'aucun'}`);
   const r = reseau(S('telerupteur'));
   t.ok(r.fils.length === 22 && r.sources.length === 3 && r.sources.filter(s => s.phase).length === 1,
@@ -88,6 +88,11 @@ export default async function ({ t }) {
   const [appui, relache, , encore] = jouer(minuterie, [['S1'], [], 'temps', []]);
   t.ok(appui.recepteurs.E1.allume && relache.recepteurs.E1.allume && relache.tempos.KT1 && !relache.bobines.KT1 && !encore.recepteurs.E1.allume && !encore.tempos.KT1,
     'temporisation à la chute : la lampe s\'allume à l\'appui, reste allumée au relâchement, s\'éteint quand le temps est écoulé');
+
+  const [mAppui, mRelache, , mFin, mRappui] = jouer(S('minuterie'), [['S2'], [], 'temps', [], ['S3']]);
+  t.ok(mAppui.recepteurs.E1.allume && mRelache.recepteurs.E1.allume && !mRelache.bobines.KA1 && !mFin.recepteurs.E1.allume && !mFin.recepteurs.E1.sousTension &&
+    mRappui.recepteurs.E1.allume && JSON.stringify(commandes(S('minuterie'))) === '["S1","S2","S3"]',
+    'minuterie du bâtiment : un appui allume, la lampe reste allumée au relâchement puis s\'éteint après la durée, sans tension prévue sur la lampe ; un autre poussoir la rallume');
 
   t.section('G3. Dangers et anomalies');
   const neutre = {

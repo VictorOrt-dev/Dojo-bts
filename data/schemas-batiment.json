@@ -693,6 +693,243 @@
      "t": "† : point dessiné de mémoire, à vérifier avec le formateur."
     }
    ]
-  }
+  },
+ {
+  "id": "minuterie",
+  "titre": "Minuterie, trois poussoirs",
+  "largeur": 330,
+  "hauteur": 360,
+  "colonnes": 5,
+  "statut": "en-relecture",
+  "appareils": [
+   {
+    "repere": "S1",
+    "symbole": "bp-marche",
+    "x": 80,
+    "y": 70,
+    "marquages": false
+   },
+   {
+    "repere": "S2",
+    "symbole": "bp-marche",
+    "x": 120,
+    "y": 70,
+    "marquages": false
+   },
+   {
+    "repere": "S3",
+    "symbole": "bp-marche",
+    "x": 160,
+    "y": 70,
+    "marquages": false
+   },
+   {
+    "repere": "KA1",
+    "symbole": "minuterie",
+    "x": 250,
+    "y": 140
+   },
+   {
+    "repere": "E1",
+    "symbole": "lampe",
+    "x": 250,
+    "y": 190
+   },
+   {
+    "repere": "X1",
+    "symbole": "borne",
+    "x": 280,
+    "y": 210
+   }
+  ],
+  "potentiels": [
+   {
+    "nom": "L",
+    "x": 30,
+    "y": 50
+   },
+   {
+    "nom": "N",
+    "x": 30,
+    "y": 240
+   },
+   {
+    "nom": "PE",
+    "x": 30,
+    "y": 255
+   }
+  ],
+  "conducteurs": [
+   [
+    [
+     30,
+     50
+    ],
+    [
+     250,
+     50
+    ],
+    [
+     250,
+     140
+    ]
+   ],
+   [
+    [
+     80,
+     50
+    ],
+    [
+     80,
+     70
+    ]
+   ],
+   [
+    [
+     120,
+     50
+    ],
+    [
+     120,
+     70
+    ]
+   ],
+   [
+    [
+     160,
+     50
+    ],
+    [
+     160,
+     70
+    ]
+   ],
+   [
+    [
+     80,
+     110
+    ],
+    [
+     80,
+     125
+    ],
+    [
+     220,
+     125
+    ],
+    [
+     220,
+     140
+    ]
+   ],
+   [
+    [
+     120,
+     110
+    ],
+    [
+     120,
+     125
+    ]
+   ],
+   [
+    [
+     160,
+     110
+    ],
+    [
+     160,
+     125
+    ]
+   ],
+   [
+    [
+     220,
+     180
+    ],
+    [
+     220,
+     240
+    ]
+   ],
+   [
+    [
+     30,
+     240
+    ],
+    [
+     250,
+     240
+    ]
+   ],
+   [
+    [
+     250,
+     180
+    ],
+    [
+     250,
+     190
+    ]
+   ],
+   [
+    [
+     250,
+     230
+    ],
+    [
+     250,
+     240
+    ]
+   ],
+   [
+    [
+     30,
+     255
+    ],
+    [
+     280,
+     255
+    ],
+    [
+     280,
+     210
+    ]
+   ]
+  ],
+  "textes": [
+   {
+    "x": 34,
+    "y": 44,
+    "t": "L et N : même disjoncteur Ph+N, en aval d'un différentiel 30 mA"
+   },
+   {
+    "x": 34,
+    "y": 268,
+    "t": "X1 : borne de terre du point lumineux (luminaire de classe I)"
+   },
+   {
+    "x": 34,
+    "y": 280,
+    "t": "Poussoirs seulement : un interrupteur laisserait la bobine sous tension."
+   },
+   {
+    "x": 34,
+    "y": 290,
+    "t": "Raccordement 4 fils : poussoirs sur la bobine, lampe par le contact."
+   },
+   {
+    "x": 34,
+    "y": 300,
+    "t": "KA1 : minuterie, dessinée en relais temporisé à la chute †"
+   },
+   {
+    "x": 34,
+    "y": 310,
+    "t": "† : symbole de la minuterie à vérifier avec le formateur."
+   }
+  ],
+  "representation": "schéma développé"
+ }
  ]
 }

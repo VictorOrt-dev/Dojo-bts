@@ -33,7 +33,7 @@ const ORGANES = {
   'no-temporise-repos': [['67', '68', 'NOR']],
   lampe: [['1', '2', 'R']], voyant: [['X1', 'X2', 'R']],
   bobine: [['A1', 'A2', 'B']], 'bobine-repos': [['A1', 'A2', 'B']],
-  telerupteur: [['A1', 'A2', 'B'], ['1', '2', 'M']]
+  telerupteur: [['A1', 'A2', 'B'], ['1', '2', 'M']], minuterie: [['A1', 'A2', 'B'], ['1', '2', 'NOR']]
 };
 const CONTACTS = new Set(['NO', 'NF', 'NOR', 'M']);
 
