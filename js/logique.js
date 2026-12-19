@@ -7,8 +7,8 @@
 // terrain : c'est seulement ce que prévoit le schéma.
 // Ce n'est pas le solveur du banc (js/circuit.js, figé) : ici, ni ohms ni volts, seulement qui conduit et qui porte la phase.
 
-import { bornes } from './symboles.js';
-import { equipotentielles } from './schemas.js';
+import { bornes, COULEUR_INTERACTION } from './symboles.js';
+import { equipotentielles, dessinerSchema, jonctions } from './schemas.js';
 
 /** @typedef {import('./schemas.js').Schema} Schema */
 
@@ -101,10 +101,10 @@ export function reseau(def) {
     }
   }
   const organes = [];
-  for (const ap of def.appareils) {
+  for (const [rang, ap] of def.appareils.entries()) {
     const pos = new Map(bornes(ap.symbole, { x: ap.x, y: ap.y, poles: ap.poles, retourne: ap.retourne }).map(b => [b.id, cle(b.x, b.y)]));
     for (const [b1, b2, nature] of ORGANES[ap.symbole] ?? []) {
-      organes.push({ repere: ap.repere, symbole: ap.symbole, bornes: [b1, b2], nature, a: noeud(pos.get(b1)), b: noeud(pos.get(b2)) });
+      organes.push({ rang, repere: ap.repere, symbole: ap.symbole, bornes: [b1, b2], nature, a: noeud(pos.get(b1)), b: noeud(pos.get(b2)) });
     }
   }
   const sources = (def.potentiels ?? []).map(p => ({ nom: p.nom, n: noeud(cle(p.x, p.y)), phase: !REFERENCES.has(p.nom) }));
@@ -154,6 +154,7 @@ export function simuler(def, { actionnes = [], avant = {} } = {}) {
   const r = reseau(def);
   const manuels = new Set(actionnes);
   const pilotes = new Set(r.organes.filter(o => o.nature === 'B').map(o => o.repere));
+  const temporises = [...new Set(r.organes.filter(o => o.nature === 'NOR').map(o => o.repere))];
   const bAvant = avant.bobines ?? {}, mAvant = avant.memoires ?? {}, tAvant = avant.tempos ?? {};
   const phases = r.sources.filter(s => s.phase);
   let bobines = { ...bAvant };
@@ -161,7 +162,7 @@ export function simuler(def, { actionnes = [], avant = {} } = {}) {
   const anomalies = [];
   for (let i = 0; ; i++) {
     const memoires = Object.fromEntries([...pilotes].map(k => [k, !!mAvant[k] !== (!!bobines[k] && !bAvant[k])]));
-    const tempos = Object.fromEntries([...pilotes].map(k => [k, !bobines[k] && (!!bAvant[k] || !!tAvant[k])]));
+    const tempos = Object.fromEntries(temporises.map(k => [k, !bobines[k] && (!!bAvant[k] || !!tAvant[k])]));
     const actif = k => (pilotes.has(k) ? !!bobines[k] : manuels.has(k));
     const ferme = o => ({ NO: actif(o.repere), NF: !actif(o.repere), NOR: actif(o.repere) || tempos[o.repere], M: memoires[o.repere] })[o.nature];
     const organes = r.organes.map(o => ({ ...o, ferme: CONTACTS.has(o.nature) ? ferme(o) : true }));
@@ -193,7 +194,7 @@ export function simuler(def, { actionnes = [], avant = {} } = {}) {
     const e = etat(f.a, f.b, G_FIL);
     return { points: f.points, etat: e, sens: e === 'courant' ? Math.sign(I) : 0 };
   });
-  const sorties = organes.map(o => ({ repere: o.repere, symbole: o.symbole, bornes: o.bornes, nature: o.nature, ferme: o.ferme,
+  const sorties = organes.map(o => ({ rang: o.rang, repere: o.repere, symbole: o.symbole, bornes: o.bornes, nature: o.nature, ferme: o.ferme,
     etat: o.ferme ? etat(o.a, o.b, CONTACTS.has(o.nature) ? G_FIL : G_RECEPTEUR) : sousTension(o.a) || sousTension(o.b) ? 'tension' : null }));
   const recepteurs = Object.fromEntries(sorties.filter(o => o.nature === 'R').map(o => [o.repere, {
     allume: o.etat === 'courant', sousTension: o.etat !== null }]));
@@ -231,4 +232,106 @@ export function commandes(/** @type {Schema} */ def) {
   const pilotes = new Set(def.appareils.filter(a => (ORGANES[a.symbole] ?? []).some(([, , n]) => n === 'B')).map(a => a.repere));
   return [...new Set(def.appareils.filter(a => !pilotes.has(a.repere) && (ORGANES[a.symbole] ?? []).some(([, , n]) => CONTACTS.has(n)))
     .map(a => a.repere))];
+}
+
+// ---------- Exercices : comparer un câblage au schéma juste, dessiner l'état ----------
+
+/**
+ * Le schéma modifié par une variante : appareils ou conducteurs remplacés, conducteurs ajoutés.
+ * @param {Schema} def @param {{ appareils?: Schema['appareils'], conducteurs?: number[][][], ajouter?: number[][][] }} [v]
+ */
+export function variante(def, { appareils, conducteurs, ajouter = [] } = {}) {
+  return { ...def, appareils: appareils ?? def.appareils, conducteurs: [...(conducteurs ?? def.conducteurs), ...ajouter] };
+}
+
+/** Ce que voit l'utilisateur au fil des manœuvres : toutes les combinaisons de commandes, puis chaque commande
+ * appuyée et relâchée à tour de rôle (mémoires, temporisations), puis le temps écoulé. */
+function essais(def) {
+  const c = commandes(def);
+  const combinaisons = [...Array(1 << c.length).keys()].map(m => simuler(def, { actionnes: c.filter((_, i) => (m >> i) & 1) }));
+  const suite = [];
+  let etat = {};
+  for (const a of [...c.flatMap(k => [[k], []]), 'temps', []]) {
+    if (a === 'temps') { etat = avancerTemps(etat); continue; }
+    const r = simuler(def, { actionnes: /** @type {string[]} */ (a), avant: etat });
+    etat = r.etat;
+    suite.push(r);
+  }
+  return [...combinaisons, ...suite];
+}
+
+/**
+ * Verdict d'un câblage proposé, comparé au schéma juste : « danger » s'il est dangereux même quand il fonctionne
+ * (commande sur le neutre, PE actif, court-circuit, récepteur éteint resté sous tension…), « juste » s'il fait la même
+ * chose dans toutes les manœuvres, sinon « faux » (un battement est un défaut de fonctionnement, pas un danger).
+ * raisons : codes des dangers et anomalies relevés.
+ * @param {Schema} juste @param {Schema} propose
+ * exemple : le premier état où un danger se voit (à montrer), sinon l'état de repos.
+ * @returns {{ verdict: 'juste' | 'faux' | 'danger', raisons: string[], exemple: ReturnType<typeof simuler> }}
+ */
+export function evaluer(juste, propose) {
+  const [a, b] = [essais(juste), essais(propose)];
+  const raisons = new Set(dangers(propose));
+  let exemple = null;
+  b.forEach((r, i) => {
+    const avant = raisons.size;
+    r.anomalies.forEach(x => raisons.add(x));
+    for (const [rep, e] of Object.entries(r.recepteurs)) {
+      if (!e.allume && e.sousTension && !(a[i]?.recepteurs[rep]?.sousTension)) raisons.add('eteint-sous-tension');
+    }
+    if (!exemple && (raisons.size > avant || r.anomalies.length || Object.values(r.recepteurs).some(e => !e.allume && e.sousTension))) exemple = r;
+  });
+  exemple ??= b[0];
+  if ([...raisons].some(x => x !== 'battement')) return { verdict: 'danger', raisons: [...raisons], exemple };
+  const vu = l => JSON.stringify(l.map(r => Object.entries(r.recepteurs).map(([k, e]) => `${k}:${e.allume}`).sort()));
+  return { verdict: !raisons.size && a.length === b.length && vu(a) === vu(b) ? 'juste' : 'faux', raisons: [...raisons], exemple };
+}
+
+/**
+ * Ce que fait le récepteur `cible` après chaque manœuvre (liste d'appareils actionnés, ou « temps » : fin des
+ * temporisations), à partir du repos : « allume », « eteinte » ou « court-circuit ».
+ * @param {Schema} def @param {(string[] | 'temps')[]} manoeuvres @param {string} cible
+ */
+export function tracer(def, manoeuvres, cible) {
+  let etat = {};
+  let actionnes = [];
+  return manoeuvres.map(m => {
+    if (m === 'temps') etat = avancerTemps(etat); else actionnes = m;
+    const r = simuler(def, { actionnes, avant: etat });
+    etat = r.etat;
+    return r.anomalies.includes('court-circuit') ? 'court-circuit' : r.recepteurs[cible]?.allume ? 'allume' : 'eteinte';
+  });
+}
+
+const MARQUE = `<defs><marker id="sens-courant" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="4" markerHeight="4" orient="auto"><path d="M1 0.8 L4.6 3 L1 5.2" fill="none" stroke="${COULEUR_INTERACTION}" stroke-width="1.4"/></marker></defs>`;
+const pts = l => l.map(p => p.join(',')).join(' ');
+
+/**
+ * Le schéma dans l'état calculé par simuler() : vue recadrée sans folio, courant en trait plein bleu avec chevrons
+ * dans le sens du courant, tension sans courant en tirets bleus, contacts actionnés dessinés au travail, récepteurs
+ * qui fonctionnent mis en évidence. halo : repère de l'appareil à manœuvrer (cadre ambre) ; points : repères
+ * numérotés (exercice « compléter »).
+ * @param {Schema} def @param {ReturnType<typeof simuler> | null} res
+ * @param {{ halo?: string, points?: { t: string, x: number, y: number }[] }} [o]
+ */
+export function dessinerLogique(def, res, { halo = '', points = [] } = {}) {
+  const tr = res?.troncons ?? [];
+  const blanc = tr.filter(x => x.etat).map(x => `<polyline points="${pts(x.points)}" stroke="#fff" stroke-width="3.4"/>`).join('');
+  const bleu = tr.filter(x => x.etat).map(x => {
+    const [p, q] = x.sens < 0 ? [x.points[1], x.points[0]] : x.points;
+    if (x.etat === 'tension') return `<polyline class="tension" points="${pts([p, q])}" stroke-width="1.6" stroke-dasharray="3 3"/>`;
+    const long = Math.abs(q[0] - p[0]) + Math.abs(q[1] - p[1]) >= 14;
+    return `<polyline class="courant" points="${pts(long ? [p, [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], q] : [p, q])}" stroke-width="3"${long ? ' marker-mid="url(#sens-courant)"' : ''}/>`;
+  }).join('');
+  const points1 = jonctions(def).map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.8" fill="#000" stroke="none"/>`).join('');
+  const cible = def.appareils.find(a => a.repere === halo);
+  const cadreHalo = cible ? `<rect class="halo" x="${cible.x - 24}" y="${cible.y - 6}" width="40" height="52" rx="8" fill="#FFB020" fill-opacity=".28" stroke="#E08A00" stroke-width="1.2" stroke-dasharray="2 2"/>` : '';
+  const pastilles = points.map(p => `<circle cx="${p.x}" cy="${p.y}" r="5.5" fill="${COULEUR_INTERACTION}" stroke="none"/><text x="${p.x}" y="${p.y + 2.3}" font-size="6.5" font-weight="700" fill="#fff" stroke="none" text-anchor="middle">${p.t}</text>`).join('');
+  const organes = res?.organes ?? [];
+  const travail = [...new Set(organes.filter(o => CONTACTS.has(o.nature) && (o.nature === 'NF' ? !o.ferme : o.ferme) &&
+    !(o.symbole === 'inverseur' && o.nature === 'NF')).map(o => o.rang))];
+  const actifs = organes.filter(o => (o.nature === 'R' || o.nature === 'B') && o.etat === 'courant').map(o => o.repere);
+  const calque = `${cadreHalo}<g class="etat" fill="none" stroke="${COULEUR_INTERACTION}">${blanc.replaceAll('stroke="#fff"', 'stroke="#fff" class="fond"')}${bleu}</g>${points1}${pastilles}`;
+  const svg = dessinerSchema({ ...def, textes: [] }, { couleur: true, echelle: 1, cadre: false, travail, actif: actifs, calque });
+  return svg.replace('<rect width', `${MARQUE}<rect width`);
 }

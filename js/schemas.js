@@ -131,10 +131,16 @@ export function anomalies(def) {
 /**
  * Le schéma complet en SVG autonome, dans son folio (colonnes numérotées, cartouche). Noir sur blanc.
  * @param {Schema} def
- * @param {{ couleur?: boolean, actif?: string, echelle?: number }} [o] actif : repère de l'appareil mis en évidence
+ * @param {{ couleur?: boolean, actif?: string | string[], echelle?: number, cadre?: boolean, travail?: number[], calque?: string }} [o]
+ *   actif : repère(s) des appareils mis en évidence ; cadre : folio, cartouche et notes (sans : vue recadrée, pour l'écran
+ *   de logique câblée) ; travail : rangs des appareils dessinés actionnés ; calque : SVG posé sur les conducteurs.
  */
-export function dessinerSchema(def, { couleur = false, actif = '', echelle = 2 } = {}) {
+export function dessinerSchema(def, { couleur = false, actif = '', echelle = 2, cadre = true, travail = [], calque = '' } = {}) {
   const [l, h] = [Number(def.largeur), Number(def.hauteur)];
+  // Sans folio : la vue se resserre sur les conducteurs et les bornes (marges pour les repères et les noms des potentiels).
+  const pts2 = [...def.conducteurs.flat(), ...toutesBornes(def).map(b => [b.x, b.y])];
+  const [xs, ys] = [pts2.map(p => Number(p[0])), pts2.map(p => Number(p[1]))];
+  const vb = cadre ? [0, 0, l, h] : [Math.min(...xs) - 30, Math.min(...ys) - 12, Math.max(...xs) - Math.min(...xs) + 60, Math.max(...ys) - Math.min(...ys) + 24];
   const pts = c => c.map(p => p.map(Number).join(',')).join(' ');
   const murs = (def.murs ?? []).map(m => `<polyline points="${pts(m)}"/>`).join('');
   const corps = [
@@ -142,14 +148,15 @@ export function dessinerSchema(def, { couleur = false, actif = '', echelle = 2 }
     ...jonctions(def).map(([x, y]) => `<circle cx="${Number(x)}" cy="${Number(y)}" r="1.8" fill="#000" stroke="none"/>`)
   ].join('');
   // Sur un plan, un appareil se lit par sa canalisation, pas par un repère : le repère ne sert qu'aux calculs.
-  const appareils = def.appareils.map(a => dessiner(a.symbole, { x: a.x, y: a.y, repere: symbole(a.symbole)?.famille === 'architecture' ? '' : a.repere, poles: a.poles, marquages: a.marquages ?? true, actif: a.repere === actif, retourne: a.retourne })).join('');
+  const actifs = [actif].flat();
+  const appareils = def.appareils.map((a, i) => dessiner(a.symbole, { x: a.x, y: a.y, repere: symbole(a.symbole)?.famille === 'architecture' ? '' : a.repere, poles: a.poles, marquages: a.marquages ?? true, actif: actifs.includes(a.repere), retourne: a.retourne, travail: travail.includes(i) })).join('');
   const etiquettes = (def.potentiels ?? []).map(p => texte(p.x - 3, p.y + 2.5, p.nom, { taille: 7, ancre: 'end', gras: true })).join('');
-  const notes = (def.textes ?? []).map(t => texte(t.x, t.y, t.t, { taille: 6 })).join('');
+  const notes = !cadre ? '' : (def.textes ?? []).map(t => texte(t.x, t.y, t.t, { taille: 6 })).join('');
   const obliques = (def.traits ?? []).map(t => traits(t)).join('');
-  const cadre = folio({ largeur: l, hauteur: h, colonnes: def.colonnes ?? 6, titre: `${def.titre} · ${def.representation ?? 'schéma développé'}`,
+  const folioDessine = !cadre ? '' : folio({ largeur: l, hauteur: h, colonnes: def.colonnes ?? 6, titre: `${def.titre} · ${def.representation ?? 'schéma développé'}`,
     folio: def.folio ?? '1', marge: 4, lignes: ['En relecture, non validé par un formateur.'] });
-  return `<svg xmlns="http://www.w3.org/2000/svg" class="schema${couleur ? ' couleur' : ''}" viewBox="0 0 ${l} ${h}" width="${l * echelle}" height="${h * echelle}" font-family="${POLICE}" data-schema="${xml(def.id)}">` +
-    `<style>${STYLE}</style><rect width="${l}" height="${h}" fill="#fff"/>${cadre}` +
+  return `<svg xmlns="http://www.w3.org/2000/svg" class="schema${couleur ? ' couleur' : ''}" viewBox="${vb.join(' ')}" width="${vb[2] * echelle}" height="${vb[3] * echelle}" font-family="${POLICE}" data-schema="${xml(def.id)}">` +
+    `<style>${STYLE}</style><rect width="${l}" height="${h}" fill="#fff"/>${folioDessine}` +
     (murs ? `<g class="murs" fill="none" stroke="#000" stroke-width="3">${murs}</g>` : '') +
-    `<g class="conducteurs" fill="none" stroke="#000" stroke-width="1.2">${corps}</g>${appareils}${etiquettes}${notes}${obliques}</svg>\n`;
+    `<g class="conducteurs" fill="none" stroke="#000" stroke-width="1.2">${corps}</g>${calque}${appareils}${etiquettes}${notes}${obliques}</svg>\n`;
 }
