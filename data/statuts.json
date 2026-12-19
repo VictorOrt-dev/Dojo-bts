@@ -2249,6 +2249,38 @@
       "technique": {
         "statut": "en-relecture"
       }
+    },
+    "logique:logique-simple-allumage": {
+      "pedagogique": {
+        "statut": "en-relecture"
+      },
+      "technique": {
+        "statut": "en-relecture"
+      }
+    },
+    "logique:logique-va-et-vient": {
+      "pedagogique": {
+        "statut": "en-relecture"
+      },
+      "technique": {
+        "statut": "en-relecture"
+      }
+    },
+    "logique:logique-telerupteur": {
+      "pedagogique": {
+        "statut": "en-relecture"
+      },
+      "technique": {
+        "statut": "en-relecture"
+      }
+    },
+    "logique:logique-minuterie": {
+      "pedagogique": {
+        "statut": "en-relecture"
+      },
+      "technique": {
+        "statut": "en-relecture"
+      }
     }
   }
 }

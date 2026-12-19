@@ -1749,7 +1749,7 @@ nav.modes[aria-label="Modes d'entraînement"] .mode-titre { font-size: 18px; }
 .badge-relecture::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 
 /* ---------- Mode Schéma électrique ---------- */
-.choix-schema { grid-template-columns: 1fr 1fr; margin: 4px 0 16px; }
+.choix-schema { grid-template-columns: 1fr 1fr 1fr; margin: 4px 0 16px; }
 .catalogue { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
 .fiche-appareil { display: grid; gap: 8px; padding: 14px; border-radius: var(--rayon-carte); background: var(--surface); box-shadow: inset 0 0 0 1px var(--filet); }
 .fiche-visuels { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -1826,3 +1826,29 @@ nav.modes[aria-label="Modes d'entraînement"] .mode-titre { font-size: 18px; }
 .confirmation-restauration p { margin: 0 0 8px; }
 .confirmation-restauration .pertes { margin: 0 0 8px; padding-left: 20px; }
 .alerte-protection p { line-height: 1.45; }
+
+/* ---------- Logique câblée (#/entrainement/logique) ---------- */
+/* Le schéma reste noir sur blanc, en clair comme en sombre (charte des schémas) ; seul l'état est en bleu. */
+.logique-etapes { margin: 8px 0 12px; }
+.logique-etapes ol { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.logique-etapes li { flex: 1; display: flex; justify-content: center; padding: 6px 0; border: 2px solid var(--bordure); border-radius: 999px; }
+.logique-etapes li span { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--surface-2); color: var(--texte-2); font: 700 12px/1 var(--mono); }
+.logique-etapes li.en-cours { border-color: var(--etincelle); }
+.logique-etapes li.en-cours span { background: var(--etincelle); color: var(--etincelle-texte); }
+.logique-etapes li.fait span { background: var(--succes); color: var(--sur-principal); }
+.logique-etape-nom { margin: 6px 0 0; font-size: 14px; color: var(--texte-2); }
+.logique-etape-nom strong { color: var(--texte); }
+.logique-cadre { margin: 0 0 12px; padding: 6px; background: #fff; border: 2px solid var(--bordure); border-radius: var(--rayon-carte); overflow: hidden; }
+.logique-cadre > svg { display: block; width: 100%; height: auto; }
+.legende-logique { display: grid; gap: 2px; margin: 6px 4px 2px; font: 500 12px/1.4 Arial, sans-serif; color: #000; }
+.legende-logique svg { vertical-align: middle; }
+.legende-logique .petit { font-size: 11px; color: #333; }
+.logique-notes { margin: -4px 0 12px; padding-left: 18px; font-size: 13px; color: var(--texte-2); }
+.etat-circuit { margin: 0 0 12px; padding: 10px 12px; border-left: 4px solid #0057B8; border-radius: 10px; background: var(--surface); }
+.commandes { display: grid; gap: 8px; margin-bottom: 8px; }
+.commande { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 8px 12px; border: 2px solid var(--bordure); border-bottom-width: 3px; border-radius: 14px; background: var(--surface); color: var(--texte); font: 600 15px/1.2 var(--police-corps, inherit); text-align: left; }
+.commande .rep { display: inline-grid; place-items: center; min-width: 38px; height: 38px; border-radius: 10px; background: var(--surface-2); font: 700 14px/1 var(--mono); }
+.commande.enfoncee { border-color: #0057B8; border-bottom-width: 1px; transform: translateY(2px); }
+.commande.enfoncee .rep { background: #0057B8; color: #fff; }
+@media (prefers-reduced-motion: reduce) { .commande.enfoncee { transform: none; } }
+.commande[hidden] { display: none; }

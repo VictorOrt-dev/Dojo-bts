@@ -77,6 +77,7 @@ export async function renderSchema({ vue, definirTitre, params }) {
     <div class="segments choix-schema" role="group" aria-label="Affichage">
       <a href="#/entrainement/schema"${catalogue ? '' : ' aria-current="true"'}>Séance</a>
       <a href="#/entrainement/schema?vue=catalogue"${catalogue ? ' aria-current="true"' : ''}>Catalogue (${APPAREILS.length})</a>
+      <a href="#/entrainement/logique">Logique câblée</a>
     </div>
     ${catalogue ? `
       <ul class="catalogue">${APPAREILS.map(a => {

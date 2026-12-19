@@ -11,6 +11,7 @@ import { chargerPannes, chargerDepannages } from './donnees.js';
 import { badgeStatut, compterStatuts } from './statuts.js';
 import { MODES_MODULE } from './progression.js';
 import { reussiSeul } from './reussites.js';
+import { exercicesDuModule } from './logique-ecran.js';
 
 export const STATUTS = {
   verrouille: { libelle: 'Conseillé plus tard', icone: 'cadenas' },
@@ -102,11 +103,12 @@ export async function renderModule({ vue, definirTitre, params }) {
   const contenu = await assurerMigration();
   const etat = stockage.lire();
   const e = carte(etat).find(x => x.module.id === m.id) ?? etatModule(etat, m);
-  const [cas, memos, iso, depannages] = await Promise.all([
+  const [cas, memos, iso, depannages, logique] = await Promise.all([
     chargerPannes().catch(() => []),
     fetch('data/memos.json').then(r => r.json()).catch(() => []),
     fetch('data/isolement.json').then(r => r.json()).catch(() => []),
-    chargerDepannages().catch(() => [])
+    chargerDepannages().catch(() => []),
+    exercicesDuModule(m.id).catch(() => [])
   ]);
   const titreMemo = id => (Array.isArray(memos) ? memos : memos.memos ?? []).find(x => x.id === id)?.titre ?? id;
   const titreIso = id => (Array.isArray(iso) ? iso : iso.scenarios ?? []).find(x => x.id === id)?.titre ?? id;
@@ -173,6 +175,11 @@ export async function renderModule({ vue, definirTitre, params }) {
     ${pratique.length ? `<section>
       <h3 class="surtitre espace">Mise en pratique</h3>
       <div class="liste-pratique">${pratique.map(p => `<a class="ligne" href="${p.href}"><div><p class="ligne-meta">${esc(p.type)}${niveau(p.mode, p.id) ? ` · niveau ${'I'.repeat(niveau(p.mode, p.id))}` : ''}</p><h2 class="ligne-titre">${esc(p.titre)}</h2></div><span class="ligne-fin">${etatEl(p.mode, p.id)}</span></a>`).join('')}</div>
+    </section>` : ''}
+
+    ${logique.length ? `<section>
+      <h3 class="surtitre espace">Logique câblée</h3>
+      <div class="puces-liens">${logique.map(x => `<a class="btn petit-btn" href="#/entrainement/logique?e=${encodeURIComponent(x.id)}">${esc(x.titre)}</a>`).join('')}</div>
     </section>` : ''}
 
     ${m.memos.length ? `<section>
