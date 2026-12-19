@@ -142,6 +142,14 @@ export default async function ({ t }) {
   });
   t.ok(verdicts.every(x => x.verdicts.filter(v => v === 'juste').length === 1 && x.verdicts.includes('danger') && x.defauts.length === 0),
     `compléter : un seul câblage juste, au moins un dangereux, aucun défaut de dessin : ${verdicts.map(x => `${x.id} ${x.verdicts.join('/')}${x.defauts.length ? ` (${x.defauts.join(', ')})` : ''}`).join(' ; ')}`);
+  t.ok(JSON.stringify(verdicts.map(x => x.verdicts)) === JSON.stringify([['juste', 'danger', 'danger'], ['juste', 'faux', 'danger'], ['juste', 'danger', 'faux'], ['juste', 'danger', 'faux']]),
+    'compléter : verdicts attendus dans l\'ordre des données (neutre et court-circuit : danger ; navette sur la lampe : faux ; PE : danger ; bobine sur le contact : faux)');
+  const bat = exercices.slice(2).map(e => evaluer(S(e.schema), variante(variante(S(e.schema), e.completer.base), e.completer.choix[2].variante)));
+  t.ok(bat.every(a => a.verdict === 'faux' && JSON.stringify(a.raisons) === '["battement"]'), 'compléter : une bobine qui se coupe elle-même (battement) est fausse, pas dangereuse');
+  t.ok(JSON.stringify(tracer(S('minuterie'), [['S1'], [], 'temps'], 'E1')) === '["allume","allume","eteinte"]' &&
+    JSON.stringify(tracer(S('telerupteur'), [['S2'], [], ['S3'], []], 'E1')) === '["allume","allume","eteinte","eteinte"]' &&
+    JSON.stringify(tracer({ ...sa, conducteurs: [...sa.conducteurs, [[120, 50], [120, 30], [200, 30], [200, 170], [120, 170]]] }, [[]], 'E1')) === '["court-circuit"]',
+    'tracer : minuterie (allumée, allumée, éteinte une fois le temps passé), télérupteur (bascule à chaque appui), court-circuit signalé');
   const neutreChoisi = exercices[0].completer.choix[1];
   const avis = evaluer(sa, variante(variante(sa, exercices[0].completer.base), neutreChoisi.variante));
   t.ok(avis.verdict === 'danger' && avis.raisons.includes('coupure-neutre') && avis.raisons.includes('eteint-sous-tension') && !avis.exemple.recepteurs.E1.allume && avis.exemple.recepteurs.E1.sousTension,
