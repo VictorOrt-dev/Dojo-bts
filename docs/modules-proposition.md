@@ -307,7 +307,7 @@ La révision, elle, mélange les modules déjà ouverts (pratique entrelacée, p
 
 **Fiches mémo (1)** : `eclairage`
 
-**Appareils du mode Schéma électrique (3)** : Télérupteur, Interrupteur simple allumage, Lampe (point lumineux) (7 questions générées).
+**Appareils du mode Schéma électrique (3)** : Télérupteur, Interrupteur simple allumage, Lampe à incandescence (7 questions générées).
 
 **Trous** : aucun calcul.
 
@@ -463,7 +463,7 @@ jusqu'à ta validation). Les autres existent déjà dans l'app. Les fonctions ma
 | **Télérupteur** | _à fournir_ | <img src="schema-electrique/mat-telerupteur.svg" width="96" alt="aspect réel"> ★ | H02 | Commande un éclairage depuis plusieurs boutons-poussoirs : chaque impulsion sur sa bobine change l'état de son contact, qui garde sa position sans alimentation permanente. **à relire** | — |
 | **Interrupteur simple allumage** | <img src="schema-electrique/sym-interrupteur.svg" width="96" alt="symbole"> ★ | <img src="schema-electrique/mat-interrupteur.svg" width="96" alt="aspect réel"> ★ | H02 | Ouvre ou ferme le circuit d'un point lumineux ; il coupe la phase, jamais le neutre. **à relire** | — |
 | **Prise de courant 2P+T** | <img src="schema-electrique/sym-prise.svg" width="96" alt="symbole"> ★ | <img src="schema-electrique/mat-prise.svg" width="96" alt="aspect réel"> ★ | H01 | Alimente un appareil mobile ; sa broche de terre relie la masse métallique de l'appareil au conducteur de protection. **à relire** | `reco-prises-25` |
-| **Lampe (point lumineux)** | <img src="../img/reco/sym-voyant.svg" width="96" alt="symbole"> | <img src="schema-electrique/mat-lampe.svg" width="96" alt="aspect réel"> ★ | H02 | Récepteur d'éclairage. Une lampe à LED contient l'électronique qui alimente ses diodes en courant continu. **à relire** | — |
+| **Lampe à incandescence** | <img src="../img/reco/sym-voyant.svg" width="96" alt="symbole"> | <img src="schema-electrique/mat-lampe.svg" width="96" alt="aspect réel"> ★ | H02 | Éclaire la pièce : son filament, chauffé par le courant jusqu'à briller, est une résistance qui augmente en chauffant. **à relire** | — |
 
 ### Ce qui est nouveau, et à relire
 
@@ -474,7 +474,7 @@ jusqu'à ta validation). Les autres existent déjà dans l'app. Les fonctions ma
   faux dans un quiz de symboles serait pire que pas de symbole.
 - **Le symbole du télérupteur n'est pas dessiné** : je préfère que ton formateur indique celui que vous utilisez.
 - **8 fonctions rédigées** (marquées « à relire » dans le tableau).
-- **Les repères et bornes** des appareils sans question existante (Détecteur de proximité inductif, Relais auxiliaire, Temporisateur, Variateur de vitesse, Télérupteur, Interrupteur simple allumage, Prise de courant 2P+T, Lampe (point lumineux)) sont à compléter avec ton formateur.
+- **Les repères et bornes** des appareils sans question existante (Détecteur de proximité inductif, Relais auxiliaire, Temporisateur, Variateur de vitesse, Télérupteur, Interrupteur simple allumage, Prise de courant 2P+T, Lampe à incandescence) sont à compléter avec ton formateur.
 
 ## 5. Couverture module × mode
 

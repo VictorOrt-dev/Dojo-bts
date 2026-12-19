@@ -16,7 +16,7 @@ les n° 24 et 25.
 ## Partie 1 · Séance photo en atelier
 
 ### Règles pour toutes les photos
-- **Hors tension**, matériel déposé ou tableau consigné. Personne dans le cadre.
+- **Hors tension**, matériel déposé ou tableau consigné. Personne reconnaissable dans le cadre (des mains seules, sans visage, passent).
 - Fond neutre, clair et uni (carton gris clair, plan de travail clair), lumière douce sans reflet : pas de flash direct.
 - Appareil centré, de face, qui occupe environ 70 % du cadre. Format paysage, avec un peu de marge autour : je recadre en
   16:10.
