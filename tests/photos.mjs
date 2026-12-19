@@ -62,7 +62,7 @@ export default async function ({ t, url: U, navigateur }) {
   // Fiche du mode Schéma sous la photo d'une ampoule à incandescence : elle ne parle plus de LED (relecture du 2026-12-17).
   const lampe = APPAREILS.find(a => a.id === 'lampe');
   t.ok(PHOTOS[lampe.materiel]?.nom === 'Lampe à incandescence' && lampe.nom === PHOTOS[lampe.materiel].nom
-    && /filament/.test(lampe.fonction) && !/\bLED\b|diode/i.test(lampe.fonction),
+    && /filament/.test(lampe.fonction) && !/\bLEDs?\b|diode/i.test(lampe.fonction) && !/\bDEL\b/.test(lampe.fonction),
     'mode Schéma : la fiche « Lampe » décrit l\'ampoule à incandescence de la photo (nom, filament), sans LED');
   // Un dessin légendé dont la photo ne montre pas ces couleurs (témoin rouge du disjoncteur) : sa légende disparaît avec lui.
   const perdues = entrees.filter(([d, p]) => IMAGES_COULEURS[d] && !p.couleurs.length).map(([d]) => d);
