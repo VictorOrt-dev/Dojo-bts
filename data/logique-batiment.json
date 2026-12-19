@@ -167,12 +167,12 @@
      {
       "libelle": "Au conducteur de protection PE.",
       "variante": { "ajouter": [[[200, 180], [200, 200], [190, 200], [190, 255]]] },
-      "pourquoi": "Le télérupteur fonctionne, mais le courant de la bobine revient par le PE."
+      "pourquoi": "Le télérupteur bascule, mais le courant de la bobine revient par le PE : le différentiel 30 mA le voit comme une fuite et peut déclencher. Le PE ne sert jamais de conducteur de retour."
      },
      {
       "libelle": "À la borne 2 du contact de KL1.",
       "variante": { "ajouter": [[[200, 180], [200, 185], [230, 185]]] },
-      "pourquoi": "Bobine et lampe se retrouvent en série, et le contact de KL1, en se fermant, met les deux bornes de la bobine à la phase : la bobine retombe aussitôt, le télérupteur bat."
+      "pourquoi": "Bobine et lampe se retrouvent en série. Au premier appui, le télérupteur bascule et la lampe s'allume ; son contact fermé met alors les deux bornes de la bobine à la phase : plus aucun appui ne l'actionne, la lampe ne s'éteint plus."
      }
     ]
    }
@@ -211,17 +211,17 @@
      {
       "libelle": "Au neutre N.",
       "variante": { "ajouter": [[[220, 180], [220, 240]]] },
-      "pourquoi": "Bobine entre le retour des poussoirs (A1) et le neutre (A2) : chaque appui l'alimente et relance la minuterie."
+      "pourquoi": "Bobine entre le retour des poussoirs (A1) et le neutre (A2) : chaque appui l'alimente ; quand tu relâches, la temporisation démarre."
      },
      {
       "libelle": "Au conducteur de protection PE.",
       "variante": { "ajouter": [[[220, 180], [220, 200], [210, 200], [210, 255]]] },
-      "pourquoi": "La minuterie fonctionne, mais le courant de la bobine revient par le PE."
+      "pourquoi": "La minuterie démarre, mais le courant de la bobine revient par le PE : le différentiel 30 mA le voit comme une fuite et peut déclencher. Le PE ne sert jamais de conducteur de retour."
      },
      {
-      "libelle": "À la borne 2 du contact de KA1.",
-      "variante": { "ajouter": [[[220, 180], [220, 185], [250, 185]]] },
-      "pourquoi": "Bobine et lampe se retrouvent en série, et le contact de KA1, en se fermant, met les deux bornes de la bobine à la phase : la bobine retombe aussitôt, la minuterie bat."
+      "libelle": "À la phase L.",
+      "variante": { "ajouter": [[[220, 180], [220, 185], [235, 185], [235, 50]]] },
+      "pourquoi": "Quand tu appuies, les deux bornes de la bobine sont à la phase : aucune tension entre elles, la minuterie ne démarre jamais."
      }
     ]
    }

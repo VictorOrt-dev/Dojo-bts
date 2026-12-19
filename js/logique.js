@@ -160,9 +160,13 @@ export function simuler(def, { actionnes = [], avant = {} } = {}) {
   let bobines = { ...bAvant };
   let resultat;
   const anomalies = [];
+  // Bobines alimentées à un moment de la manœuvre : un télérupteur bascule une fois et garde sa position,
+  // une temporisation à la chute part même si la bobine retombe aussitôt (pas de battement inventé).
+  const vues = new Set();
   for (let i = 0; ; i++) {
-    const memoires = Object.fromEntries([...pilotes].map(k => [k, !!mAvant[k] !== (!!bobines[k] && !bAvant[k])]));
-    const tempos = Object.fromEntries(temporises.map(k => [k, !bobines[k] && (!!bAvant[k] || !!tAvant[k])]));
+    pilotes.forEach(k => { if (bobines[k]) vues.add(k); });
+    const memoires = Object.fromEntries([...pilotes].map(k => [k, !!mAvant[k] !== (vues.has(k) && !bAvant[k])]));
+    const tempos = Object.fromEntries(temporises.map(k => [k, !bobines[k] && (!!bAvant[k] || !!tAvant[k] || vues.has(k))]));
     const actif = k => (pilotes.has(k) ? !!bobines[k] : manuels.has(k));
     const ferme = o => ({ NO: actif(o.repere), NF: !actif(o.repere), NOR: actif(o.repere) || tempos[o.repere], M: memoires[o.repere] })[o.nature];
     const organes = r.organes.map(o => ({ ...o, ferme: CONTACTS.has(o.nature) ? ferme(o) : true }));

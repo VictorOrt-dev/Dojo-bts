@@ -73,7 +73,7 @@ export default async function ({ t, url: U, navigateur }) {
   await p.click('#suivant'); await p.waitForSelector('.commande[data-rep="S2"]');
   await p.click('.commande[data-rep="S2"]');
   await p.waitForFunction(() => !document.querySelector('.commande[data-rep="S2"]').classList.contains('enfoncee'));
-  t.ok(await texte('#etat-circuit') === 'E1 allumée. Bobine KL1 non alimentée.', 'télérupteur : poussoir relâché, la lampe reste allumée, la bobine ne l\'est plus');
+  t.ok(await texte('#etat-circuit') === 'E1 allumée. Bobine KL1 au repos.', 'télérupteur : poussoir relâché, la lampe reste allumée, la bobine ne l\'est plus');
   await noter();
   await ouvrir('logique-minuterie');
   await choisir('puis s\'éteint seule');
@@ -83,7 +83,7 @@ export default async function ({ t, url: U, navigateur }) {
   await p.waitForFunction(() => !document.querySelector('.commande[data-rep="S1"]').classList.contains('enfoncee'));
   const encours = await texte('#etat-circuit');
   await p.click('#temps');
-  t.ok(/E1 allumée/.test(encours) && /temporisation en cours/.test(encours) && await texte('#etat-circuit') === 'E1 éteinte. Bobine KA1 non alimentée.' && await p.isHidden('#temps'),
+  t.ok(/E1 allumée/.test(encours) && /temporisation en cours/.test(encours) && await texte('#etat-circuit') === 'E1 éteinte. Bobine KA1 au repos.' && await p.isHidden('#temps'),
     'minuterie : relâchée, la lampe reste allumée (temporisation en cours) ; le temps passé, elle s\'éteint');
   await noter();
   t.ok(vus.every(v => !/hors tension|sans danger/i.test(v)), 'jamais « hors tension » ni « sans danger » à l\'écran');

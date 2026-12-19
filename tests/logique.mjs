@@ -66,6 +66,15 @@ export default async function ({ t }) {
     `télérupteur : bascule à chaque appui (front montant), pas en restant appuyé, garde l'état au relâchement (${suite.join(', ')})`);
   t.ok(JSON.stringify(simuler(tl, { actionnes: [], avant: simuler(tl, { actionnes: ['S1'] }).etat }).tempos) === '{}',
     'télérupteur : aucune temporisation (seuls les contacts temporisés en ont une)');
+  // Bobine raccordée à la borne 2 : le contact fermé met ses deux bornes à la phase. Un télérupteur est bistable :
+  // il bascule une fois et garde sa position, sans battement ; plus aucun appui ne l'actionne.
+  const bistable = { ...tl, conducteurs: [...tl.conducteurs.filter(c => !(c[0][0] === 200 && c[0][1] === 180)), [[200, 180], [200, 185], [230, 185]]] };
+  const coince = [['S2'], [], ['S3'], []].reduce((acc, a) => {
+    const res = simuler(bistable, { actionnes: a, avant: acc.etat });
+    return { etat: res.etat, vu: [...acc.vu, `${res.recepteurs.E1.allume}/${res.etat.memoires?.KL1}/${res.anomalies.length}`] };
+  }, { etat: {}, vu: [] }).vu;
+  t.ok(bistable.conducteurs.length === tl.conducteurs.length && JSON.stringify(coince) === '["true/true/0","true/true/0","true/true/0","true/true/0"]',
+    `télérupteur dont la bobine retombe pendant l'appui (bobine sur la borne 2) : il bascule une fois et reste basculé, sans battement (${coince.join(', ')})`);
 
   const am = {
     id: 'auto-maintien', titre: 'essai', largeur: 200, hauteur: 260,
@@ -98,6 +107,12 @@ export default async function ({ t }) {
   t.ok(mAppui.recepteurs.E1.allume && mRelache.recepteurs.E1.allume && !mRelache.bobines.KA1 && !mFin.recepteurs.E1.allume && !mFin.recepteurs.E1.sousTension &&
     mRappui.recepteurs.E1.allume && JSON.stringify(commandes(S('minuterie'))) === '["S1","S2","S3"]',
     'minuterie du bâtiment : un appui allume, la lampe reste allumée au relâchement puis s\'éteint après la durée, sans tension prévue sur la lampe ; un autre poussoir la rallume');
+  // Bobine de la minuterie sur la borne 2 : elle retombe pendant l'appui ; la temporisation part quand même, sans battement.
+  const mn = S('minuterie');
+  const chute = { ...mn, conducteurs: [...mn.conducteurs.filter(c => !(c[0][0] === 220 && c[0][1] === 180)), [[220, 180], [220, 185], [250, 185]]] };
+  const vuChute = jouer(chute, [['S1'], [], 'temps', []]).filter((_, i) => i !== 2).map(r => `${r.recepteurs.E1.allume}/${!!r.tempos.KA1}/${r.anomalies.length}`);
+  t.ok(chute.conducteurs.length === mn.conducteurs.length && JSON.stringify(vuChute) === '["true/true/0","true/true/0","false/false/0"]',
+    `temporisation à la chute dont la bobine retombe pendant l'appui : elle part aussitôt, sans battement (${vuChute.join(', ')})`);
 
   t.section('G3. Dangers et anomalies');
   const neutre = {
@@ -143,9 +158,15 @@ export default async function ({ t }) {
   t.ok(verdicts.every(x => x.verdicts.filter(v => v === 'juste').length === 1 && x.verdicts.includes('danger') && x.defauts.length === 0),
     `compléter : un seul câblage juste, au moins un dangereux, aucun défaut de dessin : ${verdicts.map(x => `${x.id} ${x.verdicts.join('/')}${x.defauts.length ? ` (${x.defauts.join(', ')})` : ''}`).join(' ; ')}`);
   t.ok(JSON.stringify(verdicts.map(x => x.verdicts)) === JSON.stringify([['juste', 'danger', 'danger'], ['juste', 'faux', 'danger'], ['juste', 'danger', 'faux'], ['juste', 'danger', 'faux']]),
-    'compléter : verdicts attendus dans l\'ordre des données (neutre et court-circuit : danger ; navette sur la lampe : faux ; PE : danger ; bobine sur le contact : faux)');
-  const bat = exercices.slice(2).map(e => evaluer(S(e.schema), variante(variante(S(e.schema), e.completer.base), e.completer.choix[2].variante)));
-  t.ok(bat.every(a => a.verdict === 'faux' && JSON.stringify(a.raisons) === '["battement"]'), 'compléter : une bobine qui se coupe elle-même (battement) est fausse, pas dangereuse');
+    'compléter : verdicts attendus dans l\'ordre des données (neutre et court-circuit : danger ; navette sur la lampe : faux ; PE : danger ; bobine sur le contact du télérupteur ou sur la phase : faux)');
+  const mal = exercices.slice(2).map(e => variante(variante(S(e.schema), e.completer.base), e.completer.choix[2].variante));
+  t.ok(mal.every((d, i) => JSON.stringify(evaluer(S(exercices[2 + i].schema), d).raisons) === '[]') &&
+    JSON.stringify(tracer(mal[0], [['S2'], [], ['S3'], []], 'E1')) === '["allume","allume","allume","allume"]' &&
+    JSON.stringify(tracer(mal[1], [['S1'], [], 'temps'], 'E1')) === '["eteinte","eteinte","eteinte"]',
+    'compléter : bobine sur la borne 2, le télérupteur ne s\'éteint plus ; bobine sur la phase, la minuterie ne démarre jamais (faux, sans danger relevé)');
+  const stable = { ...oscille, appareils: [{ ...oscille.appareils[0], symbole: 'contact-no' }, oscille.appareils[1]] };
+  const bat = evaluer(stable, oscille);
+  t.ok(bat.verdict === 'faux' && JSON.stringify(bat.raisons) === '["battement"]', 'compléter : une bobine qui se coupe elle-même (battement) est fausse, pas dangereuse');
   t.ok(JSON.stringify(tracer(S('minuterie'), [['S1'], [], 'temps'], 'E1')) === '["allume","allume","eteinte"]' &&
     JSON.stringify(tracer(S('telerupteur'), [['S2'], [], ['S3'], []], 'E1')) === '["allume","allume","eteinte","eteinte"]' &&
     JSON.stringify(tracer({ ...sa, conducteurs: [...sa.conducteurs, [[120, 50], [120, 30], [200, 30], [200, 170], [120, 170]]] }, [[]], 'E1')) === '["court-circuit"]',
