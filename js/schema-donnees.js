@@ -37,6 +37,6 @@ export const APPAREILS = [
     fonction: 'Ouvre ou ferme le circuit d\'un point lumineux ; il coupe la phase, jamais le neutre.' },
   { id: 'prise', nom: 'Prise de courant 2P+T', module: 'H01', symbole: I('sym-prise'), symboleARelire: true, materiel: I('mat-prise'),
     fonction: 'Alimente un appareil mobile ; sa broche de terre relie la masse métallique de l\'appareil au conducteur de protection.' },
-  { id: 'lampe', nom: 'Lampe (point lumineux)', module: 'H02', symbole: I('sym-voyant'), materiel: I('mat-lampe'), jumeau: 'voyant',
-    fonction: 'Récepteur d\'éclairage. Une lampe à LED contient l\'électronique qui alimente ses diodes en courant continu.' }
+  { id: 'lampe', nom: 'Lampe à incandescence', module: 'H02', symbole: I('sym-voyant'), materiel: I('mat-lampe'), jumeau: 'voyant',
+    fonction: 'Éclaire la pièce : son filament, chauffé par le courant jusqu\'à briller, est une résistance qui augmente en chauffant.' }
 ];
