@@ -59,6 +59,11 @@ export default async function ({ t, url: U, navigateur }) {
     t.ok(p.couleurs.length ? p.couleurs.every(([c, partie]) => legende.includes(`ech-${c}`) && legende.includes(partie)) : legende === '',
       `${nom} : légende des couleurs tirée de la photo (${p.couleurs.length ? p.couleurs.map(c => c[1]).join(', ') : 'aucune, rien sous l\'image'})`);
   }
+  // Fiche du mode Schéma sous la photo d'une ampoule à incandescence : elle ne parle plus de LED (relecture du 2026-12-17).
+  const lampe = APPAREILS.find(a => a.id === 'lampe');
+  t.ok(PHOTOS[lampe.materiel]?.nom === 'Lampe à incandescence' && lampe.nom === PHOTOS[lampe.materiel].nom
+    && /filament/.test(lampe.fonction) && !/LED|diode/i.test(lampe.fonction),
+    'mode Schéma : la fiche « Lampe » décrit l\'ampoule à incandescence de la photo (nom, filament), sans LED');
   // Un dessin légendé dont la photo ne montre pas ces couleurs (témoin rouge du disjoncteur) : sa légende disparaît avec lui.
   const perdues = entrees.filter(([d, p]) => IMAGES_COULEURS[d] && !p.couleurs.length).map(([d]) => d);
   t.ok(perdues.length === 1 && perdues.every(d => legendeCouleurs(d) === ''), `légende de la photo, pas du dessin : ${perdues.map(d => d.replace('img/reco/', '')).join(', ')}`);
