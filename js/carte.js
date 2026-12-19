@@ -11,7 +11,7 @@ import { chargerPannes, chargerDepannages } from './donnees.js';
 import { badgeStatut, compterStatuts } from './statuts.js';
 import { MODES_MODULE } from './progression.js';
 import { reussiSeul } from './reussites.js';
-import { exercicesDuModule } from './logique-ecran.js';
+import { exercicesDuModule } from './logique-donnees.js';
 
 export const STATUTS = {
   verrouille: { libelle: 'Conseillé plus tard', icone: 'cadenas' },

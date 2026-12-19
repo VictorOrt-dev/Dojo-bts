@@ -11,6 +11,7 @@ import { melanger } from './hasard.js';
 import { esc } from './util.js';
 import { badgeStatut } from './statuts.js';
 import { blocRisque, ligneNorme } from './tuteur.js';
+import { chargerLogique } from './logique-donnees.js';
 
 const XP_BONNE = 10;
 const TOUCHES = ['A', 'B', 'C', 'D'];
@@ -22,32 +23,17 @@ const DUREE_APPUI = 700;
 const DANGERS = {
   'coupure-neutre': 'La commande coupe le neutre au lieu de la phase. Éteinte, la lampe reste reliée à la phase : en changeant l\'ampoule, tu peux la toucher. Règle : la commande coupe toujours la phase.',
   'eteint-sous-tension': 'Lampe éteinte, elle reste reliée à la phase : la toucher peut t\'électriser.',
-  'court-circuit': 'Court-circuit : la phase est reliée au neutre sans rien entre les deux. Le disjoncteur déclenche, et l\'arc peut brûler et projeter du métal fondu.',
+  'court-circuit': 'Court-circuit : la phase est reliée directement au neutre ou au PE, sans récepteur entre les deux. La protection doit couper aussitôt, et l\'arc peut brûler et projeter du métal fondu.',
   'courant-pe': 'Le courant revient par le conducteur de protection (vert-jaune, PE). Le PE ne porte aucun courant en service normal : il est là pour protéger les personnes en cas de défaut.',
   'pe-actif': 'Règle : le PE ne se raccorde qu\'aux masses et aux bornes de terre, jamais à un appareil comme conducteur actif.',
-  'neutre-pe': 'Le neutre est relié au conducteur de protection : une partie du courant revient par le PE, et le différentiel ne protège plus correctement. Neutre et PE ne se relient jamais dans le circuit.'
+  'neutre-pe': 'Le neutre est relié au conducteur de protection : une partie du courant revient par le PE : le différentiel peut déclencher sans raison apparente, ou ne plus protéger correctement. Neutre et PE ne se relient jamais dans le circuit.'
 };
-const SECURITE = 'Ce schéma montre ce qu\'il prévoit, pas l\'installation réelle. Avant de toucher, on coupe au disjoncteur, on condamne et on vérifie l\'absence de tension (VAT). Intervenir sur une installation demande une formation et une habilitation.';
+const SECURITE = 'Ce schéma montre ce qu\'il prévoit, pas l\'installation réelle. Avant de toucher, on identifie le circuit, on le coupe, on condamne et on vérifie l\'absence de tension (VAT) avec un détecteur bipolaire, jamais un tournevis testeur. Intervenir sur une installation demande une formation et une habilitation.';
 const LEGENDE = `<p class="legende-logique">
   <span><svg width="34" height="10" aria-hidden="true"><defs><marker id="sens-legende" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="4" markerHeight="4" orient="auto"><path d="M1 0.8 L4.6 3 L1 5.2" fill="none" stroke="#0057B8" stroke-width="1.4"/></marker></defs><polyline points="2,5 17,5 32,5" fill="none" stroke="#0057B8" stroke-width="3" marker-mid="url(#sens-legende)"/></svg> courant (les chevrons donnent le sens)</span>
   <span><svg width="34" height="10" aria-hidden="true"><line x1="2" y1="5" x2="32" y2="5" stroke="#0057B8" stroke-width="1.6" stroke-dasharray="3 3"/></svg> sous tension, sans courant : danger au toucher</span>
   <span class="petit">Non marqué : ce schéma n'y prévoit pas de tension. Ce n'est pas une preuve : sur le terrain, tout fil est sous tension tant qu'il n'est pas vérifié. Le bleu montre l'état, pas la couleur du fil.</span>
 </p>`;
-
-let donnees = null;
-/** Schémas du bâtiment et exercices, chargés une fois. */
-export function chargerLogique() {
-  donnees ??= Promise.all(['data/schemas-batiment.json', 'data/logique-batiment.json'].map(f => fetch(f).then(r => {
-    if (!r.ok) throw new Error(`${f} : ${r.status}`);
-    return r.json();
-  }))).then(([s, l]) => ({ schemas: s.schemas, exercices: l.exercices })).catch(e => { donnees = null; throw e; });
-  return donnees;
-}
-
-/** Exercices de logique câblée d'un module (fiche du module). */
-export async function exercicesDuModule(module) {
-  return (await chargerLogique()).exercices.filter(e => e.module === module);
-}
 
 export async function renderLogique({ vue, definirTitre, params }) {
   definirTitre('Logique câblée');
@@ -71,7 +57,7 @@ const notes = def => (def.textes?.length ? `<ul class="logique-notes">${def.text
 function etatTexte(res) {
   const phrases = Object.entries(res.recepteurs).map(([rep, e]) => (e.allume ? `<strong>${esc(rep)} allumée.</strong>`
     : e.sousTension ? `<strong>${esc(rep)} éteinte</strong>, mais encore reliée à la phase.` : `<strong>${esc(rep)} éteinte.</strong>`));
-  const bobines = Object.entries(res.bobines).map(([rep, on]) => `Bobine ${esc(rep)} ${on ? 'alimentée' : 'non alimentée'}.`);
+  const bobines = Object.entries(res.bobines).map(([rep, on]) => `Bobine ${esc(rep)} ${on ? 'alimentée' : 'au repos'}.`);
   const tempo = Object.entries(res.tempos).filter(([, t]) => t).map(([rep]) => `${esc(rep)} : temporisation en cours.`);
   const alertes = res.anomalies.includes('court-circuit') ? ['<strong>Court-circuit !</strong>'] : [];
   return [...alertes, ...phrases, ...bobines, ...tempo].join(' ');

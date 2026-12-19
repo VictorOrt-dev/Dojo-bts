@@ -1837,7 +1837,7 @@ nav.modes[aria-label="Modes d'entraînement"] .mode-titre { font-size: 18px; }
 .logique-etapes li.en-cours span { background: var(--etincelle); color: var(--etincelle-texte); }
 .logique-etapes li.fait span { background: var(--succes); color: var(--sur-principal); }
 .logique-etape-nom { margin: 6px 0 0; font-size: 14px; color: var(--texte-2); }
-.logique-etape-nom strong { color: var(--texte); }
+.logique-etape-nom strong { color: var(--texte-1); }
 .logique-cadre { margin: 0 0 12px; padding: 6px; background: #fff; border: 2px solid var(--bordure); border-radius: var(--rayon-carte); overflow: hidden; }
 .logique-cadre > svg { display: block; width: 100%; height: auto; }
 .legende-logique { display: grid; gap: 2px; margin: 6px 4px 2px; font: 500 12px/1.4 Arial, sans-serif; color: #000; }
@@ -1846,7 +1846,7 @@ nav.modes[aria-label="Modes d'entraînement"] .mode-titre { font-size: 18px; }
 .logique-notes { margin: -4px 0 12px; padding-left: 18px; font-size: 13px; color: var(--texte-2); }
 .etat-circuit { margin: 0 0 12px; padding: 10px 12px; border-left: 4px solid #0057B8; border-radius: 10px; background: var(--surface); }
 .commandes { display: grid; gap: 8px; margin-bottom: 8px; }
-.commande { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 8px 12px; border: 2px solid var(--bordure); border-bottom-width: 3px; border-radius: 14px; background: var(--surface); color: var(--texte); font: 600 15px/1.2 var(--police-corps, inherit); text-align: left; }
+.commande { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 8px 12px; border: 2px solid var(--bordure); border-bottom-width: 3px; border-radius: 14px; background: var(--surface); color: var(--texte-1); font: 600 15px/1.2 var(--police); text-align: left; }
 .commande .rep { display: inline-grid; place-items: center; min-width: 38px; height: 38px; border-radius: 10px; background: var(--surface-2); font: 700 14px/1 var(--mono); }
 .commande.enfoncee { border-color: #0057B8; border-bottom-width: 1px; transform: translateY(2px); }
 .commande.enfoncee .rep { background: #0057B8; color: #fff; }

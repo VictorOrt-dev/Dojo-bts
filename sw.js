@@ -87,6 +87,7 @@ const FICHIERS = [
   'js/reussites.js',
   'js/schema.js',
   'js/logique-ecran.js',
+  'js/logique-donnees.js',
   'js/schema-donnees.js',
   'js/banc-logement.js',
   'js/modules-donnees.js',
