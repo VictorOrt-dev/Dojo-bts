@@ -70,6 +70,7 @@ const FICHIERS = [
   'js/depannage.js',
   'js/symboles.js',
   'js/schemas.js',
+  'js/logique.js',
   'js/depannage-ecran.js',
   'js/doutes-ecran.js',
   'js/blocs.js',
