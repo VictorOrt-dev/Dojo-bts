@@ -159,6 +159,16 @@ export default async function ({ t }) {
     `chaque départ : un disjoncteur divisionnaire, sous un 30 mA, en aval de l'AGCP (${departs.map(c => `${c} ← ${amont(c).join(' ← ')}`).join(' ; ')})`);
   t.ok(['C4', 'C5'].every(c => amont(c).includes('id-30ma-a')) && /Plaque de cuisson/.test(tab.textes.find(x => x.t.startsWith('C4')).t) && /Lave-linge/.test(tab.textes.find(x => x.t.startsWith('C5')).t),
     'plaque de cuisson (C4) et lave-linge (C5) sous le 30 mA type A');
+  // Règle tranchée par le porteur le 2026-12-22 (docs/decisions.md, D11) : type A exigé pour ces usages, type AC admis ailleurs.
+  const legende = c => tab.textes.find(x => x.t.startsWith(`${c} `)).t;
+  const exigeA = departs.filter(c => /plaque|lave-linge|recharge|véhicule/i.test(legende(c)));
+  const sousAC = departs.filter(c => amont(c).includes('id-30ma-ac'));
+  t.ok(exigeA.length >= 2 && exigeA.every(c => amont(c).includes('id-30ma-a') && !amont(c).includes('id-30ma-ac')) && sousAC.every(c => !exigeA.includes(c)),
+    `type A pour chaque départ de plaque, lave-linge ou recharge de véhicule (${exigeA.join(', ')}) ; type AC seulement ailleurs (${sousAC.join(', ')})`);
+  const regle = tab.textes.find(x => /type A :/.test(x.t))?.t ?? '';
+  t.ok(/plaque/.test(regle) && /lave-linge/.test(regle) && /recharge de véhicule/.test(regle) && /type AC admis/.test(regle) && /NF C 15-100-10/.test(regle) && !regle.includes('†') &&
+    ['id-30ma-ac', 'id-30ma-a'].every(id => /NF C 15-100-10/.test(symbole(id).note) && /recharge de véhicule/.test(symbole(id).note)),
+    'légende et fiches des 30 mA : la règle du type A dite sans † (tranchée par le porteur), avec sa source NF C 15-100-10');
   t.ok(amont('C1').includes('contacteur-jour-nuit') && netsTab.some(g => g.includes('KM1:A1') && g.includes('P1:14')) && netsTab.some(g => g.includes('P1:13') && g.includes('Q9:2')) &&
     netsTab.some(g => g.includes('Q9:1') && g.some(b => /^Q\d+:2$/.test(b) && /^id-30ma-/.test(symboleDe(b.split(':')[0])))) && netsTab.some(g => g.includes('=N de Q9') && g.includes('KM1:A2')),
     'chauffe-eau (C1) par le contacteur jour/nuit ; bobine alimentée par son disjoncteur (Q9, sous un 30 mA) à travers le contact heures creuses du compteur (P1, contact sec), retour par le neutre de Q9');

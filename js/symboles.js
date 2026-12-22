@@ -386,14 +386,14 @@ export const SYMBOLES = [
     id: 'id-30ma-ac', nom: 'Interrupteur différentiel 30 mA type AC', famille: 'unifilaire', repere: { fr: 'Q (ID)', iec: 'FB' }, sansMarquage: true,
     bornes: B2('1', '2', 60), boite: unPole([-14, 0, 30, 60]),
     trace: () => L(0, 0, 0, 14) + lameNO(0) + L(0, 26, 0, 60) + TORE + texte(11, 42, 'IΔn 30 mA') + texte(11, 50, 'type AC'),
-    note: 'Ne protège pas contre les surintensités (pas de croix) : protégé en amont, selon la coordination donnée par le fabricant. Type AC : fuites alternatives sinusoïdales seulement ; type A : aussi les fuites redressées (continu pulsé). Circuits où le type A est exigé : NF C 15-100 en vigueur.',
+    note: 'Ne protège pas contre les surintensités (pas de croix) : protégé en amont, selon la coordination donnée par le fabricant. Type AC : fuites alternatives sinusoïdales seulement ; type A : aussi les fuites redressées (continu pulsé). Logement (NF C 15-100-10) : au moins un type A pour la plaque de cuisson, le lave-linge et la recharge de véhicule électrique ; type AC admis pour l’éclairage et les prises.',
     doute: 'Même dessin que l’interrupteur différentiel (tore). Le type est écrit en lettres : les pictogrammes de marquage (IEC 61008-1) ne sont pas dessinés. Code -FB à vérifier.'
   },
   {
     id: 'id-30ma-a', nom: 'Interrupteur différentiel 30 mA type A', famille: 'unifilaire', repere: { fr: 'Q (ID)', iec: 'FB' }, sansMarquage: true,
     bornes: B2('1', '2', 60), boite: unPole([-14, 0, 30, 60]),
     trace: () => L(0, 0, 0, 14) + lameNO(0) + L(0, 26, 0, 60) + TORE + texte(11, 42, 'IΔn 30 mA') + texte(11, 50, 'type A'),
-    note: 'Ne protège pas contre les surintensités (pas de croix) : protégé en amont, selon la coordination donnée par le fabricant. Type AC : fuites alternatives sinusoïdales seulement ; type A : aussi les fuites redressées (continu pulsé). Circuits où le type A est exigé : NF C 15-100 en vigueur.',
+    note: 'Ne protège pas contre les surintensités (pas de croix) : protégé en amont, selon la coordination donnée par le fabricant. Type AC : fuites alternatives sinusoïdales seulement ; type A : aussi les fuites redressées (continu pulsé). Logement (NF C 15-100-10) : au moins un type A pour la plaque de cuisson, le lave-linge et la recharge de véhicule électrique ; type AC admis pour l’éclairage et les prises.',
     doute: 'Même dessin et même doute que l’interrupteur différentiel type AC.'
   },
   {
