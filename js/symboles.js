@@ -49,6 +49,11 @@ const fixes = dx => L(dx, 0, dx, 14) + L(dx, 26, dx, 40);
 const lameNO = dx => L(dx, 26, dx - 9, 12);
 const lameNF = dx => L(dx, 14, dx + 6, 14) + L(dx, 26, dx + 8, 11);
 const MILIEU_NO = { x: -4.5, y: 19 };
+// État travail (logique câblée) : lame NO posée sur le contact fixe, lame NF écartée, inverseur basculé vers 14.
+const LAME_NO_FERMEE = L(0, 26, -5, 14) + L(-6, 14, 0, 14);
+const LAME_NF_OUVERTE = L(0, 26, 10, 17);
+const INVERSEUR_REPOS = L(0, 14, 6, 14) + L(0, 26, 8, 11);
+const INVERSEUR_TRAVAIL = L(0, 14, 6, 14) + L(0, 26, -9, 13);
 const MILIEU_NF = { x: 4, y: 18.5 };
 
 // Qualificatifs de fonction posés sur le contact fixe (IEC 60617, appareillage de connexion).
@@ -407,6 +412,15 @@ export const SYMBOLES = [
     doute: 'Bobine générale : le qualificatif IEC 60617 du relais à impulsion n’est pas dessiné (forme non vérifiée). Repère KL ou TL et code -QA à vérifier.'
   },
   {
+    id: 'minuterie', nom: 'Minuterie d’éclairage', famille: 'unifilaire', repere: { fr: 'KA', iec: 'KF' }, sansMarquage: true,
+    bornes: () => [{ id: 'A1', x: -30, y: 0 }, { id: 'A2', x: -30, y: 40 }, { id: '1', x: 0, y: 0 }, { id: '2', x: 0, y: 40 }],
+    boite: unPole([-50, 0, 11, 40]),
+    trace: () => L(-30, 0, -30, 15) + `<rect x="-40" y="15" width="20" height="10"/><rect x="-50" y="15" width="10" height="10" fill="#000"/>` +
+      L(-30, 25, -30, 40) + liaison(-20, MILIEU_NO.x, MILIEU_NO.y) + fixes(0) + lameNO(0) + parachute(MILIEU_NO.x, MILIEU_NO.y, 1),
+    note: 'Bobine (commandée par les poussoirs) et contact de l’éclairage : le contact se ferme à l’appui et s’ouvre après la durée réglée.',
+    doute: 'Dessinée en relais temporisé à la chute (bobine et contact temporisé à l’ouverture) : pas de symbole IEC 60617 propre à la minuterie vérifié. Repère et code -KF à vérifier.'
+  },
+  {
     id: 'contacteur-jour-nuit', nom: 'Contacteur jour/nuit (heures creuses)', famille: 'unifilaire', repere: { fr: 'KM', iec: 'QA' }, sansMarquage: true,
     bornes: () => [{ id: 'A1', x: -30, y: 0 }, { id: 'A2', x: -30, y: 40 }, { id: '1', x: 0, y: 0 }, { id: '2', x: 0, y: 40 }],
     boite: unPole([-40, 0, 4, 40]),
@@ -459,10 +473,11 @@ function trouver(id) {
 /**
  * Dessine un symbole en (x, y), coordonnées de sa première borne.
  * @param {string} id
- * @param {{ x?: number, y?: number, repere?: string, poles?: number, marquages?: boolean, actif?: boolean, retourne?: boolean }} [o]
+ * @param {{ x?: number, y?: number, repere?: string, poles?: number, marquages?: boolean, actif?: boolean, retourne?: boolean, travail?: boolean }} [o]
+ * travail : contacts dessinés actionnés (logique câblée) ; par défaut, au repos (convention du schéma).
  * @returns {string} un groupe SVG `<g class="sym">`, noir, sans couleur.
  */
-export function dessiner(id, { x = 0, y = 0, repere = '', poles, marquages = true, actif = false, retourne = false } = {}) {
+export function dessiner(id, { x = 0, y = 0, repere = '', poles, marquages = true, actif = false, retourne = false, travail = false } = {}) {
   const s = trouver(id);
   const np = s.poles ? Math.max(1, poles ?? s.poles) : 1;
   const [xmin, ymin, , ymax] = s.boite(np);
@@ -475,9 +490,17 @@ export function dessiner(id, { x = 0, y = 0, repere = '', poles, marquages = tru
   const haut = Math.min(...placees.map(b => b.y));
   const etiquettes = placees.map(b => texte(b.x + 2.5, b.y === haut ? b.y + 6 : b.y - 2, b.id, { taille: 5 })).join('');
   const nom = repere ? texte(xmin - 4, (yhaut + ybas) / 2 + 3, repere, { taille: 8, ancre: 'end', gras: true }) : '';
-  const trace = retourne ? `<g transform="translate(0 ${n(h)}) scale(1 -1)">${s.trace(np)}</g>` : s.trace(np);
+  const dessin = travail ? enTravail(s, np) : s.trace(np);
+  const trace = retourne ? `<g transform="translate(0 ${n(h)}) scale(1 -1)">${dessin}</g>` : dessin;
   return `<g class="sym${actif ? ' actif' : ''}" data-symbole="${id}" transform="translate(${n(x)} ${n(y)})" fill="none" stroke="#000" stroke-width="${TRAIT}" stroke-linecap="butt" stroke-linejoin="miter">` +
     trace + etiquettes + nom + '</g>';
+}
+
+/** Dessin à l'état travail (contacts d'un seul pôle en x = 0) : sans effet sur un symbole sans lame. */
+function enTravail(s, np) {
+  const t = s.trace(np);
+  if (s.id === 'inverseur') return t.replace(INVERSEUR_REPOS, INVERSEUR_TRAVAIL);
+  return t.replace(lameNO(0), LAME_NO_FERMEE).replace(L(0, 26, 8, 11), LAME_NF_OUVERTE);
 }
 
 /** Axe du retournement haut-bas : la somme de la plus haute et de la plus basse borne (y devient axe − y). */

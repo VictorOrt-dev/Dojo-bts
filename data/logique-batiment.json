@@ -1,0 +1,230 @@
+{
+ "_note": "Logique câblée du bâtiment (V1 présentable · 1) : un exercice par schéma de data/schemas-batiment.json. Les bonnes réponses ne sont pas écrites ici : js/logique.js les calcule (prédire : état de la cible après chaque manœuvre ; compléter : verdict du câblage). Contenu en relecture, non validé par un formateur.",
+ "exercices": [
+  {
+   "id": "logique-simple-allumage",
+   "schema": "simple-allumage",
+   "module": "H02",
+   "titre": "Simple allumage",
+   "relecture": true,
+   "domaines": ["mono-bt", "securite"],
+   "risque": "Un interrupteur placé sur le neutre laisse la lampe éteinte reliée à la phase : électrisation en changeant l'ampoule.",
+   "norme": "NF C 15-100",
+   "predire": {
+    "question": "Tu fermes l'interrupteur S1. Que fait la lampe E1 ?",
+    "halo": "S1",
+    "cible": "E1",
+    "manoeuvres": [["S1"]],
+    "options": [
+     { "libelle": "Elle s'allume.", "trace": ["allume"] },
+     { "libelle": "Elle reste éteinte.", "trace": ["eteinte"] },
+     { "libelle": "Le disjoncteur déclenche.", "trace": ["court-circuit"] }
+    ]
+   },
+   "comprendre": [
+    "Fermé, S1 complète le seul chemin entre la phase L et le neutre N : le courant traverse le filament de E1, qui s'allume.",
+    "Ouvert, S1 coupe la phase : d'après ce schéma, la lampe n'est plus reliée à la phase. C'est pour ça qu'on coupe toujours la phase, jamais le neutre."
+   ],
+   "completer": {
+    "question": "Il manque l'interrupteur S1. Où le places-tu ?",
+    "base": {
+     "appareils": [
+      { "repere": "E1", "symbole": "lampe", "x": 120, "y": 120 },
+      { "repere": "X1", "symbole": "borne", "x": 160, "y": 140 }
+     ],
+     "conducteurs": [[[30, 50], [120, 50], [120, 120]], [[120, 160], [120, 170], [30, 170]], [[30, 185], [160, 185], [160, 140]]]
+    },
+    "choix": [
+     {
+      "libelle": "Sur la phase, entre L et la lampe.",
+      "variante": {
+       "appareils": [
+        { "repere": "S1", "symbole": "contact-no", "x": 120, "y": 70, "marquages": false },
+        { "repere": "E1", "symbole": "lampe", "x": 120, "y": 120 },
+        { "repere": "X1", "symbole": "borne", "x": 160, "y": 140 }
+       ],
+       "conducteurs": [[[30, 50], [120, 50], [120, 70]], [[120, 110], [120, 120]], [[120, 160], [120, 170], [30, 170]], [[30, 185], [160, 185], [160, 140]]]
+      },
+      "pourquoi": "S1 coupe la phase : ouvert, il sépare la lampe de la phase, et le neutre reste raccordé directement à la lampe."
+     },
+     {
+      "libelle": "Sur le neutre, entre la lampe et N.",
+      "variante": {
+       "appareils": [
+        { "repere": "E1", "symbole": "lampe", "x": 120, "y": 70 },
+        { "repere": "S1", "symbole": "contact-no", "x": 120, "y": 120, "marquages": false },
+        { "repere": "X1", "symbole": "borne", "x": 160, "y": 140 }
+       ],
+       "conducteurs": [[[30, 50], [120, 50], [120, 70]], [[120, 110], [120, 120]], [[120, 160], [120, 170], [30, 170]], [[30, 185], [160, 185], [160, 140]]]
+      },
+      "pourquoi": "La lampe s'allume bien, mais S1 coupe le neutre : éteinte, elle reste reliée à la phase."
+     },
+     {
+      "libelle": "Entre les deux bornes de la lampe.",
+      "variante": {
+       "appareils": [
+        { "repere": "E1", "symbole": "lampe", "x": 120, "y": 120 },
+        { "repere": "S1", "symbole": "contact-no", "x": 80, "y": 120, "marquages": false },
+        { "repere": "X1", "symbole": "borne", "x": 160, "y": 140 }
+       ],
+       "conducteurs": [[[30, 50], [120, 50], [120, 120]], [[120, 160], [120, 170], [30, 170]], [[30, 185], [160, 185], [160, 140]], [[80, 120], [80, 110], [120, 110]], [[80, 160], [80, 165], [120, 165]]]
+      },
+      "pourquoi": "La lampe reste allumée tant que S1 est ouvert ; fermé, S1 relie directement la phase au neutre : c'est un court-circuit."
+     }
+    ]
+   }
+  },
+  {
+   "id": "logique-va-et-vient",
+   "schema": "va-et-vient",
+   "module": "H02",
+   "titre": "Va-et-vient",
+   "relecture": true,
+   "domaines": ["mono-bt", "securite"],
+   "risque": "Lampe éteinte, une navette reste sous tension : un va-et-vient se consigne au disjoncteur, jamais par un des deux inverseurs.",
+   "norme": "NF C 15-100",
+   "predire": {
+    "question": "La lampe E1 est allumée. Tu bascules l'inverseur S2. Que fait-elle ?",
+    "halo": "S2",
+    "cible": "E1",
+    "manoeuvres": [["S2"]],
+    "options": [
+     { "libelle": "Elle s'éteint.", "trace": ["eteinte"] },
+     { "libelle": "Elle reste allumée.", "trace": ["allume"] },
+     { "libelle": "Le disjoncteur déclenche.", "trace": ["court-circuit"] }
+    ]
+   },
+   "comprendre": [
+    "S1 et S2 sont des inverseurs : chacun relie son commun à l'une des deux navettes. La lampe s'allume quand les deux inverseurs sont sur la même navette : le chemin de L à E1 est fermé.",
+    "Basculer l'un ou l'autre ouvre ou ferme ce chemin : la lampe se commande de deux endroits. Lampe éteinte, une navette peut rester sous tension : les tirets le montrent."
+   ],
+   "completer": {
+    "question": "Il manque une navette. Le fil qui part du point 1 arrive où ?",
+    "base": {
+     "conducteurs": [[[30, 50], [120, 50], [120, 70]], [[120, 110], [120, 118], [180, 118], [180, 130]], [[180, 170], [180, 180]], [[180, 220], [180, 230], [30, 230]], [[30, 245], [210, 245], [210, 200]]]
+    },
+    "points": [
+     { "t": "1", "x": 110, "y": 110 },
+     { "t": "A", "x": 170, "y": 130 },
+     { "t": "B", "x": 180, "y": 175 },
+     { "t": "C", "x": 110, "y": 230 }
+    ],
+    "choix": [
+     {
+      "libelle": "Au point A.",
+      "variante": { "ajouter": [[[110, 110], [110, 125], [170, 125], [170, 130]]] },
+      "pourquoi": "La navette relie les deux inverseurs : borne 14 de S1 à borne 14 de S2. Chaque inverseur choisit alors sa navette."
+     },
+     {
+      "libelle": "Au point B.",
+      "variante": { "ajouter": [[[110, 110], [110, 150], [160, 150], [160, 175], [180, 175]]] },
+      "pourquoi": "Relié à la lampe, ce fil court-circuite S2 : quand S1 est basculé, la lampe s'allume quelle que soit la position de S2."
+     },
+     {
+      "libelle": "Au point C.",
+      "variante": { "ajouter": [[[110, 110], [110, 230]]] },
+      "pourquoi": "Le point C est sur le neutre : en basculant S1, tu relies directement la phase au neutre. C'est un court-circuit."
+     }
+    ]
+   }
+  },
+  {
+   "id": "logique-telerupteur",
+   "schema": "telerupteur",
+   "module": "H02",
+   "titre": "Télérupteur",
+   "relecture": true,
+   "domaines": ["mono-bt", "securite"],
+   "risque": "Une bobine raccordée au PE fait circuler le courant dans le conducteur de protection : il ne protège plus les personnes.",
+   "norme": "NF C 15-100",
+   "predire": {
+    "question": "Tu appuies sur le poussoir S2, puis tu le relâches. Que fait la lampe E1 ?",
+    "halo": "S2",
+    "cible": "E1",
+    "manoeuvres": [["S2"], []],
+    "options": [
+     { "libelle": "Elle s'allume et reste allumée.", "trace": ["allume", "allume"] },
+     { "libelle": "Elle s'allume, puis s'éteint au relâchement.", "trace": ["allume", "eteinte"] },
+     { "libelle": "Elle reste éteinte.", "trace": ["eteinte", "eteinte"] }
+    ]
+   },
+   "comprendre": [
+    "Les poussoirs n'alimentent que la bobine de KL1, le temps de l'appui. À chaque impulsion, le télérupteur bascule son contact et le garde : il mémorise l'état.",
+    "C'est le contact de KL1, pas les poussoirs, qui porte le courant de la lampe. Des poussoirs ajoutés en parallèle commandent la lampe d'autres endroits."
+   ],
+   "completer": {
+    "question": "Il manque un fil : la borne A2 de la bobine KL1 (point 1) se raccorde où ?",
+    "base": {
+     "conducteurs": [[[30, 50], [230, 50], [230, 140]], [[80, 50], [80, 70]], [[120, 50], [120, 70]], [[160, 50], [160, 70]], [[80, 110], [80, 125], [200, 125], [200, 140]], [[120, 110], [120, 125]], [[160, 110], [160, 125]], [[30, 240], [230, 240]], [[230, 180], [230, 190]], [[230, 230], [230, 240]], [[30, 255], [260, 255], [260, 210]]]
+    },
+    "points": [{ "t": "1", "x": 200, "y": 180 }],
+    "choix": [
+     {
+      "libelle": "Au neutre N.",
+      "variante": { "ajouter": [[[200, 180], [200, 240]]] },
+      "pourquoi": "Bobine entre le retour des poussoirs (A1) et le neutre (A2) : chaque appui l'alimente, le temps de l'impulsion."
+     },
+     {
+      "libelle": "Au conducteur de protection PE.",
+      "variante": { "ajouter": [[[200, 180], [200, 200], [190, 200], [190, 255]]] },
+      "pourquoi": "Le télérupteur bascule, mais le courant de la bobine revient par le PE : le différentiel 30 mA le voit comme une fuite et peut déclencher. Le PE ne sert jamais de conducteur de retour."
+     },
+     {
+      "libelle": "À la borne 2 du contact de KL1.",
+      "variante": { "ajouter": [[[200, 180], [200, 185], [230, 185]]] },
+      "pourquoi": "Bobine et lampe se retrouvent en série. Au premier appui, le télérupteur bascule et la lampe s'allume ; son contact fermé met alors les deux bornes de la bobine à la phase : plus aucun appui ne l'actionne, la lampe ne s'éteint plus."
+     }
+    ]
+   }
+  },
+  {
+   "id": "logique-minuterie",
+   "schema": "minuterie",
+   "module": "H02",
+   "titre": "Minuterie",
+   "relecture": true,
+   "domaines": ["mono-bt", "securite"],
+   "risque": "Une bobine raccordée au PE fait circuler le courant dans le conducteur de protection : il ne protège plus les personnes.",
+   "norme": "NF C 15-100",
+   "predire": {
+    "question": "Tu appuies sur le poussoir S1, tu le relâches, puis tu attends la fin de la durée réglée. Que fait la lampe E1 ?",
+    "halo": "S1",
+    "cible": "E1",
+    "manoeuvres": [["S1"], [], "temps"],
+    "options": [
+     { "libelle": "Elle s'allume, reste allumée, puis s'éteint seule.", "trace": ["allume", "allume", "eteinte"] },
+     { "libelle": "Elle s'allume et reste allumée jusqu'au prochain appui.", "trace": ["allume", "allume", "allume"] },
+     { "libelle": "Elle ne reste allumée que pendant l'appui.", "trace": ["allume", "eteinte", "eteinte"] }
+    ]
+   },
+   "comprendre": [
+    "Un appui sur un poussoir alimente la bobine de KA1 : son contact se ferme et la lampe s'allume.",
+    "Au relâchement, la bobine n'est plus alimentée, mais le contact reste fermé pendant la durée réglée sur l'appareil, puis s'ouvre seul : la lampe s'éteint."
+   ],
+   "completer": {
+    "question": "Il manque un fil : la borne A2 de la bobine KA1 (point 1) se raccorde où ?",
+    "base": {
+     "conducteurs": [[[30, 50], [250, 50], [250, 140]], [[80, 50], [80, 70]], [[120, 50], [120, 70]], [[160, 50], [160, 70]], [[80, 110], [80, 125], [220, 125], [220, 140]], [[120, 110], [120, 125]], [[160, 110], [160, 125]], [[30, 240], [250, 240]], [[250, 180], [250, 190]], [[250, 230], [250, 240]], [[30, 255], [280, 255], [280, 210]]]
+    },
+    "points": [{ "t": "1", "x": 220, "y": 180 }],
+    "choix": [
+     {
+      "libelle": "Au neutre N.",
+      "variante": { "ajouter": [[[220, 180], [220, 240]]] },
+      "pourquoi": "Bobine entre le retour des poussoirs (A1) et le neutre (A2) : chaque appui l'alimente ; quand tu relâches, la temporisation démarre."
+     },
+     {
+      "libelle": "Au conducteur de protection PE.",
+      "variante": { "ajouter": [[[220, 180], [220, 200], [210, 200], [210, 255]]] },
+      "pourquoi": "La minuterie démarre, mais le courant de la bobine revient par le PE : le différentiel 30 mA le voit comme une fuite et peut déclencher. Le PE ne sert jamais de conducteur de retour."
+     },
+     {
+      "libelle": "À la phase L.",
+      "variante": { "ajouter": [[[220, 180], [220, 185], [235, 185], [235, 50]]] },
+      "pourquoi": "Quand tu appuies, les deux bornes de la bobine sont à la phase : aucune tension entre elles, la minuterie ne démarre jamais."
+     }
+    ]
+   }
+  }
+ ]
+}

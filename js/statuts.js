@@ -3,7 +3,7 @@
 //   - technique : exactitude technique et normative, sécurité (formateur ou professionnel qualifié).
 // Valeurs : 'valide' (avec « par » et « le », obligatoires), 'en-relecture', 'a-verifier'. Le statut global est le
 // moins avancé des deux. Un contenu absent du registre est « à vérifier » : jamais présenté comme validé par défaut.
-// Clés : « mode:identifiant » (reco, calcul, panne, banc, isolement, depannage, memo, appareil, module).
+// Clés : « mode:identifiant » (reco, calcul, panne, banc, isolement, depannage, memo, appareil, module, logique).
 
 import { attribut } from './doutes.js';
 

@@ -22,6 +22,7 @@ const CATEGORIES = {
   module: 'modules (MODULES de js/modules-donnees.js)',
   insigne: 'insignes (BADGES de js/badges.js)',
   appareil: 'appareils du mode Schéma (APPAREILS de js/schema-donnees.js)',
+  logique: 'exercices de logique câblée (data/logique-batiment.json)',
   registre: 'clés du registre des statuts (elements de data/statuts.json)'
 };
 
@@ -49,6 +50,7 @@ export async function identifiantsActuels() {
     module: MODULES.map(m => m.id),
     insigne: BADGES.map(b => b.id),
     appareil: APPAREILS.map(a => a.id),
+    logique: lire('data/logique-batiment.json').exercices.map(x => x.id),
     registre: Object.keys(lire('data/statuts.json').elements)
   };
 }

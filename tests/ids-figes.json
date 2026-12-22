@@ -320,6 +320,12 @@
     "prise",
     "lampe"
   ],
+  "logique": [
+    "logique-simple-allumage",
+    "logique-va-et-vient",
+    "logique-telerupteur",
+    "logique-minuterie"
+  ],
   "registre": [
     "reco:sym-contact-no",
     "reco:sym-contact-nf",
@@ -600,6 +606,10 @@
     "panne:schema-auto-maintien",
     "panne:va-et-vient-commun-inverse",
     "depannage:differentiel-heures-creuses",
-    "depannage:convoyeur-thermique-roulement"
+    "depannage:convoyeur-thermique-roulement",
+    "logique:logique-simple-allumage",
+    "logique:logique-va-et-vient",
+    "logique:logique-telerupteur",
+    "logique:logique-minuterie"
   ]
 }

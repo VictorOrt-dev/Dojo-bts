@@ -72,7 +72,7 @@ export default async function ({ t }) {
   t.section('Z2. Données des schémas du bâtiment');
   const donnees = JSON.parse(lire('data/schemas-batiment.json')).schemas;
   const ids = donnees.map(s => s.id);
-  t.ok(['simple-allumage', 'va-et-vient', 'telerupteur', 'tableau-logement', 'plan-chambre', 'plan-couloir'].every(id => ids.includes(id)) && new Set(ids).size === ids.length, `schémas : ${ids.join(', ')}, identifiants uniques`);
+  t.ok(['simple-allumage', 'va-et-vient', 'telerupteur', 'minuterie', 'tableau-logement', 'plan-chambre', 'plan-couloir'].every(id => ids.includes(id)) && new Set(ids).size === ids.length, `schémas : ${ids.join(', ')}, identifiants uniques`);
   t.ok(donnees.every(s => s.statut === 'en-relecture' && s.titre && s.representation), 'chaque schéma : titre, représentation, statut « en relecture » (jamais validé par un script)');
   t.ok(donnees.every(s => s.appareils.every(a => symbole(a.symbole))), 'tous les appareils viennent de la bibliothèque de symboles');
   t.ok(donnees.every(s => s.appareils.every(a => bornes(a.symbole, a).every(b => b.x % PAS === 0 && b.y % PAS === 0))), `toutes les bornes sur la grille de ${PAS}`);
@@ -85,6 +85,7 @@ export default async function ({ t }) {
     'simple-allumage': [['=L', 'S1:13'], ['S1:14', 'E1:1'], ['E1:2', '=N'], ['=PE', 'X1:X']],
     'va-et-vient': [['=L', 'S1:11'], ['S1:14', 'S2:14'], ['S1:12', 'S2:12'], ['S2:11', 'E1:1'], ['E1:2', '=N'], ['=PE', 'X1:X']],
     telerupteur: [['=L', 'S1:13', 'S2:13', 'S3:13', 'KL1:1'], ['S1:14', 'S2:14', 'S3:14', 'KL1:A1'], ['KL1:A2', 'E1:2', '=N'], ['KL1:2', 'E1:1'], ['=PE', 'X1:X']],
+    minuterie: [['=L', 'S1:13', 'S2:13', 'S3:13', 'KA1:1'], ['S1:14', 'S2:14', 'S3:14', 'KA1:A1'], ['KA1:A2', 'E1:2', '=N'], ['KA1:2', 'E1:1'], ['=PE', 'X1:X']],
     'tableau-logement': [['=Arrivée', 'AGCP:1'], ['AGCP:2', 'Q1:1', 'Q2:1', 'Q6:1'], ['Q1:2', 'F1:1'], ['F1:PE', '=PE'], ['Q2:2', 'Q3:1', 'Q4:1', 'Q5:1', 'Q9:1'],
       ['Q3:2', 'KM1:1'], ['Q9:2', 'P1:13'], ['P1:14', 'KM1:A1'], ['KM1:A2', '=N de Q9'], ['KM1:2', '=C1'], ['Q4:2', '=C2'], ['Q5:2', '=C3'], ['Q6:2', 'Q7:1', 'Q8:1'], ['Q7:2', '=C4'], ['Q8:2', '=C5']],
     'plan-chambre': [['=C2', 'E1:C', 'S1:C'], ['=C3', 'P1:C', 'P2:C', 'P3:C']],
@@ -97,7 +98,7 @@ export default async function ({ t }) {
   const surNeutre = donnees.flatMap(s => equipotentielles(s).filter(g => g.some(b => /^=N( |$)/.test(b))).flatMap(g => g.filter(b => commandes(s).some(r => b.startsWith(`${r}:`) && !/:A2$/.test(b))).map(b => `${s.id} ${b}`)));
   t.ok(surNeutre.length === 0, `aucun contact de commande sur le neutre (la commande coupe la phase) : ${surNeutre.join(', ') || 'aucun'}`);
   const developpes = donnees.filter(s => s.representation === 'schéma développé');
-  t.ok(developpes.length === 3, `schémas développés : ${developpes.map(s => s.id).join(', ')} (les vérifications suivantes leur sont propres)`);
+  t.ok(developpes.length === 4, `schémas développés : ${developpes.map(s => s.id).join(', ')} (les vérifications suivantes leur sont propres)`);
   t.ok(developpes.every(s => equipotentielles(s).some(g => g.includes('=N') && g.includes('E1:2'))), 'le neutre arrive directement à la lampe, sans contact');
   t.ok(developpes.every(s => nets(equipotentielles(s).filter(g => g.includes('=PE'))) === '[["=PE","X1:X"]]'), 'le PE ne va qu\'à la borne de terre du luminaire, jamais à un contact');
   const vv = donnees.find(s => s.id === 'va-et-vient');
@@ -106,6 +107,9 @@ export default async function ({ t }) {
   t.ok(developpes.every(s => s.textes.some(x => /L et N : même disjoncteur Ph\+N/.test(x.t) && /30 mA/.test(x.t))),
     'source : L et N du même disjoncteur, en aval d\'un différentiel 30 mA (jamais un neutre pris ailleurs)');
   t.ok(donnees.find(s => s.id === 'telerupteur').textes.some(x => /Poussoirs seulement/.test(x.t)), 'télérupteur : jamais d\'interrupteur à la place des poussoirs');
+  const mi = donnees.find(s => s.id === 'minuterie');
+  t.ok(mi.textes.some(x => /Poussoirs seulement/.test(x.t)) && mi.textes.some(x => /Raccordement 4 fils/.test(x.t)) && mi.textes.some(x => /†/.test(x.t) && /formateur/.test(x.t)),
+    'minuterie : poussoirs seulement, raccordement 4 fils dit, symbole de la minuterie signalé à vérifier (†)');
 
   t.section('Z4. Rendu noir sur blanc');
   const rendu = dessinerSchema(donnees[0]);

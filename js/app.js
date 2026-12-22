@@ -24,6 +24,7 @@ import * as stockage from './storage.js';
 import { esc, brancherRaccourcisChoix, suivreVerdicts } from './util.js';
 import { renderCarte, renderModule } from './carte.js';
 import { renderSchema } from './schema.js';
+import { renderLogique } from './logique-ecran.js';
 import { renderCharte } from './charte.js';
 import { renderCredits } from './credits.js';
 import { chargerStatuts } from './statuts.js';
@@ -134,6 +135,7 @@ async function router() {
         else if (id === 'banc') await renderBanc(ctx);
         else if (id === 'carte') await renderCarte(ctx);
         else if (id === 'schema') await renderSchema(ctx);
+        else if (id === 'logique') await renderLogique(ctx);
         else if (id === 'module') await renderModule(ctx);
         else location.replace('#/entrainement');
         break;

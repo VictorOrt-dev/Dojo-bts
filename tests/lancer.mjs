@@ -17,6 +17,8 @@ const SUITES = {
   'depannage-ecran': { fichier: './depannage-ecran.mjs', navigateur: true, titre: 'Écran du dépannage en 7 étapes, lot 4 (navigateur iPhone 13)' },
   'symboles': { fichier: './symboles.mjs', navigateur: false, titre: 'Lot 5 · bibliothèque de symboles des schémas : IEC 60617, IEC 81346, noir sur blanc (Node)' },
   'schemas': { fichier: './schemas.mjs', navigateur: false, titre: 'Lot 5 · schémas du bâtiment : dessin, jonctions, équipotentielles, électriquement justes (Node)' },
+  'logique': { fichier: './logique.mjs', navigateur: false, titre: 'V1 présentable · logique câblée : courant, tension sans courant, mémoire, dangers (Node)' },
+  'logique-ecran': { fichier: './logique-ecran.mjs', navigateur: true, titre: 'V1 présentable · écran Logique câblée, bâtiment (navigateur iPhone 13)' },
   'charte': { fichier: './charte.mjs', navigateur: false, titre: 'Charte « Étincelle » : jetons des deux thèmes, contrastes, polices hébergées (Node)' },
   'charte-page': { fichier: './charte-page.mjs', navigateur: true, titre: 'Charte « Étincelle » : page interne, composants, contraste mesuré sur le rendu (navigateur iPhone 13)' },
   'charte-app': { fichier: './charte-app.mjs', navigateur: true, titre: 'Charte « Étincelle » : accueil et séance sous la charte, erreur de sécurité et « Refaire » (navigateur iPhone 13)' },
