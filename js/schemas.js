@@ -7,11 +7,12 @@
 import { dessiner, bornes, symbole, texte, traits, folio, xml, STYLE, POLICE } from './symboles.js';
 
 /**
- * @typedef {{ repere: string, symbole: string, x: number, y: number, poles?: number, marquages?: boolean, retourne?: boolean, libres?: string[] }} Appareil
+ * @typedef {{ repere: string, symbole: string, x: number, y: number, poles?: number, marquages?: boolean, retourne?: boolean, libres?: string[], repereADroite?: boolean }} Appareil
  * @typedef {{ nom: string, x: number, y: number }} Potentiel
  * @typedef {{ id: string, titre: string, representation?: string, largeur: number, hauteur: number, colonnes?: number, folio?: string,
  *   appareils: Appareil[], conducteurs: number[][][], potentiels?: Potentiel[], textes?: { x: number, y: number, t: string }[],
- *   traits?: { x: number, y: number, n: number, sens?: string }[], murs?: number[][][] }} Schema
+ *   traits?: { x: number, y: number, n: number, sens?: string }[], murs?: number[][][],
+ *   verrous?: { x1: number, x2: number, y: number }[] }} Schema
  */
 
 /** Hauteur du cartouche d'un schéma (une ligne de mention) et marge du folio. */
@@ -149,14 +150,20 @@ export function dessinerSchema(def, { couleur = false, actif = '', echelle = 2, 
   ].join('');
   // Sur un plan, un appareil se lit par sa canalisation, pas par un repère : le repère ne sert qu'aux calculs.
   const actifs = [actif].flat();
-  const appareils = def.appareils.map((a, i) => dessiner(a.symbole, { x: a.x, y: a.y, repere: symbole(a.symbole)?.famille === 'architecture' ? '' : a.repere, poles: a.poles, marquages: a.marquages ?? true, actif: actifs.includes(a.repere), retourne: a.retourne, travail: travail.includes(i) })).join('');
+  const appareils = def.appareils.map((a, i) => dessiner(a.symbole, { x: a.x, y: a.y, repere: symbole(a.symbole)?.famille === 'architecture' ? '' : a.repere, poles: a.poles, marquages: a.marquages ?? true, actif: actifs.includes(a.repere), retourne: a.retourne, travail: travail.includes(i), repereADroite: a.repereADroite })).join('');
   const etiquettes = (def.potentiels ?? []).map(p => texte(p.x - 3, p.y + 2.5, p.nom, { taille: 7, ancre: 'end', gras: true })).join('');
   const notes = !cadre ? '' : (def.textes ?? []).map(t => texte(t.x, t.y, t.t, { taille: 6 })).join('');
   const obliques = (def.traits ?? []).map(t => traits(t)).join('');
+  // Verrouillage mécanique entre deux appareils : liaison en tirets, triangle au milieu (forme à vérifier dans IEC 60617).
+  const verrous = (def.verrous ?? []).map(v => {
+    const [x1, x2, y] = [Number(v.x1), Number(v.x2), Number(v.y)], m = (x1 + x2) / 2;
+    return `<path d="M${x1} ${y}H${x2}" stroke-dasharray="3 2"/><path d="M${m - 4} ${y - 4}H${m + 4}L${m} ${y + 3}Z"/>`;
+  }).join('');
   const folioDessine = !cadre ? '' : folio({ largeur: l, hauteur: h, colonnes: def.colonnes ?? 6, titre: `${def.titre} · ${def.representation ?? 'schéma développé'}`,
     folio: def.folio ?? '1', marge: 4, lignes: ['En relecture, non validé par un formateur.'] });
   return `<svg xmlns="http://www.w3.org/2000/svg" class="schema${couleur ? ' couleur' : ''}" viewBox="${vb.join(' ')}" width="${vb[2] * echelle}" height="${vb[3] * echelle}" font-family="${POLICE}" data-schema="${xml(def.id)}">` +
     `<style>${STYLE}</style><rect width="${l}" height="${h}" fill="#fff"/>${folioDessine}` +
     (murs ? `<g class="murs" fill="none" stroke="#000" stroke-width="3">${murs}</g>` : '') +
-    `<g class="conducteurs" fill="none" stroke="#000" stroke-width="1.2">${corps}</g>${calque}${appareils}${etiquettes}${notes}${obliques}</svg>\n`;
+    `<g class="conducteurs" fill="none" stroke="#000" stroke-width="1.2">${corps}</g>${calque}${appareils}${etiquettes}${notes}${obliques}` +
+    (verrous ? `<g class="verrous" fill="none" stroke="#000" stroke-width="1">${verrous}</g>` : '') + `</svg>\n`;
 }

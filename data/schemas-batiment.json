@@ -239,7 +239,7 @@
    "titre": "Tableau d'un logement, depuis l'AGCP",
    "representation": "schéma unifilaire",
    "largeur": 500,
-   "hauteur": 560,
+   "hauteur": 570,
    "colonnes": 8,
    "statut": "en-relecture",
    "appareils": [
@@ -453,7 +453,7 @@
     {
      "x": 34,
      "y": 422,
-     "t": "C1 Chauffe-eau : 20 A, 3G2,5 ; KM1 le met sous tension en heures creuses."
+     "t": "C1 Chauffe-eau : 20 A, 3G2,5 ; KM1 le met sous tension en heures creuses. Sous le type AC †."
     },
     {
      "x": 34,
@@ -493,11 +493,16 @@
     {
      "x": 34,
      "y": 502,
-     "t": "Nombre et calibre des 30 mA, circuits qui exigent le type A : selon l'édition en vigueur de la NF C 15-100 †."
+     "t": "30 mA type A : plaque, lave-linge, recharge de véhicule ; type AC admis pour l'éclairage et les prises (NF C 15-100-10)."
     },
     {
      "x": 34,
      "y": 512,
+     "t": "Nombre de 30 mA, circuits par 30 mA et leur calibre : selon la NF C 15-100 en vigueur †."
+    },
+    {
+     "x": 34,
+     "y": 522,
      "t": "† : point dessiné de mémoire, à vérifier avec le formateur."
     }
    ]
