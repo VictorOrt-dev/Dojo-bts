@@ -7,7 +7,7 @@
 // terrain : c'est seulement ce que prévoit le schéma.
 // Ce n'est pas le solveur du banc (js/circuit.js, figé) : ici, ni ohms ni volts, seulement qui conduit et qui porte la phase.
 
-import { bornes, COULEUR_INTERACTION } from './symboles.js';
+import { bornes, COULEUR_INTERACTION, xml } from './symboles.js';
 import { equipotentielles, dessinerSchema, jonctions } from './schemas.js';
 
 /** @typedef {import('./schemas.js').Schema} Schema */
@@ -297,13 +297,21 @@ export function evaluer(juste, propose) {
  * @param {Schema} def @param {(string[] | 'temps')[]} manoeuvres @param {string} cible
  */
 export function tracer(def, manoeuvres, cible) {
+  return derouler(def, manoeuvres).map(r => (r.anomalies.includes('court-circuit') ? 'court-circuit' : r.recepteurs[cible]?.allume ? 'allume' : 'eteinte'));
+}
+
+/**
+ * Résultat de simuler() après chaque manœuvre, à partir du repos (mêmes manœuvres que tracer()).
+ * @param {Schema} def @param {(string[] | 'temps')[]} manoeuvres
+ */
+export function derouler(def, manoeuvres) {
   let etat = {};
   let actionnes = [];
   return manoeuvres.map(m => {
     if (m === 'temps') etat = avancerTemps(etat); else actionnes = m;
     const r = simuler(def, { actionnes, avant: etat });
     etat = r.etat;
-    return r.anomalies.includes('court-circuit') ? 'court-circuit' : r.recepteurs[cible]?.allume ? 'allume' : 'eteinte';
+    return r;
   });
 }
 
@@ -330,12 +338,13 @@ export function dessinerLogique(def, res, { halo = '', points = [] } = {}) {
   const points1 = jonctions(def).map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.8" fill="#000" stroke="none"/>`).join('');
   const cible = def.appareils.find(a => a.repere === halo);
   const cadreHalo = cible ? `<rect class="halo" x="${cible.x - 24}" y="${cible.y - 6}" width="40" height="52" rx="8" fill="#FFB020" fill-opacity=".28" stroke="#E08A00" stroke-width="1.2" stroke-dasharray="2 2"/>` : '';
-  const pastilles = points.map(p => `<circle cx="${p.x}" cy="${p.y}" r="5.5" fill="${COULEUR_INTERACTION}" stroke="none"/><text x="${p.x}" y="${p.y + 2.3}" font-size="6.5" font-weight="700" fill="#fff" stroke="none" text-anchor="middle">${p.t}</text>`).join('');
+  const pastilles = points.map(p => `<circle cx="${Number(p.x)}" cy="${Number(p.y)}" r="5.5" fill="${COULEUR_INTERACTION}" stroke="none"/><text x="${Number(p.x)}" y="${Number(p.y) + 2.3}" font-size="6.5" font-weight="700" fill="#fff" stroke="none" text-anchor="middle">${xml(p.t)}</text>`).join('');
   const organes = res?.organes ?? [];
   const travail = [...new Set(organes.filter(o => CONTACTS.has(o.nature) && (o.nature === 'NF' ? !o.ferme : o.ferme) &&
     !(o.symbole === 'inverseur' && o.nature === 'NF')).map(o => o.rang))];
   const actifs = organes.filter(o => (o.nature === 'R' || o.nature === 'B') && o.etat === 'courant').map(o => o.repere);
   const calque = `${cadreHalo}<g class="etat" fill="none" stroke="${COULEUR_INTERACTION}">${blanc.replaceAll('stroke="#fff"', 'stroke="#fff" class="fond"')}${bleu}</g>${points1}${pastilles}`;
   const svg = dessinerSchema({ ...def, textes: [] }, { couleur: true, echelle: 1, cadre: false, travail, actif: actifs, calque });
-  return svg.replace('<rect width', `${MARQUE}<rect width`);
+  // Nom accessible : le lecteur d'écran ne lit pas les repères un à un, l'état est donné en texte à côté.
+  return svg.replace('<svg ', `<svg role="img" aria-label="Schéma : ${xml(def.titre ?? def.id)}" `).replace('<rect width', `${MARQUE}<rect width`);
 }

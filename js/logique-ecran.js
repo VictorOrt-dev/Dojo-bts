@@ -3,7 +3,7 @@
 // Comprendre (le chemin du courant), Compléter (un câblage qui marche mais dangereux compte comme une erreur de sécurité).
 // Les bonnes réponses viennent du moteur (js/logique.js), jamais des données.
 
-import { simuler, avancerTemps, commandes, dessinerLogique, evaluer, variante, tracer } from './logique.js';
+import { simuler, avancerTemps, commandes, dessinerLogique, evaluer, variante, tracer, derouler } from './logique.js';
 import { gagnerXP, noterSession } from './xp.js';
 import { afficherBilan } from './entrainement.js';
 import { frontispice, typo } from './mise-en-page.js';
@@ -137,8 +137,11 @@ function jouer(vue, ex, def, exercices) {
   };
 
   const comprendre = () => {
+    // Le chemin du courant : la manœuvre de la prédiction qui allume la cible, pas l'état laissé par « Observer ».
+    const etats = derouler(def, ex.predire.manoeuvres);
+    const montre = etats.find(r => r.recepteurs[ex.predire.cible]?.allume) ?? etats.at(-1) ?? res;
     vue.innerHTML = `${titre}${bandeau(3)}
-      ${cadre(dessinerLogique(def, res))}
+      ${cadre(dessinerLogique(def, montre))}
       <section class="explication est-juste">
         <p class="verdict"><span class="tampon">Le chemin du courant</span></p>
         ${ex.comprendre.map(t => `<p>${esc(typo(t))}</p>`).join('')}

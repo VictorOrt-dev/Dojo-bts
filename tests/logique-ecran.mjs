@@ -50,6 +50,8 @@ export default async function ({ t, url: U, navigateur }) {
   await p.click('#pourquoi'); await p.waitForSelector('.explication.est-juste');
   t.ok(/Étape 3 sur 4 · Comprendre/.test(await etape()) && /VAT/.test(await texte('.explication')) && /habilitation/.test(await texte('.explication')),
     'comprendre : le chemin du courant, et la consigne de sécurité (couper, condamner, VAT, habilitation)');
+  t.ok(await p.locator('.logique-cadre .courant[marker-mid]').count() > 0 && await p.locator('.logique-cadre .sym.actif[data-symbole="lampe"]').count() === 1,
+    'comprendre : S1 laissé ouvert à l\'étape précédente, le schéma montre quand même le chemin du courant (lampe allumée)');
   await noter();
   await p.click('#suivant'); await p.waitForSelector('.choix-btn');
   t.ok(/Étape 4 sur 4 · Compléter/.test(await etape()), 'compléter : quatrième étape');

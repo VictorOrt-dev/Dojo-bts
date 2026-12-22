@@ -13,7 +13,7 @@ import { RACINE } from './outils.mjs';
 const lire = f => fs.readFileSync(path.join(RACINE, f), 'utf8');
 
 export default async function ({ t }) {
-  const { simuler, avancerTemps, dangers, commandes, reseau, evaluer, variante, tracer, dessinerLogique } = await import('../js/logique.js');
+  const { simuler, avancerTemps, dangers, commandes, reseau, evaluer, variante, tracer, derouler, dessinerLogique } = await import('../js/logique.js');
   const { anomalies } = await import('../js/schemas.js');
   const schemas = JSON.parse(lire('data/schemas-batiment.json')).schemas;
   const S = id => schemas.find(s => s.id === id);
@@ -181,6 +181,14 @@ export default async function ({ t }) {
     vue.includes('>A</text>') && !vue.includes('class="folio"') && !vueRepos.includes('class="courant"') && /class="tension"[^>]*stroke-dasharray="3 3"/.test(vueRepos),
     'dessin : courant en trait plein avec chevrons, lampe allumée en évidence, appareil à manœuvrer encadré, repères numérotés, sans folio ; au repos, tension en tirets');
   t.ok(vue.includes('<line x1="0" y1="26" x2="-5" y2="14"/>') && !vueRepos.includes('x2="-5" y2="14"'), 'dessin : S1 fermé dessiné lame posée, au repos lame ouverte');
+  const piege = dessinerLogique(sa, simuler(sa), { points: [{ t: 'A<B"', x: '10', y: '10' }] });
+  t.ok(piege.includes('>A&lt;B&quot;</text>') && !piege.includes('A<B') && piege.includes('y="12.3"') &&
+    /^<svg role="img" aria-label="Schéma : Simple allumage" /.test(vueRepos),
+    'dessin : repère de pastille échappé, coordonnées en nombres ; schéma nommé pour le lecteur d\'écran (ses repères ne sont pas lus un à un)');
+  const etapes = derouler(S('telerupteur'), [['S2'], [], ['S3'], []]);
+  t.ok(etapes.length === 4 && JSON.stringify(etapes.map(r => (r.recepteurs.E1.allume ? 'allume' : 'eteinte'))) === JSON.stringify(tracer(S('telerupteur'), [['S2'], [], ['S3'], []], 'E1')) &&
+    etapes[1].etat.memoires.KL1 === true && etapes[3].etat.memoires.KL1 === false,
+    'derouler : un résultat par manœuvre, le même enchaînement d\'états que tracer (mémoire du télérupteur comprise)');
 
   t.section('G4. Branchement');
   const jsconfig = JSON.parse(lire('jsconfig.json').replace(/^\s*\/\/.*$/gm, ''));
