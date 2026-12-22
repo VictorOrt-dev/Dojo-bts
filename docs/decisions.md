@@ -349,7 +349,7 @@ sécurité » vient d'abord et le bouton devient « Refaire ». Règle : `js/qui
 - Le : — (AAAA-MM-JJ)
 - Décision et remarques : —
 
-## D11 · Différentiels 30 mA du logement : type A exigé pour certains circuits, type AC admis ailleurs (lot 5 · 5.3)
+## D11 · Différentiels 30 mA du logement : type A exigé pour certains circuits, type AC admis ailleurs (lot 5 · 5.4)
 
 **Statut : tranchée par le porteur le 2026-12-22 ; non validée par un formateur.** Origine : le doute « type AC encore
 admis ? » relevé par relecteur-technique sur l'unifilaire du tableau (`docs/doutes-contenu.md`, 2026-12-17). Appliquée

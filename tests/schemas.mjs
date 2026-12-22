@@ -160,7 +160,7 @@ export default async function ({ t }) {
   t.ok(['C4', 'C5'].every(c => amont(c).includes('id-30ma-a')) && /Plaque de cuisson/.test(tab.textes.find(x => x.t.startsWith('C4')).t) && /Lave-linge/.test(tab.textes.find(x => x.t.startsWith('C5')).t),
     'plaque de cuisson (C4) et lave-linge (C5) sous le 30 mA type A');
   // Règle tranchée par le porteur le 2026-12-22 (docs/decisions.md, D11) : type A exigé pour ces usages, type AC admis ailleurs.
-  const legende = c => tab.textes.find(x => x.t.startsWith(`${c} `)).t;
+  const legende = c => tab.textes.find(x => x.t.startsWith(`${c} `))?.t ?? '';
   const exigeA = departs.filter(c => /plaque|lave-linge|recharge|véhicule/i.test(legende(c)));
   const sousAC = departs.filter(c => amont(c).includes('id-30ma-ac'));
   t.ok(exigeA.length >= 2 && exigeA.every(c => amont(c).includes('id-30ma-a') && !amont(c).includes('id-30ma-ac')) && sousAC.every(c => !exigeA.includes(c)),

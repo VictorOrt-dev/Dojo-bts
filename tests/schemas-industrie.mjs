@@ -46,17 +46,30 @@ export default async function ({ t }) {
     return [[p.x, p.y], [q.x, q.y]];
   }));
   const reseau = (def, bob, e) => equipotentielles({ ...def, conducteurs: [...def.conducteurs, ...fermes(def, bob, e)] });
-  const etat = (def, avant, e = {}) => {
-    let bob = new Set(avant);
-    // Une bobine bascule à la fois (dans l'ordre du schéma) : deux relais ne changent jamais exactement au même instant.
-    for (let i = 0; i < 20; i++) {
+  // Une bobine bascule à la fois, mais dans TOUS les ordres possibles : chaque état de passage est gardé, pour vérifier
+  // qu'aucun ordre ne ferme ensemble deux contacteurs verrouillés, ni ne court-circuite la commande.
+  const explorer = (def, avant, e = {}) => {
+    const cleDe = b => [...b].sort().join('+');
+    const vus = new Map(), stables = new Map(), file = [new Set(avant)];
+    let court = false;
+    while (file.length && vus.size < 256) {
+      const bob = file.shift(), k = cleDe(bob);
+      if (vus.has(k)) continue;
+      vus.set(k, bob);
       const g = reseau(def, bob, e);
+      if (g.some(n => n.includes('=24V') && n.includes('=0V'))) court = true;
       const sous = rep => g.some(n => n.includes('=24V') && n.includes(`${rep}:A1`)) && g.some(n => n.includes('=0V') && n.includes(`${rep}:A2`));
-      const change = def.appareils.find(a => BOBINES.has(a.symbole) && sous(a.repere) !== bob.has(a.repere));
-      if (!change) return { bobines: bob, court: g.some(n => n.includes('=24V') && n.includes('=0V')), reseau: g };
-      bob = new Set(bob.has(change.repere) ? [...bob].filter(r => r !== change.repere) : [...bob, change.repere]);
+      const changent = [...new Set(def.appareils.filter(a => BOBINES.has(a.symbole) && sous(a.repere) !== bob.has(a.repere)).map(a => a.repere))];
+      if (!changent.length) stables.set(k, { bobines: bob, reseau: g });
+      for (const rep of changent) file.push(new Set(bob.has(rep) ? [...bob].filter(x => x !== rep) : [...bob, rep]));
     }
-    return { bobines: bob, battement: true, court: false, reseau: [] };
+    return { stables: [...stables.values()], passages: [...vus.values()], court };
+  };
+  /** État stable unique (sinon : battement si aucun, course si plusieurs), avec les états de passage. */
+  const etat = (def, avant, e = {}) => {
+    const x = explorer(def, avant, e), unique = x.stables.length === 1;
+    return { bobines: unique ? x.stables[0].bobines : new Set(['?']), reseau: unique ? x.stables[0].reseau : [], court: x.court,
+      battement: x.stables.length === 0, course: x.stables.length > 1, stables: x.stables, passages: x.passages };
   };
   const dit = s => [...s].sort().join('+') || 'aucune';
 
@@ -116,8 +129,9 @@ export default async function ({ t }) {
     'arrêt prioritaire : S1 coupe KM1, et S1 + S2 enfoncés ensemble laissent KM1 retombé (à l\'arrêt comme en marche)');
   const declenche = etat(dd, tenu.bobines, { declenche: true });
   t.ok(declenche.bobines.size === 0 && etat(dd, declenche.bobines).bobines.size === 0, 'surcharge : F1 95-96 coupe KM1, qui ne repart pas seul une fois F1 réarmé');
-  t.ok(etat(dd, [], {}).bobines.size === 0 && etat(dd, new Set(['KM1']), { appuyes: [] }).bobines.has('KM1'),
-    'sans mémoire, KM1 ne repart pas (retour du 24 V) ; avec la mémoire de la marche, il tient');
+  const sans24 = { ...dd, potentiels: dd.potentiels.filter(p => p.nom !== '24V') };
+  const coupe = etat(sans24, tenu.bobines);
+  t.ok(coupe.bobines.size === 0 && etat(dd, coupe.bobines).bobines.size === 0, 'coupure du 24 V en marche : KM1 retombe, et ne repart pas seul au retour du 24 V');
   const moteur = (def, bob) => {
     const g = reseau(def, new Set(bob), {});
     return ['U1', 'V1', 'W1', 'U2', 'V2', 'W2'].map(b => g.find(n => n.includes(`M1:${b}`))?.find(x => /^=L\d$/.test(x)) ?? '-').join(' ');
@@ -131,9 +145,11 @@ export default async function ({ t }) {
     'verrouillage électrique : en marche dans un sens, l\'autre poussoir ne fait rien (KM2 21-22, KM1 21-22)');
   const depart = [[], ['KM1'], ['KM2']];
   const ensemble = depart.flatMap(b => [[], ['S2'], ['S3'], ['S2', 'S3'], ['S1', 'S2'], ['S1', 'S3']].map(ap => etat(inv, b, { appuyes: ap })));
-  t.ok(ensemble.every(r => !(r.bobines.has('KM1') && r.bobines.has('KM2')) && !r.battement && !r.court), `jamais KM1 et KM2 ensemble, quel que soit l'appui (${ensemble.length} cas)`);
+  t.ok(ensemble.every(r => r.passages.every(b => !(b.has('KM1') && b.has('KM2'))) && !r.battement && !r.court),
+    `jamais KM1 et KM2 ensemble, quel que soit l'appui ni l'ordre de basculement, états de passage compris (${ensemble.length} cas)`);
   const lesDeux = etat(inv, [], { appuyes: ['S2', 'S3'] });
-  t.ok(lesDeux.bobines.size === 1 && !lesDeux.battement, `S2 et S3 enfoncés ensemble : un seul contacteur attire (${dit(lesDeux.bobines)}), le premier fermé ouvre le circuit de l'autre`);
+  t.ok(lesDeux.course && lesDeux.stables.map(x => dit(x.bobines)).sort().join(' ou ') === 'KM1 ou KM2' && lesDeux.passages.every(b => !(b.has('KM1') && b.has('KM2'))),
+    'S2 et S3 enfoncés ensemble : KM1 seul ou KM2 seul (le premier fermé ouvre le circuit de l\'autre), jamais les deux');
   t.ok(dit(etat(inv, etat(inv, av.bobines, { appuyes: ['S1'] }).bobines, { appuyes: ['S3'] }).bobines) === 'KM2', 'changer de sens : S1 (arrêt) d\'abord, puis S3');
   t.ok(moteur(inv, ['KM1']) === '=L1 =L2 =L3 - - -' && moteur(inv, ['KM2']) === '=L3 =L2 =L1 - - -', 'puissance : KM2 croise L1 et L3 (U1 sur L3, W1 sur L1), L2 reste sur V1');
   const deux = reseau(inv, new Set(['KM1', 'KM2']), {});
@@ -149,7 +165,10 @@ export default async function ({ t }) {
   t.ok(etat(et, triangle.bobines, { appuyes: ['S1'], ecoules: ['KA1'] }).bobines.size === 0 && etat(et, triangle.bobines, { declenche: true, ecoules: ['KA1'] }).bobines.size === 0,
     'S1 ou F1 : tout retombe');
   const cas = [[], ['KA1', 'KM1', 'KM2'], ['KA1', 'KM1', 'KM3']].flatMap(b => [[], ['KA1']].flatMap(ec => [[], ['S2']].map(ap => etat(et, b, { appuyes: ap, ecoules: ec }))));
-  t.ok(cas.every(r => !(r.bobines.has('KM2') && r.bobines.has('KM3')) && !r.battement && !r.court), `jamais KM2 (étoile) et KM3 (triangle) ensemble (${cas.length} cas)`);
+  t.ok(cas.every(r => r.passages.every(b => !(b.has('KM2') && b.has('KM3'))) && !r.battement && !r.court),
+    `jamais KM2 (étoile) et KM3 (triangle) ensemble, quel que soit l'ordre de basculement, états de passage compris (${cas.length} cas)`);
+  t.ok(etat(et, etoileTenue.bobines, { ecoules: ['KA1'] }).passages.map(dit).join(' → ') === 'KA1+KM1+KM2 → KA1+KM1 → KA1+KM1+KM3',
+    'après T, un seul chemin : KM2 retombe d\'abord, KM3 n\'attire qu\'ensuite (KM2 21-22)');
   const g = (bob) => reseau(et, new Set(bob), {});
   const avec = (gr, a, b) => gr.some(n => n.includes(a) && n.includes(b));
   const ge = g(['KM1', 'KM2']), gt = g(['KM1', 'KM3']);
@@ -165,6 +184,7 @@ export default async function ({ t }) {
   const ferme = etat(tp, [], { appuyes: ['S1'] });
   t.ok(dit(ferme.bobines) === 'KA1+KA2' && voyants(ferme) === 'H2', `S1 fermé : KA1 et KA2 alimentés, ${voyants(ferme)} allumé aussitôt`);
   t.ok(voyants(etat(tp, ferme.bobines, { appuyes: ['S1'], ecoules: ['KA1'] })) === 'H1+H2', 'après la durée T : H1 s\'allume aussi (temporisé au travail)');
+  // Le retard lui-même est donné par le test (retenus) : ce qui est vérifié, c'est le câblage (H2 par le 24 V, pas par S1).
   const ouvert = etat(tp, ferme.bobines, { retenus: ['KA2'] });
   t.ok(ouvert.bobines.size === 0 && voyants(ouvert) === 'H2' && voyants(etat(tp, [], {})) === 'aucun',
     'S1 ouvert : H1 s\'éteint aussitôt, H2 reste allumé pendant la durée T (temporisé au repos), puis s\'éteint');
@@ -177,6 +197,20 @@ export default async function ({ t }) {
   const km2 = rendu.match(/data-symbole="contacteur" transform="translate\(160 180\)"[\s\S]*?<\/g>/)?.[0] ?? '';
   t.ok(/<text x="48" y="23"[^>]*>KM2<\/text>/.test(km2) && !/text-anchor="end"[^>]*>KM2</.test(km2) && /text-anchor="end"[^>]*>KM1</.test(rendu),
     'repère à droite sur demande (KM2, x = 44 + 4), à gauche sinon (KM1)');
+  const couleurs = svg => new Set([...svg.replace(/<style>[\s\S]*?<\/style>/, '').matchAll(/(?:fill|stroke)="([^"]+)"/g)].map(m => m[1].toLowerCase()).filter(c => c !== 'none'));
+  const bienForme = svg => {
+    const pile = [];
+    for (const [, ferme, nom, auto] of svg.replace(/<style>[\s\S]*?<\/style>/, '').matchAll(/<(\/?)([a-zA-Z]+)\b[^>]*?(\/?)>/g)) {
+      if (auto) continue;
+      if (ferme) { if (pile.pop() !== nom) return false; } else pile.push(nom);
+    }
+    return pile.length === 0 && !/&(?!amp;|lt;|gt;|quot;)/.test(svg);
+  };
+  const rendus = donnees.map(s => dessinerSchema(s));
+  t.ok(rendus.every(r => bienForme(r) && [...couleurs(r)].every(c => ['#000', '#fff'].includes(c)) && r.includes('En relecture, non validé par un formateur.')),
+    'chaque schéma rendu : SVG bien formé, noir sur blanc seulement, cartouche « en relecture, non validé par un formateur »');
+  const piege = dessinerSchema({ ...inv, verrous: [{ x1: '"/><script>alert(1)</script>', x2: 10, y: 10 }] });
+  t.ok(!piege.includes('<script') && piege.includes('d="MNaN 10H10"'), 'verrou : coordonnées passées par Number(), rien d\'injecté dans le SVG');
   const { fichier } = await import('../outils/dessiner-schemas.mjs');
   const perimes = donnees.filter(s => !fs.existsSync(path.join(RACINE, fichier(s.id))) || lire(fichier(s.id)) !== dessinerSchema(s)).map(s => s.id);
   t.ok(perimes.length === 0, `docs/schemas/*.svg à jour (sinon : node outils/dessiner-schemas.mjs) : ${perimes.join(', ') || 'tous'}`);
