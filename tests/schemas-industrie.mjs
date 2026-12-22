@@ -1,5 +1,6 @@
 // Sans navigateur. Lot 5 · 5.4 : schémas développés de l'industrie (data/schemas-industrie.json), dessinés pour l'écran
 // de logique câblée.
+// I0 : le simulateur éprouvé sur des cas construits (battement, court-circuit, court-circuit de passage).
 // I1 : données : identifiants, « en relecture », appareils de la bibliothèque, bornes sur la grille, aucun défaut de dessin,
 //      noms « repère:borne » uniques (bobine et contacts d'un même appareil partagent le repère), repères français, †.
 // I2 : équipotentielles attendues de chaque schéma.
@@ -63,6 +64,7 @@ export default async function ({ t }) {
       if (!changent.length) stables.set(k, { bobines: bob, reseau: g });
       for (const rep of changent) file.push(new Set(bob.has(rep) ? [...bob].filter(x => x !== rep) : [...bob, rep]));
     }
+    if (file.length) throw new Error(`${def.id} : plus de 256 états à explorer`);
     return { stables: [...stables.values()], passages: [...vus.values()], court };
   };
   /** État stable unique (sinon : battement si aucun, course si plusieurs), avec les états de passage. */
@@ -72,6 +74,23 @@ export default async function ({ t }) {
       battement: x.stables.length === 0, course: x.stables.length > 1, stables: x.stables, passages: x.passages };
   };
   const dit = s => [...s].sort().join('+') || 'aucune';
+
+  t.section('I0. Le simulateur lui-même (cas construits)');
+  const dd0 = sch('demarrage-direct');
+  const oscillant = { ...dd0, appareils: dd0.appareils.map(a => (a.repere === 'KM1' && a.symbole === 'contact-no' ? { ...a, symbole: 'contact-nf' } : a)) };
+  t.ok(etat(oscillant, []).battement && !etat(dd0, []).battement, 'battement détecté : KM1 alimenté par son propre contact à ouverture n\'a aucun état stable');
+  const enCourt = { ...dd0, conducteurs: [...dd0.conducteurs, [[290, 240], [290, 280]]] };
+  t.ok(etat(enCourt, [], { appuyes: ['S2'] }).court && !etat(dd0, [], { appuyes: ['S2'] }).court, 'court-circuit détecté : bobine de KM1 shuntée, S2 enfoncé relie le 24 V au 0 V');
+  // Court-circuit seulement de passage : KA1 et KA2 toujours alimentés ; KA1 13-14 et KA2 21-22 en série entre 24 V et 0 V.
+  // Si KA1 attire avant KA2, le 24 V est un instant relié au 0 V ; l'état final, lui, est sain.
+  const passage = { id: 'passage', titre: 'Essai', largeur: 300, hauteur: 300, potentiels: [{ nom: '24V', x: 50, y: 80 }, { nom: '0V', x: 50, y: 210 }],
+    appareils: [{ repere: 'KA1', symbole: 'bobine', x: 100, y: 100 }, { repere: 'KA2', symbole: 'bobine', x: 150, y: 100 },
+      { repere: 'KA1', symbole: 'contact-no', x: 200, y: 100 }, { repere: 'KA2', symbole: 'contact-nf', x: 200, y: 150 }],
+    conducteurs: [[[50, 80], [200, 80], [200, 100]], [[100, 80], [100, 100]], [[150, 80], [150, 100]], [[200, 140], [200, 150]],
+      [[50, 210], [200, 210], [200, 190]], [[100, 140], [100, 210]], [[150, 140], [150, 210]]] };
+  const pas = etat(passage, []);
+  t.ok(pas.court && dit(pas.bobines) === 'KA1+KA2' && !pas.reseau.some(n => n.includes('=24V') && n.includes('=0V')),
+    'court-circuit de passage détecté (un seul ordre de basculement le produit), même si l\'état final est sain');
 
   t.section('I1. Données des schémas de l\'industrie');
   const ids = donnees.map(s => s.id);
@@ -144,8 +163,8 @@ export default async function ({ t }) {
   t.ok(dit(etat(inv, av.bobines, { appuyes: ['S3'] }).bobines) === 'KM1' && dit(etat(inv, ar.bobines, { appuyes: ['S2'] }).bobines) === 'KM2',
     'verrouillage électrique : en marche dans un sens, l\'autre poussoir ne fait rien (KM2 21-22, KM1 21-22)');
   const depart = [[], ['KM1'], ['KM2']];
-  const ensemble = depart.flatMap(b => [[], ['S2'], ['S3'], ['S2', 'S3'], ['S1', 'S2'], ['S1', 'S3']].map(ap => etat(inv, b, { appuyes: ap })));
-  t.ok(ensemble.every(r => r.passages.every(b => !(b.has('KM1') && b.has('KM2'))) && !r.battement && !r.court),
+  const ensemble = depart.flatMap(b => [[], ['S2'], ['S3'], ['S2', 'S3'], ['S1', 'S2'], ['S1', 'S3']].map(ap => ({ ...etat(inv, b, { appuyes: ap }), ap: ap.join('+') })));
+  t.ok(ensemble.every(r => r.passages.every(b => !(b.has('KM1') && b.has('KM2'))) && !r.battement && !r.court && (!r.course || r.ap === 'S2+S3')),
     `jamais KM1 et KM2 ensemble, quel que soit l'appui ni l'ordre de basculement, états de passage compris (${ensemble.length} cas)`);
   const lesDeux = etat(inv, [], { appuyes: ['S2', 'S3'] });
   t.ok(lesDeux.course && lesDeux.stables.map(x => dit(x.bobines)).sort().join(' ou ') === 'KM1 ou KM2' && lesDeux.passages.every(b => !(b.has('KM1') && b.has('KM2'))),
@@ -165,7 +184,7 @@ export default async function ({ t }) {
   t.ok(etat(et, triangle.bobines, { appuyes: ['S1'], ecoules: ['KA1'] }).bobines.size === 0 && etat(et, triangle.bobines, { declenche: true, ecoules: ['KA1'] }).bobines.size === 0,
     'S1 ou F1 : tout retombe');
   const cas = [[], ['KA1', 'KM1', 'KM2'], ['KA1', 'KM1', 'KM3']].flatMap(b => [[], ['KA1']].flatMap(ec => [[], ['S2']].map(ap => etat(et, b, { appuyes: ap, ecoules: ec }))));
-  t.ok(cas.every(r => r.passages.every(b => !(b.has('KM2') && b.has('KM3'))) && !r.battement && !r.court),
+  t.ok(cas.every(r => r.passages.every(b => !(b.has('KM2') && b.has('KM3'))) && !r.battement && !r.court && !r.course),
     `jamais KM2 (étoile) et KM3 (triangle) ensemble, quel que soit l'ordre de basculement, états de passage compris (${cas.length} cas)`);
   t.ok(etat(et, etoileTenue.bobines, { ecoules: ['KA1'] }).passages.map(dit).join(' → ') === 'KA1+KM1+KM2 → KA1+KM1 → KA1+KM1+KM3',
     'après T, un seul chemin : KM2 retombe d\'abord, KM3 n\'attire qu\'ensuite (KM2 21-22)');
@@ -186,7 +205,7 @@ export default async function ({ t }) {
   t.ok(voyants(etat(tp, ferme.bobines, { appuyes: ['S1'], ecoules: ['KA1'] })) === 'H1+H2', 'après la durée T : H1 s\'allume aussi (temporisé au travail)');
   // Le retard lui-même est donné par le test (retenus) : ce qui est vérifié, c'est le câblage (H2 par le 24 V, pas par S1).
   const ouvert = etat(tp, ferme.bobines, { retenus: ['KA2'] });
-  t.ok(ouvert.bobines.size === 0 && voyants(ouvert) === 'H2' && voyants(etat(tp, [], {})) === 'aucun',
+  t.ok(ouvert.bobines.size === 0 && voyants(ouvert) === 'H2' && etat(tp, [], {}).bobines.size === 0 && voyants(etat(tp, [], {})) === 'aucun',
     'S1 ouvert : H1 s\'éteint aussitôt, H2 reste allumé pendant la durée T (temporisé au repos), puis s\'éteint');
 
   t.section('I4. Rendu, publication, hors ligne');
@@ -207,10 +226,11 @@ export default async function ({ t }) {
     return pile.length === 0 && !/&(?!amp;|lt;|gt;|quot;)/.test(svg);
   };
   const rendus = donnees.map(s => dessinerSchema(s));
-  t.ok(rendus.every(r => bienForme(r) && [...couleurs(r)].every(c => ['#000', '#fff'].includes(c)) && r.includes('En relecture, non validé par un formateur.')),
-    'chaque schéma rendu : SVG bien formé, noir sur blanc seulement, cartouche « en relecture, non validé par un formateur »');
-  const piege = dessinerSchema({ ...inv, verrous: [{ x1: '"/><script>alert(1)</script>', x2: 10, y: 10 }] });
-  t.ok(!piege.includes('<script') && piege.includes('d="MNaN 10H10"'), 'verrou : coordonnées passées par Number(), rien d\'injecté dans le SVG');
+  t.ok(rendus.every(r => bienForme(r) && [...couleurs(r)].every(c => ['#000', '#fff'].includes(c)) && r.includes('En relecture, non validé par un formateur.')) &&
+    donnees.every((s, i) => rendus[i].includes(`>${s.titre} · schéma développé<`)),
+    'chaque schéma rendu : SVG bien formé, noir sur blanc seulement, cartouche (titre, « schéma développé », « en relecture, non validé par un formateur »)');
+  const piege = dessinerSchema({ ...inv, verrous: [{ x1: '"/><a>', x2: '"/><b>', y: '"/><c>' }] });
+  t.ok(!/<[abc]>/.test(piege) && piege.includes('d="MNaN NaNHNaN"'), 'verrou : les trois coordonnées passées par Number(), rien d\'injecté dans le SVG');
   const { fichier } = await import('../outils/dessiner-schemas.mjs');
   const perimes = donnees.filter(s => !fs.existsSync(path.join(RACINE, fichier(s.id))) || lire(fichier(s.id)) !== dessinerSchema(s)).map(s => s.id);
   t.ok(perimes.length === 0, `docs/schemas/*.svg à jour (sinon : node outils/dessiner-schemas.mjs) : ${perimes.join(', ') || 'tous'}`);
