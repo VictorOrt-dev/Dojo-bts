@@ -473,14 +473,14 @@ function trouver(id) {
 /**
  * Dessine un symbole en (x, y), coordonnées de sa première borne.
  * @param {string} id
- * @param {{ x?: number, y?: number, repere?: string, poles?: number, marquages?: boolean, actif?: boolean, retourne?: boolean, travail?: boolean }} [o]
+ * @param {{ x?: number, y?: number, repere?: string, poles?: number, marquages?: boolean, actif?: boolean, retourne?: boolean, travail?: boolean, repereADroite?: boolean }} [o]
  * travail : contacts dessinés actionnés (logique câblée) ; par défaut, au repos (convention du schéma).
  * @returns {string} un groupe SVG `<g class="sym">`, noir, sans couleur.
  */
-export function dessiner(id, { x = 0, y = 0, repere = '', poles, marquages = true, actif = false, retourne = false, travail = false } = {}) {
+export function dessiner(id, { x = 0, y = 0, repere = '', poles, marquages = true, actif = false, retourne = false, travail = false, repereADroite = false } = {}) {
   const s = trouver(id);
   const np = s.poles ? Math.max(1, poles ?? s.poles) : 1;
-  const [xmin, ymin, , ymax] = s.boite(np);
+  const [xmin, ymin, xmax, ymax] = s.boite(np);
   // Retourné : symétrie haut-bas du dessin seul, autour du milieu des bornes (elles restent sur la grille) ; marquages et
   // repère recalculés pour rester lisibles. Le texte propre au dessin (Ph+N, M 3~…) sortirait en miroir : anomalies() le refuse.
   const h = axe(s, np);
@@ -489,7 +489,9 @@ export function dessiner(id, { x = 0, y = 0, repere = '', poles, marquages = tru
   const placees = marquages && !s.sansMarquage && !['conventions', 'architecture'].includes(s.famille) ? bornesPlacees(s, np, 0, 0, retourne) : [];
   const haut = Math.min(...placees.map(b => b.y));
   const etiquettes = placees.map(b => texte(b.x + 2.5, b.y === haut ? b.y + 6 : b.y - 2, b.id, { taille: 5 })).join('');
-  const nom = repere ? texte(xmin - 4, (yhaut + ybas) / 2 + 3, repere, { taille: 8, ancre: 'end', gras: true }) : '';
+  // Repère à gauche ; à droite quand la gauche est prise (liaison d'un verrouillage mécanique, par exemple).
+  const nom = !repere ? '' : repereADroite ? texte(xmax + 4, (yhaut + ybas) / 2 + 3, repere, { taille: 8, gras: true }) :
+    texte(xmin - 4, (yhaut + ybas) / 2 + 3, repere, { taille: 8, ancre: 'end', gras: true });
   const dessin = travail ? enTravail(s, np) : s.trace(np);
   const trace = retourne ? `<g transform="translate(0 ${n(h)}) scale(1 -1)">${dessin}</g>` : dessin;
   return `<g class="sym${actif ? ' actif' : ''}" data-symbole="${id}" transform="translate(${n(x)} ${n(y)})" fill="none" stroke="#000" stroke-width="${TRAIT}" stroke-linecap="butt" stroke-linejoin="miter">` +

@@ -107,6 +107,7 @@ const FICHIERS = [
   'data/banc-depart-moteur.json',
   'data/pannes.json',
   'data/schemas-batiment.json',
+  'data/schemas-industrie.json',
   'data/isolement.json',
   'data/depannage.json',
   'data/banc-eclairage.json',

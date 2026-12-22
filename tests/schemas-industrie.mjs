@@ -1,0 +1,184 @@
+// Sans navigateur. Lot 5 · 5.4 : schémas développés de l'industrie (data/schemas-industrie.json), dessinés pour l'écran
+// de logique câblée.
+// I1 : données : identifiants, « en relecture », appareils de la bibliothèque, bornes sur la grille, aucun défaut de dessin,
+//      noms « repère:borne » uniques (bobine et contacts d'un même appareil partagent le repère), repères français, †.
+// I2 : équipotentielles attendues de chaque schéma.
+// I3 : séquences simulées : contacts fermés selon l'état des bobines, des poussoirs, du relais thermique et des
+//      temporisations, jusqu'à un état stable. Auto-maintien, arrêt prioritaire, verrouillages, étoile puis triangle.
+// I4 : rendu (verrouillage mécanique), schémas publiés à jour, hors ligne.
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { RACINE } from './outils.mjs';
+
+const lire = f => fs.readFileSync(path.join(RACINE, f), 'utf8');
+const nets = liste => JSON.stringify(liste.map(g => [...g].sort()).sort((a, b) => a[0].localeCompare(b[0])));
+
+// Organes de chaque symbole : [borne, borne, nature]. NO / NF : contact de la bobine de même repère ; BP : poussoir ou
+// commutateur actionné ; BPF : poussoir à ouverture ; TH : contact du relais thermique ; NOT / NFT : temporisés au travail ;
+// NOR : temporisé au repos ; X : toujours fermé (sectionneur, éléments chauffants du relais thermique).
+const POLES = n => [['1', '2', n], ['3', '4', n], ['5', '6', n]];
+const ORGANES = {
+  'contact-no': [['13', '14', 'NO']], 'contact-nf': [['21', '22', 'NF']], contacteur: POLES('NO'),
+  'bp-marche': [['13', '14', 'BP']], commutateur: [['13', '14', 'BP']], 'bp-arret': [['11', '12', 'BPF']],
+  'contact-thermique': [['95', '96', 'TH']], 'sectionneur-fusible': POLES('X'), 'relais-thermique': POLES('X'),
+  'no-temporise-travail': [['67', '68', 'NOT']], 'nf-temporise-travail': [['55', '56', 'NFT']], 'no-temporise-repos': [['67', '68', 'NOR']]
+};
+const BOBINES = new Set(['bobine', 'bobine-travail', 'bobine-repos']);
+
+export default async function ({ t }) {
+  const { equipotentielles, anomalies, dessinerSchema } = await import('../js/schemas.js');
+  const { symbole, bornes, PAS } = await import('../js/symboles.js');
+  const donnees = JSON.parse(lire('data/schemas-industrie.json')).schemas;
+  const sch = id => donnees.find(s => s.id === id);
+
+  /**
+   * État stable d'un schéma : bobines alimentées (A1 au 24 V, A2 au 0 V) à partir des bobines d'avant (mémoire de
+   * l'auto-maintien). e : { appuyes, ecoules (temporisation finie), retenus (temporisé au repos encore fermé), declenche }.
+   */
+  const fermes = (def, bob, e) => def.appareils.flatMap(a => (ORGANES[a.symbole] ?? []).filter(([, , n]) => ({
+    NO: bob.has(a.repere), NF: !bob.has(a.repere), BP: e.appuyes?.includes(a.repere), BPF: !e.appuyes?.includes(a.repere),
+    TH: !e.declenche, X: true, NOT: bob.has(a.repere) && e.ecoules?.includes(a.repere), NFT: !(bob.has(a.repere) && e.ecoules?.includes(a.repere)),
+    NOR: bob.has(a.repere) || e.retenus?.includes(a.repere)
+  })[n]).map(([b1, b2]) => {
+    const bs = bornes(a.symbole, a);
+    const [p, q] = [bs.find(b => b.id === b1), bs.find(b => b.id === b2)];
+    return [[p.x, p.y], [q.x, q.y]];
+  }));
+  const reseau = (def, bob, e) => equipotentielles({ ...def, conducteurs: [...def.conducteurs, ...fermes(def, bob, e)] });
+  const etat = (def, avant, e = {}) => {
+    let bob = new Set(avant);
+    // Une bobine bascule à la fois (dans l'ordre du schéma) : deux relais ne changent jamais exactement au même instant.
+    for (let i = 0; i < 20; i++) {
+      const g = reseau(def, bob, e);
+      const sous = rep => g.some(n => n.includes('=24V') && n.includes(`${rep}:A1`)) && g.some(n => n.includes('=0V') && n.includes(`${rep}:A2`));
+      const change = def.appareils.find(a => BOBINES.has(a.symbole) && sous(a.repere) !== bob.has(a.repere));
+      if (!change) return { bobines: bob, court: g.some(n => n.includes('=24V') && n.includes('=0V')), reseau: g };
+      bob = new Set(bob.has(change.repere) ? [...bob].filter(r => r !== change.repere) : [...bob, change.repere]);
+    }
+    return { bobines: bob, battement: true, court: false, reseau: [] };
+  };
+  const dit = s => [...s].sort().join('+') || 'aucune';
+
+  t.section('I1. Données des schémas de l\'industrie');
+  const ids = donnees.map(s => s.id);
+  t.ok(ids.join() === 'demarrage-direct,inversion-sens,etoile-triangle,temporisations', `schémas : ${ids.join(', ')}`);
+  t.ok(donnees.every(s => s.statut === 'en-relecture' && s.titre && s.representation === 'schéma développé'), 'chaque schéma : titre, schéma développé, « en relecture » (jamais validé par un script)');
+  t.ok(donnees.every(s => s.appareils.every(a => symbole(a.symbole))), 'tous les appareils viennent de la bibliothèque de symboles');
+  t.ok(donnees.every(s => s.appareils.every(a => bornes(a.symbole, a).every(b => b.x % PAS === 0 && b.y % PAS === 0))), `toutes les bornes sur la grille de ${PAS}`);
+  const defauts = donnees.flatMap(s => anomalies(s).map(a => `${s.id} : ${a}`));
+  t.ok(defauts.length === 0, `aucun défaut de dessin (bout en l'air, segment en biais, borne non raccordée, texte hors du cadre…) : ${defauts.slice(0, 3).join(' ; ') || 'aucun'}`);
+  // Un même repère pour la bobine et les contacts d'un appareil (KM1 : bobine, pôles, 13-14) : c'est le nom de la borne qui doit rester unique.
+  const doublons = donnees.flatMap(s => {
+    const noms = s.appareils.flatMap(a => bornes(a.symbole, a).map(b => `${a.repere}:${b.id}`));
+    return noms.filter((n, i) => noms.indexOf(n) !== i).map(n => `${s.id} ${n}`);
+  });
+  t.ok(doublons.length === 0, `noms « repère:borne » uniques dans chaque schéma (deux contacts d'un même appareil ont des bornes différentes) : ${doublons.join(', ') || 'aucun doublon'}`);
+  const sansBobine = donnees.flatMap(s => s.appareils.filter(a => ['NO', 'NF', 'NOT', 'NFT', 'NOR'].includes(ORGANES[a.symbole]?.[0][2]) &&
+    !s.appareils.some(b => b.repere === a.repere && BOBINES.has(b.symbole))).map(a => `${s.id} ${a.repere}`));
+  t.ok(sansBobine.length === 0, `chaque contact commandé a sa bobine dans le schéma (même repère) : ${sansBobine.join(', ') || 'tous'}`);
+  t.ok(donnees.every(s => s.appareils.every(a => ORGANES[a.symbole] || BOBINES.has(a.symbole) || ['moteur-triphase', 'moteur-6-bornes', 'voyant'].includes(a.symbole))),
+    'chaque appareil a son comportement dans la simulation (contact, bobine) ou n\'en a pas besoin (moteur, voyant)');
+  const FRANCAIS = /^(Q|F|KM|KA|S|H|M)\d+$/;
+  const horsUsage = donnees.flatMap(s => s.appareils.filter(a => !FRANCAIS.test(a.repere)).map(a => `${s.id} ${a.repere}`));
+  t.ok(horsUsage.length === 0, `repères à la française (KM1, KA1, S1, F1, Q1, H1, M1), jamais le code IEC 81346 : ${horsUsage.join(', ') || 'tous'}`);
+  const sansLegende = donnees.filter(s => s.textes.some(x => x.t.includes('†')) && !s.textes.some(x => x.t.startsWith('† : '))).map(s => s.id);
+  t.ok(sansLegende.length === 0, `chaque schéma qui porte un † l'explique (« † : … ») : ${sansLegende.join(', ') || 'tous'}`);
+  const puissance = donnees.filter(s => s.appareils.some(a => a.symbole === 'sectionneur-fusible'));
+  t.ok(puissance.length === 3 && puissance.every(s => s.textes.some(x => /Q1 \(sectionneur\).*moteur arrêté, après S1, jamais en charge/.test(x.t))) &&
+    sch('inversion-sens').textes.some(x => /attendre l'arrêt du moteur/.test(x.t)),
+    'sécurité dite : le sectionneur ne s\'ouvre jamais en charge (3 schémas de puissance) ; on attend l\'arrêt du moteur avant d\'inverser');
+  t.ok(donnees.every(s => s.textes.some(x => /Commande en 24 V ~/.test(x.t)) && s.potentiels.some(p => p.nom === '24V') && s.potentiels.some(p => p.nom === '0V')),
+    'commande en 24 V ~ (potentiels 24V et 0V), dite sur chaque schéma');
+
+  t.section('I2. Équipotentielles attendues');
+  const RESEAU = [['=L1', 'Q1:1'], ['=L2', 'Q1:3'], ['=L3', 'Q1:5'], ['=PE', 'M1:PE'], ['F1:2', 'M1:U1'], ['F1:4', 'M1:V1'], ['F1:6', 'M1:W1'], ['=24V', 'F1:95'], ['F1:96', 'S1:11']];
+  const ATTENDU = {
+    'demarrage-direct': [...RESEAU, ['KM1:1', 'Q1:2'], ['KM1:3', 'Q1:4'], ['KM1:5', 'Q1:6'], ['F1:1', 'KM1:2'], ['F1:3', 'KM1:4'], ['F1:5', 'KM1:6'],
+      ['KM1:13', 'S1:12', 'S2:13'], ['KM1:14', 'KM1:A1', 'S2:14'], ['=0V', 'KM1:A2']],
+    'inversion-sens': [...RESEAU, ['KM1:1', 'KM2:1', 'Q1:2'], ['KM1:3', 'KM2:3', 'Q1:4'], ['KM1:5', 'KM2:5', 'Q1:6'],
+      ['F1:1', 'KM1:2', 'KM2:6'], ['F1:3', 'KM1:4', 'KM2:4'], ['F1:5', 'KM1:6', 'KM2:2'],
+      ['KM1:13', 'KM2:13', 'S1:12', 'S2:13', 'S3:13'], ['KM1:14', 'KM2:21', 'S2:14'], ['KM1:A1', 'KM2:22'], ['KM1:21', 'KM2:14', 'S3:14'], ['KM1:22', 'KM2:A1'], ['=0V', 'KM1:A2', 'KM2:A2']],
+    'etoile-triangle': [...RESEAU, ['KM1:1', 'Q1:2'], ['KM1:3', 'Q1:4'], ['KM1:5', 'Q1:6'], ['F1:1', 'KM1:2', 'KM3:1'], ['F1:3', 'KM1:4', 'KM3:3'], ['F1:5', 'KM1:6', 'KM3:5'],
+      ['KM2:5', 'KM3:2', 'M1:W2'], ['KM2:1', 'KM3:4', 'M1:U2'], ['KM2:3', 'KM3:6', 'M1:V2'], ['KM2:2', 'KM2:4', 'KM2:6'],
+      ['KM1:13', 'S1:12', 'S2:13'], ['KA1:55', 'KA1:67', 'KA1:A1', 'KM1:14', 'KM1:A1', 'S2:14'], ['KA1:56', 'KM3:21'], ['KM2:A1', 'KM3:22'], ['KA1:68', 'KM2:21'], ['KM2:22', 'KM3:A1'],
+      ['=0V', 'KA1:A2', 'KM1:A2', 'KM2:A2', 'KM3:A2']],
+    temporisations: [['=24V', 'KA1:67', 'KA2:67', 'S1:13'], ['KA1:A1', 'KA2:A1', 'S1:14'], ['H1:X1', 'KA1:68'], ['H2:X1', 'KA2:68'], ['=0V', 'H1:X2', 'H2:X2', 'KA1:A2', 'KA2:A2']]
+  };
+  for (const s of donnees) t.ok(nets(equipotentielles(s)) === nets(ATTENDU[s.id] ?? []), `${s.id} : équipotentielles attendues (${(ATTENDU[s.id] ?? []).length} ensembles)`);
+
+  t.section('I3. Séquences simulées');
+  const dd = sch('demarrage-direct');
+  const marche = etat(dd, [], { appuyes: ['S2'] });
+  const tenu = etat(dd, marche.bobines);
+  t.ok(etat(dd, []).bobines.size === 0 && marche.bobines.has('KM1') && tenu.bobines.has('KM1'), 'démarrage direct : au repos, KM1 retombé ; appui sur S2, KM1 attire ; S2 relâché, KM1 reste (auto-maintien)');
+  t.ok(etat(dd, tenu.bobines, { appuyes: ['S1'] }).bobines.size === 0 && etat(dd, [], { appuyes: ['S1', 'S2'] }).bobines.size === 0 && etat(dd, tenu.bobines, { appuyes: ['S1', 'S2'] }).bobines.size === 0,
+    'arrêt prioritaire : S1 coupe KM1, et S1 + S2 enfoncés ensemble laissent KM1 retombé (à l\'arrêt comme en marche)');
+  const declenche = etat(dd, tenu.bobines, { declenche: true });
+  t.ok(declenche.bobines.size === 0 && etat(dd, declenche.bobines).bobines.size === 0, 'surcharge : F1 95-96 coupe KM1, qui ne repart pas seul une fois F1 réarmé');
+  t.ok(etat(dd, [], {}).bobines.size === 0 && etat(dd, new Set(['KM1']), { appuyes: [] }).bobines.has('KM1'),
+    'sans mémoire, KM1 ne repart pas (retour du 24 V) ; avec la mémoire de la marche, il tient');
+  const moteur = (def, bob) => {
+    const g = reseau(def, new Set(bob), {});
+    return ['U1', 'V1', 'W1', 'U2', 'V2', 'W2'].map(b => g.find(n => n.includes(`M1:${b}`))?.find(x => /^=L\d$/.test(x)) ?? '-').join(' ');
+  };
+  t.ok(moteur(dd, ['KM1']) === '=L1 =L2 =L3 - - -' && moteur(dd, []) === '- - - - - -', 'puissance : KM1 fermé, U1 V1 W1 sur L1 L2 L3 ; ouvert, moteur isolé du réseau');
+
+  const inv = sch('inversion-sens');
+  const av = etat(inv, etat(inv, [], { appuyes: ['S2'] }).bobines), ar = etat(inv, etat(inv, [], { appuyes: ['S3'] }).bobines);
+  t.ok(dit(av.bobines) === 'KM1' && dit(ar.bobines) === 'KM2', `inversion : S2 puis relâché, ${dit(av.bobines)} tenu ; S3 puis relâché, ${dit(ar.bobines)} tenu`);
+  t.ok(dit(etat(inv, av.bobines, { appuyes: ['S3'] }).bobines) === 'KM1' && dit(etat(inv, ar.bobines, { appuyes: ['S2'] }).bobines) === 'KM2',
+    'verrouillage électrique : en marche dans un sens, l\'autre poussoir ne fait rien (KM2 21-22, KM1 21-22)');
+  const depart = [[], ['KM1'], ['KM2']];
+  const ensemble = depart.flatMap(b => [[], ['S2'], ['S3'], ['S2', 'S3'], ['S1', 'S2'], ['S1', 'S3']].map(ap => etat(inv, b, { appuyes: ap })));
+  t.ok(ensemble.every(r => !(r.bobines.has('KM1') && r.bobines.has('KM2')) && !r.battement && !r.court), `jamais KM1 et KM2 ensemble, quel que soit l'appui (${ensemble.length} cas)`);
+  const lesDeux = etat(inv, [], { appuyes: ['S2', 'S3'] });
+  t.ok(lesDeux.bobines.size === 1 && !lesDeux.battement, `S2 et S3 enfoncés ensemble : un seul contacteur attire (${dit(lesDeux.bobines)}), le premier fermé ouvre le circuit de l'autre`);
+  t.ok(dit(etat(inv, etat(inv, av.bobines, { appuyes: ['S1'] }).bobines, { appuyes: ['S3'] }).bobines) === 'KM2', 'changer de sens : S1 (arrêt) d\'abord, puis S3');
+  t.ok(moteur(inv, ['KM1']) === '=L1 =L2 =L3 - - -' && moteur(inv, ['KM2']) === '=L3 =L2 =L1 - - -', 'puissance : KM2 croise L1 et L3 (U1 sur L3, W1 sur L1), L2 reste sur V1');
+  const deux = reseau(inv, new Set(['KM1', 'KM2']), {});
+  t.ok(deux.some(n => n.includes('=L1') && n.includes('=L3')) && inv.verrous?.length === 1 && /Mécanique/.test(inv.textes.map(x => x.t).join(' ')),
+    'KM1 et KM2 fermés ensemble : L1 et L3 réunis (court-circuit), d\'où les verrouillages ; verrouillage mécanique dessiné et expliqué');
+
+  const et = sch('etoile-triangle');
+  const etoile = etat(et, [], { appuyes: ['S2'] });
+  const etoileTenue = etat(et, etoile.bobines);
+  const triangle = etat(et, etoileTenue.bobines, { ecoules: ['KA1'] });
+  t.ok(dit(etoile.bobines) === 'KA1+KM1+KM2' && dit(etoileTenue.bobines) === 'KA1+KM1+KM2', `étoile-triangle : S2, ${dit(etoile.bobines)} ; S2 relâché, tenu`);
+  t.ok(dit(triangle.bobines) === 'KA1+KM1+KM3' && dit(etat(et, triangle.bobines, { ecoules: ['KA1'] }).bobines) === 'KA1+KM1+KM3', `après la durée T : ${dit(triangle.bobines)} (KM2 retombé, KM3 attiré), stable`);
+  t.ok(etat(et, triangle.bobines, { appuyes: ['S1'], ecoules: ['KA1'] }).bobines.size === 0 && etat(et, triangle.bobines, { declenche: true, ecoules: ['KA1'] }).bobines.size === 0,
+    'S1 ou F1 : tout retombe');
+  const cas = [[], ['KA1', 'KM1', 'KM2'], ['KA1', 'KM1', 'KM3']].flatMap(b => [[], ['KA1']].flatMap(ec => [[], ['S2']].map(ap => etat(et, b, { appuyes: ap, ecoules: ec }))));
+  t.ok(cas.every(r => !(r.bobines.has('KM2') && r.bobines.has('KM3')) && !r.battement && !r.court), `jamais KM2 (étoile) et KM3 (triangle) ensemble (${cas.length} cas)`);
+  const g = (bob) => reseau(et, new Set(bob), {});
+  const avec = (gr, a, b) => gr.some(n => n.includes(a) && n.includes(b));
+  const ge = g(['KM1', 'KM2']), gt = g(['KM1', 'KM3']);
+  t.ok(moteur(et, ['KM1', 'KM2']).startsWith('=L1 =L2 =L3') && avec(ge, 'M1:U2', 'M1:V2') && avec(ge, 'M1:V2', 'M1:W2') && !ge.some(n => n.filter(x => /^=L\d$/.test(x)).length > 1),
+    'puissance en étoile : U1 V1 W1 sur L1 L2 L3, U2 V2 W2 réunis, aucune phase réunie à une autre');
+  t.ok(avec(gt, '=L1', 'M1:W2') && avec(gt, '=L2', 'M1:U2') && avec(gt, '=L3', 'M1:V2') && moteur(et, ['KM1', 'KM3']) === '=L1 =L2 =L3 =L2 =L3 =L1',
+    'puissance en triangle : U1-W2 sur L1, V1-U2 sur L2, W1-V2 sur L3');
+  t.ok(g(['KM1', 'KM2', 'KM3']).some(n => n.filter(x => /^=L\d$/.test(x)).length > 1), 'KM2 et KM3 fermés ensemble : phases réunies (court-circuit), d\'où le verrouillage');
+  t.ok(et.textes.some(x => /In \/ √3 †/.test(x.t)), 'réglage de F1 sur le courant d\'un enroulement, marqué † (de mémoire)');
+
+  const tp = sch('temporisations');
+  const voyants = r => ['H1', 'H2'].filter(h => r.reseau.some(n => n.includes('=24V') && n.includes(`${h}:X1`))).join('+') || 'aucun';
+  const ferme = etat(tp, [], { appuyes: ['S1'] });
+  t.ok(dit(ferme.bobines) === 'KA1+KA2' && voyants(ferme) === 'H2', `S1 fermé : KA1 et KA2 alimentés, ${voyants(ferme)} allumé aussitôt`);
+  t.ok(voyants(etat(tp, ferme.bobines, { appuyes: ['S1'], ecoules: ['KA1'] })) === 'H1+H2', 'après la durée T : H1 s\'allume aussi (temporisé au travail)');
+  const ouvert = etat(tp, ferme.bobines, { retenus: ['KA2'] });
+  t.ok(ouvert.bobines.size === 0 && voyants(ouvert) === 'H2' && voyants(etat(tp, [], {})) === 'aucun',
+    'S1 ouvert : H1 s\'éteint aussitôt, H2 reste allumé pendant la durée T (temporisé au repos), puis s\'éteint');
+
+  t.section('I4. Rendu, publication, hors ligne');
+  const rendu = dessinerSchema(inv);
+  t.ok(/<g class="verrous" fill="none" stroke="#000" stroke-width="1"><path d="M95.5 199H155.5" stroke-dasharray="3 2"\/><path d="M121.5 195H129.5L125.5 202Z"\/><\/g>/.test(rendu) &&
+    !dessinerSchema(dd).includes('class="verrous"'), 'verrouillage mécanique : liaison en tirets et triangle, noirs, d\'une liaison des pôles à l\'autre (y = 199) ; rien sans verrou');
+  // Le repère de KM2 passe à droite : à gauche, il couperait la liaison du verrouillage.
+  const km2 = rendu.match(/data-symbole="contacteur" transform="translate\(160 180\)"[\s\S]*?<\/g>/)?.[0] ?? '';
+  t.ok(/<text x="48" y="23"[^>]*>KM2<\/text>/.test(km2) && !/text-anchor="end"[^>]*>KM2</.test(km2) && /text-anchor="end"[^>]*>KM1</.test(rendu),
+    'repère à droite sur demande (KM2, x = 44 + 4), à gauche sinon (KM1)');
+  const { fichier } = await import('../outils/dessiner-schemas.mjs');
+  const perimes = donnees.filter(s => !fs.existsSync(path.join(RACINE, fichier(s.id))) || lire(fichier(s.id)) !== dessinerSchema(s)).map(s => s.id);
+  t.ok(perimes.length === 0, `docs/schemas/*.svg à jour (sinon : node outils/dessiner-schemas.mjs) : ${perimes.join(', ') || 'tous'}`);
+  t.ok(lire('sw.js').includes("'data/schemas-industrie.json'"), 'données hors ligne (sw.js)');
+}
