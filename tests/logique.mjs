@@ -140,6 +140,10 @@ export default async function ({ t }) {
   const { exercices } = JSON.parse(lire('data/logique-batiment.json'));
   t.ok(JSON.stringify(exercices.map(e => e.schema)) === '["simple-allumage","va-et-vient","telerupteur","minuterie"]' && exercices.every(e => S(e.schema) && e.module === 'H02'),
     'quatre exercices, un par schéma du bâtiment (simple allumage, va-et-vient, télérupteur, minuterie), rattachés à H02');
+  const { MODULES } = await import('../js/modules-donnees.js');
+  const declares = MODULES.flatMap(m => (m.logique ?? []).map(id => `${m.id}:${id}`)).sort();
+  t.ok(JSON.stringify(declares) === JSON.stringify(exercices.map(e => `${e.module}:${e.id}`).sort()) && !MODULES.some(m => (m.logique ?? []).length && !m.reco),
+    `exercices déclarés dans leur module (js/modules-donnees.js, champ logique) : la progression lit leurs erreurs de sécurité (${declares.join(', ')})`);
   t.ok(exercices.every(e => e.relecture === true && !('statut' in e) && /non validé par un formateur/.test(JSON.parse(lire('data/logique-batiment.json'))._note)),
     'exercices en relecture, jamais validés par un script');
   const predictions = exercices.map(e => {

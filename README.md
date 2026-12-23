@@ -671,7 +671,9 @@ la cause, la démarche d'un pro et le piège du cas.
 - **Erreur critique** (règle proposée, à valider avec le formateur) : une mauvaise réponse à une question de reconnaissance
   du domaine `securite` (pas « Je ne sais pas encore », ni une question passée à l'examen, ni le mini-quiz de découverte du
   socle) ; au moins un choix « danger » dans un cas de panne ; au moins une alerte de sécurité au banc ou pendant une
-  mesure d'isolement. Les calculs n'en produisent pas.
+  mesure d'isolement ; en logique câblée, un câblage dangereux choisi au premier essai de « Compléter » (décision du
+  porteur, 2026-12-22 ; noté dans les statistiques du mode Schéma électrique, l'exercice déclaré dans le champ `logique`
+  de son module, hors critères de maîtrise). Les calculs n'en produisent pas.
 - **Enregistrement** : la date de l'erreur, dans le champ facultatif `critique` des statistiques de l'exercice
   (`xp.noterReponse`). Une erreur ordinaire la garde ; seule une réussite de ce même exercice l'efface. Pas de changement
   de version de la sauvegarde ni de migration : les anciennes sauvegardes n'ont simplement pas ce champ, et une valeur

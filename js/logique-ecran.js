@@ -4,7 +4,8 @@
 // Les bonnes réponses viennent du moteur (js/logique.js), jamais des données.
 
 import { simuler, avancerTemps, commandes, dessinerLogique, evaluer, variante, tracer, derouler } from './logique.js';
-import { gagnerXP, noterSession } from './xp.js';
+import { gagnerXP, noterReponse, noterSession } from './xp.js';
+import { estCritique } from './securite.js';
 import { afficherBilan } from './entrainement.js';
 import { frontispice, typo } from './mise-en-page.js';
 import { melanger } from './hasard.js';
@@ -168,6 +169,9 @@ function jouer(vue, ex, def, exercices) {
       vue.querySelectorAll('.choix-btn').forEach(y => { y.disabled = true; });
       b.classList.add(avis.verdict === 'juste' ? 'juste' : 'faux');
       if (avis.verdict === 'juste' && s.essaisCompleter === 1) gagner();
+      // Premier essai seulement (comme « Refaire » ailleurs) : une erreur de sécurité attend sur le module jusqu'à ce
+      // que l'exercice soit refait juste du premier coup.
+      if (s.essaisCompleter === 1) noterReponse('schema', ex.id, avis.verdict === 'juste', { critique: estCritique('logique', { alertes: avis.verdict === 'danger' ? 1 : 0 }) });
       vue.querySelector('#schema-complet').innerHTML = cadre(dessinerLogique(propose, avis.exemple));
       const danger = avis.verdict === 'danger';
       // Un court-circuit se dit seul ; la coupure du neutre dit déjà que la lampe éteinte reste reliée à la phase.

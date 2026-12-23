@@ -68,6 +68,24 @@ export default async function ({ t, url: U, navigateur }) {
   const apres = await lu();
   t.ok((apres.xp ?? 0) - xp0 === 10 && apres.stats?.schema?.sessions >= 1 && /01\/02/.test(await texte('.bilan')) && (await texte('#vue')).includes('Exercice suivant : Va-et-vient'),
     `fin : +10 XP (la prédiction ; ici +${(apres.xp ?? 0) - xp0}), 1 point sur 2, séance comptée, lien vers l'exercice suivant (Va-et-vient)`);
+  const noteSA = apres.stats?.schema?.elements?.['logique-simple-allumage'];
+  t.ok(Number.isFinite(noteSA?.critique) && noteSA.essais === 1 && noteSA.reussites === 0,
+    'sécurité non compensable : le câblage dangereux du premier essai est noté (erreur de sécurité en attente) ; le nouvel essai juste ne l\'efface pas');
+  await p.goto(U + '#/entrainement/module?m=H02'); await p.waitForSelector('.actions-module');
+  const fiche = await texte('#vue');
+  t.ok(await p.locator('.securite-attente a[href="#/entrainement/logique?e=logique-simple-allumage"]').count() === 1 && /Logique câblée/.test(await texte('.securite-attente')) &&
+    /Erreur de sécurité/.test(fiche) && /1 erreur de sécurité à corriger/.test(fiche),
+    'fiche du module H02 : l\'erreur de sécurité attend, avec le lien vers l\'exercice de logique câblée à refaire');
+  await ouvrir('logique-simple-allumage');
+  await choisir('Elle s\'allume.');
+  await p.click('#suivant'); await p.waitForSelector('.commande[data-rep="S1"]');
+  await p.click('#pourquoi'); await p.waitForSelector('.explication.est-juste');
+  await p.click('#suivant'); await p.waitForSelector('.choix-btn');
+  await choisir('Sur la phase');
+  const refait = (await lu()).stats?.schema?.elements?.['logique-simple-allumage'];
+  await p.goto(U + '#/entrainement/module?m=H02'); await p.waitForSelector('.actions-module');
+  t.ok(refait && !('critique' in refait) && refait.reussites === 1 && await p.locator('.securite-attente').count() === 0,
+    'refait juste du premier coup, plus tard : l\'erreur de sécurité est effacée, la fiche du module ne la montre plus');
 
   t.section('H3. Mémoire, temps, libellés');
   await ouvrir('logique-telerupteur');

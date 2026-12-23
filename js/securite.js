@@ -7,12 +7,13 @@
 //   - reconnaissance : une mauvaise réponse à une question du domaine « securite » (pas « Je ne sais pas encore », ni
 //     une question passée à l'examen, ni le mini-quiz de découverte du socle) ;
 //   - cas de panne : au moins un choix « danger » pendant le cas ;
-//   - banc de mesure et mesure d'isolement : au moins une alerte de sécurité pendant l'exercice.
+//   - banc de mesure et mesure d'isolement : au moins une alerte de sécurité pendant l'exercice ;
+//   - logique câblée : un câblage dangereux choisi au premier essai de l'étape « Compléter » (verdict « danger »).
 // Les calculs ne produisent pas d'erreur critique.
 // Effet sur les modules (progression.js) : une erreur critique en attente empêche la maîtrise ; survenue après la
 // maîtrise, elle fait repasser le module « à revoir », sans retirer la maîtrise ni aucune récompense.
 
-/** @typedef {'reco' | 'calcul' | 'panne' | 'banc' | 'isolement' | 'depannage'} ModeExercice */
+/** @typedef {'reco' | 'calcul' | 'panne' | 'banc' | 'isolement' | 'depannage' | 'logique'} ModeExercice */
 
 /**
  * L'issue d'un exercice est-elle une erreur critique ?
@@ -23,7 +24,7 @@
  */
 export function estCritique(mode, { reussi = false, domaines = [], alertes = 0, decouverte = false } = {}) {
   if (mode === 'reco') return !reussi && !decouverte && (domaines ?? []).includes('securite');
-  if (mode === 'panne' || mode === 'banc' || mode === 'isolement' || mode === 'depannage') return alertes > 0;
+  if (mode === 'panne' || mode === 'banc' || mode === 'isolement' || mode === 'depannage' || mode === 'logique') return alertes > 0;
   return false;
 }
 
