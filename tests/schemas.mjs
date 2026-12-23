@@ -159,6 +159,12 @@ export default async function ({ t }) {
     `chaque départ : un disjoncteur divisionnaire, sous un 30 mA, en aval de l'AGCP (${departs.map(c => `${c} ← ${amont(c).join(' ← ')}`).join(' ; ')})`);
   t.ok(['C4', 'C5'].every(c => amont(c).includes('id-30ma-a')) && /Plaque de cuisson/.test(tab.textes.find(x => x.t.startsWith('C4')).t) && /Lave-linge/.test(tab.textes.find(x => x.t.startsWith('C5')).t),
     'plaque de cuisson (C4) et lave-linge (C5) sous le 30 mA type A');
+  // D11 complétée par le porteur le 2026-12-23 : au moins 2 interrupteurs différentiels 30 mA, 8 circuits au plus chacun.
+  const ids30 = tab.appareils.filter(a => /^id-30ma-/.test(a.symbole)).map(a => a.repere);
+  const circuits = rep => (netsTab.find(g => g.includes(`${rep}:2`)) ?? []).filter(b => /:1$/.test(b) && symboleDe(b.split(':')[0]) === 'disjoncteur-divisionnaire').length;
+  t.ok(ids30.length >= 2 && ids30.every(r => circuits(r) >= 1 && circuits(r) <= 8) && tab.textes.some(x => /^Au moins 2 interrupteurs différentiels 30 mA, 8 circuits au plus chacun/.test(x.t)),
+    `au moins 2 interrupteurs différentiels 30 mA, 8 circuits au plus chacun (${ids30.map(r => `${r} : ${circuits(r)}`).join(', ')}), règle écrite dans la légende`);
+  t.ok(/Chauffe-eau.*Sous le type AC\.$/.test(tab.textes.find(x => x.t.startsWith('C1 ')).t), 'chauffe-eau sous le type AC, sans † (tranché par le porteur)');
   // Règle tranchée par le porteur le 2026-12-22 (docs/decisions.md, D11) : type A exigé pour ces usages, type AC admis ailleurs.
   const legende = c => tab.textes.find(x => x.t.startsWith(`${c} `))?.t ?? '';
   const exigeA = departs.filter(c => /plaque|lave-linge|recharge|véhicule/i.test(legende(c)));
