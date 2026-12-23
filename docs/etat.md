@@ -16,8 +16,8 @@ L'app prête à être testée par 3 ou 4 vrais débutants, en bâtiment ET en in
    dans `docs/doutes-contenu.md` : verrouillage mécanique, inertie, réarmement du thermique).
 2. Finition pour le débutant : fait (#56) : lexique de l'industrie (46 termes), « Erreur de sécurité » touchable et dite
    en clair, logique câblée à l'accueil. Reste : exemple guidé au premier calcul (P19, ton choix A ou B), 2.4.
-3. Parcours bâtiment et industrie complets, du socle aux derniers modules, sans module trop mince ; liste de ce qui
-   manque côté industrie.
+3. Parcours bâtiment et industrie complets, sans module trop mince. Manques de l'industrie relevés (I03, I04 sous le
+   seuil ; I03 et I04 sans pratique) : `docs/parcours-industrie-manques.md`, ordre à choisir.
 4. Les deux parcours joués par avocat-debutant, du premier lancement à la fin d'un module ; corriger ce qui bloque.
 En attente : présentable à un formateur (P3 de l'audit pédagogique), faute de formateur pour l'instant.
 
