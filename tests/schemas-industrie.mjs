@@ -18,7 +18,8 @@ const nets = liste => JSON.stringify(liste.map(g => [...g].sort()).sort((a, b) =
 // Organes de chaque symbole : [borne, borne, nature]. NO / NF : contact de la bobine de même repère ; BP : poussoir ou
 // commutateur actionné ; BPF : poussoir à ouverture ; TH : contact du relais thermique ; NOT / NFT : temporisés au travail ;
 // NOR : temporisé au repos ; SEC : pôle du sectionneur (fermé sauf s'il est ouvert) ; X : toujours fermé (éléments
-// chauffants du relais thermique). Un NO sans bobine de même repère est le contact de précoupure du sectionneur.
+// chauffants du relais thermique). Un NO qui porte le repère d'un sectionneur est son contact de précoupure ; un NO sans
+// bobine ni sectionneur de même repère reste ouvert.
 const POLES = n => [['1', '2', n], ['3', '4', n], ['5', '6', n]];
 const ORGANES = {
   'contact-no': [['13', '14', 'NO']], 'contact-no-43': [['43', '44', 'NO']], 'contact-nf': [['21', '22', 'NF']], contacteur: POLES('NO'),
@@ -91,7 +92,8 @@ export default async function ({ t }) {
   const enCourt = { ...dd0, conducteurs: [...dd0.conducteurs, bornes('bobine', bobKM1).map(b => [b.x, b.y])] };
   t.ok(etat(enCourt, [], { appuyes: ['S2'] }).court && !etat(dd0, [], { appuyes: ['S2'] }).court, 'court-circuit détecté : bobine de KM1 shuntée, S2 enfoncé relie le 24 V au 0 V');
   const orphelin = { ...dd0, appareils: dd0.appareils.map(a => (a.repere === 'KM1' && a.symbole === 'contact-no' ? { ...a, repere: 'KM9' } : a)) };
-  t.ok(etat(orphelin, etat(orphelin, [], { appuyes: ['S2'] }).bobines).bobines.size === 0,
+  const o1 = etat(orphelin, [], { appuyes: ['S2'] });
+  t.ok(dit(o1.bobines) === 'KM1' && etat(orphelin, o1.bobines).bobines.size === 0,
     'contact NO sans bobine ni sectionneur (repère KM9 mal tapé) : reste ouvert, KM1 ne se maintient pas');
   // Court-circuit seulement de passage : KA1 et KA2 toujours alimentés ; KA1 13-14 et KA2 21-22 en série entre 24 V et 0 V.
   // Si KA1 attire avant KA2, le 24 V est un instant relié au 0 V ; l'état final, lui, est sain.

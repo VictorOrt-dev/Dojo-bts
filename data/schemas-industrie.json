@@ -142,7 +142,7 @@
     {
      "x": 34,
      "y": 450,
-     "t": "Q1 ouvert n'est pas consigné : rien n'empêche sa refermeture, ses bornes amont restent sous tension ; consigner (condamner, VAT)."
+     "t": "Q1 ouvert n'est pas consigné : rien n'empêche sa refermeture, bornes amont sous tension ; consigner (condamner, identifier, VAT)."
     },
     {
      "x": 34,
@@ -342,7 +342,7 @@
     {
      "x": 34,
      "y": 500,
-     "t": "Q1 ouvert n'est pas consigné : rien n'empêche sa refermeture, ses bornes amont restent sous tension ; consigner (condamner, VAT)."
+     "t": "Q1 ouvert n'est pas consigné : rien n'empêche sa refermeture, bornes amont sous tension ; consigner (condamner, identifier, VAT)."
     },
     {
      "x": 34,
@@ -584,7 +584,7 @@
     {
      "x": 34,
      "y": 660,
-     "t": "Q1 ouvert n'est pas consigné : rien n'empêche sa refermeture, ses bornes amont restent sous tension ; consigner (condamner, VAT)."
+     "t": "Q1 ouvert n'est pas consigné : rien n'empêche sa refermeture, bornes amont sous tension ; consigner (condamner, identifier, VAT)."
     },
     {
      "x": 34,
