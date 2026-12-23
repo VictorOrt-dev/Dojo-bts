@@ -149,6 +149,9 @@ function controleDesSauvegardes(t) {
   refuse({ version: 1, profil: 'expert' }, 'profil', 'profil inconnu');
   refuse({ version: 1, exemples: { ohm: 'hier' } }, 'exemples', 'exemple guidé daté en texte');
   refuse({ version: 1, exemples: ['ohm'] }, 'exemples', 'exemples guidés en liste');
+  refuse({ version: 1, exemples: Object.fromEntries(Array.from({ length: 301 }, (_, i) => [`g${i}`, 1])) }, 'exemples', 'plus de 300 exemples guidés');
+  { const r = controler(JSON.parse('{"version":1,"exemples":{"__proto__":1,"ohm":2}}'));
+    t.ok(JSON.stringify(r.etat.exemples) === '{"ohm":2}' && r.anomalies.some(a => a.includes('exemples')), `exemple guidé sous une clé interdite (__proto__) : écarté, le reste gardé (${JSON.stringify(r.etat.exemples)})`); }
   refuse({ version: 1, positionnement: { niveau: 5, score: 8, date: 1 } }, 'positionnement', 'niveau de positionnement hors de 0 à 3');
   refuse({ version: 1, positionnement: { niveau: 2, score: '8', date: 1 } }, 'positionnement', 'score de positionnement en texte');
   refuse({ version: 1, positionnement: { niveau: 1, score: 6, date: 1, niveaux: { calcul: 3 } } }, 'positionnement', 'niveau d\'un mode au-dessus du niveau atteint');

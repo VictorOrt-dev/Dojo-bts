@@ -5,6 +5,8 @@
 
 import { nouvellePage, IDS_CALCUL } from './outils.mjs';
 
+// Un toucher sur « Étape suivante », puis le temps d'un regard : l'écran ignore un second toucher dans les 400 ms.
+const suivant = async page => { await page.click('#exemple-suivant'); await page.waitForTimeout(450); };
 const net = x => String(x ?? '').replace(/[\s  ]+/g, ' ').trim();
 
 export default async function ({ t, url: U, navigateur }) {
@@ -38,14 +40,15 @@ export default async function ({ t, url: U, navigateur }) {
 
   // Le clavier physique ne tape rien derrière l'exemple.
   await p.keyboard.press('7');
-  await p.click('#exemple-suivant');
+  await suivant(p);
   t.ok((await etapes()).join() === '1 · La règle,2 · Le calcul posé' && /=/.test(await p.textContent('.exemple-etapes .solution')), 'puis le calcul posé, sous la règle');
-  await p.click('#exemple-suivant');
+  await suivant(p);
   t.ok((await etapes()).join() === '1 · La règle,2 · Le calcul posé,3 · Le piège' && net(await p.textContent('#exemple-suivant')) === 'À toi : d\'autres valeurs'
       && await p.locator('#exemple-passer').count() === 0,
     'puis le piège ; « À toi : d\'autres valeurs », sans « passer » à la dernière étape');
-  await p.click('#exemple-suivant');
+  await suivant(p);
   await p.waitForSelector('.clavier');
+  t.ok(await p.evaluate(() => document.activeElement?.matches('.exercice .enonce')), '« À toi » : le focus passe sur l\'énoncé de l\'exercice');
   const e1 = await etat();
   t.ok(await p.locator('.exemple-guide').count() === 0 && await visible('.exercice') && net(await p.textContent('.exercice .enonce')) === net(ex.enonce)
       && net(await p.textContent('#reponse')) === '' && net(await p.textContent('.session-score')) === 'Score 00',
@@ -67,9 +70,9 @@ export default async function ({ t, url: U, navigateur }) {
   t.ok(net(await p.textContent('#reponse')) === '12,5' && await p.evaluate(() => document.activeElement?.id) === 'revoir-exemple',
     `retour : la saisie en cours est intacte (« ${net(await p.textContent('#reponse'))} »), le focus revient sur le lien`);
   await p.click('#revoir-exemple'); await p.waitForSelector('.exemple-guide');
-  await p.click('#exemple-suivant'); await p.click('#exemple-suivant');
+  await suivant(p); await suivant(p);
   t.ok(net(await p.textContent('#exemple-suivant')) === 'Retour à mon calcul', 'revu jusqu\'au bout : « Retour à mon calcul » à la dernière étape');
-  await p.click('#exemple-suivant'); await p.waitForSelector('.clavier');
+  await suivant(p); await p.waitForSelector('.clavier');
   t.ok(net(await p.textContent('#reponse')) === '12,5', 'saisie toujours intacte après les trois étapes');
 
   // Après la réponse : plus de lien, la correction prend la place.
@@ -90,6 +93,59 @@ export default async function ({ t, url: U, navigateur }) {
   };
   t.ok(await premierType() && await visible('.clavier') && await p.locator('.exemple-guide').count() === 0,
     `« ${ex.id} » de nouveau en premier, sans réponse enregistrée : l'exemple, déjà vu, ne revient pas tout seul`);
+
+  // Série en cours : son bandeau reste au-dessus de l'exemple automatique, pour la reprendre d'ici.
+  await p.evaluate(id => { const e = JSON.parse(localStorage.getItem('elec-learning:v1')); delete e.exemples[id]; localStorage.setItem('elec-learning:v1', JSON.stringify(e)); }, ex.id);
+  await p.reload(); await p.waitForSelector('#vue > *');
+  const bandeau = [await premierType(), await visible('.exemple-guide'), await visible('.bandeau-reprise #reprendre-serie'),
+    await p.evaluate(() => !!document.querySelector('.bandeau-reprise + .exemple-guide'))];
+  t.ok(bandeau.every(Boolean),
+    `série en cours : le bandeau « Reprendre » reste visible au-dessus de l'exemple automatique (${bandeau.join(', ')})`);
+
+  // Quitter pendant l'exemple : l'écran suivant s'affiche normalement.
+  await p.goto(U + '#/entrainement'); await p.waitForSelector('.modes', { state: 'attached' });
+  t.ok(await p.evaluate(() => !document.getElementById('vue').classList.contains('avec-exemple')) && await visible('#vue > *'),
+    'accueil ouvert pendant l\'exemple : l\'accueil s\'affiche, rien n\'y reste caché');
+
+  // Double toucher sur « Étape suivante » : l'étape qui s'ouvre reste à l'écran (le piège n'est pas sauté).
+  const { contexte: c4, page: p4 } = await nouvellePage(navigateur, { profil: 'debutant', exemplesVus: false });
+  await p4.goto(U + '#/entrainement/calcul?m=S01'); await p4.waitForSelector('.exemple-guide');
+  await suivant(p4);
+  await p4.dblclick('#exemple-suivant');
+  t.ok(await p4.isVisible('.exemple-guide') && (await p4.$$('.exemple-etapes > *')).length === 3, 'double toucher à l\'étape 2 : le piège s\'ouvre et reste à l\'écran');
+
+  // Calcul à choix (couplage, module I02) : les touches A / B du clavier ne répondent pas derrière l'exemple.
+  let choix = false;
+  for (let i = 0; i < 25 && !choix; i++) {
+    await p4.goto(U + '#/entrainement'); await p4.waitForSelector('.modes', { state: 'attached' });
+    await p4.goto(U + '#/entrainement/calcul?m=I02'); await p4.waitForSelector('.exercice', { state: 'attached' });
+    choix = await p4.evaluate(async () => { const s = (await import('/js/calcul.js')).sessionEnCours(); return s.exercices[s.index].generateur.id === 'couplage'; });
+  }
+  if (!(await p4.isVisible('.exemple-guide'))) { await p4.click('#revoir-exemple'); await p4.waitForSelector('.exemple-guide'); }
+  await p4.keyboard.press('a'); await p4.keyboard.press('b'); await p4.waitForTimeout(200);
+  const e4 = await p4.evaluate(() => JSON.parse(localStorage.getItem('elec-learning:v1')));
+  t.ok(choix && !e4.stats?.calcul?.elements?.couplage && await p4.locator('.choix-btn:disabled').count() === 0 && await p4.locator('#correction .explication').count() === 0,
+    'calcul à choix (couplage) : A et B au clavier ne répondent pas derrière l\'exemple');
+  await c4.close();
+
+  // L'exemple ne donne jamais une réponse de la série : ni un de ses énoncés, ni la réponse d'un calcul de ce type.
+  const tirages = await p.evaluate(async () => {
+    const C = await import('/js/calcul.js');
+    const g = id => C.GENERATEURS.find(x => x.id === id);
+    let fautes = 0, sans = 0;
+    for (const id of ['courant-corps', 'ohm', 'kilovolts', 'tensions-reseau', 'couplage']) {
+      for (let k = 0; k < 40; k++) {
+        const exercices = Array.from({ length: 10 }, () => ({ generateur: g(id), ...g(id).creer() }));
+        const e = C.tirerExemple(g(id), exercices);
+        if (!e) { sans++; continue; }
+        if (exercices.some(x => x.enonce === e.enonce || (!x.choix && C.estJuste(e.reponse, x.reponse, x.tolerance)))) fautes++;
+      }
+    }
+    const reseau = C.tirerExemple(g('tensions-reseau'), Array.from({ length: 10 }, () => ({ generateur: g('tensions-reseau'), ...g('tensions-reseau').creer() })));
+    return { fautes, sans, reseau };
+  });
+  t.ok(tirages.fautes === 0 && tirages.reseau === null,
+    `10 calculs du même type : l'exemple n'en reprend jamais l'énoncé ni la réponse (${tirages.fautes} faute), et n'existe pas quand le type a trop peu de valeurs (tensions-reseau ; ${tirages.sans} séries sans exemple sur 200, calcul à choix compris)`);
 
   // « Je connais déjà, passer » : l'exercice tout de suite, et l'exemple compte comme vu.
   const { contexte: c2, page: p2 } = await nouvellePage(navigateur, { profil: 'formation', exemplesVus: false });
