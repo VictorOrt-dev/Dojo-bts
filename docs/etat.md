@@ -6,17 +6,17 @@ Mis à jour en fin de session (skill `clore-session`), 40 lignes au plus. Récap
 - main, version en ligne, contenu, registre, pull requests : `node outils/tableau-de-bord.mjs` (à l'ouverture).
 - En ligne : lots 1 et 2 (2.1 à 2.3) ; relecture sécurité ; D2, D4, D5, D6 ; délégation ; V1 bâtiment (#26 à #33) ; lot 4
   (#35 à #42) ; charte « Étincelle » (#43 à #45) ; 7 photos de matériel (#46) ; lot 5 · 5.1 à 5.3, symboles et schémas
-  du bâtiment (#47) ; écran Logique câblée du bâtiment, minuterie (#49) ; 5.4 : type AC (D11), schémas industrie (#50, #51).
+  du bâtiment (#47) ; logique câblée du bâtiment (#49) et de l'industrie (#53) ; 5.4 : type AC, schémas industrie (#50, #51).
 - CI ≈ 4 min ; revue Sourcery, ou code-reviewer s'il est indisponible. main protégée (PR, CI verte, branche à jour).
   Échec passager de Pages : relancer tout le workflow sur main (`workflow_dispatch`), jamais le seul job.
 
 ## Objectif en cours : V1 présentable (fixé par le porteur le 2026-12-19)
 L'app prête à être testée par 3 ou 4 vrais débutants, en bâtiment ET en industrie. Dans l'ordre :
-1. Schémas interactifs de logique câblée (prédire, voir le courant, compléter). Fait : écran et bâtiment (#49), schémas
-   de l'industrie dessinés (#50 : direct, inversion, étoile-triangle, temporisations). Reste : l'industrie à l'écran ;
-   `js/logique.js` ignore encore : contact thermique, temporisés au travail, pôles du contacteur, 43-44, précoupure.
-2. Finition pour le débutant : lexique des sigles, « erreur de sécurité » dit en clair, exemple guidé au premier
-   calcul, journal d'erreurs (2.4).
+1. Schémas interactifs de logique câblée : fait (bâtiment #49, industrie #53 : 4 + 4 exercices en relecture ; limites
+   dans `docs/doutes-contenu.md` : verrouillage mécanique, inertie, réarmement du thermique).
+2. Finition pour le débutant : lexique des sigles (dont ceux de l'industrie : étoile, couplage, auto-maintien, KM, KA…),
+   « erreur de sécurité » dit en clair, exemple guidé au premier calcul, accès à la logique câblée depuis l'accueil,
+   journal d'erreurs (2.4).
 3. Parcours bâtiment et industrie complets, du socle aux derniers modules, sans module trop mince ; liste de ce qui
    manque côté industrie.
 4. Les deux parcours joués par avocat-debutant, du premier lancement à la fin d'un module ; corriger ce qui bloque.
@@ -24,10 +24,10 @@ En attente : présentable à un formateur (P3 de l'audit pédagogique), faute de
 
 ## En attente de tes décisions (doutes mineurs : `docs/doutes-contenu.md`)
 - Étendre D5 aux distracteurs de reconnaissance ? · Lot 4 : consignation en étapes à chaque intervention ?
-- Goût : noms des rangs et insignes ; séance qui ne compte pas avant 24 h ; « Belle séance. » à 6/8 ; « À vérifier »
-  et « Objectifs à relire avec le formateur » montrés au débutant.
-- Au formateur : arrêt seul ou étiquette = « danger » ? sectionneur ouvert en charge ? seuils proportionnels ? contact
-  de précoupure de Q1 et ordre KM2 puis KM1 (étoile-triangle) : dessinés en attendant, avec †. Type AC tranché (D11).
+- Goût : P15 à P18 (`docs/propositions-ux.md`, logique câblée) ; rangs et insignes ; séance qui ne compte pas avant
+  24 h ; « Belle séance. » à 6/8 ; « À vérifier » et « Objectifs à relire avec le formateur » montrés au débutant.
+- Au formateur : arrêt seul ou étiquette = « danger » ? sectionneur ouvert en charge ? seuils proportionnels ? précoupure
+  de Q1, KM2 puis KM1 en étoile-triangle (avec †) ? modéliser le verrouillage mécanique ? Type AC tranché (D11).
 - Photos : recherche suspendue le 2026-12-19, 7 photos gardées, les autres appareils en dessin (`docs/photos-a-prendre.md`).
 
 ## Garde-fou : gelé le 2026-12-08, sauf défaut bloquant. Défauts mineurs connus
