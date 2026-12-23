@@ -900,7 +900,9 @@ Un entraînement en conditions d'épreuve, pas un examen du diplôme : ni note s
   dans le score, ni en XP, ni dans les statistiques. Aucun contenu nouveau : le texte vient du générateur.
   L'exemple (`tirerExemple`) ne reprend jamais un énoncé de la série ni la réponse d'un de ses calculs de ce type, pas
   même écrite dans son énoncé avec la même unité (`valeursEn` : « 400 V » pour un calcul qui attend 400 V) ; un type à
-  trop peu de valeurs (`tensions-reseau`, dont les deux questions se répondent) n'a alors pas d'exemple. Pendant l'exemple, ni le clavier physique ni
+  trop peu de valeurs n'a alors pas d'exemple : jamais pour `tensions-reseau` (ses deux questions se répondent), souvent
+  pour `tensions-industrie` quand il revient plusieurs fois dans la série (paires inverses, « 690 V » contre 690 V).
+  Les milliers s'écrivent avec l'espace fine insécable de `toLocaleString('fr-FR')`, que `valeursEn` lit aussi. Pendant l'exemple, ni le clavier physique ni
   les touches A / B ne répondent derrière ; le bandeau « Reprendre » d'une série en cours reste visible au-dessus.
 - **Niveau socle** : CAT III, habilitation B1V face à la HTA, décharge des condensateurs d'un variateur, rapport
   20 kV / 410 V et réseau 690 V (nouveau calcul `tensions-industrie`) passent au niveau II. Le niveau I gagne

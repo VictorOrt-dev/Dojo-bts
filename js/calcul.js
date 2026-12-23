@@ -1394,12 +1394,13 @@ export function lireNombre(texte) {
 
 // tolerance : relative (0,02 = ±2 %) ; un exercice peut fixer la sienne (ex. tension au volt près).
 // Valeurs qu'un énoncé écrit dans une unité donnée : « 2 200 µF », « 0,2 A », « 230/400 V » → en V : 230, 400.
-const NOMBRE = '\\d+(?:[  ]\\d{3})*(?:[.,]\\d+)?';
+const BLANC = '[ \\u00a0\\u202f]';   // espace, insécable, fine insécable (milliers de toLocaleString('fr-FR'))
+const NOMBRE = `\\d+(?:${BLANC}\\d{3})*(?:[.,]\\d+)?`;
 export function valeursEn(texte, unite) {
   if (!unite) return [];
   const u = unite.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  return [...String(texte).matchAll(new RegExp(`(${NOMBRE}(?:/${NOMBRE})*)[  ]?${u}(?![\\p{L}])`, 'gu'))]
-    .flatMap(m => m[1].split('/')).map(n => Number(n.replace(/[  ]/g, '').replace(',', '.')));
+  return [...String(texte).matchAll(new RegExp(`(${NOMBRE}(?:/${NOMBRE})*)${BLANC}?${u}(?![\\p{L}])`, 'gu'))]
+    .flatMap(m => m[1].split('/')).map(n => Number(n.replace(/[ \u00a0\u202f]/g, '').replace(',', '.')));
 }
 
 // P19 : exemple guidé d'un type de calcul pour une série. Jamais un énoncé de la série, ni la réponse d'un de ses calculs

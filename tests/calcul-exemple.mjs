@@ -147,24 +147,25 @@ export default async function ({ t, url: U, navigateur }) {
     const C = await import('/js/calcul.js');
     const g = id => C.GENERATEURS.find(x => x.id === id);
     let fautes = 0, sans = 0;
-    for (const id of ['courant-corps', 'ohm', 'kilovolts', 'tensions-reseau', 'tensions-industrie', 'couplage']) {
+    for (const id of ['courant-corps', 'ohm', 'puissance', 'kilovolts', 'tensions-reseau', 'tensions-industrie', 'couplage']) {
       for (let k = 0; k < 40; k++) {
         const exercices = Array.from({ length: 10 }, () => ({ generateur: g(id), ...g(id).creer() }));
         const e = C.tirerExemple(g(id), exercices);
         if (!e) { sans++; continue; }
         // vérification indépendante du tri de tirerExemple : la réponse attendue, écrite telle quelle (« 400 V ») dans l'énoncé
-        // (précédée d'une espace : « 0,2 A » n'écrit pas « 2 A »)
-        const ecrite = x => `${String(x.reponse).replace('.', ',')} ${x.unite}`;
-        if (exercices.some(x => x.enonce === e.enonce || (!x.choix && (C.estJuste(e.reponse, x.reponse, x.tolerance) || ` ${e.enonce}`.includes(` ${ecrite(x)}`))))) fautes++;
+        // (précédée d'une espace : « 0,2 A » n'écrit pas « 2 A » ; milliers recollés : « 1 500 W » n'écrit pas « 500 W »)
+        const ecrite = x => `${x.reponse.toLocaleString('fr-FR', { maximumFractionDigits: 3, useGrouping: false })} ${x.unite}`;
+        const plat = t => ` ${t}`.replace(/(\d)[ \u00a0\u202f](?=\d{3}(?!\d))/g, '$1').replace(/[\u00a0\u202f]/g, ' ');   // « 1 500 W » → « 1500 W »
+        if (exercices.some(x => x.enonce === e.enonce || (!x.choix && (C.estJuste(e.reponse, x.reponse, x.tolerance) || plat(e.enonce).includes(` ${ecrite(x)}`))))) fautes++;
       }
     }
     const reseau = C.tirerExemple(g('tensions-reseau'), Array.from({ length: 10 }, () => ({ generateur: g('tensions-reseau'), ...g('tensions-reseau').creer() })));
-    const valeurs = [C.valeursEn('Bus de 2 200 µF à 540 V, 0,2 A, réseau 230/400 V, 4,7 kΩ', 'V'), C.valeursEn('400 V et 0,2 A', 'mA'), C.valeursEn('2 200 µF', 'µF')];
+    const valeurs = [C.valeursEn('Bus de 2 200 µF à 540 V, 0,2 A, réseau 230/400 V, 4,7 kΩ', 'V'), C.valeursEn('400 V et 0,2 A', 'mA'), C.valeursEn((2200).toLocaleString('fr-FR') + '\u00a0µF', 'µF'), C.valeursEn(`radiateur de ${(2000).toLocaleString('fr-FR')} W`, 'W')];
     return { fautes, sans, reseau, valeurs: JSON.stringify(valeurs) };
   });
-  t.ok(tirages.valeurs === '[[540,230,400],[],[2200]]', `valeurs écrites dans une unité : « 540 V », « 230/400 V » (pas « kΩ » ni « mA » pris pour des volts), « 2 200 µF » (${tirages.valeurs})`);
+  t.ok(tirages.valeurs === '[[540,230,400],[],[2200],[2000]]', `valeurs écrites dans une unité : « 540 V », « 230/400 V » (pas « kΩ » ni « mA » pris pour des volts), milliers à l'espace fine insécable de l'app (« 2 200 µF », « 2 000 W ») (${tirages.valeurs})`);
   t.ok(tirages.fautes === 0 && tirages.reseau === null,
-    `10 calculs du même type : l'exemple n'en reprend jamais l'énoncé ni la réponse, pas même écrite dans son énoncé (${tirages.fautes} faute), et n'existe pas quand le type a trop peu de valeurs (tensions-reseau ; ${tirages.sans} séries sans exemple sur 240, calcul à choix compris)`);
+    `10 calculs du même type : l'exemple n'en reprend jamais l'énoncé ni la réponse, pas même écrite dans son énoncé (${tirages.fautes} faute), et n'existe pas quand le type a trop peu de valeurs (tensions-reseau ; ${tirages.sans} séries sans exemple sur 280, calcul à choix compris)`);
 
   // « Je connais déjà, passer » : l'exercice tout de suite, et l'exemple compte comme vu.
   const { contexte: c2, page: p2 } = await nouvellePage(navigateur, { profil: 'formation', exemplesVus: false });
