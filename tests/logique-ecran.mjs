@@ -92,6 +92,19 @@ export default async function ({ t, url: U, navigateur }) {
   t.ok(refait && !('critique' in refait) && refait.reussites === 1 && await p.locator('.securite-attente').count() === 0,
     'refait juste du premier coup, plus tard : l\'erreur de sécurité est effacée, la fiche du module ne la montre plus');
 
+  await ouvrir('logique-va-et-vient');
+  await p.locator('.choix-btn').first().click(); await p.waitForSelector('.explication');
+  await p.click('#suivant'); await p.waitForSelector('.commande');
+  await p.click('#pourquoi'); await p.waitForSelector('.explication.est-juste');
+  await p.click('#suivant'); await p.waitForSelector('.choix-btn');
+  await choisir('Au point B');
+  const vvFaux = (await lu()).stats?.schema?.elements?.['logique-va-et-vient'];
+  const fauxTexte = await texte('.explication');
+  await p.goto(U + '#/entrainement/module?m=H02'); await p.waitForSelector('.actions-module');
+  t.ok(fauxTexte.startsWith('Pas encore.') && vvFaux?.essais === 1 && vvFaux.reussites === 0 && !('critique' in vvFaux) &&
+    await p.locator('.securite-attente').count() === 0,
+    'compléter : une réponse fausse sans danger (va-et-vient, navette sur la lampe) est notée comme une erreur ordinaire, sans erreur de sécurité');
+
   t.section('H3. Mémoire, temps, libellés');
   await ouvrir('logique-telerupteur');
   await choisir('reste allumée');

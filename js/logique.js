@@ -320,7 +320,7 @@ const pts = l => l.map(p => p.join(',')).join(' ');
 
 /**
  * Le schéma dans l'état calculé par simuler() : vue recadrée sans folio, courant en trait plein bleu avec chevrons
- * dans le sens du courant, tension sans courant en tirets bleus, contacts actionnés dessinés au travail, récepteurs
+ * dans le sens du courant, tension sans courant en tirets orange foncé, contacts actionnés dessinés au travail, récepteurs
  * qui fonctionnent mis en évidence. halo : repère de l'appareil à manœuvrer (cadre ambre) ; points : repères
  * numérotés (exercice « compléter »).
  * @param {Schema} def @param {ReturnType<typeof simuler> | null} res

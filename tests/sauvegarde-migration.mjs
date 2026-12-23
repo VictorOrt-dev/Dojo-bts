@@ -349,6 +349,9 @@ export default async function ({ t, url: U, navigateur }) {
     const p = I.pertes(base, autre);
     t.ok(base.aReviser === autre.aReviser && p.some(x => x.quoi === 'aReviser' && /1 ajoutée depuis disparaîtrait, 1 déjà revue reviendrait/.test(x.detail)) && p.some(x => x.quoi === 'modules' && memes(x.ids, ['S01'])),
       `même nombre d'erreurs à réviser mais pas les mêmes : signalé (« ${p.find(x => x.quoi === 'aReviser')?.detail} ») ; module maîtrisé depuis : signalé`);
+    const schema = I.resumer({ stats: { schema: { elements: { 'logique-va-et-vient': { essais: 1, boite: 1 } } }, panne: { elements: { c: { essais: 1, boite: 1 } } } } });
+    t.ok(schema.reponses === 2 && schema.aReviser === 1 && memes(schema.aReviserIds, ['panne:c']),
+      `« erreurs à réviser » : seulement les modes que la révision propose (une erreur en logique câblée, notée en mode Schéma, compte comme réponse mais pas à réviser : ${schema.aReviserIds.join(', ')})`);
   }
 
   // lireInstantane / restaurerInstantane sur le stockage réel du module (localStorage remplacé par un faux) : sans écriture.

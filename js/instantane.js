@@ -56,12 +56,15 @@ const objet = x => (x && typeof x === 'object' && !Array.isArray(x) ? x : {});
 const nombre = x => (Number.isFinite(x) && x > 0 ? x : 0);
 const liste = x => (Array.isArray(x) ? x : []);
 
+import { MODES_REVISION } from './leitner.js';
+
 /** Résumé lisible d'un état (normalement contrôlé par sauvegarde.js) : ce que contient une sauvegarde. */
 export function resumer(etat) {
   const e = objet(etat);
   const el = Object.entries(objet(e.stats)).flatMap(([mode, m]) => Object.entries(objet(objet(m).elements)).map(([id, x]) => [`${mode}:${id}`, objet(x)]));
   const modules = Object.entries(objet(e.modules)).map(([id, m]) => [id, objet(m)]);
-  const aReviserIds = el.filter(([, x]) => x.boite).map(([k]) => k).sort();
+  // Seulement ce que la révision propose (une erreur en logique câblée, notée en mode Schéma, n'y entre pas).
+  const aReviserIds = el.filter(([k, x]) => x.boite && MODES_REVISION.includes(k.slice(0, k.indexOf(':')))).map(([k]) => k).sort();
   return {
     xp: nombre(e.xp),
     reponses: el.reduce((t, [, x]) => t + nombre(x.essais), 0),
