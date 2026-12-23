@@ -239,7 +239,7 @@
    "titre": "Tableau d'un logement, depuis l'AGCP",
    "representation": "schéma unifilaire",
    "largeur": 500,
-   "hauteur": 570,
+   "hauteur": 600,
    "colonnes": 8,
    "statut": "en-relecture",
    "appareils": [
@@ -488,21 +488,36 @@
     {
      "x": 34,
      "y": 492,
-     "t": "AGCP : dans le panneau de contrôle (GTL), en amont du tableau. On peut l'ouvrir pour tout couper ; son réglage, jamais."
+     "t": "AGCP (panneau de contrôle, GTL, en amont du tableau) : il coupe toute l'installation en aval, en cas d'urgence ou avant une intervention."
     },
     {
      "x": 34,
      "y": 502,
-     "t": "30 mA type A : plaque, lave-linge, recharge de véhicule ; type AC admis pour l'éclairage et les prises (NF C 15-100-10)."
+     "t": "Ce n'est pas une consignation : il peut être réenclenché (rien ne le condamne), et l'amont et le compteur restent sous tension."
     },
     {
      "x": 34,
      "y": 512,
-     "t": "Au moins 2 interrupteurs différentiels 30 mA, 8 circuits au plus chacun ; calibre des 30 mA (40 A) †."
+     "t": "Pour intervenir (habilité) : séparer, condamner, identifier, VAT au détecteur bipolaire, même AGCP ouvert (autre source possible)."
     },
     {
      "x": 34,
      "y": 522,
+     "t": "Son réglage est plombé : on n'y touche jamais."
+    },
+    {
+     "x": 34,
+     "y": 532,
+     "t": "30 mA type A : plaque, lave-linge, recharge de véhicule ; type AC admis pour l'éclairage et les prises (NF C 15-100-10)."
+    },
+    {
+     "x": 34,
+     "y": 542,
+     "t": "Au moins 2 interrupteurs différentiels 30 mA, 8 circuits au plus chacun ; calibre des 30 mA (40 A) †."
+    },
+    {
+     "x": 34,
+     "y": 552,
      "t": "† : point dessiné de mémoire, à vérifier avec le formateur."
     }
    ]

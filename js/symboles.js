@@ -388,7 +388,7 @@ export const SYMBOLES = [
     id: 'disjoncteur-branchement', nom: 'Disjoncteur de branchement (AGCP)', famille: 'unifilaire', repere: { fr: 'AGCP', iec: 'QA' }, sansMarquage: true,
     bornes: B2('1', '2', 60), boite: unPole([-14, 0, 9, 60]),
     trace: () => L(0, 0, 0, 14) + lameNO(0) + QUALIF.disjoncteur(0) + L(0, 26, 0, 60) + TORE,
-    note: 'Appareil général de commande et de protection, différentiel en schéma TT ; sensibilité et calibre écrits à côté. Son différentiel (souvent 500 mA, sélectif) ne protège pas les personnes : il ne remplace pas les 30 mA. Appareil du distributeur : on peut l’ouvrir pour couper toute l’installation, mais son réglage est plombé : on ne le modifie jamais.',
+    note: 'Appareil général de commande et de protection, différentiel en schéma TT ; sensibilité et calibre écrits à côté. Son différentiel (souvent 500 mA, sélectif) ne protège pas les personnes : il ne remplace pas les 30 mA. Appareil du distributeur : on peut l’ouvrir pour couper toute l’installation, mais ce n’est pas une consignation (il peut être réenclenché) ; son réglage est plombé : on ne le modifie jamais.',
     doute: 'Dessin du disjoncteur différentiel (croix et tore) de mémoire. Sensibilité usuelle (500 mA, sélectif) non imprimée : à vérifier.'
   },
   {

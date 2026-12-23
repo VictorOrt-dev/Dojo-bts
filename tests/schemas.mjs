@@ -200,7 +200,11 @@ export default async function ({ t }) {
   t.ok(horsUsage.length === 0, `repères à la française sur les schémas (KM1, Q1, S1…), jamais le code IEC 81346 (-QA1) : ${horsUsage.join(', ') || 'tous'}`);
   const sansLegende = donnees.filter(s => s.textes.some(x => x.t.includes('†')) && !s.textes.some(x => x.t.startsWith('† : '))).map(s => s.id);
   t.ok(sansLegende.length === 0, `chaque schéma qui porte un † l'explique (« † : … ») : ${sansLegende.join(', ') || 'tous'}`);
-  t.ok(/On peut l'ouvrir pour tout couper/.test(tab.textes.map(x => x.t).join(' ')) && /on peut l’ouvrir pour couper/.test(symbole('disjoncteur-branchement').note),
-    'AGCP : on peut l\'ouvrir pour couper (seul le réglage est interdit)');
+  // Porteur, 2026-12-23 : « tout couper » laissait croire qu'ouvrir l'AGCP consigne ; la légende dit le contraire.
+  const agcp = tab.textes.map(x => x.t).join(' ');
+  t.ok(/AGCP .*il coupe toute l'installation en aval/.test(agcp) && /Ce n'est pas une consignation : il peut être réenclenché \(rien ne le condamne\), et l'amont et le compteur restent sous tension/.test(agcp) &&
+    /Pour intervenir \(habilité\) : séparer, condamner, identifier, VAT au détecteur bipolaire, même AGCP ouvert/.test(agcp) && /Son réglage est plombé : on n'y touche jamais/.test(agcp) &&
+    !/tout couper/.test(agcp) && /on peut l’ouvrir pour couper.*ce n’est pas une consignation/.test(symbole('disjoncteur-branchement').note),
+    'AGCP : on peut l\'ouvrir pour couper l\'aval, mais ce n\'est pas une consignation (réenclenchable, amont et compteur sous tension ; séparer, condamner, identifier, VAT au détecteur bipolaire), dit aussi dans la fiche ; réglage plombé');
   t.ok(donnees.find(s => s.id === 'telerupteur').textes.some(x => x.t === 'KL1 : télérupteur †'), 'télérupteur : nommé sur le schéma, avec † (bobine dessinée en symbole général)');
 }
