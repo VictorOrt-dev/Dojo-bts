@@ -12,7 +12,7 @@ Mis à jour en fin de session (skill `clore-session`), 40 lignes au plus. Récap
 
 ## Objectif en cours : V1 présentable (fixé par le porteur le 2026-12-19)
 L'app prête à être testée par 3 ou 4 vrais débutants, en bâtiment ET en industrie. Dans l'ordre :
-1. Schémas interactifs de logique câblée : fait (bâtiment #49, industrie #53, 8 exercices en relecture ; limites
+1. Schémas interactifs de logique câblée : fait (bâtiment #49, industrie #53 : 4 + 4 exercices en relecture ; limites
    dans `docs/doutes-contenu.md` : verrouillage mécanique, inertie, réarmement du thermique).
 2. Finition pour le débutant : lexique des sigles (dont ceux de l'industrie : étoile, couplage, auto-maintien, KM, KA…),
    « erreur de sécurité » dit en clair, exemple guidé au premier calcul, accès à la logique câblée depuis l'accueil,
@@ -27,7 +27,7 @@ En attente : présentable à un formateur (P3 de l'audit pédagogique), faute de
 - Goût : P15 à P18 (`docs/propositions-ux.md`, logique câblée) ; rangs et insignes ; séance qui ne compte pas avant
   24 h ; « Belle séance. » à 6/8 ; « À vérifier » et « Objectifs à relire avec le formateur » montrés au débutant.
 - Au formateur : arrêt seul ou étiquette = « danger » ? sectionneur ouvert en charge ? seuils proportionnels ? précoupure
-  de Q1, KM2 puis KM1 (dessinés avec †) ? modéliser le verrouillage mécanique ? Type AC tranché (D11).
+  de Q1, KM2 puis KM1 en étoile-triangle (avec †) ? modéliser le verrouillage mécanique ? Type AC tranché (D11).
 - Photos : recherche suspendue le 2026-12-19, 7 photos gardées, les autres appareils en dessin (`docs/photos-a-prendre.md`).
 
 ## Garde-fou : gelé le 2026-12-08, sauf défaut bloquant. Défauts mineurs connus
