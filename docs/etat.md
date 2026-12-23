@@ -14,7 +14,7 @@ Mis à jour en fin de session (skill `clore-session`), 40 lignes au plus. Récap
 L'app prête à être testée par 3 ou 4 vrais débutants, en bâtiment ET en industrie. Dans l'ordre :
 1. Schémas interactifs de logique câblée (prédire, voir le courant, compléter). Fait : écran et bâtiment (#49), schémas
    de l'industrie dessinés (#50 : direct, inversion, étoile-triangle, temporisations). Reste : l'industrie à l'écran ;
-   `js/logique.js` ne connaît pas encore le contact thermique, les temporisés au travail ni les pôles du contacteur.
+   `js/logique.js` ignore encore : contact thermique, temporisés au travail, pôles du contacteur, 43-44, précoupure.
 2. Finition pour le débutant : lexique des sigles, « erreur de sécurité » dit en clair, exemple guidé au premier
    calcul, journal d'erreurs (2.4).
 3. Parcours bâtiment et industrie complets, du socle aux derniers modules, sans module trop mince ; liste de ce qui
