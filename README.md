@@ -91,8 +91,8 @@ js/mouvement.js         mouvement de la charte en JS (étincelle de l'XP vers le
 js/photos.js            photos du matériel (Wikimedia Commons) : remplacent à l'affichage le dessin mat-*.svg, crédits
 js/credits.js           écran Crédits (#/credits, depuis le Carnet) : auteur, licence, source et retouche de chaque photo
 js/schema.js            mode Schéma électrique (catalogue, séances générées) ; données : js/schema-donnees.js
-js/logique-ecran.js     écran Logique câblée (#/entrainement/logique) : prédire, observer, comprendre, compléter
-js/logique-donnees.js   chargement des schémas du bâtiment et des exercices de logique câblée (écran et fiche du module)
+js/logique-ecran.js     écran Logique câblée (#/entrainement/logique) : prédire, observer, comprendre, compléter ; bâtiment puis industrie, onglets Commande / Puissance quand le schéma a un moteur
+js/logique-donnees.js   chargement des schémas et des exercices de logique câblée, bâtiment et industrie (écran et fiche du module)
 js/banc-logement.js     banc « tableau d'un logement » : logique de diagnostic sans interface
 js/seuils.js            TOUS les seuils de validation (80 %, 2 séances, 24 h, moitié des cas sur 2 jours, 3 pannes au banc)
 js/validation.js        règles de validation, logique pure : niveau, cas, banc, ce qui manque, tirage priorisé, acquis de l'ancienne règle

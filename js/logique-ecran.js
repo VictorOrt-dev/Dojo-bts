@@ -1,4 +1,5 @@
-// Écran « Logique câblée » (#/entrainement/logique) : un exercice par schéma du bâtiment, en 4 étapes.
+// Écran « Logique câblée » (#/entrainement/logique) : un exercice par schéma du bâtiment et de l'industrie, en 4 étapes.
+// Schéma avec un moteur : deux onglets, « Commande » (les boutons, les bobines) et « Puissance · le moteur ».
 // Prédire (ce que fait la cible après une manœuvre), Observer (manœuvrer librement, voir courant et tension),
 // Comprendre (le chemin du courant), Compléter (un câblage qui marche mais dangereux compte comme une erreur de sécurité).
 // Les bonnes réponses viennent du moteur (js/logique.js), jamais des données.
@@ -13,7 +14,7 @@ import { esc } from './util.js';
 import { badgeStatut } from './statuts.js';
 import { blocRisque, ligneNorme } from './tuteur.js';
 import { chargerLogique } from './logique-donnees.js';
-import { COULEUR_TENSION } from './symboles.js';
+import { COULEUR_TENSION, symbole } from './symboles.js';
 
 const XP_BONNE = 10;
 const TOUCHES = ['A', 'B', 'C', 'D'];
@@ -25,7 +26,9 @@ const DUREE_APPUI = 700;
 const DANGERS = {
   'coupure-neutre': 'La commande coupe le neutre au lieu de la phase. Éteinte, la lampe reste reliée à la phase : en changeant l\'ampoule, tu peux la toucher. Règle : la commande coupe toujours la phase.',
   'eteint-sous-tension': 'Lampe éteinte, elle reste reliée à la phase : la toucher peut t\'électriser.',
-  'court-circuit': 'Court-circuit : la phase est reliée directement au neutre ou au PE, sans récepteur entre les deux. La protection doit couper aussitôt, et l\'arc peut brûler et projeter du métal fondu.',
+  'court-circuit': 'Court-circuit : deux conducteurs à des potentiels différents (la phase et le neutre ou le PE, deux phases, le 24 V et le 0 V) sont reliés sans récepteur entre eux. La protection doit couper aussitôt, et l\'arc peut brûler et projeter du métal fondu.',
+  'marche-intempestive': 'Le moteur tourne alors que le schéma juste l\'arrête : l\'arrêt n\'a plus d\'effet. On ne peut plus stopper la machine, même en cas d\'accident.',
+  'moteur-bloque': 'Le moteur est sous tension mais ne tourne pas : il chauffe, avec un risque d\'incendie. Le relais thermique doit déclencher.',
   'courant-pe': 'Le courant revient par le conducteur de protection (vert-jaune, PE). Le PE ne porte aucun courant en service normal : il est là pour protéger les personnes en cas de défaut.',
   'pe-actif': 'Règle : le PE ne se raccorde qu\'aux masses et aux bornes de terre, jamais à un appareil comme conducteur actif.',
   'neutre-pe': 'Le neutre est relié au conducteur de protection : une partie du courant revient par le PE : le différentiel peut déclencher sans raison apparente, ou ne plus protéger correctement. Neutre et PE ne se relient jamais dans le circuit.'
@@ -42,14 +45,36 @@ export async function renderLogique({ vue, definirTitre, params }) {
   const { schemas, exercices } = await chargerLogique();
   const ex = exercices.find(e => e.id === params?.get('e'));
   if (ex) return jouer(vue, ex, schemas.find(s => s.id === ex.schema), exercices);
+  const groupe = (nom, liste) => `<h2 class="section-titre">${nom}</h2>
+    <div class="liste-pratique">${liste.map(e => `<a class="ligne" href="#/entrainement/logique?e=${encodeURIComponent(e.id)}">
+      <div><p class="ligne-meta"><span class="pastille-module">${esc(e.module)}</span> ${nom}</p><h2 class="ligne-titre">${esc(e.titre)}</h2></div>
+      <span class="ligne-fin">4 étapes</span></a>`).join('')}</div>`;
   vue.innerHTML = `
-    ${frontispice({ surtitre: 'Logique câblée', titre: 'Appuie, et regarde', italique: 'le courant', chapo: 'Sur le schéma, prédis ce que fait la lampe, manœuvre les appareils, puis complète le câblage.' })}
-    <div class="liste-pratique">${exercices.map(e => `<a class="ligne" href="#/entrainement/logique?e=${encodeURIComponent(e.id)}">
-      <div><p class="ligne-meta"><span class="pastille-module">${esc(e.module)}</span> Bâtiment</p><h2 class="ligne-titre">${esc(e.titre)}</h2></div>
-      <span class="ligne-fin">4 étapes</span></a>`).join('')}</div>
+    ${frontispice({ surtitre: 'Logique câblée', titre: 'Appuie, et regarde', italique: 'le courant', chapo: 'Sur le schéma, prédis ce que fait la lampe ou le moteur, manœuvre les appareils, puis complète le câblage.' })}
+    ${groupe('Bâtiment', exercices.filter(e => !industrie(e)))}
+    ${groupe('Industrie', exercices.filter(industrie))}
     <p class="discret petit espace">Exercices nouveaux, en relecture : à vérifier avec ton formateur.</p>`;
 }
 
+const industrie = e => e.module.startsWith('I');
+const MOTEURS = new Set(['moteur-triphase', 'moteur-6-bornes']);
+const PARTIES = [['commande', 'Commande'], ['puissance', 'Puissance']];
+/** Abscisse qui sépare la puissance (à gauche) de la commande (à droite), ou null sans moteur. */
+function separation(def) {
+  if (!def.appareils.some(a => MOTEURS.has(a.symbole))) return null;
+  return Math.min(...def.appareils.filter(a => symbole(a.symbole)?.famille !== 'puissance').map(a => a.x)) - 45;
+}
+/** Le schéma recadré sur une partie (viewBox), pour qu'il reste lisible sur un téléphone. */
+function recadrer(svg, def, partie) {
+  const x = separation(def);
+  const m = svg.match(/viewBox="([-\d.]+) ([-\d.]+) ([\d.]+) ([\d.]+)" width="[\d.]+"/);
+  if (x === null || !partie || !m) return svg;
+  const [x0, y0, l, h] = m.slice(1).map(Number);
+  const [g, d] = partie === 'puissance' ? [x0, x] : [x, x0 + l];
+  return svg.replace(m[0], `viewBox="${g} ${y0} ${d - g} ${h}" width="${d - g}"`);
+}
+const onglets = (def, partie) => (separation(def) === null ? '' : `<nav class="segments deux onglets-logique" aria-label="Partie du schéma">${PARTIES.map(([id, l]) =>
+  `<a href="#" data-partie="${id}"${partie === id ? ' aria-current="true"' : ''}>${l}</a>`).join('')}</nav>`);
 const bandeau = n => `<div class="logique-etapes"><ol aria-hidden="true">${ETAPES.map((e, i) => `<li class="${i + 1 === n ? 'en-cours' : i + 1 < n ? 'fait' : ''}"><span>${i + 1}</span></li>`).join('')}</ol>
   <p class="logique-etape-nom">Étape ${n} sur 4 · <strong>${ETAPES[n - 1]}</strong></p></div>`;
 const cadre = (svg, legende = true) => `<figure class="logique-cadre">${svg}${legende ? LEGENDE : ''}</figure>`;
@@ -57,16 +82,28 @@ const notes = def => (def.textes?.length ? `<ul class="logique-notes">${def.text
 
 /** Phrase d'état, sans jamais dire « hors tension » : éteinte et sans tension prévue = « éteinte » seulement. */
 function etatTexte(res) {
-  const phrases = Object.entries(res.recepteurs).map(([rep, e]) => (e.allume ? `<strong>${esc(rep)} allumée.</strong>`
+  const moteurs = Object.entries(res.moteurs ?? {}).map(([rep, m]) => (m.tourne
+    ? `<strong>${esc(rep)} tourne</strong>, sens ${m.sens === 'inverse' ? 'inverse' : 'direct'}${m.couplage ? `, couplé en ${m.couplage === 'etoile' ? 'étoile' : 'triangle'}` : ''}.`
+    : res.recepteurs[rep]?.sousTension ? `<strong>${esc(rep)} sous tension mais bloqué</strong> : il chauffe.` : `<strong>${esc(rep)} à l'arrêt.</strong>`));
+  const phrases = Object.entries(res.recepteurs).filter(([rep]) => !res.moteurs?.[rep]).map(([rep, e]) => (e.allume ? `<strong>${esc(rep)} allumée.</strong>`
     : e.sousTension ? `<strong>${esc(rep)} éteinte</strong>, mais encore reliée à la phase.` : `<strong>${esc(rep)} éteinte.</strong>`));
   const bobines = Object.entries(res.bobines).map(([rep, on]) => `Bobine ${esc(rep)} ${on ? 'alimentée' : 'au repos'}.`);
   const tempo = Object.entries(res.tempos).filter(([, t]) => t).map(([rep]) => `${esc(rep)} : temporisation en cours.`);
   const alertes = res.anomalies.includes('court-circuit') ? ['<strong>Court-circuit !</strong>'] : [];
-  return [...alertes, ...phrases, ...bobines, ...tempo].join(' ');
+  return [...alertes, ...moteurs, ...phrases, ...bobines, ...tempo].join(' ');
 }
 
 function jouer(vue, ex, def, exercices) {
   const s = { score: 0, xp: 0, total: 2, essaisCompleter: 0 };
+  let partie = separation(def) === null ? null : 'commande';
+  const dessin = (d, r, o) => recadrer(dessinerLogique(d, r, o), def, partie);
+  /** Onglets Commande / Puissance : redessinent le schéma de l'étape en cours. */
+  const brancherOnglets = redessiner => vue.querySelectorAll('[data-partie]').forEach(a => a.addEventListener('click', ev => {
+    ev.preventDefault();
+    partie = /** @type {HTMLElement} */ (a).dataset.partie ?? partie;
+    vue.querySelectorAll('[data-partie]').forEach(b => (b === a ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')));
+    redessiner();
+  }));
   const titre = `<p class="niveau-seance"><span class="pastille-module">${esc(ex.module)} · ${esc(ex.titre)}</span></p>`;
   const gagner = () => { s.score++; s.xp += XP_BONNE; gagnerXP(XP_BONNE); };
 
@@ -74,12 +111,14 @@ function jouer(vue, ex, def, exercices) {
     const p = ex.predire;
     const options = melanger(p.options.map((o, i) => ({ ...o, i })));
     const attendu = JSON.stringify(tracer(def, p.manoeuvres, p.cible));
-    vue.innerHTML = `${titre}${bandeau(1)}
-      ${cadre(dessinerLogique(def, simuler(def), { halo: p.halo }))}${notes(def)}
+    partie &&= 'commande';
+    vue.innerHTML = `${titre}${bandeau(1)}${onglets(def, partie)}
+      <div id="schema-predire">${cadre(dessin(def, simuler(def), { halo: p.halo }))}</div>
       ${badgeStatut(`logique:${ex.id}`)}
       <h2 class="question">${esc(typo(p.question))}</h2>
       <div class="choix">${options.map((o, i) => `<button class="choix-btn" type="button" data-i="${i}"><span class="choix-touche">${TOUCHES[i]}</span><span>${esc(typo(o.libelle))}</span></button>`).join('')}</div>
-      <div id="explication" aria-live="polite"></div>`;
+      <div id="explication" aria-live="polite"></div>${notes(def)}`;
+    brancherOnglets(() => { vue.querySelector('#schema-predire').innerHTML = cadre(dessin(def, simuler(def), { halo: p.halo })); });
     vue.querySelectorAll('.choix-btn').forEach(b => b.addEventListener('click', () => {
       const choisi = options[Number(b.dataset.i)];
       const juste = JSON.stringify(choisi.trace) === attendu;
@@ -104,12 +143,19 @@ function jouer(vue, ex, def, exercices) {
   const observer = () => {
     etat = {}; actionnes = new Set(); res = simuler(def);
     const cmds = commandes(def);
-    const poussoir = rep => def.appareils.some(a => a.repere === rep && a.symbole.startsWith('bp-'));
-    vue.innerHTML = `${titre}${bandeau(2)}
-      <div id="schema-vivant">${cadre(dessinerLogique(def, res))}</div>
+    // Poussoir : revient seul au relâchement. Le relais thermique déclenche, puis on le réarme (même geste).
+    const poussoir = rep => def.appareils.some(a => a.repere === rep && (a.symbole.startsWith('bp-') || a.symbole === 'contact-thermique'));
+    const libelle = rep => {
+      const sym = def.appareils.find(a => a.repere === rep && ['contact-thermique', 'commutateur'].includes(a.symbole))?.symbole;
+      return sym === 'contact-thermique' ? 'Relais thermique · déclencher' : sym === 'commutateur' ? 'Commutateur · tourner'
+        : poussoir(rep) ? 'Poussoir · appuyer' : 'Interrupteur · basculer';
+    };
+    const travail = [...new Set(def.appareils.filter(a => a.symbole === 'bobine-travail').map(a => a.repere))];
+    vue.innerHTML = `${titre}${bandeau(2)}${onglets(def, partie)}
+      <div id="schema-vivant">${cadre(dessin(def, res))}</div>
       <p class="etat-circuit" role="status" id="etat-circuit">${etatTexte(res)}</p>
       <div class="commandes">${cmds.map(rep => `<button class="commande" type="button" data-rep="${esc(rep)}"${poussoir(rep) ? '' : ' aria-pressed="false"'}>
-        <span class="rep">${esc(rep)}</span><span class="commande-texte">${poussoir(rep) ? 'Poussoir · appuyer' : 'Interrupteur · basculer'}</span></button>`).join('')}
+        <span class="rep">${esc(rep)}</span><span class="commande-texte">${libelle(rep)}</span></button>`).join('')}
         <button class="commande temps" type="button" id="temps" hidden><span class="rep">⏱</span><span class="commande-texte">Laisser passer le temps réglé</span></button>
       </div>
       <p class="discret petit">Essaie librement : chaque appareil se commande ici, le schéma suit.</p>
@@ -117,10 +163,12 @@ function jouer(vue, ex, def, exercices) {
     const maj = () => {
       res = simuler(def, { actionnes: [...actionnes], avant: etat });
       etat = res.etat;
-      vue.querySelector('#schema-vivant').innerHTML = cadre(dessinerLogique(def, res));
+      vue.querySelector('#schema-vivant').innerHTML = cadre(dessin(def, res));
       vue.querySelector('#etat-circuit').innerHTML = etatTexte(res);
-      vue.querySelector('#temps').hidden = !Object.values(res.tempos).some(Boolean);
+      // « Laisser passer le temps » : une temporisation au repos en cours, ou une bobine temporisée au travail alimentée.
+      vue.querySelector('#temps').hidden = !Object.values(res.tempos).some(Boolean) && !travail.some(k => res.bobines[k] && !etat.echus?.[k]);
     };
+    brancherOnglets(() => { vue.querySelector('#schema-vivant').innerHTML = cadre(dessin(def, res)); });
     vue.querySelectorAll('.commande[data-rep]').forEach(b => b.addEventListener('click', () => {
       const rep = b.dataset.rep;
       if (poussoir(rep)) {
@@ -142,14 +190,15 @@ function jouer(vue, ex, def, exercices) {
     // Le chemin du courant : la manœuvre de la prédiction qui allume la cible, pas l'état laissé par « Observer ».
     const etats = derouler(def, ex.predire.manoeuvres);
     const montre = etats.find(r => r.recepteurs[ex.predire.cible]?.allume) ?? etats.at(-1) ?? res;
-    vue.innerHTML = `${titre}${bandeau(3)}
-      ${cadre(dessinerLogique(def, montre))}
+    vue.innerHTML = `${titre}${bandeau(3)}${onglets(def, partie)}
+      <div id="schema-comprendre">${cadre(dessin(def, montre))}</div>
       <section class="explication est-juste">
         <p class="verdict"><span class="tampon">Le chemin du courant</span></p>
         ${ex.comprendre.map(t => `<p>${esc(typo(t))}</p>`).join('')}
         <p class="discret petit">${esc(typo(SECURITE))}</p>
         <div class="action-collee"><button id="suivant" class="btn principal" type="button">Je complète le schéma</button></div>
       </section>`;
+    brancherOnglets(() => { vue.querySelector('#schema-comprendre').innerHTML = cadre(dessin(def, montre)); });
     vue.querySelector('#suivant').addEventListener('click', completer);
   };
 
@@ -157,11 +206,15 @@ function jouer(vue, ex, def, exercices) {
     const c = ex.completer;
     const base = variante(def, c.base);
     const choix = melanger(c.choix.map(x => ({ ...x })));
-    vue.innerHTML = `${titre}${bandeau(4)}
-      <div id="schema-complet">${cadre(dessinerLogique(base, null, { points: c.points ?? [] }), false)}</div>
+    const x0 = separation(def);
+    if (x0 !== null) partie = (c.points ?? [])[0]?.x < x0 ? 'puissance' : 'commande';
+    let montre = () => cadre(dessin(base, null, { points: c.points ?? [] }), false);
+    vue.innerHTML = `${titre}${bandeau(4)}${onglets(def, partie)}
+      <div id="schema-complet">${montre()}</div>
       <h2 class="question">${esc(typo(c.question))}</h2>
       <div class="choix">${choix.map((x, i) => `<button class="choix-btn" type="button" data-i="${i}"><span class="choix-touche">${TOUCHES[i]}</span><span>${esc(typo(x.libelle))}</span></button>`).join('')}</div>
       <div id="explication" aria-live="polite"></div>`;
+    brancherOnglets(() => { vue.querySelector('#schema-complet').innerHTML = montre(); });
     vue.querySelectorAll('.choix-btn').forEach(b => b.addEventListener('click', () => {
       const x = choix[Number(b.dataset.i)];
       const propose = variante(base, x.variante);
@@ -173,7 +226,8 @@ function jouer(vue, ex, def, exercices) {
       // Premier essai seulement (comme « Refaire » ailleurs) : une erreur de sécurité attend sur le module jusqu'à ce
       // que l'exercice soit refait juste du premier coup.
       if (s.essaisCompleter === 1) noterReponse('schema', ex.id, avis.verdict === 'juste', { critique: estCritique('logique', { alertes: avis.verdict === 'danger' ? 1 : 0 }) });
-      vue.querySelector('#schema-complet').innerHTML = cadre(dessinerLogique(propose, avis.exemple));
+      montre = () => cadre(dessin(propose, avis.exemple));
+      vue.querySelector('#schema-complet').innerHTML = montre();
       const danger = avis.verdict === 'danger';
       // Un court-circuit se dit seul ; la coupure du neutre dit déjà que la lampe éteinte reste reliée à la phase.
       const raisons = avis.raisons.includes('court-circuit') ? ['court-circuit']
@@ -193,8 +247,8 @@ function jouer(vue, ex, def, exercices) {
 
   const fin = () => {
     noterSession('schema', s.score);
-    const i = exercices.indexOf(ex);
-    const suivant = exercices[i + 1];
+    const famille = exercices.filter(e => industrie(e) === industrie(ex));
+    const suivant = famille[famille.indexOf(ex) + 1];
     afficherBilan(vue, {
       score: s.score, total: s.total, xpGagne: s.xp, onRejouer: () => jouer(vue, ex, def, exercices), rejouerLibelle: 'Refaire cet exercice',
       suite: suivant ? { href: `#/entrainement/logique?e=${encodeURIComponent(suivant.id)}`, libelle: `Exercice suivant : ${suivant.titre}` } : { href: '#/entrainement/logique', libelle: 'Tous les exercices' }

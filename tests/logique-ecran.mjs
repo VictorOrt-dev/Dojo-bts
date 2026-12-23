@@ -3,6 +3,8 @@
 // H1 : accès (mode Schéma électrique, fiche du module H02), liste des exercices.
 // H2 : simple allumage en 4 étapes : prédire, observer (interrupteur), comprendre (sécurité), compléter (danger puis juste).
 // H3 : mémoire et temps à l'écran (télérupteur, minuterie), libellés sûrs, thème sombre, console propre.
+// H4 : industrie : liste par famille, onglets Commande / Puissance, moteur (sens, couplage), temporisation au travail,
+// relais thermique, erreur de sécurité d'un moteur bloqué comptée sur le module I02.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -10,6 +12,7 @@ import { nouvellePage, RACINE } from './outils.mjs';
 
 export default async function ({ t, url: U, navigateur }) {
   const { exercices } = JSON.parse(fs.readFileSync(path.join(RACINE, 'data/logique-batiment.json'), 'utf8'));
+  const industrie = JSON.parse(fs.readFileSync(path.join(RACINE, 'data/logique-industrie.json'), 'utf8')).exercices;
   const { contexte, page: p } = await nouvellePage(navigateur);
   const texte = async sel => (await p.textContent(sel)).replace(/\s+/g, ' ').trim();
   const lu = async () => JSON.parse(await p.evaluate(() => localStorage.getItem('elec-learning:v1')) ?? '{}');
@@ -23,8 +26,10 @@ export default async function ({ t, url: U, navigateur }) {
   await p.goto(U + '#/entrainement'); await p.waitForSelector('.modes');
   await p.goto(U + '#/entrainement/schema'); await p.waitForSelector('.choix-schema');
   await p.click('.choix-schema a[href="#/entrainement/logique"]'); await p.waitForSelector('.liste-pratique .ligne');
-  t.ok(await p.locator('.liste-pratique .ligne').count() === exercices.length && (await texte('#vue')).includes('Minuterie') && (await texte('#vue')).includes('en relecture'),
-    `mode Schéma électrique → onglet « Logique câblée » : les ${exercices.length} exercices du bâtiment, signalés en relecture`);
+  const listes = await p.locator('.liste-pratique').evaluateAll(ls => ls.map(l => l.querySelectorAll('.ligne').length));
+  t.ok(JSON.stringify(listes) === JSON.stringify([exercices.length, industrie.length]) && (await texte('#vue')).includes('Minuterie') && (await texte('#vue')).includes('en relecture') &&
+    (await texte('#vue')).includes('Démarrage étoile-triangle'),
+    `mode Schéma électrique → onglet « Logique câblée » : les ${exercices.length} exercices du bâtiment, puis les ${industrie.length} de l'industrie, signalés en relecture`);
   await p.goto(U + '#/entrainement/module?m=H02'); await p.waitForSelector('.actions-module');
   t.ok(await p.locator('a[href^="#/entrainement/logique?e="]').count() === exercices.length, 'fiche du module H02 : un lien par exercice de logique câblée');
 
@@ -125,6 +130,82 @@ export default async function ({ t, url: U, navigateur }) {
     'minuterie : relâchée, la lampe reste allumée (temporisation en cours) ; le temps passé, elle s\'éteint');
   await noter();
   t.ok(vus.every(v => !/hors tension|sans danger/i.test(v)), 'jamais « hors tension » ni « sans danger » à l\'écran');
+
+  t.section('H4. Industrie : onglets, moteur, temps');
+  const vueBox = async () => p.getAttribute('.logique-cadre svg', 'viewBox');
+  await ouvrir('logique-simple-allumage');
+  t.ok(await p.locator('[data-partie]').count() === 0, 'bâtiment (sans moteur) : pas d\'onglets Commande / Puissance');
+  await ouvrir('logique-etoile-triangle');
+  const vbCommande = await vueBox();
+  const haloCommande = await p.locator('.logique-cadre .halo').count();
+  await p.click('[data-partie="puissance"]');
+  await p.waitForFunction(v => document.querySelector('.logique-cadre svg').getAttribute('viewBox') !== v, vbCommande);
+  const vbPuissance = await vueBox();
+  const xC = Number(vbCommande.split(' ')[0]), xP = Number(vbPuissance.split(' ')[0]), lP = Number(vbPuissance.split(' ')[2]);
+  t.ok(await p.locator('[data-partie="commande"][aria-current]').count() === 0 && await p.locator('[data-partie="puissance"][aria-current]').count() === 1 &&
+    haloCommande === 1 && xP < xC && xP + lP <= xC + 1 && await p.locator('.logique-cadre text', { hasText: 'M1' }).count() >= 1,
+    `étoile-triangle, prédire : deux onglets ; Commande montre S2 encadré (viewBox ${vbCommande}), Puissance le moteur M1, à gauche, sans recouvrement (viewBox ${vbPuissance})`);
+  await choisir('En étoile, puis en triangle');
+  t.ok((await texte('.explication')).startsWith('Juste.'), 'étoile-triangle, prédire : la bonne réponse est « En étoile, puis en triangle »');
+  await p.click('#suivant'); await p.waitForSelector('.commande[data-rep="S2"]');
+  const etapeObserver = await vueBox();
+  const libelles = await texte('.commandes');
+  t.ok(etapeObserver === vbPuissance && /F1\s*Relais thermique · déclencher/.test(libelles) && await p.isHidden('#temps') && await texte('#etat-circuit') === "M1 à l'arrêt. Bobine KA1 au repos. Bobine KM2 au repos. Bobine KM1 au repos. Bobine KM3 au repos.",
+    `observer : l'onglet choisi est gardé, F1 se déclenche à la main (${libelles}) ; à l'arrêt, pas de bouton « temps » (${await texte('#etat-circuit')})`);
+  await p.click('.commande[data-rep="S2"]');
+  await p.waitForFunction(() => !document.querySelector('.commande[data-rep="S2"]').classList.contains('enfoncee'));
+  const enEtoile = await texte('#etat-circuit');
+  const tempsVisible = await p.isVisible('#temps');
+  const chevronsPuissance = await p.locator('.logique-cadre .courant').count();
+  await p.click('#temps');
+  const enTriangle = await texte('#etat-circuit');
+  t.ok(/^M1 tourne, sens direct, couplé en étoile\./.test(enEtoile) && tempsVisible && chevronsPuissance > 0 &&
+    /^M1 tourne, sens direct, couplé en triangle\./.test(enTriangle) && /Bobine KM2 au repos\. Bobine KM1 alimentée\. Bobine KM3 alimentée\./.test(enTriangle) && await p.isHidden('#temps'),
+    `observer : S2 relâché, « ${enEtoile} » (bouton « temps » proposé, courant dessiné dans la puissance) ; le temps passé, « ${enTriangle} »`);
+  await p.click('.commande[data-rep="F1"]');
+  await p.waitForFunction(() => document.querySelector('#etat-circuit').textContent.includes("M1 à l'arrêt"));
+  await p.waitForFunction(() => !document.querySelector('.commande[data-rep="F1"]').classList.contains('enfoncee'));
+  t.ok(/^M1 à l'arrêt\./.test(await texte('#etat-circuit')) && await p.getAttribute('.commande[data-rep="F1"]', 'aria-pressed') === null,
+    'observer : le relais thermique F1 déclenche, le moteur s\'arrête ; F1 réarmé, il ne redémarre pas seul (auto-maintien perdu)');
+  await p.click('#pourquoi'); await p.waitForSelector('#schema-comprendre');
+  const comprendre = await texte('#vue');
+  await p.click('#suivant'); await p.waitForSelector('#schema-complet');
+  t.ok(/√3 fois plus faible/.test(comprendre) && await p.locator('[data-partie="puissance"][aria-current]').count() === 1 &&
+    await p.locator('.logique-cadre circle + text', { hasText: '1' }).count() === 1,
+    'comprendre : l\'étoile sous tension réduite ; compléter : le fil manquant est dans la puissance, l\'onglet Puissance s\'ouvre seul, point 1 visible');
+  await choisir('Nulle part : laissée libre');
+  const bloque = await texte('.explication');
+  const etBloque = (await lu()).stats?.schema?.elements?.['logique-etoile-triangle'];
+  await p.goto(U + '#/entrainement/module?m=I02'); await p.waitForSelector('.actions-module');
+  t.ok(bloque.startsWith('Erreur de sécurité') && /sous tension mais ne tourne pas/.test(bloque) && /incendie/.test(bloque) &&
+    Number.isFinite(etBloque?.critique) && etBloque.essais === 1 && await p.locator('.securite-attente').count() === 1,
+    `compléter : étoile ouverte → erreur de sécurité (moteur bloqué, il chauffe), comptée sur la fiche du module I02`);
+  await ouvrir('logique-demarrage-direct');
+  await choisir('Il démarre et continue de tourner');
+  await p.click('#suivant'); await p.waitForSelector('.commande[data-rep="S2"]');
+  await p.click('.commande[data-rep="S2"]');
+  await p.waitForFunction(() => !document.querySelector('.commande[data-rep="S2"]').classList.contains('enfoncee'));
+  const auto = await texte('#etat-circuit');
+  await p.click('.commande[data-rep="S1"]');
+  await p.waitForFunction(() => document.querySelector('#etat-circuit').textContent.includes("M1 à l'arrêt"));
+  t.ok(/^M1 tourne, sens direct\. Bobine KM1 alimentée\.$/.test(auto) && await p.locator('.commande[data-rep="Q1"]').count() === 0,
+    `démarrage direct : S2 relâché, « ${auto} » (auto-maintien), S1 arrête ; la précoupure Q1 n'est pas une commande`);
+  await noter();
+  await ouvrir('logique-inversion-sens');
+  await p.click('[data-partie="puissance"]'); await p.waitForSelector('[data-partie="puissance"][aria-current]');
+  await choisir('Rien : il garde son sens');
+  await p.click('#suivant'); await p.waitForSelector('.commande[data-rep="S3"]');
+  await p.click('.commande[data-rep="S3"]');
+  await p.waitForFunction(() => !document.querySelector('.commande[data-rep="S3"]').classList.contains('enfoncee'));
+  t.ok(/^M1 tourne, sens inverse\./.test(await texte('#etat-circuit')), 'inversion : S3 seul, le moteur tourne en sens inverse');
+  await p.click('#pourquoi'); await p.waitForSelector('#schema-comprendre');
+  await p.click('#suivant'); await p.waitForSelector('#schema-complet');
+  t.ok(await p.locator('[data-partie="commande"][aria-current]').count() === 1, 'inversion, compléter : le fil manquant est dans la commande, l\'onglet Commande s\'ouvre seul');
+  await choisir('Juste après le bouton S2');
+  const cc = await texte('.explication');
+  t.ok(cc.startsWith('Erreur de sécurité') && /verrouillage mécanique/.test(cc) && /deux phases/.test(cc),
+    'inversion, compléter : verrouillage électrique contourné → erreur de sécurité, le verrouillage mécanique dit comme dernier rempart');
+  await noter();
 
   const { contexte: sombre, page: ps } = await nouvellePage(navigateur, { colorScheme: 'dark' });
   await ps.goto(U + '#/entrainement'); await ps.waitForSelector('.modes');
