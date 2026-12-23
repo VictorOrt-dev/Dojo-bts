@@ -1531,6 +1531,7 @@
      {
       "libelle": "Nulle part : laissée libre.",
       "variante": {},
+      "risque": "Un moteur sous tension qui ne tourne pas absorbe un fort courant et chauffe : isolant brûlé, risque d'incendie. Le relais thermique doit déclencher.",
       "pourquoi": "L'étoile est ouverte : deux enroulements sont en série sur deux phases, le troisième en l'air. Le moteur, sous tension, ne démarre pas et chauffe ; à la fin de la temporisation, il passe d'un coup en triangle (démarrage direct, fort courant). C'est un danger."
      }
     ]

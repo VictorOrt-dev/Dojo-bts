@@ -263,6 +263,8 @@ export default async function ({ t }) {
     JSON.stringify(verdictsI.map(x => x.verdicts[1].raisons)) === JSON.stringify([['marche-intempestive'], ['court-circuit'], ['pe-actif', 'courant-pe'], ['court-circuit']]) &&
     verdictsI[2].verdicts[2].raisons.includes('moteur-bloque'),
     'compléter : un seul câblage juste, aucun défaut de dessin ; dangers : arrêt contourné (marche intempestive), verrouillage contourné (court-circuit au basculement), sortie de l\'étoile au PE, étoile ouverte (moteur bloqué), contact entre 24 V et 0 V');
+  t.ok(verdictsI.every((x, i) => x.verdicts.every((v, j) => v.verdict !== 'danger' || !v.raisons.includes('moteur-bloque') || /chauffe/.test(exi[i].completer.choix[j].risque ?? exi[i].risque))),
+    'un choix dangereux par moteur bloqué montre son propre risque (il chauffe), pas celui d\'un autre choix');
   t.ok(exi.every(e => e.completer.choix.every(c => c.pourquoi.length > 40) && e.comprendre.length >= 2 && e.risque && e.norme),
     'chaque câblage proposé a son explication, chaque exercice son « comprendre », son risque et sa norme');
 

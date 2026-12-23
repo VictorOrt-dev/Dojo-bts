@@ -62,7 +62,9 @@ const PARTIES = [['commande', 'Commande'], ['puissance', 'Puissance']];
 /** Abscisse qui sépare la puissance (à gauche) de la commande (à droite), ou null sans moteur. */
 function separation(def) {
   if (!def.appareils.some(a => MOTEURS.has(a.symbole))) return null;
-  return Math.min(...def.appareils.filter(a => symbole(a.symbole)?.famille !== 'puissance').map(a => a.x)) - 45;
+  // Avant les appareils de commande et l'étiquette de leurs potentiels (24V, 0V, écrite à gauche du point).
+  const commande = (def.potentiels ?? []).filter(p => !['L1', 'L2', 'L3', 'N', 'PE'].includes(p.nom)).map(p => p.x - 30);
+  return Math.min(...def.appareils.filter(a => symbole(a.symbole)?.famille !== 'puissance').map(a => a.x - 45), ...commande);
 }
 /** Le schéma recadré sur une partie (viewBox), pour qu'il reste lisible sur un téléphone. */
 function recadrer(svg, def, partie) {
@@ -147,7 +149,7 @@ function jouer(vue, ex, def, exercices) {
     const poussoir = rep => def.appareils.some(a => a.repere === rep && (a.symbole.startsWith('bp-') || a.symbole === 'contact-thermique'));
     const libelle = rep => {
       const sym = def.appareils.find(a => a.repere === rep && ['contact-thermique', 'commutateur'].includes(a.symbole))?.symbole;
-      return sym === 'contact-thermique' ? 'Relais thermique · déclencher' : sym === 'commutateur' ? 'Commutateur · tourner'
+      return sym === 'contact-thermique' ? 'Relais thermique · simuler une surcharge' : sym === 'commutateur' ? 'Commutateur · tourner'
         : poussoir(rep) ? 'Poussoir · appuyer' : 'Interrupteur · basculer';
     };
     const travail = [...new Set(def.appareils.filter(a => a.symbole === 'bobine-travail').map(a => a.repere))];
@@ -238,7 +240,7 @@ function jouer(vue, ex, def, exercices) {
           <p class="verdict"><span class="tampon">${danger ? 'Erreur de sécurité' : avis.verdict === 'juste' ? 'Juste.' : 'Pas encore.'}</span>${danger ? '<span class="gain">Danger</span>' : avis.verdict === 'juste' && s.essaisCompleter === 1 ? `<span class="gain">+${XP_BONNE} XP</span>` : ''}</p>
           <p>${esc(typo(x.pourquoi))}</p>
           ${textes.map(t => `<p><strong>${esc(typo(t))}</strong></p>`).join('')}
-          ${danger ? `${raisons.includes('court-circuit') ? '' : '<p>Même quand il fonctionne, un câblage dangereux compte comme une erreur.</p>'}${blocRisque(ex.risque)}${ligneNorme(ex.norme)}` : ''}
+          ${danger ? `${raisons.includes('court-circuit') ? '' : '<p>Même quand il fonctionne, un câblage dangereux compte comme une erreur.</p>'}${blocRisque(x.risque ?? ex.risque)}${ligneNorme(ex.norme)}` : ''}
           <div class="action-collee"><button id="suivant" class="btn principal" type="button">${avis.verdict === 'juste' ? 'Terminer' : 'Refaire'}</button></div>
         </section>`;
       vue.querySelector('#suivant').addEventListener('click', () => (avis.verdict === 'juste' ? fin() : completer()));

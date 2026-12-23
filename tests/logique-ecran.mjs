@@ -143,14 +143,14 @@ export default async function ({ t, url: U, navigateur }) {
   const vbPuissance = await vueBox();
   const xC = Number(vbCommande.split(' ')[0]), xP = Number(vbPuissance.split(' ')[0]), lP = Number(vbPuissance.split(' ')[2]);
   t.ok(await p.locator('[data-partie="commande"][aria-current]').count() === 0 && await p.locator('[data-partie="puissance"][aria-current]').count() === 1 &&
-    haloCommande === 1 && xP < xC && xP + lP <= xC + 1 && await p.locator('.logique-cadre text', { hasText: 'M1' }).count() >= 1,
-    `étoile-triangle, prédire : deux onglets ; Commande montre S2 encadré (viewBox ${vbCommande}), Puissance le moteur M1, à gauche, sans recouvrement (viewBox ${vbPuissance})`);
+    haloCommande === 1 && xP < xC && xP + lP <= xC + 1 && xP + lP <= 230 && await p.locator('.logique-cadre text', { hasText: 'M1' }).count() >= 1,
+    `étoile-triangle, prédire : deux onglets ; Commande montre S2 encadré (viewBox ${vbCommande}), Puissance le moteur M1, à gauche, sans recouvrement ni l'étiquette 24V de la commande (viewBox ${vbPuissance})`);
   await choisir('En étoile, puis en triangle');
   t.ok((await texte('.explication')).startsWith('Juste.'), 'étoile-triangle, prédire : la bonne réponse est « En étoile, puis en triangle »');
   await p.click('#suivant'); await p.waitForSelector('.commande[data-rep="S2"]');
   const etapeObserver = await vueBox();
   const libelles = await texte('.commandes');
-  t.ok(etapeObserver === vbPuissance && /F1\s*Relais thermique · déclencher/.test(libelles) && await p.isHidden('#temps') && await texte('#etat-circuit') === "M1 à l'arrêt. Bobine KA1 au repos. Bobine KM2 au repos. Bobine KM1 au repos. Bobine KM3 au repos.",
+  t.ok(etapeObserver === vbPuissance && /F1\s*Relais thermique · simuler une surcharge/.test(libelles) && await p.isHidden('#temps') && await texte('#etat-circuit') === "M1 à l'arrêt. Bobine KA1 au repos. Bobine KM2 au repos. Bobine KM1 au repos. Bobine KM3 au repos.",
     `observer : l'onglet choisi est gardé, F1 se déclenche à la main (${libelles}) ; à l'arrêt, pas de bouton « temps » (${await texte('#etat-circuit')})`);
   await p.click('.commande[data-rep="S2"]');
   await p.waitForFunction(() => !document.querySelector('.commande[data-rep="S2"]').classList.contains('enfoncee'));
@@ -177,9 +177,9 @@ export default async function ({ t, url: U, navigateur }) {
   const bloque = await texte('.explication');
   const etBloque = (await lu()).stats?.schema?.elements?.['logique-etoile-triangle'];
   await p.goto(U + '#/entrainement/module?m=I02'); await p.waitForSelector('.actions-module');
-  t.ok(bloque.startsWith('Erreur de sécurité') && /sous tension mais ne tourne pas/.test(bloque) && /incendie/.test(bloque) &&
+  t.ok(bloque.startsWith('Erreur de sécurité') && /sous tension mais ne tourne pas/.test(bloque) && /isolant brûlé/.test(bloque) && !/conducteur de protection/.test(bloque) &&
     Number.isFinite(etBloque?.critique) && etBloque.essais === 1 && await p.locator('.securite-attente').count() === 1,
-    `compléter : étoile ouverte → erreur de sécurité (moteur bloqué, il chauffe), comptée sur la fiche du module I02`);
+    `compléter : étoile ouverte → erreur de sécurité (moteur bloqué, il chauffe), avec le risque de ce choix (pas celui du PE), comptée sur la fiche du module I02`);
   await ouvrir('logique-demarrage-direct');
   await choisir('Il démarre et continue de tourner');
   await p.click('#suivant'); await p.waitForSelector('.commande[data-rep="S2"]');
