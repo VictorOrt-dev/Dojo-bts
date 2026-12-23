@@ -218,6 +218,12 @@ export default async function ({ t, url: U, navigateur }) {
   const motsEcran = await p.$$eval('#vue .terme', l => l.map(e => e.dataset.terme));
   t.ok(/blesser ou tuer/.test(enClair) && /refait sans erreur/.test(enClair) && ['reperes', 'verrouillage'].every(id => motsEcran.includes(id)),
     `erreur de sécurité touchable, dite en clair (« ${enClair} ») ; repères et verrouillage expliqués sur l'écran`);
+  // Le mot d'avant reste lisible (code-reviewer, PR #56) : « contacteur » et « KM2 », termes eux-mêmes, ne cachent pas « colle » / « retombe ».
+  await p.evaluate(() => document.getElementById('vue').insertAdjacentHTML('beforeend', '<p id="t-colle">Le contacteur colle, puis KM2 retombe.</p>'));
+  await p.waitForSelector('#t-colle .terme[data-terme="coller"]', { timeout: 5000 }).catch(() => {});
+  const colle = await p.$$eval('#t-colle .terme', l => l.map(e => `${e.dataset.terme}:${e.textContent}`));
+  t.ok(colle.includes('coller:colle'), `à l'écran, « colle » après « contacteur » devient touchable (${colle.join(', ') || 'aucun'})`);
+  await p.evaluate(() => document.getElementById('t-colle').remove());
   await p.click('[data-partie="puissance"]'); await p.waitForSelector('[data-partie="puissance"][aria-current]');
   await p.click('#suivant'); await p.waitForFunction(() => !document.querySelector('.explication'));
   t.ok(await p.locator('[data-partie="puissance"][aria-current]').count() === 1 && await p.locator('.choix-btn:not([disabled])').count() === 3,

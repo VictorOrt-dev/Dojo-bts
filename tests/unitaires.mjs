@@ -232,7 +232,7 @@ async function parcoursGuide(t) {
   for (let i = 0; i < 11; i++) { const p = P.prochaineSeance(e, cas); suite.push(p.code); if (p.code === 'libre') break; e = acquerir(e, p.code); }
   t.ok(suite.join(' ') === 'R1 C1 P1 B R2 C2 P2 R3 C3 P3 libre', `parcours Débutant : ${suite.join(' → ')}`);
   t.ok(P.prochaineSeance(d, cas).href === '#/entrainement/reco?n=1' && P.ordreModes('debutant').join() === 'reco,schema,logique,calcul,panne,banc,isolement,depannage,examen',
-    'débutant : première séance Reconnaissance niveau I ; accueil ordonné Reconnaissance → Calculs → Cas → Banc → … → Dépannage → Examen');
+    'débutant : première séance Reconnaissance niveau I ; accueil ordonné Reconnaissance → Schéma → Logique câblée → Calculs → Cas → Banc → … → Dépannage → Examen');
   t.ok(P.ordreModes('confirme').join() === 'banc,depannage,isolement,panne,schema,logique,calcul,reco,examen' && P.prochaineSeance(etat({ profil: 'confirme' }), cas).code === 'T', 'confirmé : le banc en premier, et la première recommandation est le test de positionnement');
   t.ok(P.prochaineSeance(etat({ stats: reco(1) }), cas).code === 'C1', 'reconnaissance niveau I validée : la séance suivante passe aux calculs');
   t.ok(/^0\/\d+ questions vues · 0 séance réussie sur 2$/.test(P.prochaineSeance(d, cas).manque), `prochaine séance : ce qui manque pour valider (« ${P.prochaineSeance(d, cas).manque} »)`);
@@ -763,15 +763,20 @@ async function accessibiliteEtTerrain(t) {
       ['Passer du couplage étoile au triangle', 'couplage'], ['Démarrage étoile-triangle', 'couplage'], ['un moteur couplé en triangle', 'couplage'],
       ['Compare avec l\'enroulement V1-V2', 'enroulement'], ['un bobinage humide', 'enroulement'], ['C\'est l\'auto-maintien.', 'auto-maintien'],
       ['les interverrouillages', 'verrouillage'], ['un NO temporisé au travail', 'temporisation'], ['une temporisation à la retombée', 'temporisation'],
-      ['quand le contacteur colle', 'coller'], ['les bobines retombent', 'coller'], ['Au contact NF de KM2', 'reperes'], ['le relais KA1', 'reperes']];
-    const faux = attendus.filter(([texte, id]) => X.trouver(texte, new Set(['no', 'nf', 'bobine', 'relais-thermique', 'contacteur']))?.id !== id).map(([texte]) => texte);
+      ['Le contacteur colle quand on appuie', 'coller'], ['KM1 colle tant qu\'on appuie', 'coller'], ['son contact NF 55-56 s\'ouvre (KM2 retombe)', 'coller'], ['les bobines retombent', 'coller'], ['le contacteur KM10', 'reperes'], ['Au contact NF de KM2', 'reperes'], ['le relais KA1', 'reperes']];
+    // Comme l'écran (annoter) : les termes l'un après l'autre dans le même texte, sans exclusion, le mot d'avant restant lisible.
+    const termesDe = texte => { const vus = new Set(); let r, depuis = 0; while ((r = X.trouver(texte, vus, depuis))) { vus.add(r.id); depuis = r.fin; } return vus; };
+    const faux = attendus.filter(([texte, id]) => !termesDe(texte).has(id)).map(([texte]) => texte);
+    // La recherche part de `depuis` : rien n'est repris à l'intérieur d'un terme déjà posé (« tension » dans « basse tension »).
+    t.ok(X.trouver('la basse tension', new Set(['bt']), 16) === null && X.trouver('NO puis NO', new Set(), 3)?.debut === 8 && !termesDe('la basse tension').has('tension'),
+      'lexique : la recherche reprend après le terme posé, sans rien prendre à l\'intérieur');
     t.ok(faux.length === 0, `lexique : erreur de sécurité, couplage, enroulement, auto-maintien, verrouillage, temporisation, coller / retomber et repères reconnus dans leur phrase${faux.length ? ` (manquent : ${faux.join(' | ')})` : ''}`);
     // Faux amis (relecture technique) : un module, un pouvoir de coupure, des tensions et une puissance réactive de calcul, un câble,
-    // une sortie d'automate, la tension fantôme, un transformateur, des contacts soudés, un défaut qui revient, un disjoncteur, un fusible.
+    // une sortie d'automate, la tension fantôme, un transformateur (point étoile, primaire, secondaire), des contacts soudés, un défaut qui revient, un disjoncteur, un fusible.
     const nouveaux = ['erreur-securite', 'couplage', 'enroulement', 'auto-maintien', 'verrouillage', 'temporisation', 'coller', 'reperes'];
     const anciens = new Set(X.LEXIQUE.map(e => e.id).filter(id => !nouveaux.includes(id)));
     const intrus = ['S01', 'H01', '6 kA', 'U0', 'U2 = U1 × U2n / U1n', 'Q1 = P × tan φ1', 'le câble -W1', 'la sortie Q2', 'S1 et S2', 'couplage capacitif',
-      'point étoile', 'reste collé', 'tout colle en même temps', 'le moteur peut retomber en défaut franc', 'temporisation court retard', 'Fusible temporisé (aM)']
+      'point étoile', 'D = primaire en triangle', 'un secondaire en étoile', 'reste collé', 'tout colle en même temps', 'le moteur peut retomber en défaut franc', 'temporisation court retard', 'Fusible temporisé (aM)']
       .filter(texte => X.trouver(texte, anciens) !== null);
     t.ok(intrus.length === 0, `lexique : aucun faux ami pris pour un terme de la logique câblée${intrus.length ? ` (pris à tort : ${intrus.join(' | ')})` : ''}`);
   }

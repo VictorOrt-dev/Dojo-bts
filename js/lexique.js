@@ -49,8 +49,9 @@ export const LEXIQUE = [
   { id: 'surcharge', terme: 'Surcharge', motifs: [{ re: 'surcharges?', i: true }], def: 'Courant un peu trop fort mais durable (trop d\'appareils, moteur freiné) : le câble chauffe lentement.' },
   // V1 présentable · 2 : le verdict des erreurs de sécurité, puis les mots et repères de la logique câblée de l'industrie.
   { id: 'erreur-securite', terme: 'Erreur de sécurité', motifs: [{ re: 'erreurs? de sécurité', i: true }], def: 'Erreur qui, en vrai, pourrait blesser ou tuer. Rien ne la compense : ton module attend l\'exercice refait sans erreur.' },
-  // Pas « couplage » seul (« couplage capacitif » d'une tension fantôme) ni « étoile » seule (point étoile d'un transformateur).
-  { id: 'couplage', terme: 'Couplage étoile, triangle', motifs: [{ re: 'couplages? (?:en )?(?:étoile|triangle)', i: true }, { re: 'étoile-triangle', i: true }, { re: 'en (?:étoile|triangle)', i: true }], def: 'Relier 3 enroulements : en étoile, 230 V chacun ; en triangle, 400 V (réseau 230/400 V). La plaque décide.' },
+  // Pas « couplage » seul (« couplage capacitif » d'une tension fantôme), ni « étoile » seule (point étoile), ni le primaire
+  // ou le secondaire d'un transformateur (« primaire en triangle » : 20 kV, pas 400 V).
+  { id: 'couplage', terme: 'Couplage étoile, triangle', motifs: [{ re: 'couplages? (?:en )?(?:étoile|triangle)', i: true }, { re: 'étoile-triangle', i: true }, { re: '(?<!(?:primaire|secondaire|HTA) )en (?:étoile|triangle)', i: true }], def: 'Relier 3 enroulements : en étoile, 230 V chacun ; en triangle, 400 V (réseau 230/400 V). La plaque décide.' },
   // Pas les bornes U1, V2… : U1, U2 sont aussi des tensions dans les calculs.
   { id: 'enroulement', terme: 'Enroulement', motifs: [{ re: 'enroulements?', i: true }, { re: 'bobinages?', i: true }], def: 'Bobinage de cuivre d\'un moteur ou d\'un transformateur. Un moteur triphasé en a 3 : U1-U2, V1-V2, W1-W2.' },
   { id: 'auto-maintien', terme: 'Auto-maintien', motifs: [{ re: 'auto-?maintien', i: true }], def: 'Contact NO du contacteur, en parallèle du bouton Marche : il garde la bobine alimentée quand on relâche.' },
@@ -58,9 +59,9 @@ export const LEXIQUE = [
   // Seulement « … à » / « … au » (temporisé au travail, à la retombée) : ni le court retard d'un disjoncteur, ni un fusible aM.
   { id: 'temporisation', terme: 'Temporisation (travail, repos)', motifs: [{ re: 'temporis(?:ations?|é|ée|és|ées)(?= (?:à|au) )', i: true }], def: 'Contact qui change avec un retard réglé : au travail, après l\'arrivée du courant ; au repos, après sa coupure.' },
   // Seulement après un contacteur, un relais ou une bobine ; jamais « reste collé » (contacts soudés) ni « retomber en défaut ».
-  { id: 'coller', terme: 'Coller, retomber', motifs: [{ re: '(?<=(?:K[MA]\\d?|contacteurs?|relais|bobines?|électrovannes?) )(?:coll(?:e|ent)|retomb(?:e|ent))', i: true }], def: 'Coller : la bobine attire la partie mobile, les contacts changent d\'état. Retomber : bobine coupée, retour au repos.' },
+  { id: 'coller', terme: 'Coller, retomber', motifs: [{ re: '(?<=(?:K[MA]\\d*|contacteurs?|relais|bobines?|électrovannes?) )(?:coll(?:e|ent)|retomb(?:e|ent))', i: true }], def: 'Coller : la bobine attire la partie mobile, les contacts changent d\'état. Retomber : bobine coupée, retour au repos.' },
   // KM, KA seulement : Q1, F1, S1, M1 sont aussi une puissance réactive, une sortie d'automate, un câble (-W1)… dans d'autres textes.
-  { id: 'reperes', terme: 'Repères (Q, F, KM, KA, S, M)', motifs: [{ re: 'K[MA]\\d?' }], def: 'Repère d\'un appareil (usage français) : Q sectionneur ou disjoncteur, F protection, KM contacteur, KA relais, S bouton, M moteur.' }
+  { id: 'reperes', terme: 'Repères (Q, F, KM, KA, S, M)', motifs: [{ re: 'K[MA]\\d*' }], def: 'Repère d\'un appareil (usage français) : Q sectionneur ou disjoncteur, F protection, KM contacteur, KA relais, S bouton, M moteur.' }
 ];
 
 // Expressions compilées : le terme ne doit pas être collé à une autre lettre ou un chiffre (« BT » ≠ « TBT »).
@@ -69,14 +70,15 @@ const COMPILES = LEXIQUE.map(t => ({ t, res: t.motifs.map(m => new RegExp(`${BOR
 
 export const terme = id => LEXIQUE.find(t => t.id === id) ?? null;
 
-// Première occurrence d'un terme (hors `exclus`) dans un texte : { id, debut, fin } ou null. À égalité de position,
-// le plus long l'emporte (« basse tension » avant « tension »).
-export function trouver(texte, exclus = new Set()) {
+// Première occurrence d'un terme (hors `exclus`) dans un texte, à partir de `depuis` : { id, debut, fin } ou null. À
+// égalité de position, le plus long l'emporte (« basse tension » avant « tension »). Le texte avant `depuis` reste visible
+// des bords de mot et des motifs qui regardent en arrière (« KM1 colle »).
+export function trouver(texte, exclus = new Set(), depuis = 0) {
   let meilleur = null;
   for (const { t, res } of COMPILES) {
     if (exclus.has(t.id)) continue;
     for (const re of res) {
-      re.lastIndex = 0;
+      re.lastIndex = depuis;
       const m = re.exec(texte);
       if (!m) continue;
       const c = { id: t.id, debut: m.index, fin: m.index + m[0].length };
@@ -112,9 +114,11 @@ export function annoter(racine) {
   });
   while (marcheur.nextNode()) noeuds.push(marcheur.currentNode);
   for (let n of noeuds) {
-    let r;
-    while (deja.size < LEXIQUE.length && (r = trouver(n.nodeValue, deja))) {
-      const mot = n.splitText(r.debut);
+    // On cherche dans le texte d'origine du nœud (le mot d'avant reste lisible), `base` étant le début du reste.
+    const texte = n.nodeValue;
+    let r, base = 0;
+    while (deja.size < LEXIQUE.length && (r = trouver(texte, deja, base))) {
+      const mot = n.splitText(r.debut - base);
       const suite = mot.splitText(r.fin - r.debut);
       // Un vrai élément de texte (pas un bouton, qui se comporte en bloc dans la ligne et laisserait la ponctuation
       // partir à la ligne suivante), touchable et accessible au clavier.
@@ -128,6 +132,7 @@ export function annoter(racine) {
       mot.replaceWith(b);
       deja.add(r.id);
       n = suite;
+      base = r.fin;
     }
   }
 }
