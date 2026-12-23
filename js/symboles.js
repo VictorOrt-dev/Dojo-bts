@@ -3,7 +3,8 @@
 // circuits de puissance et de commande verticaux, colonnes numérotées, renvois, bornes repérées.
 // Charte propre aux schémas (hors charte « Étincelle ») : noir sur blanc, traits nets, aucune décoration.
 // La couleur ne sert qu'à l'interaction : elle n'apparaît que sous la classe « couleur » de la racine du schéma ;
-// sans elle, l'élément actif se reconnaît à son trait épaissi.
+// sans elle, l'élément actif se reconnaît à son trait épaissi. Deux couleurs : le bleu (élément actif, courant qui
+// circule) et l'orange foncé, en tirets, pour un conducteur sous tension sans courant (décision du porteur, 2026-12-22).
 // Contenu technique « en relecture » : non validé par un formateur (points douteux : champ `doute`).
 
 /** Pas de la grille : toutes les bornes tombent dessus (un symbole se raccorde sans ajustement). */
@@ -13,8 +14,11 @@ export const ECART_POLES = 20;
 /** Épaisseur du trait des symboles ; l'élément actif sans couleur passe à TRAIT_ACTIF. */
 export const TRAIT = 1.5;
 export const TRAIT_ACTIF = 3;
-/** Seule couleur des schémas, réservée à l'interaction (bleu : distinct du noir et du rouge, lisible des daltoniens). */
+/** Couleur de l'interaction (bleu : distinct du noir et du rouge, lisible des daltoniens) : élément actif, courant. */
 export const COULEUR_INTERACTION = '#0057B8';
+/** Sous tension sans courant (orange foncé, toujours en tirets : se distingue du courant sans la couleur ; contraste
+ * 5,2:1 sur le fond blanc). « Pas de courant » ne veut pas dire « pas de danger ». */
+export const COULEUR_TENSION = '#C2410C';
 export const POLICE = 'Arial, Helvetica, sans-serif';
 
 /** Feuille de style des schémas : noir sur blanc ; couleur seulement sous `.couleur` (désactivable). */

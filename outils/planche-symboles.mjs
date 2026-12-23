@@ -8,10 +8,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SYMBOLES, STYLE, POLICE, dessiner, renvoi, tableContacts, folio, texte, traits } from '../js/symboles.js';
+import { SYMBOLES, STYLE, POLICE, COULEUR_INTERACTION, COULEUR_TENSION, dessiner, renvoi, tableContacts, folio, texte, traits } from '../js/symboles.js';
 
 export const RACINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const FICHIER = 'docs/symboles/planche-symboles.svg';
+
+// État d'un schéma interactif (écran Logique câblée), montré par deux démonstrations : couleur dans la feuille de style.
+const STYLE_ETAT = [`.schema.couleur .courant,.schema.couleur .chevron{stroke:${COULEUR_INTERACTION}}`, `.schema.couleur .tension{stroke:${COULEUR_TENSION}}`].join('\n');
 
 const COL = 150, MARGE = 10, COLONNES = 10, LARGEUR = COLONNES * COL + 2 * MARGE, CELLULE = 150;
 
@@ -91,12 +94,13 @@ export function planche() {
 
   const notes = [
     'Symboles et repères en relecture, non validés par un formateur. † : point à vérifier (docs/doutes-contenu.md).',
-    'Couleur réservée à l’interaction, désactivable : sans couleur, l’élément actif se reconnaît à son trait épaissi.'
+    'Couleur réservée à l’interaction, désactivable : sans couleur, l’élément actif se reconnaît à son trait épaissi.',
+    'Schéma interactif : courant en bleu plein, chevrons dans le sens du courant ; sous tension sans courant en orange foncé, en tirets.'
   ];
   const hauteur = y + 70;
   const cadre = folio({ largeur: LARGEUR, hauteur, colonnes: COLONNES, titre: 'Bibliothèque de symboles · lot 5 · 5.1', folio: '1', marge: MARGE, lignes: notes });
   return `<svg xmlns="http://www.w3.org/2000/svg" class="schema" viewBox="0 0 ${LARGEUR} ${hauteur}" width="${LARGEUR}" height="${hauteur}" font-family="${POLICE}">\n` +
-    `<style>\n${STYLE}\n</style>\n<rect width="${LARGEUR}" height="${hauteur}" fill="#fff"/>\n${cadre}\n${corps}\n</svg>\n`;
+    `<style>\n${STYLE}\n${STYLE_ETAT}\n</style>\n<rect width="${LARGEUR}" height="${hauteur}" fill="#fff"/>\n${cadre}\n${corps}\n</svg>\n`;
 }
 
 // Démonstrations des conventions qui ne sont pas des symboles isolés, rangées après les symboles de leur famille.
@@ -131,6 +135,15 @@ const DEMOS = {
     {
       titre: 'Élément actif, couleur désactivée', sous: 'trait épaissi',
       dessin: `<g class="schema">${dessiner('contact-no', { repere: 'KM1', actif: true })}</g>`, boite: [-30, -2, 10, 42]
+    },
+    {
+      titre: 'Courant qui circule', sous: 'bleu plein, chevrons : le sens',
+      dessin: '<g class="schema couleur"><defs><marker id="planche-sens" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="4" markerHeight="4" orient="auto"><path class="chevron" d="M1 0.8 L4.6 3 L1 5.2" fill="none" stroke-width="1.4"/></marker></defs>' +
+        '<polyline class="courant" points="-20,0 0,0 20,0" fill="none" stroke-width="3" marker-mid="url(#planche-sens)"/></g>', boite: [-22, -8, 22, 8]
+    },
+    {
+      titre: 'Sous tension, sans courant', sous: 'orange foncé, tirets : danger',
+      dessin: '<g class="schema couleur"><polyline class="tension" points="-20,0 20,0" fill="none" stroke-width="1.6" stroke-dasharray="3 3"/></g>', boite: [-22, -8, 22, 8]
     }
   ]
 };

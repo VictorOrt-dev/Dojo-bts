@@ -25,7 +25,7 @@ import { AJOUTS_MODULES } from './ajouts-modules.js';
 
 /** @typedef {typeof MODULES[number]} Module */
 /** @typedef {'verrouille' | 'ouvert' | 'en-cours' | 'maitrise' | 'a-revoir'} Statut */
-/** @typedef {{ mode: typeof MODES_MODULE[number], id: string, t: number }} Critique */
+/** @typedef {{ mode: typeof MODES_MODULE[number] | 'logique', id: string, t: number }} Critique */
 /**
  * @typedef {{ module: Module, vus: number, total: number, seancesReussies: number, seancesRequises: number,
  *   pratiqueRequise: boolean, pratiqueReussie: boolean, maitrise: boolean, maitriseLe: number | null, ancien: boolean,
@@ -89,7 +89,9 @@ export function etatModule(etat, m) {
   const criteres = vus === rapides.length && (rapides.length === 0 || comptees.length >= S.seances) && (!pratiqueRequise || pratiqueReussie)
     && (rapides.length > 0 || pratiqueReussie);
   // Erreurs critiques en attente (securite.js), les plus anciennes d'abord.
-  const critiques = MODES_MODULE.flatMap(mode => m[mode].map(id => ({ mode, id, t: element(etat, mode, id)?.critique })))
+  // Logique câblée : notée dans les statistiques du mode Schéma électrique, hors critères de maîtrise.
+  const critiques = [...MODES_MODULE.flatMap(mode => m[mode].map(id => ({ mode, id, t: element(etat, mode, id)?.critique }))),
+    ...(m.logique ?? []).map(id => ({ mode: /** @type {const} */ ('logique'), id, t: element(etat, 'schema', id)?.critique }))]
     .filter(c => Number.isFinite(c.t)).sort((a, b) => a.t - b.t);
   const dateCriteres = criteres && comptees.length >= S.seances ? comptees[S.seances - 1] : null;
   // Une erreur critique antérieure à la date où les critères sont remplis (ou sans date de maîtrise) l'empêche.

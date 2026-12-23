@@ -34,6 +34,11 @@ export default async function ({ t, url: U, navigateur }) {
   t.ok(/Étape 1 sur 4 · Prédire/.test(await etape()) && await p.locator('.logique-cadre .halo').count() === 1 && await p.locator('.logique-cadre .courant').count() === 0 &&
     await p.locator('.logique-cadre .tension').count() > 0 && (await texte('.legende-logique')).includes('sous tension, sans courant'),
     'prédire : S1 encadré, au repos aucun courant, l\'amont de S1 en tirets, légende courant / tension');
+  const couleurs = await p.evaluate(() => ({
+    trait: getComputedStyle(document.querySelector('.logique-cadre .tension')).stroke,
+    legende: document.querySelector('.legende-logique line[stroke-dasharray]').getAttribute('stroke')
+  }));
+  t.ok(couleurs.trait === 'rgb(194, 65, 12)' && couleurs.legende === '#C2410C', `prédire : tension sans courant en orange foncé, à l'écran (${couleurs.trait}) comme dans la légende`);
   t.ok(await p.locator('.logique-cadre + .badge-statut, .badge-statut').count() >= 1, 'prédire : pastille de statut de l\'exercice (en relecture)');
   await choisir('Elle s\'allume.');
   t.ok((await texte('.explication')).startsWith('Juste.') && await p.locator('.choix-btn.juste').count() === 1, 'prédire : la bonne réponse calculée par le moteur est acceptée');
@@ -68,6 +73,37 @@ export default async function ({ t, url: U, navigateur }) {
   const apres = await lu();
   t.ok((apres.xp ?? 0) - xp0 === 10 && apres.stats?.schema?.sessions >= 1 && /01\/02/.test(await texte('.bilan')) && (await texte('#vue')).includes('Exercice suivant : Va-et-vient'),
     `fin : +10 XP (la prédiction ; ici +${(apres.xp ?? 0) - xp0}), 1 point sur 2, séance comptée, lien vers l'exercice suivant (Va-et-vient)`);
+  const noteSA = apres.stats?.schema?.elements?.['logique-simple-allumage'];
+  t.ok(Number.isFinite(noteSA?.critique) && noteSA.essais === 1 && noteSA.reussites === 0,
+    'sécurité non compensable : le câblage dangereux du premier essai est noté (erreur de sécurité en attente) ; le nouvel essai juste ne l\'efface pas');
+  await p.goto(U + '#/entrainement/module?m=H02'); await p.waitForSelector('.actions-module');
+  const fiche = await texte('#vue');
+  t.ok(await p.locator('.securite-attente a[href="#/entrainement/logique?e=logique-simple-allumage"]').count() === 1 && /Logique câblée/.test(await texte('.securite-attente')) &&
+    /Erreur de sécurité/.test(fiche) && /1 erreur de sécurité à corriger/.test(fiche),
+    'fiche du module H02 : l\'erreur de sécurité attend, avec le lien vers l\'exercice de logique câblée à refaire');
+  await ouvrir('logique-simple-allumage');
+  await choisir('Elle s\'allume.');
+  await p.click('#suivant'); await p.waitForSelector('.commande[data-rep="S1"]');
+  await p.click('#pourquoi'); await p.waitForSelector('.explication.est-juste');
+  await p.click('#suivant'); await p.waitForSelector('.choix-btn');
+  await choisir('Sur la phase');
+  const refait = (await lu()).stats?.schema?.elements?.['logique-simple-allumage'];
+  await p.goto(U + '#/entrainement/module?m=H02'); await p.waitForSelector('.actions-module');
+  t.ok(refait && !('critique' in refait) && refait.reussites === 1 && await p.locator('.securite-attente').count() === 0,
+    'refait juste du premier coup, plus tard : l\'erreur de sécurité est effacée, la fiche du module ne la montre plus');
+
+  await ouvrir('logique-va-et-vient');
+  await p.locator('.choix-btn').first().click(); await p.waitForSelector('.explication');
+  await p.click('#suivant'); await p.waitForSelector('.commande');
+  await p.click('#pourquoi'); await p.waitForSelector('.explication.est-juste');
+  await p.click('#suivant'); await p.waitForSelector('.choix-btn');
+  await choisir('Au point B');
+  const vvFaux = (await lu()).stats?.schema?.elements?.['logique-va-et-vient'];
+  const fauxTexte = await texte('.explication');
+  await p.goto(U + '#/entrainement/module?m=H02'); await p.waitForSelector('.actions-module');
+  t.ok(fauxTexte.startsWith('Pas encore.') && vvFaux?.essais === 1 && vvFaux.reussites === 0 && !('critique' in vvFaux) &&
+    await p.locator('.securite-attente').count() === 0,
+    'compléter : une réponse fausse sans danger (va-et-vient, navette sur la lampe) est notée comme une erreur ordinaire, sans erreur de sécurité');
 
   t.section('H3. Mémoire, temps, libellés');
   await ouvrir('logique-telerupteur');

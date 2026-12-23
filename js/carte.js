@@ -132,6 +132,7 @@ export async function renderModule({ vue, definirTitre, params }) {
   const aRefaire = e.critiques.map(c => {
     const exercice = pratique.find(p => p.mode === c.mode && p.id === c.id);
     if (exercice) return { ...exercice, action: 'À refaire' };
+    if (c.mode === 'logique') return { href: `#/entrainement/logique?e=${encodeURIComponent(c.id)}`, type: 'Logique câblée', titre: logique.find(x => x.id === c.id)?.titre ?? c.id, action: 'À refaire' };
     return c.mode === 'calcul'
       ? { href: '#/entrainement/revision', type: 'Calcul', titre: 'Calcul à reprendre', action: 'Dans ta révision' }
       : { href: '#/entrainement/revision', type: 'Question de reconnaissance', titre: 'Question de sécurité manquée', action: 'Dans ta révision' };
@@ -179,7 +180,7 @@ export async function renderModule({ vue, definirTitre, params }) {
 
     ${logique.length ? `<section>
       <h3 class="surtitre espace">Logique câblée</h3>
-      <div class="puces-liens">${logique.map(x => `<a class="btn petit-btn" href="#/entrainement/logique?e=${encodeURIComponent(x.id)}">${esc(x.titre)}</a>`).join('')}</div>
+      <div class="puces-liens">${logique.map(x => `<a class="btn petit-btn" href="#/entrainement/logique?e=${encodeURIComponent(x.id)}">${esc(x.titre)}${el('schema', x.id)?.critique ? ' · <span class="etat-critique">Erreur de sécurité</span>' : ''}</a>`).join('')}</div>
     </section>` : ''}
 
     ${m.memos.length ? `<section>
