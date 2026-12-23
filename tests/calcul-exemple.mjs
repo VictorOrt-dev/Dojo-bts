@@ -7,6 +7,16 @@ import { nouvellePage, IDS_CALCUL } from './outils.mjs';
 
 // Un toucher sur « Étape suivante », puis le temps d'un regard : l'écran ignore un second toucher dans les 400 ms.
 const suivant = async page => { await page.click('#exemple-suivant'); await page.waitForTimeout(450); };
+// Ouvre une série dont le premier calcul a son exemple automatique. L'exemple est tiré contre les autres calculs de la
+// série (tirerExemple) : un type à peu de valeurs peut ne pas en avoir dans une série donnée ; on en tire alors une autre.
+const ouvrirAvecExemple = async (page, U, hash) => {
+  for (let i = 0; i < 15; i++) {
+    await page.goto(U + '#/entrainement'); await page.waitForSelector('.modes', { state: 'attached' });
+    await page.goto(U + hash); await page.waitForSelector('.exercice', { state: 'attached' });
+    if (await page.locator('.exemple-guide').count()) return true;
+  }
+  return false;
+};
 const net = x => String(x ?? '').replace(/[\s  ]+/g, ' ').trim();
 
 export default async function ({ t, url: U, navigateur }) {
@@ -20,7 +30,7 @@ export default async function ({ t, url: U, navigateur }) {
     `outil de test : les ${IDS_CALCUL.length} types de calcul lus dans le source sont exactement ceux de GENERATEURS`);
 
   // Premier calcul d'un module : l'exemple d'abord, l'exercice caché derrière.
-  await p.goto(U + '#/entrainement/calcul?m=S01'); await p.waitForSelector('.exemple-guide');
+  await ouvrirAvecExemple(p, U, '#/entrainement/calcul?m=S01'); await p.waitForSelector('.exemple-guide');
   const ex = await courant();
   const titre = net(await p.textContent('.exemple-guide .surtitre'));
   const enonceExemple = net(await p.textContent('.exemple-guide .enonce'));
@@ -87,14 +97,17 @@ export default async function ({ t, url: U, navigateur }) {
     for (let i = 0; i < 15; i++) {
       await p.goto(U + '#/entrainement'); await p.waitForSelector('.modes', { state: 'attached' });
       await p.goto(U + '#/entrainement/calcul?m=S01'); await p.waitForSelector('.exercice', { state: 'attached' });
-      if ((await courant()).id === ex.id) return true;
+      // ce type en premier, et un exemple possible dans cette série (le lien « Revoir l'exemple » est là)
+      if ((await courant()).id === ex.id && await p.locator('#revoir-exemple').count()) return true;
     }
     return false;
   };
   t.ok(await premierType() && await visible('.clavier') && await p.locator('.exemple-guide').count() === 0,
     `« ${ex.id} » de nouveau en premier, sans réponse enregistrée : l'exemple, déjà vu, ne revient pas tout seul`);
 
-  // Série en cours : son bandeau reste au-dessus de l'exemple automatique, pour la reprendre d'ici.
+  // Série en cours : son bandeau reste au-dessus de l'exemple automatique, pour la reprendre d'ici. Sauvegarde modifiée
+  // depuis l'accueil : rechargé sur l'écran des calculs, le premier calcul tiré pourrait remontrer l'exemple et le noter.
+  await p.goto(U + '#/entrainement'); await p.waitForSelector('.modes', { state: 'attached' });
   await p.evaluate(id => { const e = JSON.parse(localStorage.getItem('elec-learning:v1')); delete e.exemples[id]; localStorage.setItem('elec-learning:v1', JSON.stringify(e)); }, ex.id);
   await p.reload(); await p.waitForSelector('#vue > *');
   const bandeau = [await premierType(), await visible('.exemple-guide'), await visible('.bandeau-reprise #reprendre-serie'),
@@ -109,7 +122,7 @@ export default async function ({ t, url: U, navigateur }) {
 
   // Double toucher sur « Étape suivante » : l'étape qui s'ouvre reste à l'écran (le piège n'est pas sauté).
   const { contexte: c4, page: p4 } = await nouvellePage(navigateur, { profil: 'debutant', exemplesVus: false });
-  await p4.goto(U + '#/entrainement/calcul?m=S01'); await p4.waitForSelector('.exemple-guide');
+  await ouvrirAvecExemple(p4, U, '#/entrainement/calcul?m=S01'); await p4.waitForSelector('.exemple-guide');
   await suivant(p4);
   await p4.dblclick('#exemple-suivant');
   t.ok(await p4.isVisible('.exemple-guide') && (await p4.$$('.exemple-etapes > *')).length === 3, 'double toucher à l\'étape 2 : le piège s\'ouvre et reste à l\'écran');
@@ -119,7 +132,8 @@ export default async function ({ t, url: U, navigateur }) {
   for (let i = 0; i < 25 && !choix; i++) {
     await p4.goto(U + '#/entrainement'); await p4.waitForSelector('.modes', { state: 'attached' });
     await p4.goto(U + '#/entrainement/calcul?m=I02'); await p4.waitForSelector('.exercice', { state: 'attached' });
-    choix = await p4.evaluate(async () => { const s = (await import('/js/calcul.js')).sessionEnCours(); return s.exercices[s.index].generateur.id === 'couplage'; });
+    choix = await p4.evaluate(async () => { const s = (await import('/js/calcul.js')).sessionEnCours(); return s.exercices[s.index].generateur.id === 'couplage'; })
+      && await p4.locator('#revoir-exemple').count() === 1;
   }
   if (!(await p4.isVisible('.exemple-guide'))) { await p4.click('#revoir-exemple'); await p4.waitForSelector('.exemple-guide'); }
   await p4.keyboard.press('a'); await p4.keyboard.press('b'); await p4.waitForTimeout(200);
@@ -149,7 +163,7 @@ export default async function ({ t, url: U, navigateur }) {
 
   // « Je connais déjà, passer » : l'exercice tout de suite, et l'exemple compte comme vu.
   const { contexte: c2, page: p2 } = await nouvellePage(navigateur, { profil: 'formation', exemplesVus: false });
-  await p2.goto(U + '#/entrainement/calcul?n=1'); await p2.waitForSelector('.exemple-guide');
+  await ouvrirAvecExemple(p2, U, '#/entrainement/calcul?n=1'); await p2.waitForSelector('.exemple-guide');
   const id2 = await p2.evaluate(async () => { const s = (await import('/js/calcul.js')).sessionEnCours(); return s.exercices[s.index].generateur.id; });
   await p2.click('#exemple-passer'); await p2.waitForSelector('.clavier');
   const e2 = await p2.evaluate(() => JSON.parse(localStorage.getItem('elec-learning:v1')));
