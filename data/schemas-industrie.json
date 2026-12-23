@@ -4,8 +4,8 @@
   {
    "id": "demarrage-direct",
    "titre": "Démarrage direct, auto-maintien et arrêt prioritaire",
-   "largeur": 460,
-   "hauteur": 500,
+   "largeur": 540,
+   "hauteur": 510,
    "colonnes": 6,
    "statut": "en-relecture",
    "appareils": [
@@ -107,7 +107,7 @@
     {
      "x": 170,
      "y": 44,
-     "t": "Commande en 24 V ~, par un transformateur de sécurité (non dessiné)."
+     "t": "Commande en 24 V ~ : transformateur de sécurité pris en aval de Q1 (non dessiné) †."
     },
     {
      "x": 34,
@@ -132,16 +132,21 @@
     {
      "x": 34,
      "y": 430,
-     "t": "Q1 13-14 : contact de précoupure du sectionneur, en tête de la commande ; il s'ouvre avant les pôles de Q1 : tout retombe †."
+     "t": "Q1 13-14 : contact de précoupure, en tête de la commande ; s'ouvre avant les pôles de Q1, se referme après : les bobines retombent †."
     },
     {
      "x": 34,
      "y": 440,
-     "t": "Q1 (sectionneur) : on l'ouvre moteur arrêté, après S1, jamais en charge (il n'a pas de pouvoir de coupure)."
+     "t": "Q1 (sectionneur) : on l'ouvre moteur arrêté, après S1, jamais en charge (pas de pouvoir de coupure : la précoupure n'est qu'un secours)."
     },
     {
      "x": 34,
      "y": 450,
+     "t": "Q1 ouvert n'est pas consigné : l'amont reste sous tension ; consigner (condamner, identifier, VAT) avant d'intervenir."
+    },
+    {
+     "x": 34,
+     "y": 460,
      "t": "† : point dessiné de mémoire, à vérifier avec le formateur."
     }
    ],
@@ -150,8 +155,8 @@
   {
    "id": "inversion-sens",
    "titre": "Inversion du sens de rotation, verrouillages électrique et mécanique",
-   "largeur": 520,
-   "hauteur": 550,
+   "largeur": 540,
+   "hauteur": 560,
    "colonnes": 7,
    "statut": "en-relecture",
    "appareils": [
@@ -297,7 +302,7 @@
     {
      "x": 190,
      "y": 44,
-     "t": "Commande en 24 V ~, par un transformateur de sécurité (non dessiné)."
+     "t": "Commande en 24 V ~ : transformateur de sécurité pris en aval de Q1 (non dessiné) †."
     },
     {
      "x": 34,
@@ -327,16 +332,21 @@
     {
      "x": 34,
      "y": 480,
-     "t": "Q1 13-14 : contact de précoupure du sectionneur, en tête de la commande ; il s'ouvre avant les pôles de Q1 : tout retombe †."
+     "t": "Q1 13-14 : contact de précoupure, en tête de la commande ; s'ouvre avant les pôles de Q1, se referme après : les bobines retombent †."
     },
     {
      "x": 34,
      "y": 490,
-     "t": "Q1 (sectionneur) : on l'ouvre moteur arrêté, après S1, jamais en charge (il n'a pas de pouvoir de coupure)."
+     "t": "Q1 (sectionneur) : on l'ouvre moteur arrêté, après S1, jamais en charge (pas de pouvoir de coupure : la précoupure n'est qu'un secours)."
     },
     {
      "x": 34,
      "y": 500,
+     "t": "Q1 ouvert n'est pas consigné : l'amont reste sous tension ; consigner (condamner, identifier, VAT) avant d'intervenir."
+    },
+    {
+     "x": 34,
+     "y": 510,
      "t": "† : point dessiné de mémoire, à vérifier avec le formateur."
     }
    ],
@@ -346,7 +356,7 @@
    "id": "etoile-triangle",
    "titre": "Démarrage étoile-triangle",
    "largeur": 580,
-   "hauteur": 700,
+   "hauteur": 720,
    "colonnes": 8,
    "statut": "en-relecture",
    "appareils": [
@@ -514,7 +524,7 @@
     {
      "x": 170,
      "y": 44,
-     "t": "Commande en 24 V ~, par un transformateur de sécurité (non dessiné)."
+     "t": "Commande en 24 V ~ : transformateur de sécurité pris en aval de Q1 (non dessiné) †."
     },
     {
      "x": 34,
@@ -524,7 +534,7 @@
     {
      "x": 34,
      "y": 560,
-     "t": "KM1 13-14 tient S2 (auto-maintien) ; KM1 43-44, en parallèle sur KM2 13-14, tient KM1 quand KM2 retombe."
+     "t": "KM1 13-14, en parallèle sur S2, garde le circuit alimenté au relâchement ; KM1 43-44 (marquage †), en parallèle sur KM2 13-14, tient KM1."
     },
     {
      "x": 34,
@@ -534,41 +544,51 @@
     {
      "x": 34,
      "y": 580,
-     "t": "KM2 21-22 et KM3 21-22 : verrouillage électrique, jamais étoile et triangle ensemble (court-circuit). KA1 reste alimenté."
+     "t": "Temps mort entre étoile et triangle (quelques dizaines de ms, bloc temporisé spécial) : non dessiné †."
     },
     {
      "x": 34,
      "y": 590,
-     "t": "KM2 relie U2, V2, W2 (étoile) ; KM3 relie U1-W2, V1-U2, W1-V2 (triangle)."
+     "t": "KM2 21-22 et KM3 21-22 : verrouillage électrique, jamais étoile et triangle ensemble (court-circuit). KA1 reste alimenté."
     },
     {
      "x": 34,
      "y": 600,
-     "t": "Plaque 400/690 V sur réseau 400 V : triangle en 400 V. Un moteur 230/400 V couplé en triangle sur 400 V grillerait."
+     "t": "KM2 relie U2, V2, W2 (étoile) ; KM3 relie U1-W2, V1-U2, W1-V2 (triangle)."
     },
     {
      "x": 34,
      "y": 610,
-     "t": "F1 sur le courant d'un enroulement, en aval de la prise de KM3 : réglé à In / √3 †."
+     "t": "Plaque 400/690 V sur réseau 400 V : triangle en 400 V. Un moteur 230/400 V couplé en triangle sur 400 V grillerait."
     },
     {
      "x": 34,
      "y": 620,
-     "t": "Symboles des bobines et des contacts temporisés ; 55-56 et 67-68 d'un bloc additif (15-16-18 sur un relais électronique) †."
+     "t": "F1 sur le courant d'un enroulement, en aval de la prise de KM3 : In lu sur la plaque à 400 V (10,5 A → 6,1 A), réglé à In / √3 †."
     },
     {
      "x": 34,
      "y": 630,
-     "t": "Q1 13-14 : contact de précoupure du sectionneur, en tête de la commande ; il s'ouvre avant les pôles de Q1 : tout retombe †."
+     "t": "Symboles des bobines et contacts temporisés dessinés de mémoire ; 55-56 et 67-68 d'un bloc additif (15-16-18 sur un relais électronique) †."
     },
     {
      "x": 34,
      "y": 640,
-     "t": "Q1 (sectionneur) : on l'ouvre moteur arrêté, après S1, jamais en charge (il n'a pas de pouvoir de coupure)."
+     "t": "Q1 13-14 : contact de précoupure, en tête de la commande ; s'ouvre avant les pôles de Q1, se referme après : les bobines retombent †."
     },
     {
      "x": 34,
      "y": 650,
+     "t": "Q1 (sectionneur) : on l'ouvre moteur arrêté, après S1, jamais en charge (pas de pouvoir de coupure : la précoupure n'est qu'un secours)."
+    },
+    {
+     "x": 34,
+     "y": 660,
+     "t": "Q1 ouvert n'est pas consigné : l'amont reste sous tension ; consigner (condamner, identifier, VAT) avant d'intervenir."
+    },
+    {
+     "x": 34,
+     "y": 670,
      "t": "† : point dessiné de mémoire, à vérifier avec le formateur."
     }
    ],
@@ -577,7 +597,7 @@
   {
    "id": "temporisations",
    "titre": "Temporisations travail et repos",
-   "largeur": 460,
+   "largeur": 520,
    "hauteur": 340,
    "colonnes": 5,
    "statut": "en-relecture",
@@ -677,7 +697,7 @@
     {
      "x": 34,
      "y": 280,
-     "t": "Symboles des bobines et des contacts temporisés ; 55-56 et 67-68 d'un bloc additif (15-16-18 sur un relais électronique) †."
+     "t": "Symboles des bobines et contacts temporisés dessinés de mémoire ; 55-56 et 67-68 d'un bloc additif (15-16-18 sur un relais électronique) †."
     },
     {
      "x": 34,

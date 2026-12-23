@@ -231,7 +231,7 @@ export const SYMBOLES = [
   },
   {
     id: 'contact-no-43', nom: 'Second contact à fermeture (NO, 43-44)', famille: 'commande', repere: { fr: 'KM, KA', iec: 'QA, KF' },
-    note: 'Même dessin que le contact à fermeture : le numéro d’ordre 4 (43-44) distingue un second contact à fermeture du même appareil quand 13-14 est déjà pris.',
+    note: 'Même dessin que le contact à fermeture, marqué 43-44 : le premier chiffre est le rang du contact sur l’appareil (ici le quatrième) ; un autre contact à fermeture peut être 23-24, 33-34 ou 53-54 selon l’appareil.',
     bornes: B2('43', '44'), boite: unPole([-9, 0, 2, 40]), trace: () => fixes(0) + lameNO(0)
   },
   {
