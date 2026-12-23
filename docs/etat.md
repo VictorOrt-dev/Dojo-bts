@@ -1,4 +1,4 @@
-# État du projet : mis à jour le 2026-12-22
+# État du projet : mis à jour le 2026-12-23
 
 Mis à jour en fin de session (skill `clore-session`), 40 lignes au plus. Récapitulatif : https://claude.ai/artifact/G6pxZQu2cE2WmCHkvQwVGY
 
@@ -6,7 +6,7 @@ Mis à jour en fin de session (skill `clore-session`), 40 lignes au plus. Récap
 - main, version en ligne, contenu, registre, pull requests : `node outils/tableau-de-bord.mjs` (à l'ouverture).
 - En ligne : lots 1 et 2 (2.1 à 2.3) ; relecture sécurité ; D2, D4, D5, D6 ; délégation ; V1 bâtiment (#26 à #33) ; lot 4
   (#35 à #42) ; charte « Étincelle » (#43 à #45) ; 7 photos de matériel (#46) ; lot 5 · 5.1 à 5.3, symboles et schémas
-  du bâtiment (#47) ; écran Logique câblée du bâtiment, minuterie (#49) ; 5.4 : type AC (D11), schémas industrie (#50).
+  du bâtiment (#47) ; écran Logique câblée du bâtiment, minuterie (#49) ; 5.4 : type AC (D11), schémas industrie (#50, #51).
 - CI ≈ 4 min ; revue Sourcery, ou code-reviewer s'il est indisponible. main protégée (PR, CI verte, branche à jour).
   Échec passager de Pages : relancer tout le workflow sur main (`workflow_dispatch`), jamais le seul job.
 
@@ -27,7 +27,7 @@ En attente : présentable à un formateur (P3 de l'audit pédagogique), faute de
 - Goût : noms des rangs et insignes ; séance qui ne compte pas avant 24 h ; « Belle séance. » à 6/8 ; « À vérifier »
   et « Objectifs à relire avec le formateur » montrés au débutant.
 - Au formateur : arrêt seul ou étiquette = « danger » ? sectionneur ouvert en charge ? seuils proportionnels ? contact
-  de précoupure de Q1 et ordre KM2 puis KM1 (étoile-triangle) ? Type AC : tranché par le porteur (D11).
+  de précoupure de Q1 et ordre KM2 puis KM1 (étoile-triangle) : dessinés en attendant, avec †. Type AC tranché (D11).
 - Photos : recherche suspendue le 2026-12-19, 7 photos gardées, les autres appareils en dessin (`docs/photos-a-prendre.md`).
 
 ## Garde-fou : gelé le 2026-12-08, sauf défaut bloquant. Défauts mineurs connus

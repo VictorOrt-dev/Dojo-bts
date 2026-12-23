@@ -351,18 +351,19 @@ sécurité » vient d'abord et le bouton devient « Refaire ». Règle : `js/qui
 
 ## D11 · Différentiels 30 mA du logement : type A exigé pour certains circuits, type AC admis ailleurs (lot 5 · 5.4)
 
-**Statut : tranchée par le porteur le 2026-12-22 ; non validée par un formateur.** Origine : le doute « type AC encore
+**Statut : tranchée par le porteur le 2026-12-22, complétée le 2026-12-23 ; non validée par un formateur.** Origine : le doute « type AC encore
 admis ? » relevé par relecteur-technique sur l'unifilaire du tableau (`docs/doutes-contenu.md`, 2026-12-17). Appliquée
 dans `data/schemas-batiment.json` (`tableau-logement`) et les fiches des symboles `id-30ma-ac` et `id-30ma-a`
 (`js/symboles.js`) ; tests : `tests/schemas.mjs` (Z6).
 
-- **Type AC** : reste admis dans le logement pour les circuits classiques (éclairage, prises).
+- **Type AC** : reste admis dans le logement pour les circuits classiques (éclairage, prises). Le chauffe-eau y va aussi :
+  la règle ne réserve le type A qu'à la plaque, au lave-linge et à la recharge de véhicule électrique.
 - **Type A** : au moins un interrupteur différentiel 30 mA de type A pour la plaque de cuisson, le lave-linge et la
   recharge de véhicule électrique.
+- **Nombre** : au moins 2 interrupteurs différentiels 30 mA, 8 circuits au plus chacun.
 - **Sources** (données par le porteur) : NF C 15-100-10, version en vigueur ; guides d'installation Legrand, Hager et
   Schneider Electric.
-- **Reste de mémoire (†)** : le chauffe-eau sous le type AC ; le nombre de 30 mA, le nombre de circuits par 30 mA et
-  leur calibre (40 A sur le schéma).
+- **Reste de mémoire (†)** : le calibre des 30 mA (40 A sur le schéma).
 
 ### Validation
 

@@ -66,7 +66,7 @@ export default async function ({ t }) {
 
   t.section('Y2. Marquage des contacts cohérent avec le dessin (IEC 60947)');
   const NF = ['contact-nf', 'bp-arret', 'arret-urgence', 'contact-thermique', 'nf-temporise-travail', 'nf-temporise-repos'];
-  const NO = ['contact-no', 'bp-marche', 'commutateur', 'no-temporise-travail', 'no-temporise-repos'];
+  const NO = ['contact-no', 'contact-no-43', 'bp-marche', 'commutateur', 'no-temporise-travail', 'no-temporise-repos'];
   // Dessin : un contact à ouverture porte la butée horizontale du contact fixe (0, 14) → (6, 14).
   const butee = id => dessiner(id).includes('x1="0" y1="14" x2="6" y2="14"');
   t.ok(NF.every(butee) && !NO.some(butee), 'dessin au repos : butée NF sur les contacts à ouverture, aucune sur les contacts à fermeture');

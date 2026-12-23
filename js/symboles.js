@@ -230,6 +230,11 @@ export const SYMBOLES = [
     bornes: B2('13', '14'), boite: unPole([-9, 0, 2, 40]), trace: () => fixes(0) + lameNO(0)
   },
   {
+    id: 'contact-no-43', nom: 'Second contact à fermeture (NO, 43-44)', famille: 'commande', repere: { fr: 'KM, KA', iec: 'QA, KF' },
+    note: 'Même dessin que le contact à fermeture : le numéro d’ordre 4 (43-44) distingue un second contact à fermeture du même appareil quand 13-14 est déjà pris.',
+    bornes: B2('43', '44'), boite: unPole([-9, 0, 2, 40]), trace: () => fixes(0) + lameNO(0)
+  },
+  {
     id: 'contact-nf', nom: 'Contact à ouverture (NF)', famille: 'commande', repere: { fr: 'KM, KA', iec: 'QA, KF' }, note: 'Repère de l’appareil qui porte le contact.',
     bornes: B2('21', '22'), boite: unPole([-1, 0, 8, 40]), trace: () => fixes(0) + lameNF(0)
   },

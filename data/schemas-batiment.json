@@ -453,7 +453,7 @@
     {
      "x": 34,
      "y": 422,
-     "t": "C1 Chauffe-eau : 20 A, 3G2,5 ; KM1 le met sous tension en heures creuses. Sous le type AC †."
+     "t": "C1 Chauffe-eau : 20 A, 3G2,5 ; KM1 le met sous tension en heures creuses. Sous le type AC."
     },
     {
      "x": 34,
@@ -498,7 +498,7 @@
     {
      "x": 34,
      "y": 512,
-     "t": "Nombre de 30 mA, circuits par 30 mA et leur calibre : selon la NF C 15-100 en vigueur †."
+     "t": "Au moins 2 interrupteurs différentiels 30 mA, 8 circuits au plus chacun ; calibre des 30 mA (40 A) †."
     },
     {
      "x": 34,
