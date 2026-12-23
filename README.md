@@ -898,8 +898,9 @@ Un entraînement en conditions d'épreuve, pas un examen du diplôme : ni note s
   le rouvre (mêmes valeurs) sans perdre la saisie : l'exercice reste en place, caché. Montré automatiquement une seule
   fois par type (`exemples` de la sauvegarde : { calcul: date }), jamais pour un type déjà pratiqué ; il ne compte ni
   dans le score, ni en XP, ni dans les statistiques. Aucun contenu nouveau : le texte vient du générateur.
-  L'exemple (`tirerExemple`) ne reprend jamais un énoncé de la série ni la réponse d'un de ses calculs de ce type ; un
-  type à trop peu de valeurs (`tensions-reseau`) n'a alors pas d'exemple. Pendant l'exemple, ni le clavier physique ni
+  L'exemple (`tirerExemple`) ne reprend jamais un énoncé de la série ni la réponse d'un de ses calculs de ce type, pas
+  même écrite dans son énoncé avec la même unité (`valeursEn` : « 400 V » pour un calcul qui attend 400 V) ; un type à
+  trop peu de valeurs (`tensions-reseau`, dont les deux questions se répondent) n'a alors pas d'exemple. Pendant l'exemple, ni le clavier physique ni
   les touches A / B ne répondent derrière ; le bandeau « Reprendre » d'une série en cours reste visible au-dessus.
 - **Niveau socle** : CAT III, habilitation B1V face à la HTA, décharge des condensateurs d'un variateur, rapport
   20 kV / 410 V et réseau 690 V (nouveau calcul `tensions-industrie`) passent au niveau II. Le niveau I gagne

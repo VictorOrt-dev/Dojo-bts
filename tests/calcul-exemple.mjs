@@ -10,7 +10,7 @@ const suivant = async page => { await page.click('#exemple-suivant'); await page
 // Ouvre une série dont le premier calcul a son exemple automatique. L'exemple est tiré contre les autres calculs de la
 // série (tirerExemple) : un type à peu de valeurs peut ne pas en avoir dans une série donnée ; on en tire alors une autre.
 const ouvrirAvecExemple = async (page, U, hash) => {
-  for (let i = 0; i < 15; i++) {
+  for (let i = 0; i < 30; i++) {
     await page.goto(U + '#/entrainement'); await page.waitForSelector('.modes', { state: 'attached' });
     await page.goto(U + hash); await page.waitForSelector('.exercice', { state: 'attached' });
     if (await page.locator('.exemple-guide').count()) return true;
@@ -94,7 +94,7 @@ export default async function ({ t, url: U, navigateur }) {
   await p.evaluate(id => { const e = JSON.parse(localStorage.getItem('elec-learning:v1')); e.stats.calcul.elements[id] = undefined; delete e.stats.calcul.elements[id]; localStorage.setItem('elec-learning:v1', JSON.stringify(e)); }, ex.id);
   await p.reload(); await p.waitForSelector('.modes', { state: 'attached' });
   const premierType = async () => {
-    for (let i = 0; i < 15; i++) {
+    for (let i = 0; i < 40; i++) {
       await p.goto(U + '#/entrainement'); await p.waitForSelector('.modes', { state: 'attached' });
       await p.goto(U + '#/entrainement/calcul?m=S01'); await p.waitForSelector('.exercice', { state: 'attached' });
       // ce type en premier, et un exemple possible dans cette série (le lien « Revoir l'exemple » est là)
@@ -129,7 +129,7 @@ export default async function ({ t, url: U, navigateur }) {
 
   // Calcul à choix (couplage, module I02) : les touches A / B du clavier ne répondent pas derrière l'exemple.
   let choix = false;
-  for (let i = 0; i < 25 && !choix; i++) {
+  for (let i = 0; i < 60 && !choix; i++) {
     await p4.goto(U + '#/entrainement'); await p4.waitForSelector('.modes', { state: 'attached' });
     await p4.goto(U + '#/entrainement/calcul?m=I02'); await p4.waitForSelector('.exercice', { state: 'attached' });
     choix = await p4.evaluate(async () => { const s = (await import('/js/calcul.js')).sessionEnCours(); return s.exercices[s.index].generateur.id === 'couplage'; })
@@ -147,19 +147,24 @@ export default async function ({ t, url: U, navigateur }) {
     const C = await import('/js/calcul.js');
     const g = id => C.GENERATEURS.find(x => x.id === id);
     let fautes = 0, sans = 0;
-    for (const id of ['courant-corps', 'ohm', 'kilovolts', 'tensions-reseau', 'couplage']) {
+    for (const id of ['courant-corps', 'ohm', 'kilovolts', 'tensions-reseau', 'tensions-industrie', 'couplage']) {
       for (let k = 0; k < 40; k++) {
         const exercices = Array.from({ length: 10 }, () => ({ generateur: g(id), ...g(id).creer() }));
         const e = C.tirerExemple(g(id), exercices);
         if (!e) { sans++; continue; }
-        if (exercices.some(x => x.enonce === e.enonce || (!x.choix && C.estJuste(e.reponse, x.reponse, x.tolerance)))) fautes++;
+        // vérification indépendante du tri de tirerExemple : la réponse attendue, écrite telle quelle (« 400 V ») dans l'énoncé
+        // (précédée d'une espace : « 0,2 A » n'écrit pas « 2 A »)
+        const ecrite = x => `${String(x.reponse).replace('.', ',')} ${x.unite}`;
+        if (exercices.some(x => x.enonce === e.enonce || (!x.choix && (C.estJuste(e.reponse, x.reponse, x.tolerance) || ` ${e.enonce}`.includes(` ${ecrite(x)}`))))) fautes++;
       }
     }
     const reseau = C.tirerExemple(g('tensions-reseau'), Array.from({ length: 10 }, () => ({ generateur: g('tensions-reseau'), ...g('tensions-reseau').creer() })));
-    return { fautes, sans, reseau };
+    const valeurs = [C.valeursEn('Bus de 2 200 µF à 540 V, 0,2 A, réseau 230/400 V, 4,7 kΩ', 'V'), C.valeursEn('400 V et 0,2 A', 'mA'), C.valeursEn('2 200 µF', 'µF')];
+    return { fautes, sans, reseau, valeurs: JSON.stringify(valeurs) };
   });
+  t.ok(tirages.valeurs === '[[540,230,400],[],[2200]]', `valeurs écrites dans une unité : « 540 V », « 230/400 V » (pas « kΩ » ni « mA » pris pour des volts), « 2 200 µF » (${tirages.valeurs})`);
   t.ok(tirages.fautes === 0 && tirages.reseau === null,
-    `10 calculs du même type : l'exemple n'en reprend jamais l'énoncé ni la réponse (${tirages.fautes} faute), et n'existe pas quand le type a trop peu de valeurs (tensions-reseau ; ${tirages.sans} séries sans exemple sur 200, calcul à choix compris)`);
+    `10 calculs du même type : l'exemple n'en reprend jamais l'énoncé ni la réponse, pas même écrite dans son énoncé (${tirages.fautes} faute), et n'existe pas quand le type a trop peu de valeurs (tensions-reseau ; ${tirages.sans} séries sans exemple sur 240, calcul à choix compris)`);
 
   // « Je connais déjà, passer » : l'exercice tout de suite, et l'exemple compte comme vu.
   const { contexte: c2, page: p2 } = await nouvellePage(navigateur, { profil: 'formation', exemplesVus: false });
@@ -178,7 +183,11 @@ export default async function ({ t, url: U, navigateur }) {
     const elements = Object.fromEntries(ids.map(id => [id, { essais: 1, reussites: 1 }]));
     localStorage.setItem('elec-learning:v1', JSON.stringify({ version: 1, profil: 'formation', stats: { calcul: { elements } } }));
   }, IDS_CALCUL);
-  await p3.goto(U + '#/entrainement/calcul?n=1'); await p3.waitForSelector('.exercice', { state: 'attached' });
+  for (let i = 0; i < 30; i++) {   // un premier calcul qui a un exemple dans sa série (tensions-reseau n'en a jamais)
+    await p3.goto(U + '#/entrainement'); await p3.waitForSelector('.modes', { state: 'attached' });
+    await p3.goto(U + '#/entrainement/calcul?n=1'); await p3.waitForSelector('.exercice', { state: 'attached' });
+    if (await p3.locator('#revoir-exemple').count()) break;
+  }
   await p3.waitForTimeout(300);
   t.ok(await p3.isVisible('.clavier') && await p3.locator('.exemple-guide').count() === 0 && await p3.isVisible('#revoir-exemple'),
     'type déjà pratiqué avant cette version : l\'exercice directement, « Revoir l\'exemple » à portée');

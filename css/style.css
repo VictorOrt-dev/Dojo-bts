@@ -1294,7 +1294,7 @@ code { font-size: .85em; padding: 1px 6px; border-radius: 6px; background: var(-
 }
 .je-ne-sais-pas:active { background: var(--surface-2); }
 /* ---------- Exemple guidé au premier calcul d'un type (P19) ---------- */
-.avec-exemple > :not(.exemple-guide, .bandeau-reprise) { display: none; }
+.avec-exemple > :not(.exemple-guide):not(.bandeau-reprise) { display: none; }
 .exemple-guide:focus { outline: none; }
 .exemple-etapes > * { margin-top: 14px; }
 .lien-exemple {

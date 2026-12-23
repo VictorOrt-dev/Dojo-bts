@@ -1393,11 +1393,22 @@ export function lireNombre(texte) {
 }
 
 // tolerance : relative (0,02 = ±2 %) ; un exercice peut fixer la sienne (ex. tension au volt près).
+// Valeurs qu'un énoncé écrit dans une unité donnée : « 2 200 µF », « 0,2 A », « 230/400 V » → en V : 230, 400.
+const NOMBRE = '\\d+(?:[  ]\\d{3})*(?:[.,]\\d+)?';
+export function valeursEn(texte, unite) {
+  if (!unite) return [];
+  const u = unite.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return [...String(texte).matchAll(new RegExp(`(${NOMBRE}(?:/${NOMBRE})*)[  ]?${u}(?![\\p{L}])`, 'gu'))]
+    .flatMap(m => m[1].split('/')).map(n => Number(n.replace(/[  ]/g, '').replace(',', '.')));
+}
+
 // P19 : exemple guidé d'un type de calcul pour une série. Jamais un énoncé de la série, ni la réponse d'un de ses calculs
-// de ce type : l'exemple ne donne aucune réponse. null quand le type a trop peu de valeurs pour cela (pas d'exemple).
+// de ce type, ni un énoncé qui écrit cette réponse (question inverse : « 400 V… entre phase et neutre ? » pour un calcul
+// qui attend 400) : l'exemple ne donne aucune réponse. null quand le type a trop peu de valeurs pour cela (pas d'exemple).
 export function tirerExemple(g, exercices) {
   const memes = exercices.filter(x => x.generateur.id === g.id);
-  const donne = e => memes.some(x => x.enonce === e.enonce || (!x.choix && estJuste(e.reponse, x.reponse, x.tolerance)));
+  const donne = e => memes.some(x => x.enonce === e.enonce
+    || (!x.choix && [e.reponse, ...valeursEn(e.enonce, x.unite)].some(v => estJuste(v, x.reponse, x.tolerance))));
   for (let i = 0; i < 60; i++) { const e = g.creer(); if (!donne(e)) return e; }
   return null;
 }
