@@ -24,24 +24,43 @@ const MAX_ITERATIONS = 10;
 const REFERENCES = new Set(['N', 'PE', '0V']);
 
 // Organes de chaque symbole : [borne, borne, nature]. NO : fermé au travail ; NF : fermé au repos ; NOR : NO temporisé à
-// l'ouverture (reste fermé après la chute, jusqu'à la fin de la temporisation) ; M : contact à mémoire (télérupteur) ;
-// R : récepteur ; B : bobine (récepteur qui actionne les contacts de même repère).
+// l'ouverture (reste fermé après la chute, jusqu'à la fin de la temporisation) ; NOT / NFT : temporisés au travail (NO
+// qui se ferme, NF qui s'ouvre, une fois la temporisation écoulée, bobine toujours alimentée) ; M : contact à mémoire
+// (télérupteur) ; C : toujours fermé (sectionneur en service, éléments du relais thermique) ; R : récepteur ; B : bobine
+// (récepteur qui actionne les contacts de même repère). Le contact thermique (95-96) est un NF actionné à la main :
+// « actionner F1 », c'est faire déclencher le relais thermique. Borne « * » : point interne (étoile d'un moteur).
+// Contact à fermeture d'un sectionneur (précoupure, Q1 13-14) : fermé comme ses pôles, le sectionneur étant en service.
+const POLES = nature => [['1', '2', nature], ['3', '4', nature], ['5', '6', nature]];
 const ORGANES = {
-  'contact-no': [['13', '14', 'NO']], 'bp-marche': [['13', '14', 'NO']],
+  'contact-no': [['13', '14', 'NO']], 'contact-no-43': [['43', '44', 'NO']], 'bp-marche': [['13', '14', 'NO']], commutateur: [['13', '14', 'NO']],
   'contact-nf': [['21', '22', 'NF']], 'bp-arret': [['11', '12', 'NF']], 'arret-urgence': [['11', '12', 'NF']],
+  'contact-thermique': [['95', '96', 'NF']],
   inverseur: [['11', '12', 'NF'], ['11', '14', 'NO']],
   'no-temporise-repos': [['67', '68', 'NOR']],
+  'no-temporise-travail': [['67', '68', 'NOT']], 'nf-temporise-travail': [['55', '56', 'NFT']],
   lampe: [['1', '2', 'R']], voyant: [['X1', 'X2', 'R']],
-  bobine: [['A1', 'A2', 'B']], 'bobine-repos': [['A1', 'A2', 'B']],
-  telerupteur: [['A1', 'A2', 'B'], ['1', '2', 'M']], minuterie: [['A1', 'A2', 'B'], ['1', '2', 'NOR']]
+  bobine: [['A1', 'A2', 'B']], 'bobine-repos': [['A1', 'A2', 'B']], 'bobine-travail': [['A1', 'A2', 'B']],
+  telerupteur: [['A1', 'A2', 'B'], ['1', '2', 'M']], minuterie: [['A1', 'A2', 'B'], ['1', '2', 'NOR']],
+  contacteur: POLES('NO'), 'sectionneur-fusible': POLES('C'), 'relais-thermique': POLES('C'),
+  'moteur-triphase': [['U1', '*', 'R'], ['V1', '*', 'R'], ['W1', '*', 'R']],
+  'moteur-6-bornes': [['U1', 'U2', 'R'], ['V1', 'V2', 'R'], ['W1', 'W2', 'R']]
 };
-const CONTACTS = new Set(['NO', 'NF', 'NOR', 'M']);
+const CONTACTS = new Set(['NO', 'NF', 'NOR', 'NOT', 'NFT', 'M']);
+/** Organes qui conduisent comme un fil quand ils sont fermés. */
+const conducteur = (/** @type {string} */ n) => CONTACTS.has(n) || n === 'C';
+const MOTEURS = new Set(['moteur-triphase', 'moteur-6-bornes']);
+/** Organes d'un appareil, la précoupure d'un sectionneur comptée comme toujours fermée. */
+const organesDe = (/** @type {Schema} */ def, /** @type {{ repere: string, symbole: string }} */ ap) => {
+  const sectionneur = def.appareils.some(a => a.repere === ap.repere && a.symbole === 'sectionneur-fusible');
+  return (ORGANES[ap.symbole] ?? []).map(([b1, b2, n]) => [b1, b2, sectionneur && n === 'NO' ? 'C' : n]);
+};
 
 const cle = (x, y) => `${+x.toFixed(2)},${+y.toFixed(2)}`;
 
 /**
  * État d'un schéma, d'une manœuvre à la suivante : bobines alimentées, mémoires (télérupteur), temporisations en cours.
- * @typedef {{ bobines?: Record<string, boolean>, memoires?: Record<string, boolean>, tempos?: Record<string, boolean> }} Etat
+ * @typedef {{ bobines?: Record<string, boolean>, memoires?: Record<string, boolean>, tempos?: Record<string, boolean>, echus?: Record<string, boolean> }} Etat
+ * echus : temporisations au travail écoulées (bobine restée alimentée depuis).
  * @typedef {{ points: number[][], etat: 'courant' | 'tension' | null, sens: number }} Troncon
  * @typedef {{ repere: string, symbole: string, bornes: string[], nature: string, ferme: boolean, etat: 'courant' | 'tension' | null }} Organe
  */
@@ -103,7 +122,8 @@ export function reseau(def) {
   const organes = [];
   for (const [rang, ap] of def.appareils.entries()) {
     const pos = new Map(bornes(ap.symbole, { x: ap.x, y: ap.y, poles: ap.poles, retourne: ap.retourne }).map(b => [b.id, cle(b.x, b.y)]));
-    for (const [b1, b2, nature] of ORGANES[ap.symbole] ?? []) {
+    pos.set('*', `${rang}:*`);
+    for (const [b1, b2, nature] of organesDe(def, ap)) {
       organes.push({ rang, repere: ap.repere, symbole: ap.symbole, bornes: [b1, b2], nature, a: noeud(pos.get(b1)), b: noeud(pos.get(b2)) });
     }
   }
@@ -155,7 +175,7 @@ export function simuler(def, { actionnes = [], avant = {} } = {}) {
   const manuels = new Set(actionnes);
   const pilotes = new Set(r.organes.filter(o => o.nature === 'B').map(o => o.repere));
   const temporises = [...new Set(r.organes.filter(o => o.nature === 'NOR').map(o => o.repere))];
-  const bAvant = avant.bobines ?? {}, mAvant = avant.memoires ?? {}, tAvant = avant.tempos ?? {};
+  const bAvant = avant.bobines ?? {}, mAvant = avant.memoires ?? {}, tAvant = avant.tempos ?? {}, eAvant = avant.echus ?? {};
   const phases = r.sources.filter(s => s.phase);
   let bobines = { ...bAvant };
   let resultat;
@@ -163,34 +183,46 @@ export function simuler(def, { actionnes = [], avant = {} } = {}) {
   // Bobines alimentées à un moment de la manœuvre : un télérupteur bascule une fois et garde sa position,
   // une temporisation à la chute part même si la bobine retombe aussitôt (pas de battement inventé).
   const vues = new Set();
+  // Deux sources reliées sans récepteur : court-circuit (une phase) ou neutre relié au PE. Vérifié aussi à chaque
+  // étape du basculement des bobines : deux contacteurs fermés ensemble, même un instant, sont un court-circuit.
+  const courts = (/** @type {{ a: number, b: number, g: number }[]} */ aretes) => {
+    const racine = relies(r.taille, aretes);
+    r.sources.forEach((s, i) => r.sources.slice(i + 1).forEach(t => {
+      if (racine(s.n) !== racine(t.n)) return;
+      const code = s.phase || t.phase ? 'court-circuit' : 'neutre-pe';
+      if (!anomalies.includes(code)) anomalies.push(code);
+    }));
+    return racine;
+  };
   for (let i = 0; ; i++) {
     pilotes.forEach(k => { if (bobines[k]) vues.add(k); });
     const memoires = Object.fromEntries([...pilotes].map(k => [k, !!mAvant[k] !== (vues.has(k) && !bAvant[k])]));
     const tempos = Object.fromEntries(temporises.map(k => [k, !bobines[k] && (!!bAvant[k] || !!tAvant[k] || vues.has(k))]));
     const actif = k => (pilotes.has(k) ? !!bobines[k] : manuels.has(k));
-    const ferme = o => ({ NO: actif(o.repere), NF: !actif(o.repere), NOR: actif(o.repere) || tempos[o.repere], M: memoires[o.repere] })[o.nature];
+    const ecoule = k => actif(k) && !!eAvant[k];
+    const ferme = o => ({ NO: actif(o.repere), NF: !actif(o.repere), NOR: actif(o.repere) || tempos[o.repere], M: memoires[o.repere],
+      NOT: ecoule(o.repere), NFT: !ecoule(o.repere) })[o.nature];
     const organes = r.organes.map(o => ({ ...o, ferme: CONTACTS.has(o.nature) ? ferme(o) : true }));
     const aretes = [...r.fils.map(f => ({ a: f.a, b: f.b, g: G_FIL })),
-      ...organes.filter(o => o.ferme).map(o => ({ a: o.a, b: o.b, g: CONTACTS.has(o.nature) ? G_FIL : G_RECEPTEUR }))];
+      ...organes.filter(o => o.ferme).map(o => ({ a: o.a, b: o.b, g: conducteur(o.nature) ? G_FIL : G_RECEPTEUR }))];
     const Vs = phases.map(p => potentiels(r.taille, aretes, r.sources, p.n));
     const courant = (a, b, g) => Vs.reduce((m, V) => (Math.abs(g * (V[a] - V[b])) > Math.abs(m) ? g * (V[a] - V[b]) : m), 0);
     const sousTension = n => Vs.some(V => V[n] > SEUIL_TENSION);
     const etat = (a, b, g) => (Math.abs(courant(a, b, g)) > SEUIL_COURANT ? 'courant' : sousTension(a) || sousTension(b) ? 'tension' : null);
     const suivantes = Object.fromEntries([...pilotes].map(k => [k, organes.some(o => o.repere === k && o.nature === 'B' &&
       Math.abs(courant(o.a, o.b, G_RECEPTEUR)) > SEUIL_COURANT)]));
-    resultat = { aretes, organes, courant, sousTension, etat, memoires, tempos };
+    courts(aretes);
+    resultat = { aretes, organes, courant, sousTension, etat, memoires, tempos, Vs };
     if ([...pilotes].every(k => suivantes[k] === !!bobines[k])) break;
     if (i >= MAX_ITERATIONS) { anomalies.push('battement'); break; }
+    // Un contacteur qui retombe s'ouvre en dernier : ses pôles se chevauchent avec ceux d'un contacteur qui colle au même
+    // instant (étoile et triangle sans interverrouillage). Le NF d'interverrouillage l'empêche : l'un retombe, puis l'autre colle.
+    courts([...aretes, ...organes.filter(o => o.symbole === 'contacteur' && o.nature === 'NO' && suivantes[o.repere] && !bobines[o.repere])
+      .map(o => ({ a: o.a, b: o.b, g: G_FIL }))]);
     bobines = suivantes;
   }
-  const { aretes, organes, courant, sousTension, etat, memoires, tempos } = resultat;
-  // Deux sources reliées sans récepteur : court-circuit (une phase) ou neutre relié au PE.
-  const racine = relies(r.taille, aretes);
-  r.sources.forEach((s, i) => r.sources.slice(i + 1).forEach(t => {
-    if (racine(s.n) !== racine(t.n)) return;
-    const code = s.phase || t.phase ? 'court-circuit' : 'neutre-pe';
-    if (!anomalies.includes(code)) anomalies.push(code);
-  }));
+  const { aretes, organes, courant, sousTension, etat, memoires, tempos, Vs } = resultat;
+  const racine = courts(aretes);
   const pe = r.sources.find(s => s.nom === 'PE');
   if (pe && aretes.some(a => (a.a === pe.n || a.b === pe.n) && Math.abs(courant(a.a, a.b, a.g)) > SEUIL_COURANT)) anomalies.push('courant-pe');
   const troncons = r.fils.map(f => {
@@ -199,18 +231,37 @@ export function simuler(def, { actionnes = [], avant = {} } = {}) {
     return { points: f.points, etat: e, sens: e === 'courant' ? Math.sign(I) : 0 };
   });
   const sorties = organes.map(o => ({ rang: o.rang, repere: o.repere, symbole: o.symbole, bornes: o.bornes, nature: o.nature, ferme: o.ferme,
-    etat: o.ferme ? etat(o.a, o.b, CONTACTS.has(o.nature) ? G_FIL : G_RECEPTEUR) : sousTension(o.a) || sousTension(o.b) ? 'tension' : null }));
-  const recepteurs = Object.fromEntries(sorties.filter(o => o.nature === 'R').map(o => [o.repere, {
-    allume: o.etat === 'courant', sousTension: o.etat !== null }]));
+    etat: o.ferme ? etat(o.a, o.b, conducteur(o.nature) ? G_FIL : G_RECEPTEUR) : sousTension(o.a) || sousTension(o.b) ? 'tension' : null }));
+  // Un récepteur à plusieurs enroulements (moteur) ne fonctionne que si tous sont parcourus par le courant : sur deux
+  // phases seulement, il est sous tension mais ne démarre pas (marche en monophasé : il chauffe).
+  /** @type {Record<string, typeof sorties>} */
+  const parRepere = {};
+  sorties.filter(o => o.nature === 'R').forEach(o => { (parRepere[o.repere] ??= []).push(o); });
+  const recepteurs = Object.fromEntries(Object.entries(parRepere).map(([k, l]) => [k, {
+    allume: l.every(o => o.etat === 'courant'), sousTension: l.some(o => o.etat !== null) }]));
   const bobines2 = Object.fromEntries(sorties.filter(o => o.nature === 'B').map(o => [o.repere, o.etat === 'courant']));
+  // Moteur : sens de rotation donné par l'ordre des phases sur U1, V1, W1 (permutation paire : sens direct) ; couplage
+  // en étoile si les fins d'enroulements U2, V2, W2 sont reliées entre elles, sinon en triangle.
+  const moteurs = Object.fromEntries(def.appareils.flatMap((ap, rang) => {
+    if (!MOTEURS.has(ap.symbole)) return [];
+    const enroulements = r.organes.filter(o => o.rang === rang);
+    const ordre = enroulements.map(o => Vs.findIndex((V, i) => V[o.a] > 0.5 && Vs.every((W, j) => j === i || W[o.a] < V[o.a])));
+    // Deux bornes sur la même phase : le moteur est parcouru par le courant mais sans champ tournant, il ne démarre pas.
+    const tourne = !!recepteurs[ap.repere]?.allume && new Set(ordre).size === 3 && !ordre.includes(-1);
+    const inversions = ordre.reduce((n, x, i) => n + ordre.slice(i + 1).filter(y => y < x).length, 0);
+    const sens = tourne ? (inversions % 2 ? 'inverse' : 'direct') : null;
+    const fins = enroulements.map(o => racine(o.b));
+    const couplage = !tourne || ap.symbole !== 'moteur-6-bornes' ? null : fins.every(f => f === fins[0]) ? 'etoile' : 'triangle';
+    return [[ap.repere, { tourne, sens, couplage }]];
+  }));
   /** @type {Etat} */
-  const suivant = { bobines: bobines2, memoires, tempos };
-  return { troncons, organes: sorties, recepteurs, bobines: bobines2, memoires, tempos, anomalies, etat: suivant };
+  const suivant = { bobines: bobines2, memoires, tempos, echus: Object.fromEntries(Object.keys(eAvant).filter(k => bobines2[k]).map(k => [k, true])) };
+  return { troncons, organes: sorties, recepteurs, moteurs, bobines: bobines2, memoires, tempos, anomalies, etat: suivant };
 }
 
-/** Fin des temporisations en cours : les contacts temporisés à l'ouverture retombent. */
+/** Le temps passe : les contacts temporisés au repos retombent, ceux des bobines alimentées temporisés au travail basculent. */
 export function avancerTemps(/** @type {Etat} */ etat) {
-  return { ...etat, tempos: {} };
+  return { ...etat, tempos: {}, echus: Object.fromEntries(Object.keys(etat.bobines ?? {}).filter(k => etat.bobines?.[k]).map(k => [k, true])) };
 }
 
 /**
@@ -220,9 +271,10 @@ export function avancerTemps(/** @type {Etat} */ etat) {
  * @returns {string[]}
  */
 export function dangers(def) {
-  const contacts = new Set(def.appareils.flatMap(a => (ORGANES[a.symbole] ?? []).filter(([, , n]) => CONTACTS.has(n))
+  const contacts = new Set(def.appareils.flatMap(a => organesDe(def, a).filter(([, , n]) => CONTACTS.has(n))
     .flatMap(([b1, b2]) => [`${a.repere}:${b1}`, `${a.repere}:${b2}`])));
-  const terres = new Set(def.appareils.filter(a => a.symbole === 'borne').map(a => `${a.repere}:X`));
+  const terres = new Set([...def.appareils.filter(a => a.symbole === 'borne').map(a => `${a.repere}:X`),
+    ...def.appareils.filter(a => MOTEURS.has(a.symbole)).map(a => `${a.repere}:PE`)]);
   const liste = [];
   for (const g of equipotentielles(def)) {
     if (g.includes('=N') && g.some(b => contacts.has(b))) liste.push('coupure-neutre');
@@ -234,7 +286,7 @@ export function dangers(def) {
 /** Appareils qu'on manœuvre à la main : ceux dont un contact n'est piloté par aucune bobine. */
 export function commandes(/** @type {Schema} */ def) {
   const pilotes = new Set(def.appareils.filter(a => (ORGANES[a.symbole] ?? []).some(([, , n]) => n === 'B')).map(a => a.repere));
-  return [...new Set(def.appareils.filter(a => !pilotes.has(a.repere) && (ORGANES[a.symbole] ?? []).some(([, , n]) => CONTACTS.has(n)))
+  return [...new Set(def.appareils.filter(a => !pilotes.has(a.repere) && organesDe(def, a).some(([, , n]) => CONTACTS.has(n)))
     .map(a => a.repere))];
 }
 
@@ -249,19 +301,22 @@ export function variante(def, { appareils, conducteurs, ajouter = [] } = {}) {
 }
 
 /** Ce que voit l'utilisateur au fil des manœuvres : toutes les combinaisons de commandes, puis chaque commande
- * appuyée et relâchée à tour de rôle (mémoires, temporisations), puis le temps écoulé. */
+ * appuyée et relâchée à tour de rôle, puis le temps écoulé ; enfin, depuis le repos, chaque commande essayée après
+ * chacune des autres (l'arrêt pendant la marche, le thermique qui déclenche en marche), et chaque commande tenue le
+ * temps d'une temporisation au travail. */
+// shortcut: clé = identité du schéma, jamais modifié après evaluer() ; à revoir si un éditeur modifie un schéma en place.
+const ESSAIS = new WeakMap();
 function essais(def) {
+  if (ESSAIS.has(def)) return ESSAIS.get(def);
   const c = commandes(def);
   const combinaisons = [...Array(1 << c.length).keys()].map(m => simuler(def, { actionnes: c.filter((_, i) => (m >> i) & 1) }));
-  const suite = [];
-  let etat = {};
-  for (const a of [...c.flatMap(k => [[k], []]), 'temps', []]) {
-    if (a === 'temps') { etat = avancerTemps(etat); continue; }
-    const r = simuler(def, { actionnes: /** @type {string[]} */ (a), avant: etat });
-    etat = r.etat;
-    suite.push(r);
-  }
-  return [...combinaisons, ...suite];
+  const temps = /** @type {'temps'} */ ('temps');
+  /** @type {(string[] | 'temps')[][]} */
+  const sequences = [[...c.flatMap(k => [[k], []]), temps, []], ...c.flatMap(j => c.filter(k => k !== j).map(k => [[j], [], [k], []])),
+    ...c.map(k => [[k], temps, [k], []])];
+  const tout = [...combinaisons, ...sequences.flatMap(m => derouler(def, m))];
+  ESSAIS.set(def, tout);
+  return tout;
 }
 
 /**
@@ -279,25 +334,43 @@ export function evaluer(juste, propose) {
   let exemple = null;
   b.forEach((r, i) => {
     const avant = raisons.size;
-    r.anomalies.forEach(x => raisons.add(x));
+    // Un battement ou un chevauchement que le schéma juste a aussi (deux marches opposées appuyées ensemble, que seul le
+    // verrouillage mécanique empêche) n'est pas une faute du câblage ; ni l'état qui en sort.
+    const instable = !!a[i]?.anomalies.length;
+    const propres = r.anomalies.filter(x => !a[i]?.anomalies.includes(x));
+    propres.forEach(x => raisons.add(x));
+    // Un moteur à l'arrêt resté sous tension a sa propre règle (moteur bloqué), pas celle de la lampe.
     for (const [rep, e] of Object.entries(r.recepteurs)) {
-      if (!e.allume && e.sousTension && !(a[i]?.recepteurs[rep]?.sousTension)) raisons.add('eteint-sous-tension');
+      if (!r.moteurs[rep] && !e.allume && e.sousTension && !(a[i]?.recepteurs[rep]?.sousTension)) raisons.add('eteint-sous-tension');
     }
-    if (!exemple && (raisons.size > avant || r.anomalies.length || Object.values(r.recepteurs).some(e => !e.allume && e.sousTension))) exemple = r;
+    // Une machine qui tourne quand le schéma juste l'arrête (arrêt sans effet, démarrage tout seul) : danger.
+    // Un moteur sous tension qui ne tourne pas (une phase manque) chauffe : danger aussi.
+    for (const [rep, m] of Object.entries(r.moteurs)) {
+      if (m.tourne && a[i] && !instable && !a[i].moteurs[rep]?.tourne) raisons.add('marche-intempestive');
+      if (!m.tourne && r.recepteurs[rep]?.sousTension) raisons.add('moteur-bloque');
+    }
+    if (!exemple && (raisons.size > avant || propres.length || Object.entries(r.recepteurs).some(([k, e]) => !r.moteurs[k] && !e.allume && e.sousTension))) exemple = r;
   });
   exemple ??= b[0];
   if ([...raisons].some(x => x !== 'battement')) return { verdict: 'danger', raisons: [...raisons], exemple };
-  const vu = l => JSON.stringify(l.map(r => Object.entries(r.recepteurs).map(([k, e]) => `${k}:${e.allume}`).sort()));
+  const vu = l => JSON.stringify(l.map(r => [...Object.entries(r.recepteurs).map(([k, e]) => `${k}:${e.allume}`),
+    ...Object.entries(r.moteurs).map(([k, m]) => `${k}:${m.sens}:${m.couplage}`)].sort()));
   return { verdict: !raisons.size && a.length === b.length && vu(a) === vu(b) ? 'juste' : 'faux', raisons: [...raisons], exemple };
 }
 
 /**
  * Ce que fait le récepteur `cible` après chaque manœuvre (liste d'appareils actionnés, ou « temps » : fin des
- * temporisations), à partir du repos : « allume », « eteinte » ou « court-circuit ».
+ * temporisations), à partir du repos : « allume », « eteinte » ou « court-circuit ». Pour un moteur : « arret », ou
+ * « tourne » suivi du sens et du couplage (« tourne-direct », « tourne-direct-etoile »…).
  * @param {Schema} def @param {(string[] | 'temps')[]} manoeuvres @param {string} cible
  */
 export function tracer(def, manoeuvres, cible) {
-  return derouler(def, manoeuvres).map(r => (r.anomalies.includes('court-circuit') ? 'court-circuit' : r.recepteurs[cible]?.allume ? 'allume' : 'eteinte'));
+  return derouler(def, manoeuvres).map(r => {
+    if (r.anomalies.includes('court-circuit')) return 'court-circuit';
+    const m = r.moteurs[cible];
+    if (m) return m.tourne ? ['tourne', m.sens, m.couplage].filter(Boolean).join('-') : 'arret';
+    return r.recepteurs[cible]?.allume ? 'allume' : 'eteinte';
+  });
 }
 
 /**
@@ -340,7 +413,7 @@ export function dessinerLogique(def, res, { halo = '', points = [] } = {}) {
   const cadreHalo = cible ? `<rect class="halo" x="${cible.x - 24}" y="${cible.y - 6}" width="40" height="52" rx="8" fill="#FFB020" fill-opacity=".28" stroke="#E08A00" stroke-width="1.2" stroke-dasharray="2 2"/>` : '';
   const pastilles = points.map(p => `<circle cx="${Number(p.x)}" cy="${Number(p.y)}" r="5.5" fill="${COULEUR_INTERACTION}" stroke="none"/><text x="${Number(p.x)}" y="${Number(p.y) + 2.3}" font-size="6.5" font-weight="700" fill="#fff" stroke="none" text-anchor="middle">${xml(p.t)}</text>`).join('');
   const organes = res?.organes ?? [];
-  const travail = [...new Set(organes.filter(o => CONTACTS.has(o.nature) && (o.nature === 'NF' ? !o.ferme : o.ferme) &&
+  const travail = [...new Set(organes.filter(o => CONTACTS.has(o.nature) && (o.nature === 'NF' || o.nature === 'NFT' ? !o.ferme : o.ferme) &&
     !(o.symbole === 'inverseur' && o.nature === 'NF')).map(o => o.rang))];
   const actifs = organes.filter(o => (o.nature === 'R' || o.nature === 'B') && o.etat === 'courant').map(o => o.repere);
   const calque = `${cadreHalo}<g class="etat" fill="none" stroke="${COULEUR_INTERACTION}">${blanc.replaceAll('stroke="#fff"', 'stroke="#fff" class="fond"')}${bleu}</g>${points1}${pastilles}`;

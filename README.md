@@ -91,8 +91,8 @@ js/mouvement.js         mouvement de la charte en JS (étincelle de l'XP vers le
 js/photos.js            photos du matériel (Wikimedia Commons) : remplacent à l'affichage le dessin mat-*.svg, crédits
 js/credits.js           écran Crédits (#/credits, depuis le Carnet) : auteur, licence, source et retouche de chaque photo
 js/schema.js            mode Schéma électrique (catalogue, séances générées) ; données : js/schema-donnees.js
-js/logique-ecran.js     écran Logique câblée (#/entrainement/logique) : prédire, observer, comprendre, compléter
-js/logique-donnees.js   chargement des schémas du bâtiment et des exercices de logique câblée (écran et fiche du module)
+js/logique-ecran.js     écran Logique câblée (#/entrainement/logique) : prédire, observer, comprendre, compléter ; bâtiment puis industrie, onglets Commande / Puissance quand le schéma a un moteur
+js/logique-donnees.js   chargement des schémas et des exercices de logique câblée, bâtiment et industrie (écran et fiche du module)
 js/banc-logement.js     banc « tableau d'un logement » : logique de diagnostic sans interface
 js/seuils.js            TOUS les seuils de validation (80 %, 2 séances, 24 h, moitié des cas sur 2 jours, 3 pannes au banc)
 js/validation.js        règles de validation, logique pure : niveau, cas, banc, ce qui manque, tirage priorisé, acquis de l'ancienne règle
@@ -106,8 +106,11 @@ js/symboles.js          bibliothèque de symboles des schémas, logique pure (lo
 js/schemas.js           dessin des schémas (lot 5 · 5.2), logique pure : appareils de js/symboles.js, conducteurs, points de
                         jonction automatiques, équipotentielles (le schéma est-il électriquement juste ?), défauts de dessin,
                         murs des plans ; sur un plan, aucun repère imprimé
-js/logique.js           logique câblée, logique pure : courant, tension sans courant, mémoire (télérupteur), temporisation,
-                        dangers du câblage, verdict d'un câblage proposé, dessin de l'état (indépendant du solveur du banc)
+js/logique.js           logique câblée, logique pure : courant, tension sans courant, mémoire (télérupteur), temporisations
+                        au repos et au travail, contact thermique, pôles du contacteur, moteur triphasé (tourne, sens de
+                        rotation par l'ordre des phases, couplage étoile ou triangle), dangers du câblage, verdict d'un
+                        câblage proposé (court-circuit, marche intempestive, moteur bloqué sur deux phases…), dessin de
+                        l'état (indépendant du solveur du banc)
 js/depannage-ecran.js   écran du dépannage (lot 4 · 4.3) : liste des scénarios, intervention en 7 étapes jouée par le moteur, rapport
 js/doutes-ecran.js      « Signaler un doute » sous les corrections non validées, notice « à vérifier » montrée une fois, liste du Carnet
 js/socle.js             le socle : 4 piliers manipulables (tension, courant, résistance, phase / neutre / terre) et mini-quiz de 3 questions
@@ -143,6 +146,7 @@ data/schemas-industrie.json CONTENU des schémas de l'industrie (démarrage dire
                         temporisations travail et repos), commande en 24 V, en relecture
 data/depannage.json     CONTENU des scénarios de dépannage en 7 étapes (lot 4)
 data/logique-batiment.json CONTENU des exercices de logique câblée du bâtiment (en relecture ; réponses calculées par js/logique.js)
+data/logique-industrie.json CONTENU des exercices de logique câblée de l'industrie (I01, I02 ; en relecture ; mêmes règles)
 data/banc-*.json        CIRCUITS et pannes du banc de mesure (départ moteur, étoile-triangle, éclairage)
 img/banc/               schémas du banc (depart-moteur.svg, etoile-triangle.svg, eclairage.svg)
 img/reco/               visuels des questions (sym-*.svg = symboles, mat-*.svg = matériel)

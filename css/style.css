@@ -700,6 +700,7 @@ code { font-size: .85em; padding: 1px 6px; border-radius: 6px; background: var(-
   text-decoration: none;
 }
 .segments a[aria-current] { background: var(--surface-3); box-shadow: inset 0 0 0 1px var(--filet-fort); color: var(--texte-1); }
+.segments.deux { grid-template-columns: repeat(2, 1fr); }
 
 /* ---------- Blocs pédagogiques après une réponse ---------- */
 .lecon, .diagnostic, .piege-terrain, .risque, .alerte-securite {

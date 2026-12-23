@@ -324,7 +324,11 @@
     "logique-simple-allumage",
     "logique-va-et-vient",
     "logique-telerupteur",
-    "logique-minuterie"
+    "logique-minuterie",
+    "logique-demarrage-direct",
+    "logique-inversion-sens",
+    "logique-etoile-triangle",
+    "logique-temporisations"
   ],
   "registre": [
     "reco:sym-contact-no",
@@ -610,6 +614,10 @@
     "logique:logique-simple-allumage",
     "logique:logique-va-et-vient",
     "logique:logique-telerupteur",
-    "logique:logique-minuterie"
+    "logique:logique-minuterie",
+    "logique:logique-demarrage-direct",
+    "logique:logique-inversion-sens",
+    "logique:logique-etoile-triangle",
+    "logique:logique-temporisations"
   ]
 }

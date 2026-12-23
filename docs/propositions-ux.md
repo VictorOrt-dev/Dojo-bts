@@ -175,3 +175,44 @@ barre d'onglets sur iPhone 13 après une séance quittée) ; « Socle commun 0/7
 - **Proposition** : carte du banc seulement après un premier cas de panne réussi ; « Voir la carte » pour le lien de
   « Ton parcours ».
 - **Effort** : petit.
+
+## Logique câblée de l'industrie (parcours d'avocat-debutant, 2026-12-23, iPhone 13)
+
+Captures : `scratchpad/avocat-industrie/` de la session (non versionnées). Appliqué par délégation : le risque montré est
+celui du choix fautif ; « Relais thermique · simuler une surcharge » ; l'étiquette 24V ne déborde plus dans l'onglet
+Puissance ; les notes du schéma passent après les propositions.
+
+### P15 · Observer : le schéma hors de l'écran quand on appuie (statut : proposée)
+
+- **Problème constaté** : sur les schémas de l'industrie, les boutons commencent vers 1 030 px et le schéma finit vers
+  800 px (écran de 664 px). Le pouce sur S2, on ne voit que la phrase d'état : la promesse « Appuie, et regarde le
+  courant » n'est pas tenue.
+- **Proposition** : une rangée de commandes collée en bas de l'écran (comme « l'action collée »), ou les boutons
+  au-dessus du schéma.
+- **Effort** : moyen (écran Observer, tests `logique-ecran`, petits écrans).
+
+### P16 · Prédire : une phrase de cause quand on se trompe (statut : proposée)
+
+- **Problème constaté** : « Pas encore. C'était : En étoile, puis en triangle. » sans pourquoi ; l'explication n'arrive
+  qu'à l'étape Comprendre.
+- **Proposition** : un champ `pourquoi` par proposition de Prédire (contenu à rédiger et relire), montré au verdict.
+- **Effort** : petit pour l'écran, moyen pour le contenu (8 exercices).
+
+### P17 · Bornes et point à compléter trop petits (statut : proposée, **charte des schémas à modifier**)
+
+- **Problème constaté** : chiffres des bornes vers 6 px CSS, repères vers 10 px sur les grands schémas ; le « 1 » du point
+  à compléter est barré par le fil.
+- **Proposition** : le point à compléter plus gros et décalé du fil ; un bouton « agrandir le schéma » (plein écran,
+  zoom) plutôt que des caractères plus gros, qui casseraient la mise en page IEC.
+- **Effort** : moyen.
+
+### P18 · Bilan « 00/02 » après une réussite corrigée (statut : proposée)
+
+- **Problème constaté** : un exercice terminé juste après un « Refaire » finit sur « 00/02 · Reprends les explications ».
+- **Proposition** : « Réussi après correction : refais-le du premier coup pour qu'il compte. » (vaut pour tout le
+  bilan de la logique câblée, bâtiment compris).
+- **Effort** : petit.
+
+Pour l'étape de finition (V1 présentable · 2) : le lexique ne connaît ni étoile, triangle, couplage, enroulement,
+auto-maintien, verrouillage, temporisation au travail / au repos, « coller » et « retomber », ni les repères KM, KA, S,
+F, Q, M et les bornes U1, U2 ; l'écran n'est pas relié depuis l'accueil (seulement Schéma électrique et les fiches).
