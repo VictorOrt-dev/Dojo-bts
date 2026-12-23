@@ -177,6 +177,17 @@ export function simuler(def, { actionnes = [], avant = {} } = {}) {
   // Bobines alimentées à un moment de la manœuvre : un télérupteur bascule une fois et garde sa position,
   // une temporisation à la chute part même si la bobine retombe aussitôt (pas de battement inventé).
   const vues = new Set();
+  // Deux sources reliées sans récepteur : court-circuit (une phase) ou neutre relié au PE. Vérifié aussi à chaque
+  // étape du basculement des bobines : deux contacteurs fermés ensemble, même un instant, sont un court-circuit.
+  const courts = (/** @type {{ a: number, b: number, g: number }[]} */ aretes) => {
+    const racine = relies(r.taille, aretes);
+    r.sources.forEach((s, i) => r.sources.slice(i + 1).forEach(t => {
+      if (racine(s.n) !== racine(t.n)) return;
+      const code = s.phase || t.phase ? 'court-circuit' : 'neutre-pe';
+      if (!anomalies.includes(code)) anomalies.push(code);
+    }));
+    return racine;
+  };
   for (let i = 0; ; i++) {
     pilotes.forEach(k => { if (bobines[k]) vues.add(k); });
     const memoires = Object.fromEntries([...pilotes].map(k => [k, !!mAvant[k] !== (vues.has(k) && !bAvant[k])]));
@@ -194,19 +205,14 @@ export function simuler(def, { actionnes = [], avant = {} } = {}) {
     const etat = (a, b, g) => (Math.abs(courant(a, b, g)) > SEUIL_COURANT ? 'courant' : sousTension(a) || sousTension(b) ? 'tension' : null);
     const suivantes = Object.fromEntries([...pilotes].map(k => [k, organes.some(o => o.repere === k && o.nature === 'B' &&
       Math.abs(courant(o.a, o.b, G_RECEPTEUR)) > SEUIL_COURANT)]));
+    courts(aretes);
     resultat = { aretes, organes, courant, sousTension, etat, memoires, tempos, Vs };
     if ([...pilotes].every(k => suivantes[k] === !!bobines[k])) break;
     if (i >= MAX_ITERATIONS) { anomalies.push('battement'); break; }
     bobines = suivantes;
   }
   const { aretes, organes, courant, sousTension, etat, memoires, tempos, Vs } = resultat;
-  // Deux sources reliées sans récepteur : court-circuit (une phase) ou neutre relié au PE.
-  const racine = relies(r.taille, aretes);
-  r.sources.forEach((s, i) => r.sources.slice(i + 1).forEach(t => {
-    if (racine(s.n) !== racine(t.n)) return;
-    const code = s.phase || t.phase ? 'court-circuit' : 'neutre-pe';
-    if (!anomalies.includes(code)) anomalies.push(code);
-  }));
+  const racine = courts(aretes);
   const pe = r.sources.find(s => s.nom === 'PE');
   if (pe && aretes.some(a => (a.a === pe.n || a.b === pe.n) && Math.abs(courant(a.a, a.b, a.g)) > SEUIL_COURANT)) anomalies.push('courant-pe');
   const troncons = r.fils.map(f => {
@@ -285,12 +291,15 @@ export function variante(def, { appareils, conducteurs, ajouter = [] } = {}) {
 
 /** Ce que voit l'utilisateur au fil des manœuvres : toutes les combinaisons de commandes, puis chaque commande
  * appuyée et relâchée à tour de rôle, puis le temps écoulé ; enfin, depuis le repos, chaque commande essayée après
- * chacune des autres (l'arrêt pendant la marche, le thermique qui déclenche en marche). */
+ * chacune des autres (l'arrêt pendant la marche, le thermique qui déclenche en marche), et chaque commande tenue le
+ * temps d'une temporisation au travail. */
 function essais(def) {
   const c = commandes(def);
   const combinaisons = [...Array(1 << c.length).keys()].map(m => simuler(def, { actionnes: c.filter((_, i) => (m >> i) & 1) }));
+  const temps = /** @type {'temps'} */ ('temps');
   /** @type {(string[] | 'temps')[][]} */
-  const sequences = [[...c.flatMap(k => [[k], []]), 'temps', []], ...c.flatMap(j => c.filter(k => k !== j).map(k => [[j], [], [k], []]))];
+  const sequences = [[...c.flatMap(k => [[k], []]), temps, []], ...c.flatMap(j => c.filter(k => k !== j).map(k => [[j], [], [k], []])),
+    ...c.map(k => [[k], temps, [k], []])];
   const suite = sequences.flatMap(m => derouler(def, m).filter((_, i) => m[i] !== 'temps'));
   return [...combinaisons, ...suite];
 }
@@ -310,15 +319,17 @@ export function evaluer(juste, propose) {
   let exemple = null;
   b.forEach((r, i) => {
     const avant = raisons.size;
-    // Un battement que le schéma juste a aussi (deux marches opposées appuyées ensemble) n'est pas une faute du câblage.
-    r.anomalies.forEach(x => { if (x !== 'battement' || !a[i]?.anomalies.includes('battement')) raisons.add(x); });
+    // Un battement ou un chevauchement que le schéma juste a aussi (deux marches opposées appuyées ensemble, que seul le
+    // verrouillage mécanique empêche) n'est pas une faute du câblage ; ni l'état qui en sort.
+    const instable = !!a[i]?.anomalies.length;
+    r.anomalies.forEach(x => { if (!a[i]?.anomalies.includes(x)) raisons.add(x); });
     for (const [rep, e] of Object.entries(r.recepteurs)) {
       if (!e.allume && e.sousTension && !(a[i]?.recepteurs[rep]?.sousTension)) raisons.add('eteint-sous-tension');
     }
     // Une machine qui tourne quand le schéma juste l'arrête (arrêt sans effet, démarrage tout seul) : danger.
     // Un moteur sous tension qui ne tourne pas (une phase manque) chauffe : danger aussi.
     for (const [rep, m] of Object.entries(r.moteurs)) {
-      if (m.tourne && a[i] && !a[i].moteurs[rep]?.tourne) raisons.add('marche-intempestive');
+      if (m.tourne && a[i] && !instable && !a[i].moteurs[rep]?.tourne) raisons.add('marche-intempestive');
       if (!m.tourne && r.recepteurs[rep]?.sousTension) raisons.add('moteur-bloque');
     }
     if (!exemple && (raisons.size > avant || r.anomalies.length || Object.values(r.recepteurs).some(e => !e.allume && e.sousTension))) exemple = r;
@@ -332,11 +343,17 @@ export function evaluer(juste, propose) {
 
 /**
  * Ce que fait le récepteur `cible` après chaque manœuvre (liste d'appareils actionnés, ou « temps » : fin des
- * temporisations), à partir du repos : « allume », « eteinte » ou « court-circuit ».
+ * temporisations), à partir du repos : « allume », « eteinte » ou « court-circuit ». Pour un moteur : « arret », ou
+ * « tourne » suivi du sens et du couplage (« tourne-direct », « tourne-direct-etoile »…).
  * @param {Schema} def @param {(string[] | 'temps')[]} manoeuvres @param {string} cible
  */
 export function tracer(def, manoeuvres, cible) {
-  return derouler(def, manoeuvres).map(r => (r.anomalies.includes('court-circuit') ? 'court-circuit' : r.recepteurs[cible]?.allume ? 'allume' : 'eteinte'));
+  return derouler(def, manoeuvres).map(r => {
+    if (r.anomalies.includes('court-circuit')) return 'court-circuit';
+    const m = r.moteurs[cible];
+    if (m) return m.tourne ? ['tourne', m.sens, m.couplage].filter(Boolean).join('-') : 'arret';
+    return r.recepteurs[cible]?.allume ? 'allume' : 'eteinte';
+  });
 }
 
 /**

@@ -72,6 +72,7 @@ const FICHIERS = [
   'js/schemas.js',
   'js/logique.js',
   'data/logique-batiment.json',
+  'data/logique-industrie.json',
   'js/depannage-ecran.js',
   'js/doutes-ecran.js',
   'js/blocs.js',

@@ -142,7 +142,8 @@ export default async function ({ t }) {
     'quatre exercices, un par schéma du bâtiment (simple allumage, va-et-vient, télérupteur, minuterie), rattachés à H02');
   const { MODULES } = await import('../js/modules-donnees.js');
   const declares = MODULES.flatMap(m => (m.logique ?? []).map(id => `${m.id}:${id}`)).sort();
-  t.ok(JSON.stringify(declares) === JSON.stringify(exercices.map(e => `${e.module}:${e.id}`).sort()) && !MODULES.some(m => (m.logique ?? []).length && !m.reco),
+  const tousExercices = [...exercices, ...JSON.parse(lire('data/logique-industrie.json')).exercices];
+  t.ok(JSON.stringify(declares) === JSON.stringify(tousExercices.map(e => `${e.module}:${e.id}`).sort()) && !MODULES.some(m => (m.logique ?? []).length && !m.reco),
     `exercices déclarés dans leur module (js/modules-donnees.js, champ logique) : la progression lit leurs erreurs de sécurité (${declares.join(', ')})`);
   t.ok(exercices.every(e => e.relecture === true && !('statut' in e) && /non validé par un formateur/.test(JSON.parse(lire('data/logique-batiment.json'))._note)),
     'exercices en relecture, jamais validés par un script');
@@ -239,9 +240,34 @@ export default async function ({ t }) {
   t.ok(sansVerrou.verdict === 'danger' && sansVerrou.raisons.includes('court-circuit') && memeSens.verdict === 'faux',
     'verdicts de l\'inversion : sans verrouillage électrique → danger (court-circuit entre phases) ; KM2 sans croiser deux phases → faux (le moteur ne change pas de sens)');
 
+  t.section('G7. Exercices de l\'industrie');
+  const fi = JSON.parse(lire('data/logique-industrie.json'));
+  const exi = fi.exercices;
+  t.ok(JSON.stringify(exi.map(e => `${e.module}:${e.schema}`)) === '["I01:demarrage-direct","I02:inversion-sens","I02:etoile-triangle","I01:temporisations"]' &&
+    exi.every(e => si(e.schema) && e.relecture === true && !('statut' in e)) && /non validé par un formateur/.test(fi._note) &&
+    !exi.some(e => exercices.some(b => b.id === e.id)),
+    'quatre exercices, un par schéma de l\'industrie (auto-maintien et temporisations : I01 ; inversion et étoile-triangle : I02), en relecture, identifiants distincts du bâtiment');
+  const tracesI = exi.map(e => ({ id: e.id, trace: tracer(si(e.schema), e.predire.manoeuvres, e.predire.cible), options: e.predire.options }));
+  t.ok(tracesI.every(p => p.options.length === 3 && p.options.filter(o => JSON.stringify(o.trace) === JSON.stringify(p.trace)).length === 1) &&
+    JSON.stringify(tracesI.map(p => p.trace.at(-1))) === '["tourne-direct","tourne-direct","tourne-direct-triangle","allume"]' &&
+    exi.every(e => commandes(si(e.schema)).includes(e.predire.halo) && e.predire.manoeuvres.flat().every(m => m === 'temps' || commandes(si(e.schema)).includes(m))),
+    `prédire : 3 propositions, une seule conforme au moteur (sens et couplage compris : ${tracesI.map(p => p.trace.at(-1)).join(', ')}) ; manœuvres et appareil encadré sont des commandes du schéma`);
+  const verdictsI = exi.map(e => {
+    const base = variante(si(e.schema), e.completer.base);
+    const v = e.completer.choix.map(c => variante(base, c.variante));
+    return { verdicts: v.map(d => evaluer(si(e.schema), d)), defauts: v.flatMap(d => anomalies(d).filter(a => !/non raccordée$/.test(a))) };
+  });
+  t.ok(JSON.stringify(verdictsI.map(x => x.verdicts.map(v => v.verdict))) === JSON.stringify([['juste', 'danger', 'faux'], ['juste', 'danger', 'faux'], ['juste', 'danger', 'danger'], ['juste', 'danger', 'faux']]) &&
+    verdictsI.every(x => !x.defauts.length) &&
+    JSON.stringify(verdictsI.map(x => x.verdicts[1].raisons)) === JSON.stringify([['marche-intempestive'], ['court-circuit'], ['pe-actif', 'courant-pe'], ['court-circuit']]) &&
+    verdictsI[2].verdicts[2].raisons.includes('moteur-bloque'),
+    'compléter : un seul câblage juste, aucun défaut de dessin ; dangers : arrêt contourné (marche intempestive), verrouillage contourné (court-circuit au basculement), sortie de l\'étoile au PE, étoile ouverte (moteur bloqué), contact entre 24 V et 0 V');
+  t.ok(exi.every(e => e.completer.choix.every(c => c.pourquoi.length > 40) && e.comprendre.length >= 2 && e.risque && e.norme),
+    'chaque câblage proposé a son explication, chaque exercice son « comprendre », son risque et sa norme');
+
   t.section('G4. Branchement');
   const jsconfig = JSON.parse(lire('jsconfig.json').replace(/^\s*\/\/.*$/gm, ''));
-  t.ok(jsconfig.files.includes('js/logique.js') && ['js/logique.js', 'data/logique-batiment.json'].every(f => lire('sw.js').includes(`'${f}'`)), 'module typé (jsconfig.json), module et exercices hors ligne (sw.js)');
+  t.ok(jsconfig.files.includes('js/logique.js') && ['js/logique.js', 'data/logique-batiment.json', 'data/logique-industrie.json'].every(f => lire('sw.js').includes(`'${f}'`)), 'module typé (jsconfig.json), module et exercices hors ligne (sw.js)');
   t.ok(!/document|window|localStorage|circuit\.js/.test(lire('js/logique.js').replace(/^\s*\/\/.*$/gm, '')),
     'logique pure : ni DOM ni stockage, et le solveur du banc (js/circuit.js, figé) n\'est pas utilisé');
 }

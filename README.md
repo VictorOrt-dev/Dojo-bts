@@ -146,6 +146,7 @@ data/schemas-industrie.json CONTENU des schémas de l'industrie (démarrage dire
                         temporisations travail et repos), commande en 24 V, en relecture
 data/depannage.json     CONTENU des scénarios de dépannage en 7 étapes (lot 4)
 data/logique-batiment.json CONTENU des exercices de logique câblée du bâtiment (en relecture ; réponses calculées par js/logique.js)
+data/logique-industrie.json CONTENU des exercices de logique câblée de l'industrie (I01, I02 ; en relecture ; mêmes règles)
 data/banc-*.json        CIRCUITS et pannes du banc de mesure (départ moteur, étoile-triangle, éclairage)
 img/banc/               schémas du banc (depart-moteur.svg, etoile-triangle.svg, eclairage.svg)
 img/reco/               visuels des questions (sym-*.svg = symboles, mat-*.svg = matériel)
