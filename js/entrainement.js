@@ -25,6 +25,7 @@ import { chargerPannes } from './donnees.js';
 import { bandeauSauvegarde, brancherBandeau } from './rappel-sauvegarde.js';
 import { cartesReprise, seriesEnCours } from './reprise.js';
 import { BLOCS } from './blocs.js';
+import { MODULES } from './modules-donnees.js';
 
 export const TAILLE_SESSION = 10;
 export const SEANCE_MIN_BONUS = 5; // bonus « sans faute » : seulement pour une séance d'au moins 5 questions
@@ -70,6 +71,13 @@ function depannagesReussis() {
   return n ? `${n} réussi${n > 1 ? 's' : ''}` : '';
 }
 
+// Exercices de logique câblée réussis du premier coup (statistiques du mode « schema », comme l'écran les note).
+function logiquesReussies() {
+  const els = statsMode('schema').elements;
+  const n = MODULES.flatMap(m => m.logique ?? []).filter(id => els[id]?.reussites > 0).length;
+  return n ? `${n} réussi${n > 1 ? 's' : ''}` : '';
+}
+
 function recordExamen() {
   const s = statsMode('examen');
   return s.sessions ? `${deuxChiffres(s.meilleurScore)}/15` : '';
@@ -80,7 +88,7 @@ function record(mode) {
   return s.sessions ? `${deuxChiffres(s.meilleurScore)}/${TAILLE_SESSION}` : '';
 }
 
-// Les 8 modes de l'accueil ; leur ordre dépend du profil (voir parcours.ordreModes).
+// Les 9 modes de l'accueil ; leur ordre dépend du profil (voir parcours.ordreModes).
 const MODES = {
   banc: { titre: 'Banc de mesure', desc: 'Panne cachée sur 3 circuits : départ moteur direct, étoile-triangle, éclairage · multimètre, pince, consignation · guide pas à pas', record: () => bancsReussis() },
   panne: { titre: 'Cas de panne', desc: 'Interventions pas à pas, de la vérification d\'absence de tension (VAT) au poste haute tension · par domaine', record: () => casSansFaute() },
@@ -89,6 +97,7 @@ const MODES = {
   isolement: { titre: 'Mesure d\'isolement', desc: 'Mégohmmètre 250 / 500 / 1 000 V DC · lecture à 1 min, indice de polarisation', record: () => mesuresReussies() },
   depannage: { titre: 'Dépannage en 7 étapes', desc: 'Symptôme, risques, hypothèses, contrôles, résultats, cause prouvée · la démarche du dépanneur', record: () => depannagesReussis() },
   schema: { titre: 'Schéma électrique', desc: 'Symbole, appareil réel, fonction : 24 appareils, un quiz et un catalogue', record: () => record('schema') },
+  logique: { titre: 'Logique câblée', desc: 'Prédire, voir le courant passer, compléter le câblage · éclairage, minuterie, démarrage moteur, étoile-triangle', record: () => logiquesReussies() },
   examen: { titre: 'Bilan · Examen d\'entraînement', desc: '15 questions et calculs tirés au sort, 15 minutes, sans aide ni correction avant la fin · bilan par compétence', record: () => recordExamen() }
 };
 
@@ -327,6 +336,7 @@ const ICONES_MODES = {
   banc: '<svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2"/><rect x="8" y="5" width="8" height="4" rx="1"/><circle cx="12" cy="14" r="3"/></svg>',
   isolement: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 15a5 5 0 0 1 10 0"/><path d="M12 15l3-4"/></svg>',
   depannage: '<svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="M14.5 14.5L21 21M10 7v3l2 2"/></svg>',
+  logique: '<svg viewBox="0 0 24 24"><path d="M3 7h5l6-3M15 7h6M3 17h6M15 17h6"/><rect x="9" y="13" width="6" height="8" rx="1"/></svg>',
   examen: '<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>',
   schema: '<svg viewBox="0 0 24 24"><path d="M4 6h6v4H4zM14 14h6v4h-6zM7 10v6h7M17 14V8h-3"/></svg>'
 };

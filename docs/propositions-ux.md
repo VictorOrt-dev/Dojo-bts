@@ -216,3 +216,22 @@ Puissance ; les notes du schéma passent après les propositions.
 Pour l'étape de finition (V1 présentable · 2) : le lexique ne connaît ni étoile, triangle, couplage, enroulement,
 auto-maintien, verrouillage, temporisation au travail / au repos, « coller » et « retomber », ni les repères KM, KA, S,
 F, Q, M et les bornes U1, U2 ; l'écran n'est pas relié depuis l'accueil (seulement Schéma électrique et les fiches).
+
+## Exemple guidé au premier calcul (V1 présentable · 2, 2026-12-23)
+
+### P19 · « Je te montre, puis à toi » au premier calcul d'un type (statut : proposée, maquette)
+
+- **Problème constaté** : l'audit du 6 décembre (D9, « montrer avant d'évaluer ») l'a relevé. Au premier calcul d'un
+  type (loi d'Ohm, courant à travers le corps…), le débutant reçoit l'énoncé et le clavier, sans exemple. Il n'a que
+  « Je ne sais pas encore », qui montre la réponse *après*.
+- **Proposition** : un exemple résolu avec d'autres valeurs, montré une seule fois, avant le premier calcul de chaque
+  type. Le texte vient du calcul lui-même : sa règle (première phrase de l'explication), son calcul posé et son piège.
+  Aucun contenu nouveau à relire. L'exemple ne compte ni dans le score ni dans les XP. Deux formes possibles :
+  - **A · Exemple au-dessus** : un encadré « Je te montre d'abord. » (règle, calcul posé) au-dessus de l'énoncé, puis
+    « À toi, avec d'autres valeurs ». Un seul écran, mais le clavier passe sous la barre d'onglets : il faut défiler.
+  - **B · Deux temps** (recommandée) : un écran « Je te montre. » qui dévoile la règle, puis le calcul posé, puis le
+    piège (« Étape suivante »), et enfin « À toi : d'autres valeurs », qui ouvre l'exercice comme aujourd'hui. Une
+    idée par écran, comme le socle ; deux ou trois touchers de plus, une seule fois par type.
+- **Captures** : `0-aujourdhui.png`, `A-exemple-au-dessus.png`, `B1-je-te-montre-etape1.png`, `B3-je-te-montre-fin.png`
+  (maquette injectée dans le vrai écran, iPhone 13, envoyées au porteur).
+- **Effort** : moyen (écran des calculs, « déjà vu » par type lu dans les statistiques, tests, reprise d'une série).

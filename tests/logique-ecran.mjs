@@ -24,6 +24,12 @@ export default async function ({ t, url: U, navigateur }) {
 
   t.section('H1. Accès');
   await p.goto(U + '#/entrainement'); await p.waitForSelector('.modes');
+  // Finition (V1 présentable · 2) : la logique câblée est aussi un mode de l'accueil, juste après « Schéma électrique ».
+  const ordre = await p.$$eval('.modes .mode', l => l.map(a => a.getAttribute('href').split('/').pop()));
+  const recordAvant = await texte('.mode-logique .mode-record');
+  await p.click('.modes .mode-logique'); await p.waitForSelector('.liste-pratique .ligne');
+  t.ok(ordre.indexOf('logique') === ordre.indexOf('schema') + 1 && recordAvant === '' && p.url().endsWith('#/entrainement/logique'),
+    `accueil : mode « Logique câblée » après « Schéma électrique », sans record avant le premier exercice, qui ouvre la liste (${ordre.join(', ')})`);
   await p.goto(U + '#/entrainement/schema'); await p.waitForSelector('.choix-schema');
   await p.click('.choix-schema a[href="#/entrainement/logique"]'); await p.waitForSelector('.liste-pratique .ligne');
   const listes = await p.locator('.liste-pratique').evaluateAll(ls => ls.map(l => l.querySelectorAll('.ligne').length));
@@ -205,11 +211,27 @@ export default async function ({ t, url: U, navigateur }) {
   const cc = await texte('.explication');
   t.ok(cc.startsWith('Erreur de sécurité') && /verrouillage mécanique/.test(cc) && /deux phases/.test(cc),
     'inversion, compléter : verrouillage électrique contourné → erreur de sécurité, le verrouillage mécanique dit comme dernier rempart');
+  // Finition (V1 présentable · 2) : « Erreur de sécurité » se touche et se dit en clair, comme les mots de l'industrie.
+  await p.click('.explication .tampon .terme[data-terme="erreur-securite"]'); await p.waitForSelector('.bulle-lexique[open]');
+  const enClair = await texte('.bulle-def');
+  await p.click('.bulle-lexique [data-fermer]');
+  const motsEcran = await p.$$eval('#vue .terme', l => l.map(e => e.dataset.terme));
+  t.ok(/blesser ou tuer/.test(enClair) && /refait sans erreur/.test(enClair) && ['reperes', 'verrouillage'].every(id => motsEcran.includes(id)),
+    `erreur de sécurité touchable, dite en clair (« ${enClair} ») ; repères et verrouillage expliqués sur l'écran`);
+  // Le mot d'avant reste lisible (code-reviewer, PR #56) : « contacteur » et « KM2 », termes eux-mêmes, ne cachent pas « colle » / « retombe ».
+  await p.evaluate(() => document.getElementById('vue').insertAdjacentHTML('beforeend', '<p id="t-colle">Le contacteur colle, puis KM2 retombe.</p>'));
+  await p.waitForSelector('#t-colle .terme[data-terme="coller"]', { timeout: 5000 }).catch(() => {});
+  const colle = await p.$$eval('#t-colle .terme', l => l.map(e => `${e.dataset.terme}:${e.textContent}`));
+  t.ok(colle.includes('coller:colle'), `à l'écran, « colle » après « contacteur » devient touchable (${colle.join(', ') || 'aucun'})`);
+  await p.evaluate(() => document.getElementById('t-colle').remove());
   await p.click('[data-partie="puissance"]'); await p.waitForSelector('[data-partie="puissance"][aria-current]');
   await p.click('#suivant'); await p.waitForFunction(() => !document.querySelector('.explication'));
   t.ok(await p.locator('[data-partie="puissance"][aria-current]').count() === 1 && await p.locator('.choix-btn:not([disabled])').count() === 3,
     'compléter, « Refaire » : l\'onglet choisi par l\'apprenant (Puissance) est gardé, les trois câblages sont de nouveau proposés');
   await noter();
+  await p.goto(U + '#/entrainement'); await p.waitForSelector('.mode-logique');
+  const recordApres = await texte('.mode-logique .mode-record');
+  t.ok(/^[1-9]\d* réussis?$/.test(recordApres), `accueil : le mode « Logique câblée » compte les exercices réussis (« ${recordApres} »)`);
 
   const { contexte: sombre, page: ps } = await nouvellePage(navigateur, { colorScheme: 'dark' });
   await ps.goto(U + '#/entrainement'); await ps.waitForSelector('.modes');
