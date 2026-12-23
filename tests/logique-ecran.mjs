@@ -216,7 +216,7 @@ export default async function ({ t, url: U, navigateur }) {
   const enClair = await texte('.bulle-def');
   await p.click('.bulle-lexique [data-fermer]');
   const motsEcran = await p.$$eval('#vue .terme', l => l.map(e => e.dataset.terme));
-  t.ok(/blesser ou tuer/.test(enClair) && /refais-le juste/.test(enClair) && ['reperes', 'verrouillage'].every(id => motsEcran.includes(id)),
+  t.ok(/blesser ou tuer/.test(enClair) && /refait sans erreur/.test(enClair) && ['reperes', 'verrouillage'].every(id => motsEcran.includes(id)),
     `erreur de sécurité touchable, dite en clair (« ${enClair} ») ; repères et verrouillage expliqués sur l'écran`);
   await p.click('[data-partie="puissance"]'); await p.waitForSelector('[data-partie="puissance"][aria-current]');
   await p.click('#suivant'); await p.waitForFunction(() => !document.querySelector('.explication'));

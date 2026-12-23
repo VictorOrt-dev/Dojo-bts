@@ -758,19 +758,22 @@ async function accessibiliteEtTerrain(t) {
   const X = await import('../js/lexique.js');
   t.ok(X.termePour('IRVE') === 'irve' && X.termePour('photovoltaïque') === 'pv' && X.termePour('onduleur') === 'onduleur', 'lexique : IRVE, photovoltaïque et onduleur définis');
   {
-    // V1 présentable · 2 : l'erreur de sécurité et les mots de la logique câblée de l'industrie.
-    const attendus = { 'Erreur de sécurité': 'erreur-securite', 'erreurs de sécurité': 'erreur-securite', 'couplage étoile': 'couplage',
-      'étoile-triangle': 'couplage', 'en triangle': 'couplage', 'enroulement': 'enroulement', 'U1': 'enroulement', 'W2': 'enroulement',
-      'auto-maintien': 'auto-maintien', 'interverrouillage': 'verrouillage', 'temporisé': 'temporisation', 'temporisation': 'temporisation',
-      'retombe': 'coller', 'KM1': 'reperes', 'KA1': 'reperes', 'Q1': 'reperes', 'F1': 'reperes', 'S2': 'reperes', 'M1': 'reperes' };
-    const faux = Object.entries(attendus).filter(([s, id]) => X.termePour(s) !== id).map(([s]) => s);
-    t.ok(faux.length === 0, `lexique : erreur de sécurité, couplage, enroulement, auto-maintien, verrouillage, temporisation, coller / retomber et repères reconnus${faux.length ? ` (manquent : ${faux.join(', ')})` : ''}`);
-    const colle = X.trouver('alors KM1 colle', new Set(['reperes']));
-    // Faux amis : un module, un pouvoir de coupure, une tension, la tension fantôme, un transformateur, des contacts soudés, une adresse d'automate.
-    const intrus = ['S01', 'H01', '6 kA', 'U0', 'couplage capacitif', 'point étoile', 'reste collé', 'tout colle en même temps', '%Q0.1', 'Q10']
-      .filter(s => X.trouver(s) !== null);
-    t.ok(colle?.id === 'coller' && intrus.length === 0,
-      `lexique : « KM1 colle » défini, mais ni S01, kA, U0, couplage capacitif, point étoile, contact « collé » ni adresse d'automate${intrus.length ? ` (pris à tort : ${intrus.join(', ')})` : ''}`);
+    // V1 présentable · 2 : l'erreur de sécurité et les mots de la logique câblée de l'industrie, trouvés dans leur phrase.
+    const attendus = [['Erreur de sécurité', 'erreur-securite'], ['2 erreurs de sécurité à corriger', 'erreur-securite'],
+      ['Passer du couplage étoile au triangle', 'couplage'], ['Démarrage étoile-triangle', 'couplage'], ['un moteur couplé en triangle', 'couplage'],
+      ['Compare avec l\'enroulement V1-V2', 'enroulement'], ['un bobinage humide', 'enroulement'], ['C\'est l\'auto-maintien.', 'auto-maintien'],
+      ['les interverrouillages', 'verrouillage'], ['un NO temporisé au travail', 'temporisation'], ['une temporisation à la retombée', 'temporisation'],
+      ['quand le contacteur colle', 'coller'], ['les bobines retombent', 'coller'], ['Au contact NF de KM2', 'reperes'], ['le relais KA1', 'reperes']];
+    const faux = attendus.filter(([texte, id]) => X.trouver(texte, new Set(['no', 'nf', 'bobine', 'relais-thermique', 'contacteur']))?.id !== id).map(([texte]) => texte);
+    t.ok(faux.length === 0, `lexique : erreur de sécurité, couplage, enroulement, auto-maintien, verrouillage, temporisation, coller / retomber et repères reconnus dans leur phrase${faux.length ? ` (manquent : ${faux.join(' | ')})` : ''}`);
+    // Faux amis (relecture technique) : un module, un pouvoir de coupure, des tensions et une puissance réactive de calcul, un câble,
+    // une sortie d'automate, la tension fantôme, un transformateur, des contacts soudés, un défaut qui revient, un disjoncteur, un fusible.
+    const nouveaux = ['erreur-securite', 'couplage', 'enroulement', 'auto-maintien', 'verrouillage', 'temporisation', 'coller', 'reperes'];
+    const anciens = new Set(X.LEXIQUE.map(e => e.id).filter(id => !nouveaux.includes(id)));
+    const intrus = ['S01', 'H01', '6 kA', 'U0', 'U2 = U1 × U2n / U1n', 'Q1 = P × tan φ1', 'le câble -W1', 'la sortie Q2', 'S1 et S2', 'couplage capacitif',
+      'point étoile', 'reste collé', 'tout colle en même temps', 'le moteur peut retomber en défaut franc', 'temporisation court retard', 'Fusible temporisé (aM)']
+      .filter(texte => X.trouver(texte, anciens) !== null);
+    t.ok(intrus.length === 0, `lexique : aucun faux ami pris pour un terme de la logique câblée${intrus.length ? ` (pris à tort : ${intrus.join(' | ')})` : ''}`);
   }
   const ddr = GENERATEURS.find(g => g.id === 'test-ddr');
   let ok = true;
