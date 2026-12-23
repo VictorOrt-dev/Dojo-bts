@@ -106,8 +106,11 @@ js/symboles.js          bibliothèque de symboles des schémas, logique pure (lo
 js/schemas.js           dessin des schémas (lot 5 · 5.2), logique pure : appareils de js/symboles.js, conducteurs, points de
                         jonction automatiques, équipotentielles (le schéma est-il électriquement juste ?), défauts de dessin,
                         murs des plans ; sur un plan, aucun repère imprimé
-js/logique.js           logique câblée, logique pure : courant, tension sans courant, mémoire (télérupteur), temporisation,
-                        dangers du câblage, verdict d'un câblage proposé, dessin de l'état (indépendant du solveur du banc)
+js/logique.js           logique câblée, logique pure : courant, tension sans courant, mémoire (télérupteur), temporisations
+                        au repos et au travail, contact thermique, pôles du contacteur, moteur triphasé (tourne, sens de
+                        rotation par l'ordre des phases, couplage étoile ou triangle), dangers du câblage, verdict d'un
+                        câblage proposé (court-circuit, marche intempestive, moteur bloqué sur deux phases…), dessin de
+                        l'état (indépendant du solveur du banc)
 js/depannage-ecran.js   écran du dépannage (lot 4 · 4.3) : liste des scénarios, intervention en 7 étapes jouée par le moteur, rapport
 js/doutes-ecran.js      « Signaler un doute » sous les corrections non validées, notice « à vérifier » montrée une fois, liste du Carnet
 js/socle.js             le socle : 4 piliers manipulables (tension, courant, résistance, phase / neutre / terre) et mini-quiz de 3 questions

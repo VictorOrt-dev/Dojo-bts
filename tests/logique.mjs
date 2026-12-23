@@ -202,6 +202,43 @@ export default async function ({ t }) {
     etapes[1].etat.memoires.KL1 === true && etapes[3].etat.memoires.KL1 === false,
     'derouler : un résultat par manœuvre, le même enchaînement d\'états que tracer (mémoire du télérupteur comprise)');
 
+  t.section('G6. Schémas de l\'industrie : commande et puissance');
+  const indus = JSON.parse(lire('data/schemas-industrie.json')).schemas;
+  const si = id => indus.find(x => x.id === id);
+  const etats = (def, man) => derouler(def, man).map(r => ({ bobines: Object.keys(r.bobines).filter(k => r.bobines[k]).sort().join('+'), m: r.moteurs.M1, r: r.recepteurs, anomalies: r.anomalies }));
+  const direct = etats(si('demarrage-direct'), [[], ['S2'], [], ['S1'], [], ['S2'], [], ['F1'], []]);
+  t.ok(direct.map(e => `${e.bobines || '-'}:${e.m.tourne ? e.m.sens : 'arret'}`).join(' ') === '-:arret KM1:direct KM1:direct -:arret -:arret KM1:direct KM1:direct -:arret -:arret' &&
+    !direct[0].r.M1.sousTension && Object.keys(direct[1].r).join() === 'M1' && direct.every(e => !e.anomalies.length) && commandes(si('demarrage-direct')).join() === 'F1,S1,S2' && !dangers(si('demarrage-direct')).length,
+    'démarrage direct : S2 démarre, l\'auto-maintien garde KM1 au relâchement, S1 arrête ; le thermique (F1) arrête aussi ; moteur hors tension à l\'arrêt ; PE du moteur : pas un danger');
+  const inv = etats(si('inversion-sens'), [['S2'], [], ['S3'], [], ['S1'], [], ['S3'], [], ['S2'], []]);
+  t.ok(inv.map(e => `${e.bobines || '-'}:${e.m.tourne ? e.m.sens : 'arret'}`).join(' ') === 'KM1:direct KM1:direct KM1:direct KM1:direct -:arret -:arret KM2:inverse KM2:inverse KM2:inverse KM2:inverse',
+    'inversion : KM1 sens direct, KM2 sens inverse (deux phases croisées) ; verrouillage : S3 sans effet tant que KM1 tient, S2 sans effet tant que KM2 tient');
+  const et = etats(si('etoile-triangle'), [['S2'], [], 'temps', [], ['S1']]);
+  t.ok(et.map(e => `${e.bobines}:${e.m.couplage ?? 'arret'}`).join(' ') === 'KA1+KM1+KM2:etoile KA1+KM1+KM2:etoile KA1+KM1+KM3:triangle KA1+KM1+KM3:triangle :arret' && et.every(e => !e.anomalies.length),
+    'étoile-triangle : démarrage en étoile (KM1, KM2), la temporisation au travail de KA1 passe en triangle (KM2 retombe, KM3 colle), sans court-circuit ; S1 arrête tout');
+  const tp = etats(si('temporisations'), [['S1'], 'temps', [], ['S1'], 'temps', [], 'temps']);
+  t.ok(tp.map(e => `${+e.r.H1.allume}${+e.r.H2.allume}`).join(' ') === '01 11 01 01 11 01 00',
+    'temporisations : au travail, H1 s\'allume une fois le temps écoulé (bobine alimentée), et la temporisation repart de zéro à chaque nouvelle mise sous tension ; au repos, H2 s\'allume aussitôt et reste allumée le temps écoulé après l\'ouverture de S1');
+  t.ok(['demarrage-direct', 'inversion-sens', 'etoile-triangle', 'temporisations'].every(id => evaluer(si(id), si(id)).verdict === 'juste'),
+    'chaque schéma de l\'industrie, comparé à lui-même : juste (le battement de deux marches opposées appuyées ensemble, présent dans le schéma juste, n\'est pas une faute)');
+  const dd = si('demarrage-direct'), sansC = (def, ...cs) => def.conducteurs.filter(x => !cs.some(c => JSON.stringify(c) === JSON.stringify(x)));
+  const am1 = [[290, 170], [330, 170], [330, 180]], am2 = [[330, 220], [330, 230], [290, 230]];
+  const vDirect = {
+    sansMaintien: evaluer(dd, variante(dd, { conducteurs: sansC(dd, am1, am2) })),
+    arretShunte: evaluer(dd, variante(dd, { conducteurs: sansC(dd, am1), ajouter: [[[290, 115], [330, 115], [330, 180]]] })),
+    deuxPhases: evaluer(dd, variante(dd, { conducteurs: sansC(dd, [[100, 140], [100, 170]]) }))
+  };
+  t.ok(vDirect.sansMaintien.verdict === 'faux' && vDirect.arretShunte.verdict === 'danger' && vDirect.arretShunte.raisons.includes('marche-intempestive') &&
+    vDirect.deuxPhases.verdict === 'danger' && vDirect.deuxPhases.raisons.includes('moteur-bloque'),
+    'verdicts du démarrage direct : sans auto-maintien → faux ; auto-maintien qui court-circuite l\'arrêt → danger (le moteur ne s\'arrête plus) ; une phase manquante → danger (moteur sous tension bloqué, il chauffe)');
+  const ii = si('inversion-sens');
+  const sansVerrou = evaluer(ii, variante(ii, { ajouter: [[[310, 230], [310, 290]], [[410, 230], [410, 290]]] }));
+  const echange = c => (JSON.stringify(c) === JSON.stringify([[200, 220], [200, 230], [60, 230]]) ? [[160, 220], [160, 230], [60, 230]] :
+    JSON.stringify(c) === JSON.stringify([[160, 220], [160, 250], [100, 250]]) ? [[200, 220], [200, 250], [100, 250]] : c);
+  const memeSens = evaluer(ii, variante(ii, { conducteurs: ii.conducteurs.map(echange) }));
+  t.ok(sansVerrou.verdict === 'danger' && sansVerrou.raisons.includes('court-circuit') && memeSens.verdict === 'faux',
+    'verdicts de l\'inversion : sans verrouillage électrique → danger (court-circuit entre phases) ; KM2 sans croiser deux phases → faux (le moteur ne change pas de sens)');
+
   t.section('G4. Branchement');
   const jsconfig = JSON.parse(lire('jsconfig.json').replace(/^\s*\/\/.*$/gm, ''));
   t.ok(jsconfig.files.includes('js/logique.js') && ['js/logique.js', 'data/logique-batiment.json'].every(f => lire('sw.js').includes(`'${f}'`)), 'module typé (jsconfig.json), module et exercices hors ligne (sw.js)');
