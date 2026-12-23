@@ -185,6 +185,14 @@ export default async function ({ t }) {
     vue.includes('>A</text>') && !vue.includes('class="folio"') && !vueRepos.includes('class="courant"') && /class="tension"[^>]*stroke-dasharray="3 3"/.test(vueRepos),
     'dessin : courant en trait plein avec chevrons, lampe allumée en évidence, appareil à manœuvrer encadré, repères numérotés, sans folio ; au repos, tension en tirets');
   t.ok(vue.includes('<line x1="0" y1="26" x2="-5" y2="14"/>') && !vueRepos.includes('x2="-5" y2="14"'), 'dessin : S1 fermé dessiné lame posée, au repos lame ouverte');
+  const { COULEUR_TENSION, COULEUR_INTERACTION } = await import('../js/symboles.js');
+  const lum = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(c => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+    .reduce((s, c, i) => s + c * [0.2126, 0.7152, 0.0722][i], 0);
+  const contraste = 1.05 / (lum(COULEUR_TENSION) + 0.05);
+  const tensions = vueRepos.match(/<polyline class="tension"[^>]*>/g) ?? [];
+  t.ok(COULEUR_TENSION === '#C2410C' && contraste >= 4.5 && tensions.length > 0 && tensions.every(p => p.includes(`stroke="${COULEUR_TENSION}"`) && p.includes('stroke-dasharray="3 3"')) &&
+    !/class="courant"[^>]*stroke="#C2410C"/.test(vue) && COULEUR_TENSION !== COULEUR_INTERACTION,
+    `dessin : tension sans courant en orange foncé ${COULEUR_TENSION}, en tirets (contraste ${contraste.toFixed(2)}:1 sur le blanc) ; le courant reste bleu`);
   const piege = dessinerLogique(sa, simuler(sa), { points: [{ t: 'A<B"', x: '10', y: '10' }] });
   t.ok(piege.includes('>A&lt;B&quot;</text>') && !piege.includes('A<B') && piege.includes('y="12.3"') &&
     /^<svg role="img" aria-label="Schéma : Simple allumage" /.test(vueRepos),

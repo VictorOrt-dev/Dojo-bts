@@ -268,9 +268,10 @@ suit. Jetons des deux thèmes, polices Inter et Space Grotesk dans `css/etincell
 `charte`. Elle remplace « Graphite » par étapes (plan de la charte, section 10) : jetons et polices, composants, séance et
 accueil, puis le reste des écrans. Les schémas électriques n'en font pas partie (IEC 60617, IEC 81346, noir sur blanc).
 Leur bibliothèque de symboles est `js/symboles.js` (planche : `docs/symboles/planche-symboles.svg`) : traits noirs de 1,5
-sur fond blanc ; la seule couleur (bleu `#0057B8`) marque l'élément actif d'un schéma interactif, sous la classe `couleur`,
-et se désactive (l'élément actif garde alors un trait de 3). Dans l'écran Logique câblée, le même bleu montre l'état : trait
-plein avec chevrons pour le courant, tirets pour un fil sous tension sans courant ; un halo ambre désigne l'appareil à manœuvrer.
+sur fond blanc ; la couleur de l'interaction (bleu `#0057B8`) marque l'élément actif d'un schéma interactif, sous la classe `couleur`,
+et se désactive (l'élément actif garde alors un trait de 3). Dans l'écran Logique câblée, le même bleu montre le courant (trait
+plein avec chevrons dans son sens) ; un fil sous tension sans courant est en orange foncé `#C2410C` (contraste 5,2:1), en
+tirets (décision du porteur, 2026-12-22) ; un halo ambre désigne l'appareil à manœuvrer. Planche : courant et tension y figurent.
 Depuis l'étape 3, `<html class="etincelle">` : toute l'app prend les jetons, les deux polices et les couleurs de la charte
 (`--mono` y vaut Inter en chiffres tabulaires ; seul `code` garde une chasse fixe). L'en-tête, les onglets, l'accueil et la
 séance de reconnaissance sont repris en détail (suite `charte-app`). L'accueil suit la maquette du porteur du 2026-12-16

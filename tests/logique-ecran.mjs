@@ -34,6 +34,11 @@ export default async function ({ t, url: U, navigateur }) {
   t.ok(/Étape 1 sur 4 · Prédire/.test(await etape()) && await p.locator('.logique-cadre .halo').count() === 1 && await p.locator('.logique-cadre .courant').count() === 0 &&
     await p.locator('.logique-cadre .tension').count() > 0 && (await texte('.legende-logique')).includes('sous tension, sans courant'),
     'prédire : S1 encadré, au repos aucun courant, l\'amont de S1 en tirets, légende courant / tension');
+  const couleurs = await p.evaluate(() => ({
+    trait: getComputedStyle(document.querySelector('.logique-cadre .tension')).stroke,
+    legende: document.querySelector('.legende-logique line[stroke-dasharray]').getAttribute('stroke')
+  }));
+  t.ok(couleurs.trait === 'rgb(194, 65, 12)' && couleurs.legende === '#C2410C', `prédire : tension sans courant en orange foncé, à l'écran (${couleurs.trait}) comme dans la légende`);
   t.ok(await p.locator('.logique-cadre + .badge-statut, .badge-statut').count() >= 1, 'prédire : pastille de statut de l\'exercice (en relecture)');
   await choisir('Elle s\'allume.');
   t.ok((await texte('.explication')).startsWith('Juste.') && await p.locator('.choix-btn.juste').count() === 1, 'prédire : la bonne réponse calculée par le moteur est acceptée');
