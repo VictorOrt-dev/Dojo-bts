@@ -215,6 +215,10 @@ export function simuler(def, { actionnes = [], avant = {} } = {}) {
     resultat = { aretes, organes, courant, sousTension, etat, memoires, tempos, Vs };
     if ([...pilotes].every(k => suivantes[k] === !!bobines[k])) break;
     if (i >= MAX_ITERATIONS) { anomalies.push('battement'); break; }
+    // Un contacteur qui retombe s'ouvre en dernier : ses pôles se chevauchent avec ceux d'un contacteur qui colle au même
+    // instant (étoile et triangle sans interverrouillage). Le NF d'interverrouillage l'empêche : l'un retombe, puis l'autre colle.
+    courts([...aretes, ...organes.filter(o => o.symbole === 'contacteur' && o.nature === 'NO' && suivantes[o.repere] && !bobines[o.repere])
+      .map(o => ({ a: o.a, b: o.b, g: G_FIL }))]);
     bobines = suivantes;
   }
   const { aretes, organes, courant, sousTension, etat, memoires, tempos, Vs } = resultat;
@@ -241,10 +245,11 @@ export function simuler(def, { actionnes = [], avant = {} } = {}) {
   const moteurs = Object.fromEntries(def.appareils.flatMap((ap, rang) => {
     if (!MOTEURS.has(ap.symbole)) return [];
     const enroulements = r.organes.filter(o => o.rang === rang);
-    const tourne = !!recepteurs[ap.repere]?.allume;
     const ordre = enroulements.map(o => Vs.findIndex((V, i) => V[o.a] > 0.5 && Vs.every((W, j) => j === i || W[o.a] < V[o.a])));
+    // Deux bornes sur la même phase : le moteur est parcouru par le courant mais sans champ tournant, il ne démarre pas.
+    const tourne = !!recepteurs[ap.repere]?.allume && new Set(ordre).size === 3 && !ordre.includes(-1);
     const inversions = ordre.reduce((n, x, i) => n + ordre.slice(i + 1).filter(y => y < x).length, 0);
-    const sens = tourne && new Set(ordre).size === 3 && !ordre.includes(-1) ? (inversions % 2 ? 'inverse' : 'direct') : null;
+    const sens = tourne ? (inversions % 2 ? 'inverse' : 'direct') : null;
     const fins = enroulements.map(o => racine(o.b));
     const couplage = !tourne || ap.symbole !== 'moteur-6-bornes' ? null : fins.every(f => f === fins[0]) ? 'etoile' : 'triangle';
     return [[ap.repere, { tourne, sens, couplage }]];
@@ -299,15 +304,18 @@ export function variante(def, { appareils, conducteurs, ajouter = [] } = {}) {
  * appuyée et relâchée à tour de rôle, puis le temps écoulé ; enfin, depuis le repos, chaque commande essayée après
  * chacune des autres (l'arrêt pendant la marche, le thermique qui déclenche en marche), et chaque commande tenue le
  * temps d'une temporisation au travail. */
+const ESSAIS = new WeakMap();
 function essais(def) {
+  if (ESSAIS.has(def)) return ESSAIS.get(def);
   const c = commandes(def);
   const combinaisons = [...Array(1 << c.length).keys()].map(m => simuler(def, { actionnes: c.filter((_, i) => (m >> i) & 1) }));
   const temps = /** @type {'temps'} */ ('temps');
   /** @type {(string[] | 'temps')[][]} */
   const sequences = [[...c.flatMap(k => [[k], []]), temps, []], ...c.flatMap(j => c.filter(k => k !== j).map(k => [[j], [], [k], []])),
     ...c.map(k => [[k], temps, [k], []])];
-  const suite = sequences.flatMap(m => derouler(def, m).filter((_, i) => m[i] !== 'temps'));
-  return [...combinaisons, ...suite];
+  const tout = [...combinaisons, ...sequences.flatMap(m => derouler(def, m))];
+  ESSAIS.set(def, tout);
+  return tout;
 }
 
 /**
@@ -328,9 +336,11 @@ export function evaluer(juste, propose) {
     // Un battement ou un chevauchement que le schéma juste a aussi (deux marches opposées appuyées ensemble, que seul le
     // verrouillage mécanique empêche) n'est pas une faute du câblage ; ni l'état qui en sort.
     const instable = !!a[i]?.anomalies.length;
-    r.anomalies.forEach(x => { if (!a[i]?.anomalies.includes(x)) raisons.add(x); });
+    const propres = r.anomalies.filter(x => !a[i]?.anomalies.includes(x));
+    propres.forEach(x => raisons.add(x));
+    // Un moteur à l'arrêt resté sous tension a sa propre règle (moteur bloqué), pas celle de la lampe.
     for (const [rep, e] of Object.entries(r.recepteurs)) {
-      if (!e.allume && e.sousTension && !(a[i]?.recepteurs[rep]?.sousTension)) raisons.add('eteint-sous-tension');
+      if (!r.moteurs[rep] && !e.allume && e.sousTension && !(a[i]?.recepteurs[rep]?.sousTension)) raisons.add('eteint-sous-tension');
     }
     // Une machine qui tourne quand le schéma juste l'arrête (arrêt sans effet, démarrage tout seul) : danger.
     // Un moteur sous tension qui ne tourne pas (une phase manque) chauffe : danger aussi.
@@ -338,7 +348,7 @@ export function evaluer(juste, propose) {
       if (m.tourne && a[i] && !instable && !a[i].moteurs[rep]?.tourne) raisons.add('marche-intempestive');
       if (!m.tourne && r.recepteurs[rep]?.sousTension) raisons.add('moteur-bloque');
     }
-    if (!exemple && (raisons.size > avant || r.anomalies.length || Object.values(r.recepteurs).some(e => !e.allume && e.sousTension))) exemple = r;
+    if (!exemple && (raisons.size > avant || propres.length || Object.entries(r.recepteurs).some(([k, e]) => !r.moteurs[k] && !e.allume && e.sousTension))) exemple = r;
   });
   exemple ??= b[0];
   if ([...raisons].some(x => x !== 'battement')) return { verdict: 'danger', raisons: [...raisons], exemple };

@@ -205,6 +205,10 @@ export default async function ({ t, url: U, navigateur }) {
   const cc = await texte('.explication');
   t.ok(cc.startsWith('Erreur de sécurité') && /verrouillage mécanique/.test(cc) && /deux phases/.test(cc),
     'inversion, compléter : verrouillage électrique contourné → erreur de sécurité, le verrouillage mécanique dit comme dernier rempart');
+  await p.click('[data-partie="puissance"]'); await p.waitForSelector('[data-partie="puissance"][aria-current]');
+  await p.click('#suivant'); await p.waitForFunction(() => !document.querySelector('.explication'));
+  t.ok(await p.locator('[data-partie="puissance"][aria-current]').count() === 1 && await p.locator('.choix-btn:not([disabled])').count() === 3,
+    'compléter, « Refaire » : l\'onglet choisi par l\'apprenant (Puissance) est gardé, les trois câblages sont de nouveau proposés');
   await noter();
 
   const { contexte: sombre, page: ps } = await nouvellePage(navigateur, { colorScheme: 'dark' });

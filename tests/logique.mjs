@@ -233,6 +233,17 @@ export default async function ({ t }) {
   t.ok(vDirect.sansMaintien.verdict === 'faux' && vDirect.arretShunte.verdict === 'danger' && vDirect.arretShunte.raisons.includes('marche-intempestive') &&
     vDirect.deuxPhases.verdict === 'danger' && vDirect.deuxPhases.raisons.includes('moteur-bloque'),
     'verdicts du démarrage direct : sans auto-maintien → faux ; auto-maintien qui court-circuite l\'arrêt → danger (le moteur ne s\'arrête plus) ; une phase manquante → danger (moteur sous tension bloqué, il chauffe)');
+  // Relecture de code-reviewer (#53) : chacun de ces cas passait pour juste ou faux.
+  const etR = si('etoile-triangle'), sansAp = (def, f) => def.appareils.filter(x => !f(x));
+  const shunts = variante(etR, { appareils: sansAp(etR, x => (x.repere === 'KA1' && x.symbole === 'nf-temporise-travail') || (x.repere === 'KM2' && x.symbole === 'contact-nf')),
+    ajouter: [[[350, 300], [350, 340]], [[520, 350], [520, 390]]] });
+  const sansNF2 = variante(etR, { appareils: sansAp(etR, x => x.repere === 'KM2' && x.symbole === 'contact-nf'), ajouter: [[[520, 350], [520, 390]]] });
+  const v1L1 = variante(dd, { conducteurs: sansC(dd, [[80, 280], [80, 310]]), ajouter: [[[80, 310], [70, 310], [70, 295], [60, 295]]] });
+  const uAmont = variante(dd, { ajouter: [[[60, 150], [30, 150], [30, 240], [60, 240]]] });
+  const vRevue = [evaluer(etR, shunts), evaluer(etR, sansNF2), evaluer(dd, v1L1), evaluer(dd, uAmont)];
+  t.ok(vRevue.map(v => `${v.verdict}:${v.raisons.join('+')}`).join(' ') === 'danger:court-circuit danger:court-circuit danger:moteur-bloque danger:moteur-bloque' &&
+    derouler(v1L1, [['S2']])[0].moteurs.M1.tourne === false,
+    `verdicts : court-circuit au basculement temporisé (étape « temps » comparée) ; KM3 qui colle quand KM2 retombe, sans interverrouillage (pôles qui se chevauchent) ; deux bornes du moteur sur la même phase → ne tourne pas, bloqué ; moteur à l'arrêt sous tension → « moteur bloqué », pas « lampe éteinte » (${vRevue.map(v => v.verdict + ':' + v.raisons).join(' / ')})`);
   const ii = si('inversion-sens');
   const sansVerrou = evaluer(ii, variante(ii, { ajouter: [[[310, 230], [310, 290]], [[410, 230], [410, 290]]] }));
   const echange = c => (JSON.stringify(c) === JSON.stringify([[200, 220], [200, 230], [60, 230]]) ? [[160, 220], [160, 230], [60, 230]] :
@@ -265,6 +276,8 @@ export default async function ({ t }) {
     'compléter : un seul câblage juste, aucun défaut de dessin ; dangers : arrêt contourné (marche intempestive), verrouillage contourné (court-circuit au basculement), sortie de l\'étoile au PE, étoile ouverte (moteur bloqué), contact entre 24 V et 0 V');
   t.ok(verdictsI.every((x, i) => x.verdicts.every((v, j) => v.verdict !== 'danger' || !v.raisons.includes('moteur-bloque') || /chauffe/.test(exi[i].completer.choix[j].risque ?? exi[i].risque))),
     'un choix dangereux par moteur bloqué montre son propre risque (il chauffe), pas celui d\'un autre choix');
+  t.ok(verdictsI.every(x => !x.verdicts[0].exemple.anomalies.length && Object.values(x.verdicts[0].exemple.bobines).filter(Boolean).length <= 1),
+    'compléter, bonne réponse : le schéma montré ensuite est un état normal (pas KM1 et KM2 ensemble, même si le schéma juste les y met quand S2 et S3 sont appuyés ensemble)');
   t.ok(exi.every(e => e.completer.choix.every(c => c.pourquoi.length > 40) && e.comprendre.length >= 2 && e.risque && e.norme),
     'chaque câblage proposé a son explication, chaque exercice son « comprendre », son risque et sa norme');
 

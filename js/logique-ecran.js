@@ -64,7 +64,8 @@ function separation(def) {
   if (!def.appareils.some(a => MOTEURS.has(a.symbole))) return null;
   // Avant les appareils de commande et l'étiquette de leurs potentiels (24V, 0V, écrite à gauche du point).
   const commande = (def.potentiels ?? []).filter(p => !['L1', 'L2', 'L3', 'N', 'PE'].includes(p.nom)).map(p => p.x - 30);
-  return Math.min(...def.appareils.filter(a => symbole(a.symbole)?.famille !== 'puissance').map(a => a.x - 45), ...commande);
+  const x = Math.min(...def.appareils.filter(a => symbole(a.symbole)?.famille !== 'puissance').map(a => a.x - 45), ...commande);
+  return Number.isFinite(x) ? x : null;
 }
 /** Le schéma recadré sur une partie (viewBox), pour qu'il reste lisible sur un téléphone. */
 function recadrer(svg, def, partie) {
@@ -145,7 +146,8 @@ function jouer(vue, ex, def, exercices) {
   const observer = () => {
     etat = {}; actionnes = new Set(); res = simuler(def);
     const cmds = commandes(def);
-    // Poussoir : revient seul au relâchement. Le relais thermique déclenche, puis on le réarme (même geste).
+    // Poussoir : revient seul au relâchement. Le relais thermique aussi (shortcut: réarmé seul au bout de DUREE_APPUI,
+    // alors qu'un vrai relais reste déclenché jusqu'au réarmement à la main ; à modéliser si un exercice porte sur le réarmement).
     const poussoir = rep => def.appareils.some(a => a.repere === rep && (a.symbole.startsWith('bp-') || a.symbole === 'contact-thermique'));
     const libelle = rep => {
       const sym = def.appareils.find(a => a.repere === rep && ['contact-thermique', 'commutateur'].includes(a.symbole))?.symbole;
@@ -209,7 +211,8 @@ function jouer(vue, ex, def, exercices) {
     const base = variante(def, c.base);
     const choix = melanger(c.choix.map(x => ({ ...x })));
     const x0 = separation(def);
-    if (x0 !== null) partie = (c.points ?? [])[0]?.x < x0 ? 'puissance' : 'commande';
+    // À la première présentation seulement : « Refaire » garde l'onglet que l'apprenant a choisi.
+    if (x0 !== null && !s.essaisCompleter) partie = (c.points ?? [])[0]?.x < x0 ? 'puissance' : 'commande';
     let montre = () => cadre(dessin(base, null, { points: c.points ?? [] }), false);
     vue.innerHTML = `${titre}${bandeau(4)}${onglets(def, partie)}
       <div id="schema-complet">${montre()}</div>
