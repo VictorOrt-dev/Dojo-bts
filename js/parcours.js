@@ -29,7 +29,7 @@ const ORDRES = {
 
 // Ordre des cartes de l'accueil : la progression d'abord pour qui démarre, la simulation d'abord pour un confirmé.
 export function ordreModes(profil) {
-  return profil === 'confirme' ? ['banc', 'depannage', 'isolement', 'panne', 'schema', 'calcul', 'reco', 'examen'] : ['reco', 'schema', 'calcul', 'panne', 'banc', 'isolement', 'depannage', 'examen'];
+  return profil === 'confirme' ? ['banc', 'depannage', 'isolement', 'panne', 'schema', 'logique', 'calcul', 'reco', 'examen'] : ['reco', 'schema', 'logique', 'calcul', 'panne', 'banc', 'isolement', 'depannage', 'examen'];
 }
 
 // Sas d'entrée : tant qu'aucun profil n'est choisi, l'app reste verrouillée (même avec de la progression : un ancien
