@@ -467,6 +467,7 @@ export const MODULES = [
     ],
     isolement: [],
     depannage: [],
+    logique: ["logique-demarrage-direct", "logique-temporisations"],
     memos: [
       "commande-24v",
       "capteurs-api",
@@ -527,6 +528,7 @@ export const MODULES = [
     depannage: [
       "convoyeur-thermique-roulement"
     ],
+    logique: ["logique-inversion-sens", "logique-etoile-triangle"],
     memos: [
       "depart-moteur",
       "moteur-asynchrone",

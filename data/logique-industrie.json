@@ -1,0 +1,1786 @@
+{
+ "_note": "Logique câblée de l'industrie (V1 présentable · 1) : un exercice par schéma de data/schemas-industrie.json. Les bonnes réponses ne sont pas écrites ici : js/logique.js les calcule (prédire : état de la cible après chaque manœuvre ; compléter : verdict du câblage). Contenu en relecture, non validé par un formateur.",
+ "exercices": [
+  {
+   "id": "logique-demarrage-direct",
+   "schema": "demarrage-direct",
+   "module": "I01",
+   "titre": "Démarrage direct, auto-maintien",
+   "relecture": true,
+   "domaines": [
+    "tri",
+    "securite"
+   ],
+   "risque": "Un arrêt sans effet laisse la machine tourner : on ne peut plus la stopper en cas d'accident.",
+   "norme": "NF EN 60204-1",
+   "predire": {
+    "question": "Le moteur M1 est à l'arrêt. Tu appuies sur le bouton marche S2, puis tu le relâches. Que fait le moteur ?",
+    "halo": "S2",
+    "cible": "M1",
+    "manoeuvres": [
+     [
+      "S2"
+     ],
+     []
+    ],
+    "options": [
+     {
+      "libelle": "Il démarre et continue de tourner.",
+      "trace": [
+       "tourne-direct",
+       "tourne-direct"
+      ]
+     },
+     {
+      "libelle": "Il ne tourne que pendant l'appui.",
+      "trace": [
+       "tourne-direct",
+       "arret"
+      ]
+     },
+     {
+      "libelle": "Il ne démarre pas sans appui sur S1.",
+      "trace": [
+       "arret",
+       "arret"
+      ]
+     }
+    ]
+   },
+   "comprendre": [
+    "L'appui sur S2 alimente la bobine de KM1 : ses pôles se ferment et le moteur démarre.",
+    "Le contact KM1 (13-14), branché aux bornes de S2, se ferme aussi : il alimente la bobine quand tu relâches S2. C'est l'auto-maintien.",
+    "S1 (arrêt) et le contact F1 95-96 du relais thermique sont en série en amont de S2 et de l'auto-maintien : chacun coupe la bobine, même si S2 reste enfoncé. L'arrêt est prioritaire."
+   ],
+   "completer": {
+    "question": "Il manque un fil : la borne 13 du contact KM1 (point 1) se raccorde où ?",
+    "base": {
+     "conducteurs": [
+      [
+       [
+        40,
+        50
+       ],
+       [
+        60,
+        50
+       ],
+       [
+        60,
+        100
+       ]
+      ],
+      [
+       [
+        40,
+        60
+       ],
+       [
+        80,
+        60
+       ],
+       [
+        80,
+        100
+       ]
+      ],
+      [
+       [
+        40,
+        70
+       ],
+       [
+        100,
+        70
+       ],
+       [
+        100,
+        100
+       ]
+      ],
+      [
+       [
+        60,
+        140
+       ],
+       [
+        60,
+        170
+       ]
+      ],
+      [
+       [
+        80,
+        140
+       ],
+       [
+        80,
+        170
+       ]
+      ],
+      [
+       [
+        100,
+        140
+       ],
+       [
+        100,
+        170
+       ]
+      ],
+      [
+       [
+        60,
+        210
+       ],
+       [
+        60,
+        240
+       ]
+      ],
+      [
+       [
+        80,
+        210
+       ],
+       [
+        80,
+        240
+       ]
+      ],
+      [
+       [
+        100,
+        210
+       ],
+       [
+        100,
+        240
+       ]
+      ],
+      [
+       [
+        60,
+        280
+       ],
+       [
+        60,
+        310
+       ]
+      ],
+      [
+       [
+        80,
+        280
+       ],
+       [
+        80,
+        310
+       ]
+      ],
+      [
+       [
+        100,
+        280
+       ],
+       [
+        100,
+        310
+       ]
+      ],
+      [
+       [
+        40,
+        80
+       ],
+       [
+        120,
+        80
+       ],
+       [
+        120,
+        310
+       ]
+      ],
+      [
+       [
+        260,
+        50
+       ],
+       [
+        290,
+        50
+       ],
+       [
+        290,
+        70
+       ]
+      ],
+      [
+       [
+        290,
+        160
+       ],
+       [
+        290,
+        170
+       ]
+      ],
+      [
+       [
+        290,
+        210
+       ],
+       [
+        290,
+        230
+       ]
+      ],
+      [
+       [
+        290,
+        270
+       ],
+       [
+        290,
+        290
+       ]
+      ],
+      [
+       [
+        330,
+        270
+       ],
+       [
+        330,
+        280
+       ],
+       [
+        290,
+        280
+       ]
+      ],
+      [
+       [
+        290,
+        330
+       ],
+       [
+        290,
+        350
+       ]
+      ],
+      [
+       [
+        260,
+        350
+       ],
+       [
+        290,
+        350
+       ]
+      ],
+      [
+       [
+        290,
+        110
+       ],
+       [
+        290,
+        120
+       ]
+      ]
+     ]
+    },
+    "points": [
+     {
+      "t": "1",
+      "x": 330,
+      "y": 230
+     }
+    ],
+    "choix": [
+     {
+      "libelle": "Entre S1 et S2.",
+      "variante": {
+       "ajouter": [
+        [
+         [
+          330,
+          230
+         ],
+         [
+          330,
+          220
+         ],
+         [
+          290,
+          220
+         ]
+        ]
+       ]
+      },
+      "pourquoi": "Le contact KM1 est en parallèle sur S2 seulement : il garde la bobine alimentée quand tu relâches S2, et S1 ou le thermique F1 coupent encore tout."
+     },
+     {
+      "libelle": "Entre F1 et S1.",
+      "variante": {
+       "ajouter": [
+        [
+         [
+          330,
+          230
+         ],
+         [
+          330,
+          165
+         ],
+         [
+          290,
+          165
+         ]
+        ]
+       ]
+      },
+      "pourquoi": "Le contact KM1 contourne S1 : une fois démarré, le moteur ne s'arrête plus avec S1. Un arrêt sans effet est dangereux : on ne peut plus stopper la machine."
+     },
+     {
+      "libelle": "Nulle part.",
+      "variante": {},
+      "pourquoi": "Sans auto-maintien, la bobine n'est alimentée que pendant l'appui sur S2 : le moteur s'arrête dès que tu relâches."
+     }
+    ]
+   }
+  },
+  {
+   "id": "logique-inversion-sens",
+   "schema": "inversion-sens",
+   "module": "I02",
+   "titre": "Inversion du sens de rotation",
+   "relecture": true,
+   "domaines": [
+    "tri",
+    "securite"
+   ],
+   "risque": "KM1 et KM2 fermés ensemble mettent deux phases en court-circuit : arc et projection au tableau.",
+   "norme": "NF EN 60204-1",
+   "predire": {
+    "question": "Le moteur tourne dans un sens (KM1, après un appui sur S2). Tu appuies sur S3, puis tu le relâches. Que se passe-t-il ?",
+    "halo": "S3",
+    "cible": "M1",
+    "manoeuvres": [
+     [
+      "S2"
+     ],
+     [],
+     [
+      "S3"
+     ],
+     []
+    ],
+    "options": [
+     {
+      "libelle": "Rien : il garde son sens.",
+      "trace": [
+       "tourne-direct",
+       "tourne-direct",
+       "tourne-direct",
+       "tourne-direct"
+      ]
+     },
+     {
+      "libelle": "Il repart dans l'autre sens.",
+      "trace": [
+       "tourne-direct",
+       "tourne-direct",
+       "tourne-inverse",
+       "tourne-inverse"
+      ]
+     },
+     {
+      "libelle": "KM1 et KM2 collent ensemble.",
+      "trace": [
+       "tourne-direct",
+       "tourne-direct",
+       "court-circuit",
+       "court-circuit"
+      ]
+     }
+    ]
+   },
+   "comprendre": [
+    "KM1 fait tourner le moteur dans un sens. KM2 croise deux phases (L1 et L3) : le moteur tourne dans l'autre sens.",
+    "Le contact NF de KM1 est en série avec la bobine de KM2 : tant que KM1 est collé, KM2 ne peut pas coller. Le contact NF de KM2 fait de même pour KM1. C'est le verrouillage électrique.",
+    "Un verrouillage mécanique le double : si un contacteur reste fermé (contacts soudés), il empêche physiquement l'autre de se fermer. KM1 et KM2 fermés ensemble feraient un court-circuit entre deux phases.",
+    "Pour changer de sens : arrêt par S1, attendre que le moteur soit arrêté, puis S2 ou S3. Sinon, il freine à contre-courant : fort courant et chocs mécaniques."
+   ],
+   "completer": {
+    "question": "Il manque un fil : la borne A1 de la bobine KM1 (point 1) se raccorde où ?",
+    "base": {
+     "conducteurs": [
+      [
+       [
+        40,
+        50
+       ],
+       [
+        60,
+        50
+       ],
+       [
+        60,
+        100
+       ]
+      ],
+      [
+       [
+        40,
+        60
+       ],
+       [
+        80,
+        60
+       ],
+       [
+        80,
+        100
+       ]
+      ],
+      [
+       [
+        40,
+        70
+       ],
+       [
+        100,
+        70
+       ],
+       [
+        100,
+        100
+       ]
+      ],
+      [
+       [
+        60,
+        140
+       ],
+       [
+        60,
+        180
+       ]
+      ],
+      [
+       [
+        80,
+        140
+       ],
+       [
+        80,
+        180
+       ]
+      ],
+      [
+       [
+        100,
+        140
+       ],
+       [
+        100,
+        180
+       ]
+      ],
+      [
+       [
+        60,
+        150
+       ],
+       [
+        160,
+        150
+       ],
+       [
+        160,
+        180
+       ]
+      ],
+      [
+       [
+        80,
+        160
+       ],
+       [
+        180,
+        160
+       ],
+       [
+        180,
+        180
+       ]
+      ],
+      [
+       [
+        100,
+        170
+       ],
+       [
+        200,
+        170
+       ],
+       [
+        200,
+        180
+       ]
+      ],
+      [
+       [
+        60,
+        220
+       ],
+       [
+        60,
+        260
+       ]
+      ],
+      [
+       [
+        80,
+        220
+       ],
+       [
+        80,
+        260
+       ]
+      ],
+      [
+       [
+        100,
+        220
+       ],
+       [
+        100,
+        260
+       ]
+      ],
+      [
+       [
+        200,
+        220
+       ],
+       [
+        200,
+        230
+       ],
+       [
+        60,
+        230
+       ]
+      ],
+      [
+       [
+        180,
+        220
+       ],
+       [
+        180,
+        240
+       ],
+       [
+        80,
+        240
+       ]
+      ],
+      [
+       [
+        160,
+        220
+       ],
+       [
+        160,
+        250
+       ],
+       [
+        100,
+        250
+       ]
+      ],
+      [
+       [
+        60,
+        300
+       ],
+       [
+        60,
+        320
+       ]
+      ],
+      [
+       [
+        80,
+        300
+       ],
+       [
+        80,
+        320
+       ]
+      ],
+      [
+       [
+        100,
+        300
+       ],
+       [
+        100,
+        320
+       ]
+      ],
+      [
+       [
+        40,
+        80
+       ],
+       [
+        120,
+        80
+       ],
+       [
+        120,
+        320
+       ]
+      ],
+      [
+       [
+        280,
+        50
+       ],
+       [
+        310,
+        50
+       ],
+       [
+        310,
+        70
+       ]
+      ],
+      [
+       [
+        310,
+        160
+       ],
+       [
+        310,
+        170
+       ]
+      ],
+      [
+       [
+        310,
+        210
+       ],
+       [
+        310,
+        230
+       ]
+      ],
+      [
+       [
+        310,
+        220
+       ],
+       [
+        450,
+        220
+       ],
+       [
+        450,
+        230
+       ]
+      ],
+      [
+       [
+        350,
+        220
+       ],
+       [
+        350,
+        230
+       ]
+      ],
+      [
+       [
+        410,
+        220
+       ],
+       [
+        410,
+        230
+       ]
+      ],
+      [
+       [
+        310,
+        270
+       ],
+       [
+        310,
+        290
+       ]
+      ],
+      [
+       [
+        350,
+        270
+       ],
+       [
+        350,
+        280
+       ],
+       [
+        310,
+        280
+       ]
+      ],
+      [
+       [
+        410,
+        270
+       ],
+       [
+        410,
+        290
+       ]
+      ],
+      [
+       [
+        450,
+        270
+       ],
+       [
+        450,
+        280
+       ],
+       [
+        410,
+        280
+       ]
+      ],
+      [
+       [
+        410,
+        330
+       ],
+       [
+        410,
+        340
+       ]
+      ],
+      [
+       [
+        280,
+        400
+       ],
+       [
+        410,
+        400
+       ],
+       [
+        410,
+        380
+       ]
+      ],
+      [
+       [
+        310,
+        380
+       ],
+       [
+        310,
+        400
+       ]
+      ],
+      [
+       [
+        310,
+        110
+       ],
+       [
+        310,
+        120
+       ]
+      ]
+     ]
+    },
+    "points": [
+     {
+      "t": "1",
+      "x": 310,
+      "y": 340
+     }
+    ],
+    "choix": [
+     {
+      "libelle": "Au contact NF de KM2.",
+      "variante": {
+       "ajouter": [
+        [
+         [
+          310,
+          340
+         ],
+         [
+          310,
+          330
+         ]
+        ]
+       ]
+      },
+      "pourquoi": "La bobine KM1 passe par le contact NF de KM2 : quand KM2 est collé, ce contact s'ouvre et KM1 ne peut pas coller. Les deux sens sont verrouillés."
+     },
+     {
+      "libelle": "Juste après le bouton S2.",
+      "variante": {
+       "ajouter": [
+        [
+         [
+          310,
+          340
+         ],
+         [
+          300,
+          340
+         ],
+         [
+          300,
+          282
+         ],
+         [
+          310,
+          282
+         ]
+        ]
+       ]
+      },
+      "pourquoi": "Le verrouillage électrique est contourné : moteur lancé avec KM2, un appui sur S2 alimente KM1. Seul le verrouillage mécanique empêche encore les deux de se fermer ensemble (court-circuit entre deux phases), et la bobine de KM1, bloquée, chauffe. S'il manque ou s'use : court-circuit. C'est un danger."
+     },
+     {
+      "libelle": "Au 0 V de la commande.",
+      "variante": {
+       "ajouter": [
+        [
+         [
+          310,
+          340
+         ],
+         [
+          300,
+          340
+         ],
+         [
+          300,
+          400
+         ]
+        ]
+       ]
+      },
+      "pourquoi": "Les deux bornes de la bobine KM1 sont au 0 V : aucune tension, KM1 ne colle jamais. Le moteur ne tourne que dans un sens."
+     }
+    ]
+   }
+  },
+  {
+   "id": "logique-etoile-triangle",
+   "schema": "etoile-triangle",
+   "module": "I02",
+   "titre": "Démarrage étoile-triangle",
+   "relecture": true,
+   "domaines": [
+    "tri",
+    "securite"
+   ],
+   "risque": "Un enroulement relié au PE fait passer le courant du moteur dans le conducteur de protection : les masses de la machine montent en tension, et une coupure du PE les mettrait sous tension.",
+   "norme": "NF EN 60204-1",
+   "predire": {
+    "question": "Tu appuies sur S2, tu le relâches, puis tu attends la fin de la temporisation de KA1. Comment le moteur est-il couplé ?",
+    "halo": "S2",
+    "cible": "M1",
+    "manoeuvres": [
+     [
+      "S2"
+     ],
+     [],
+     "temps"
+    ],
+    "options": [
+     {
+      "libelle": "En étoile, puis en triangle.",
+      "trace": [
+       "tourne-direct-etoile",
+       "tourne-direct-etoile",
+       "tourne-direct-triangle"
+      ]
+     },
+     {
+      "libelle": "En triangle dès le départ.",
+      "trace": [
+       "tourne-direct-triangle",
+       "tourne-direct-triangle",
+       "tourne-direct-triangle"
+      ]
+     },
+     {
+      "libelle": "En étoile, sans changer.",
+      "trace": [
+       "tourne-direct-etoile",
+       "tourne-direct-etoile",
+       "tourne-direct-etoile"
+      ]
+     }
+    ]
+   },
+   "comprendre": [
+    "L'appui sur S2 fait coller KM2 (étoile) et KA1 ; KM2 ferme ensuite KM1 (ligne). KM2 relie les fins d'enroulements U2, V2 et W2 : le moteur démarre en étoile, chaque enroulement sous une tension √3 fois plus faible (230 V au lieu de 400 V).",
+    "KA1 est un relais temporisé au travail : une fois la durée écoulée, son contact NF 55-56 s'ouvre (KM2 retombe), puis son contact NO 67-68 fait coller KM3. Le moteur passe en triangle.",
+    "Les contacts NF de KM2 et KM3 se verrouillent l'un l'autre : étoile et triangle ensemble feraient un court-circuit."
+   ],
+   "completer": {
+    "question": "Il manque un fil du point étoile : la borne 4 de KM2 (point 1) se raccorde où ?",
+    "base": {
+     "conducteurs": [
+      [
+       [
+        40,
+        50
+       ],
+       [
+        60,
+        50
+       ],
+       [
+        60,
+        100
+       ]
+      ],
+      [
+       [
+        40,
+        60
+       ],
+       [
+        80,
+        60
+       ],
+       [
+        80,
+        100
+       ]
+      ],
+      [
+       [
+        40,
+        70
+       ],
+       [
+        100,
+        70
+       ],
+       [
+        100,
+        100
+       ]
+      ],
+      [
+       [
+        60,
+        140
+       ],
+       [
+        60,
+        170
+       ]
+      ],
+      [
+       [
+        80,
+        140
+       ],
+       [
+        80,
+        170
+       ]
+      ],
+      [
+       [
+        100,
+        140
+       ],
+       [
+        100,
+        170
+       ]
+      ],
+      [
+       [
+        60,
+        210
+       ],
+       [
+        60,
+        260
+       ]
+      ],
+      [
+       [
+        80,
+        210
+       ],
+       [
+        80,
+        260
+       ]
+      ],
+      [
+       [
+        100,
+        210
+       ],
+       [
+        100,
+        260
+       ]
+      ],
+      [
+       [
+        60,
+        220
+       ],
+       [
+        160,
+        220
+       ],
+       [
+        160,
+        260
+       ]
+      ],
+      [
+       [
+        80,
+        230
+       ],
+       [
+        180,
+        230
+       ],
+       [
+        180,
+        260
+       ]
+      ],
+      [
+       [
+        100,
+        240
+       ],
+       [
+        200,
+        240
+       ],
+       [
+        200,
+        260
+       ]
+      ],
+      [
+       [
+        60,
+        300
+       ],
+       [
+        60,
+        330
+       ]
+      ],
+      [
+       [
+        80,
+        300
+       ],
+       [
+        80,
+        330
+       ]
+      ],
+      [
+       [
+        100,
+        300
+       ],
+       [
+        100,
+        330
+       ]
+      ],
+      [
+       [
+        40,
+        80
+       ],
+       [
+        120,
+        80
+       ],
+       [
+        120,
+        330
+       ]
+      ],
+      [
+       [
+        160,
+        300
+       ],
+       [
+        160,
+        430
+       ],
+       [
+        100,
+        430
+       ],
+       [
+        100,
+        410
+       ]
+      ],
+      [
+       [
+        180,
+        300
+       ],
+       [
+        180,
+        440
+       ],
+       [
+        60,
+        440
+       ],
+       [
+        60,
+        410
+       ]
+      ],
+      [
+       [
+        200,
+        300
+       ],
+       [
+        200,
+        450
+       ],
+       [
+        80,
+        450
+       ],
+       [
+        80,
+        410
+       ]
+      ],
+      [
+       [
+        60,
+        440
+       ],
+       [
+        60,
+        480
+       ]
+      ],
+      [
+       [
+        80,
+        450
+       ],
+       [
+        80,
+        480
+       ]
+      ],
+      [
+       [
+        100,
+        430
+       ],
+       [
+        100,
+        480
+       ]
+      ],
+      [
+       [
+        60,
+        520
+       ],
+       [
+        60,
+        530
+       ],
+       [
+        100,
+        530
+       ],
+       [
+        100,
+        520
+       ]
+      ],
+      [
+       [
+        260,
+        50
+       ],
+       [
+        290,
+        50
+       ],
+       [
+        290,
+        70
+       ]
+      ],
+      [
+       [
+        290,
+        110
+       ],
+       [
+        290,
+        120
+       ]
+      ],
+      [
+       [
+        290,
+        160
+       ],
+       [
+        290,
+        170
+       ]
+      ],
+      [
+       [
+        290,
+        210
+       ],
+       [
+        290,
+        230
+       ]
+      ],
+      [
+       [
+        290,
+        220
+       ],
+       [
+        330,
+        220
+       ],
+       [
+        330,
+        230
+       ]
+      ],
+      [
+       [
+        290,
+        270
+       ],
+       [
+        290,
+        300
+       ]
+      ],
+      [
+       [
+        330,
+        270
+       ],
+       [
+        330,
+        280
+       ],
+       [
+        290,
+        280
+       ]
+      ],
+      [
+       [
+        290,
+        290
+       ],
+       [
+        520,
+        290
+       ],
+       [
+        520,
+        300
+       ]
+      ],
+      [
+       [
+        350,
+        290
+       ],
+       [
+        350,
+        300
+       ]
+      ],
+      [
+       [
+        420,
+        290
+       ],
+       [
+        420,
+        300
+       ]
+      ],
+      [
+       [
+        460,
+        290
+       ],
+       [
+        460,
+        300
+       ]
+      ],
+      [
+       [
+        350,
+        340
+       ],
+       [
+        350,
+        350
+       ]
+      ],
+      [
+       [
+        350,
+        390
+       ],
+       [
+        350,
+        400
+       ]
+      ],
+      [
+       [
+        420,
+        340
+       ],
+       [
+        420,
+        360
+       ]
+      ],
+      [
+       [
+        460,
+        340
+       ],
+       [
+        460,
+        350
+       ],
+       [
+        420,
+        350
+       ]
+      ],
+      [
+       [
+        520,
+        340
+       ],
+       [
+        520,
+        350
+       ]
+      ],
+      [
+       [
+        520,
+        390
+       ],
+       [
+        520,
+        400
+       ]
+      ],
+      [
+       [
+        260,
+        460
+       ],
+       [
+        520,
+        460
+       ],
+       [
+        520,
+        440
+       ]
+      ],
+      [
+       [
+        290,
+        340
+       ],
+       [
+        290,
+        460
+       ]
+      ],
+      [
+       [
+        350,
+        440
+       ],
+       [
+        350,
+        460
+       ]
+      ],
+      [
+       [
+        420,
+        400
+       ],
+       [
+        420,
+        460
+       ]
+      ]
+     ]
+    },
+    "points": [
+     {
+      "t": "1",
+      "x": 80,
+      "y": 520
+     }
+    ],
+    "choix": [
+     {
+      "libelle": "Au pont des sorties 2 et 6.",
+      "variante": {
+       "ajouter": [
+        [
+         [
+          80,
+          520
+         ],
+         [
+          80,
+          530
+         ]
+        ]
+       ]
+      },
+      "pourquoi": "KM2 relie ses trois sorties 2, 4 et 6 : les fins d'enroulements U2, V2 et W2 sont réunies, c'est le point étoile."
+     },
+     {
+      "libelle": "Au PE de la carcasse du moteur.",
+      "variante": {
+       "ajouter": [
+        [
+         [
+          80,
+          520
+         ],
+         [
+          80,
+          525
+         ],
+         [
+          130,
+          525
+         ],
+         [
+          130,
+          330
+         ],
+         [
+          120,
+          330
+         ]
+        ]
+       ]
+      },
+      "pourquoi": "Un enroulement se referme par le conducteur de protection : le courant du moteur circule dans le PE. Le PE ne doit jamais servir de retour au courant de service : il n'écoule que le courant d'un défaut. C'est un danger."
+     },
+     {
+      "libelle": "Nulle part : laissée libre.",
+      "variante": {},
+      "risque": "Un moteur sous tension qui ne tourne pas absorbe un fort courant et chauffe : isolant brûlé, risque d'incendie. Le relais thermique doit déclencher.",
+      "pourquoi": "L'étoile est ouverte : deux enroulements sont en série sur deux phases, le troisième en l'air. Le moteur, sous tension, ne démarre pas et chauffe ; à la fin de la temporisation, il passe d'un coup en triangle (démarrage direct, fort courant). C'est un danger."
+     }
+    ]
+   }
+  },
+  {
+   "id": "logique-temporisations",
+   "schema": "temporisations",
+   "module": "I01",
+   "titre": "Temporisations travail et repos",
+   "relecture": true,
+   "domaines": [
+    "tbt-cc",
+    "securite"
+   ],
+   "risque": "Un contact qui relie le 24 V au 0 V met l'alimentation de commande en court-circuit.",
+   "norme": "NF EN 60204-1",
+   "predire": {
+    "question": "Tu fermes le commutateur S1 et tu le laisses fermé. Que fait le voyant H1, sur le contact temporisé au travail de KA1 ?",
+    "halo": "S1",
+    "cible": "H1",
+    "manoeuvres": [
+     [
+      "S1"
+     ],
+     "temps"
+    ],
+    "options": [
+     {
+      "libelle": "Il s'allume après la durée réglée.",
+      "trace": [
+       "eteinte",
+       "allume"
+      ]
+     },
+     {
+      "libelle": "Il s'allume tout de suite.",
+      "trace": [
+       "allume",
+       "allume"
+      ]
+     },
+     {
+      "libelle": "Il s'allume puis s'éteint seul.",
+      "trace": [
+       "allume",
+       "eteinte"
+      ]
+     }
+    ]
+   },
+   "comprendre": [
+    "Temporisée au travail, KA1 attend la durée réglée après sa mise sous tension pour fermer son contact : H1 s'allume en retard.",
+    "Temporisée au repos, KA2 ferme son contact aussitôt et le garde fermé pendant la durée réglée après la coupure : H2 s'éteint en retard."
+   ],
+   "completer": {
+    "question": "Il manque un fil : la borne 68 du contact de KA1 (point 1) se raccorde où ?",
+    "base": {
+     "conducteurs": [
+      [
+       [
+        40,
+        50
+       ],
+       [
+        340,
+        50
+       ],
+       [
+        340,
+        70
+       ]
+      ],
+      [
+       [
+        100,
+        50
+       ],
+       [
+        100,
+        70
+       ]
+      ],
+      [
+       [
+        260,
+        50
+       ],
+       [
+        260,
+        70
+       ]
+      ],
+      [
+       [
+        100,
+        110
+       ],
+       [
+        100,
+        130
+       ]
+      ],
+      [
+       [
+        100,
+        120
+       ],
+       [
+        180,
+        120
+       ],
+       [
+        180,
+        130
+       ]
+      ],
+      [
+       [
+        340,
+        110
+       ],
+       [
+        340,
+        130
+       ]
+      ],
+      [
+       [
+        40,
+        190
+       ],
+       [
+        340,
+        190
+       ],
+       [
+        340,
+        170
+       ]
+      ],
+      [
+       [
+        100,
+        170
+       ],
+       [
+        100,
+        190
+       ]
+      ],
+      [
+       [
+        180,
+        170
+       ],
+       [
+        180,
+        190
+       ]
+      ],
+      [
+       [
+        260,
+        170
+       ],
+       [
+        260,
+        190
+       ]
+      ]
+     ]
+    },
+    "points": [
+     {
+      "t": "1",
+      "x": 260,
+      "y": 110
+     }
+    ],
+    "choix": [
+     {
+      "libelle": "À l'entrée du voyant H1.",
+      "variante": {
+       "ajouter": [
+        [
+         [
+          260,
+          110
+         ],
+         [
+          260,
+          130
+         ]
+        ]
+       ]
+      },
+      "pourquoi": "Le contact de KA1 alimente le voyant H1 : la durée écoulée, il se ferme et H1 s'allume."
+     },
+     {
+      "libelle": "Au 0 V de la commande.",
+      "variante": {
+       "ajouter": [
+        [
+         [
+          260,
+          110
+         ],
+         [
+          250,
+          110
+         ],
+         [
+          250,
+          190
+         ]
+        ]
+       ]
+      },
+      "pourquoi": "La durée écoulée, le contact relie le 24 V au 0 V : court-circuit de l'alimentation de commande. C'est un danger."
+     },
+     {
+      "libelle": "À la borne A1 de KA1.",
+      "variante": {
+       "ajouter": [
+        [
+         [
+          260,
+          110
+         ],
+         [
+          250,
+          110
+         ],
+         [
+          250,
+          120
+         ],
+         [
+          180,
+          120
+         ]
+        ]
+       ]
+      },
+      "pourquoi": "Le contact alimente la bobine de KA1 elle-même : H1 ne reçoit jamais rien et reste éteint. Et le contact se maintient seul : en ouvrant S1, tu ne coupes plus ni KA1 ni KA2."
+     }
+    ]
+   }
+  }
+ ]
+}

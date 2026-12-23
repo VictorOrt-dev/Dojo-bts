@@ -2281,6 +2281,38 @@
       "technique": {
         "statut": "en-relecture"
       }
+    },
+    "logique:logique-demarrage-direct": {
+      "pedagogique": {
+        "statut": "en-relecture"
+      },
+      "technique": {
+        "statut": "en-relecture"
+      }
+    },
+    "logique:logique-inversion-sens": {
+      "pedagogique": {
+        "statut": "en-relecture"
+      },
+      "technique": {
+        "statut": "en-relecture"
+      }
+    },
+    "logique:logique-etoile-triangle": {
+      "pedagogique": {
+        "statut": "en-relecture"
+      },
+      "technique": {
+        "statut": "en-relecture"
+      }
+    },
+    "logique:logique-temporisations": {
+      "pedagogique": {
+        "statut": "en-relecture"
+      },
+      "technique": {
+        "statut": "en-relecture"
+      }
     }
   }
 }
