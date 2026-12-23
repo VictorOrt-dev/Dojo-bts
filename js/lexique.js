@@ -46,7 +46,19 @@ export const LEXIQUE = [
   { id: 'irve', terme: 'IRVE (borne de recharge)', motifs: [{ re: 'IRVE' }, { re: 'bornes? de recharge', i: true }], def: 'Infrastructure de recharge de véhicules électriques. Au-delà de 3,7 kW, posée par un installateur qualifié IRVE.' },
   { id: 'pv', terme: 'Photovoltaïque (PV)', motifs: [{ re: 'PV' }, { re: 'photovoltaïques?', i: true }], def: 'Panneaux qui produisent du courant continu dès qu\'il fait jour, même onduleur coupé.' },
   { id: 'onduleur', terme: 'Onduleur', motifs: [{ re: 'onduleurs?', i: true }], def: 'Transforme le courant continu (panneaux, batterie) en alternatif 230 / 400 V pour le réseau.' },
-  { id: 'surcharge', terme: 'Surcharge', motifs: [{ re: 'surcharges?', i: true }], def: 'Courant un peu trop fort mais durable (trop d\'appareils, moteur freiné) : le câble chauffe lentement.' }
+  { id: 'surcharge', terme: 'Surcharge', motifs: [{ re: 'surcharges?', i: true }], def: 'Courant un peu trop fort mais durable (trop d\'appareils, moteur freiné) : le câble chauffe lentement.' },
+  // V1 présentable · 2 : le verdict des erreurs de sécurité, puis les mots et repères de la logique câblée de l'industrie.
+  { id: 'erreur-securite', terme: 'Erreur de sécurité', motifs: [{ re: 'erreurs? de sécurité', i: true }], def: 'Choix qui, en vrai, pourrait blesser ou tuer. Pas de points pour compenser : refais-le juste pour maîtriser le module.' },
+  // Pas « couplage » seul (« couplage capacitif » d'une tension fantôme) ni « étoile » seule (point étoile d'un transformateur).
+  { id: 'couplage', terme: 'Couplage étoile, triangle', motifs: [{ re: 'couplages? (?:en )?(?:étoile|triangle)', i: true }, { re: 'étoile-triangle', i: true }, { re: 'en (?:étoile|triangle)', i: true }], def: 'Branchement des 3 enroulements d\'un moteur. Sur réseau 400 V : 230 V chacun en étoile, 400 V en triangle.' },
+  { id: 'enroulement', terme: 'Enroulement', motifs: [{ re: 'enroulements?', i: true }, { re: 'bobinages?', i: true }, { re: '[UVW][12]' }], def: 'Bobinage de cuivre d\'un moteur ou d\'un transformateur. Un moteur triphasé en a 3 : U1-U2, V1-V2, W1-W2.' },
+  { id: 'auto-maintien', terme: 'Auto-maintien', motifs: [{ re: 'auto-?maintien', i: true }], def: 'Contact NO du contacteur, en parallèle du bouton Marche : il garde la bobine alimentée quand on relâche.' },
+  { id: 'verrouillage', terme: 'Verrouillage', motifs: [{ re: '(?:inter)?verrouillages?', i: true }], def: 'Empêche deux appareils de se fermer ensemble : contact NF croisé (électrique), levier ou serrure à clé (mécanique).' },
+  { id: 'temporisation', terme: 'Temporisation (travail, repos)', motifs: [{ re: 'temporisations?', i: true }, { re: 'temporisé(?:e|s|es)?', i: true }], def: 'Contact qui change avec un retard réglé : au travail, après l\'arrivée du courant ; au repos, après sa coupure.' },
+  // « Colle » seulement après un contacteur, un relais ou une bobine ; jamais « reste collé » (contacts soudés, bloqués).
+  { id: 'coller', terme: 'Coller, retomber', motifs: [{ re: '(?<=(?:K[MA]\\d?|contacteurs?|relais|bobines?|électrovannes?) )coll(?:e|ent)', i: true }, { re: 'retomb(?:e|ent|é|ée|és|ées)', i: true }], def: 'Coller : la bobine attire les contacts, le contacteur se ferme. Retomber : bobine coupée, il se rouvre.' },
+  // Une lettre suivie d'un seul chiffre : ni « S01 » (un module), ni « kA » (pouvoir de coupure), ni « U0 » (une tension).
+  { id: 'reperes', terme: 'Repères (Q, F, KM, KA, S, M)', motifs: [{ re: 'K[MA]\\d?' }, { re: '(?<!%)[QFSM]\\d' }], def: 'Repère d\'un appareil : Q sectionneur ou disjoncteur, F protection, KM contacteur, KA relais, S bouton, M moteur.' }
 ];
 
 // Expressions compilées : le terme ne doit pas être collé à une autre lettre ou un chiffre (« BT » ≠ « TBT »).

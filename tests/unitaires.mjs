@@ -757,6 +757,21 @@ async function accessibiliteEtTerrain(t) {
     'chaque nouvel élément a sa fiche mémo (« Bornes de recharge et photovoltaïque », « Vérifier une installation »…)');
   const X = await import('../js/lexique.js');
   t.ok(X.termePour('IRVE') === 'irve' && X.termePour('photovoltaïque') === 'pv' && X.termePour('onduleur') === 'onduleur', 'lexique : IRVE, photovoltaïque et onduleur définis');
+  {
+    // V1 présentable · 2 : l'erreur de sécurité et les mots de la logique câblée de l'industrie.
+    const attendus = { 'Erreur de sécurité': 'erreur-securite', 'erreurs de sécurité': 'erreur-securite', 'couplage étoile': 'couplage',
+      'étoile-triangle': 'couplage', 'en triangle': 'couplage', 'enroulement': 'enroulement', 'U1': 'enroulement', 'W2': 'enroulement',
+      'auto-maintien': 'auto-maintien', 'interverrouillage': 'verrouillage', 'temporisé': 'temporisation', 'temporisation': 'temporisation',
+      'retombe': 'coller', 'KM1': 'reperes', 'KA1': 'reperes', 'Q1': 'reperes', 'F1': 'reperes', 'S2': 'reperes', 'M1': 'reperes' };
+    const faux = Object.entries(attendus).filter(([s, id]) => X.termePour(s) !== id).map(([s]) => s);
+    t.ok(faux.length === 0, `lexique : erreur de sécurité, couplage, enroulement, auto-maintien, verrouillage, temporisation, coller / retomber et repères reconnus${faux.length ? ` (manquent : ${faux.join(', ')})` : ''}`);
+    const colle = X.trouver('alors KM1 colle', new Set(['reperes']));
+    // Faux amis : un module, un pouvoir de coupure, une tension, la tension fantôme, un transformateur, des contacts soudés, une adresse d'automate.
+    const intrus = ['S01', 'H01', '6 kA', 'U0', 'couplage capacitif', 'point étoile', 'reste collé', 'tout colle en même temps', '%Q0.1', 'Q10']
+      .filter(s => X.trouver(s) !== null);
+    t.ok(colle?.id === 'coller' && intrus.length === 0,
+      `lexique : « KM1 colle » défini, mais ni S01, kA, U0, couplage capacitif, point étoile, contact « collé » ni adresse d'automate${intrus.length ? ` (pris à tort : ${intrus.join(', ')})` : ''}`);
+  }
   const ddr = GENERATEURS.find(g => g.id === 'test-ddr');
   let ok = true;
   for (let i = 0; i < 200; i++) { const e = ddr.creer(); ok &&= e.reponse >= 50 && e.reponse <= 100; }

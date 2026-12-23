@@ -205,6 +205,13 @@ export default async function ({ t, url: U, navigateur }) {
   const cc = await texte('.explication');
   t.ok(cc.startsWith('Erreur de sécurité') && /verrouillage mécanique/.test(cc) && /deux phases/.test(cc),
     'inversion, compléter : verrouillage électrique contourné → erreur de sécurité, le verrouillage mécanique dit comme dernier rempart');
+  // Finition (V1 présentable · 2) : « Erreur de sécurité » se touche et se dit en clair, comme les mots de l'industrie.
+  await p.click('.explication .tampon .terme[data-terme="erreur-securite"]'); await p.waitForSelector('.bulle-lexique[open]');
+  const enClair = await texte('.bulle-def');
+  await p.click('.bulle-lexique [data-fermer]');
+  const motsEcran = await p.$$eval('#vue .terme', l => l.map(e => e.dataset.terme));
+  t.ok(/blesser ou tuer/.test(enClair) && /refais-le juste/.test(enClair) && ['reperes', 'verrouillage'].every(id => motsEcran.includes(id)),
+    `erreur de sécurité touchable, dite en clair (« ${enClair} ») ; repères et verrouillage expliqués sur l'écran`);
   await p.click('[data-partie="puissance"]'); await p.waitForSelector('[data-partie="puissance"][aria-current]');
   await p.click('#suivant'); await p.waitForFunction(() => !document.querySelector('.explication'));
   t.ok(await p.locator('[data-partie="puissance"][aria-current]').count() === 1 && await p.locator('.choix-btn:not([disabled])').count() === 3,
