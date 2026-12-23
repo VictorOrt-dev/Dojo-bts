@@ -138,6 +138,8 @@ export default async function ({ t }) {
   t.ok(puissance.every(s => nets(equipotentielles(s).filter(g => g.includes('=24V'))) === '[["=24V","Q1:13"]]' &&
     s.appareils.some(a => a.repere === 'Q1' && a.symbole === 'contact-no') && s.textes.some(x => /^Q1 13-14 : contact de précoupure.*†\.$/.test(x.t))),
     'contact de précoupure Q1 13-14 en tête de la commande des 3 schémas de puissance, seul relié au 24 V, dit avec † (dessiné en attendant le formateur)');
+  t.ok(puissance.every(s => s.textes.some(x => /^Q1 ouvert n'est pas consigné : rien n'empêche sa refermeture.*consigner \(condamner, identifier, VAT\)/.test(x.t))),
+    'Q1 ouvert n\'est pas consigné, dit sur les 3 schémas de puissance, avec les étapes condamner, identifier, VAT');
   t.ok(donnees.every(s => s.textes.some(x => /Commande en 24 V ~/.test(x.t)) && s.potentiels.some(p => p.nom === '24V') && s.potentiels.some(p => p.nom === '0V')),
     'commande en 24 V ~ (potentiels 24V et 0V), dite sur chaque schéma');
 
