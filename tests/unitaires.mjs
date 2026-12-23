@@ -776,7 +776,7 @@ async function accessibiliteEtTerrain(t) {
     const nouveaux = ['erreur-securite', 'couplage', 'enroulement', 'auto-maintien', 'verrouillage', 'temporisation', 'coller', 'reperes'];
     const anciens = new Set(X.LEXIQUE.map(e => e.id).filter(id => !nouveaux.includes(id)));
     const intrus = ['S01', 'H01', '6 kA', 'U0', 'U2 = U1 × U2n / U1n', 'Q1 = P × tan φ1', 'le câble -W1', 'la sortie Q2', 'S1 et S2', 'couplage capacitif',
-      'point étoile', 'D = primaire en triangle', 'un secondaire en étoile', 'reste collé', 'tout colle en même temps', 'le moteur peut retomber en défaut franc', 'temporisation court retard', 'Fusible temporisé (aM)']
+      'point étoile', 'D = primaire en triangle', 'un secondaire en étoile', 'primaire HTA en triangle', 'reste collé', 'tout colle en même temps', 'le moteur peut retomber en défaut franc', 'temporisation court retard', 'Fusible temporisé (aM)']
       .filter(texte => X.trouver(texte, anciens) !== null);
     t.ok(intrus.length === 0, `lexique : aucun faux ami pris pour un terme de la logique câblée${intrus.length ? ` (pris à tort : ${intrus.join(' | ')})` : ''}`);
   }
