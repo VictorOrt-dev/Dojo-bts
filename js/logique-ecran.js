@@ -62,7 +62,8 @@ const PARTIES = [['commande', 'Commande'], ['puissance', 'Puissance']];
 /** Abscisse qui sépare la puissance (à gauche) de la commande (à droite), ou null sans moteur. */
 function separation(def) {
   if (!def.appareils.some(a => MOTEURS.has(a.symbole))) return null;
-  // Avant les appareils de commande et l'étiquette de leurs potentiels (24V, 0V, écrite à gauche du point).
+  // Avant les appareils de commande et l'étiquette de leurs potentiels (24V, 0V, écrite à gauche du point : 30 suffisent
+  // pour 3 caractères ; une étiquette plus longue demanderait plus).
   const commande = (def.potentiels ?? []).filter(p => !['L1', 'L2', 'L3', 'N', 'PE'].includes(p.nom)).map(p => p.x - 30);
   const x = Math.min(...def.appareils.filter(a => symbole(a.symbole)?.famille !== 'puissance').map(a => a.x - 45), ...commande);
   return Number.isFinite(x) ? x : null;

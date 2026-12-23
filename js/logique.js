@@ -304,6 +304,7 @@ export function variante(def, { appareils, conducteurs, ajouter = [] } = {}) {
  * appuyée et relâchée à tour de rôle, puis le temps écoulé ; enfin, depuis le repos, chaque commande essayée après
  * chacune des autres (l'arrêt pendant la marche, le thermique qui déclenche en marche), et chaque commande tenue le
  * temps d'une temporisation au travail. */
+// shortcut: clé = identité du schéma, jamais modifié après evaluer() ; à revoir si un éditeur modifie un schéma en place.
 const ESSAIS = new WeakMap();
 function essais(def) {
   if (ESSAIS.has(def)) return ESSAIS.get(def);

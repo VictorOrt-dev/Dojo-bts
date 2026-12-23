@@ -177,7 +177,7 @@ export default async function ({ t, url: U, navigateur }) {
   const bloque = await texte('.explication');
   const etBloque = (await lu()).stats?.schema?.elements?.['logique-etoile-triangle'];
   await p.goto(U + '#/entrainement/module?m=I02'); await p.waitForSelector('.actions-module');
-  t.ok(bloque.startsWith('Erreur de sécurité') && /sous tension mais ne tourne pas/.test(bloque) && /isolant brûlé/.test(bloque) && !/conducteur de protection/.test(bloque) &&
+  t.ok(bloque.startsWith('Erreur de sécurité') && /sous tension mais ne tourne pas/.test(bloque) && /incendie/.test(bloque) && /isolant brûlé/.test(bloque) && !/conducteur de protection/.test(bloque) &&
     Number.isFinite(etBloque?.critique) && etBloque.essais === 1 && await p.locator('.securite-attente').count() === 1,
     `compléter : étoile ouverte → erreur de sécurité (moteur bloqué, il chauffe), avec le risque de ce choix (pas celui du PE), comptée sur la fiche du module I02`);
   await ouvrir('logique-demarrage-direct');
