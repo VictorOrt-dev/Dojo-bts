@@ -29,9 +29,10 @@ const REFERENCES = new Set(['N', 'PE', '0V']);
 // (télérupteur) ; C : toujours fermé (sectionneur en service, éléments du relais thermique) ; R : récepteur ; B : bobine
 // (récepteur qui actionne les contacts de même repère). Le contact thermique (95-96) est un NF actionné à la main :
 // « actionner F1 », c'est faire déclencher le relais thermique. Borne « * » : point interne (étoile d'un moteur).
+// Contact à fermeture d'un sectionneur (précoupure, Q1 13-14) : fermé comme ses pôles, le sectionneur étant en service.
 const POLES = nature => [['1', '2', nature], ['3', '4', nature], ['5', '6', nature]];
 const ORGANES = {
-  'contact-no': [['13', '14', 'NO']], 'bp-marche': [['13', '14', 'NO']], commutateur: [['13', '14', 'NO']],
+  'contact-no': [['13', '14', 'NO']], 'contact-no-43': [['43', '44', 'NO']], 'bp-marche': [['13', '14', 'NO']], commutateur: [['13', '14', 'NO']],
   'contact-nf': [['21', '22', 'NF']], 'bp-arret': [['11', '12', 'NF']], 'arret-urgence': [['11', '12', 'NF']],
   'contact-thermique': [['95', '96', 'NF']],
   inverseur: [['11', '12', 'NF'], ['11', '14', 'NO']],
@@ -48,6 +49,11 @@ const CONTACTS = new Set(['NO', 'NF', 'NOR', 'NOT', 'NFT', 'M']);
 /** Organes qui conduisent comme un fil quand ils sont fermés. */
 const conducteur = (/** @type {string} */ n) => CONTACTS.has(n) || n === 'C';
 const MOTEURS = new Set(['moteur-triphase', 'moteur-6-bornes']);
+/** Organes d'un appareil, la précoupure d'un sectionneur comptée comme toujours fermée. */
+const organesDe = (/** @type {Schema} */ def, /** @type {{ repere: string, symbole: string }} */ ap) => {
+  const sectionneur = def.appareils.some(a => a.repere === ap.repere && a.symbole === 'sectionneur-fusible');
+  return (ORGANES[ap.symbole] ?? []).map(([b1, b2, n]) => [b1, b2, sectionneur && n === 'NO' ? 'C' : n]);
+};
 
 const cle = (x, y) => `${+x.toFixed(2)},${+y.toFixed(2)}`;
 
@@ -117,7 +123,7 @@ export function reseau(def) {
   for (const [rang, ap] of def.appareils.entries()) {
     const pos = new Map(bornes(ap.symbole, { x: ap.x, y: ap.y, poles: ap.poles, retourne: ap.retourne }).map(b => [b.id, cle(b.x, b.y)]));
     pos.set('*', `${rang}:*`);
-    for (const [b1, b2, nature] of ORGANES[ap.symbole] ?? []) {
+    for (const [b1, b2, nature] of organesDe(def, ap)) {
       organes.push({ rang, repere: ap.repere, symbole: ap.symbole, bornes: [b1, b2], nature, a: noeud(pos.get(b1)), b: noeud(pos.get(b2)) });
     }
   }
@@ -260,7 +266,7 @@ export function avancerTemps(/** @type {Etat} */ etat) {
  * @returns {string[]}
  */
 export function dangers(def) {
-  const contacts = new Set(def.appareils.flatMap(a => (ORGANES[a.symbole] ?? []).filter(([, , n]) => CONTACTS.has(n))
+  const contacts = new Set(def.appareils.flatMap(a => organesDe(def, a).filter(([, , n]) => CONTACTS.has(n))
     .flatMap(([b1, b2]) => [`${a.repere}:${b1}`, `${a.repere}:${b2}`])));
   const terres = new Set([...def.appareils.filter(a => a.symbole === 'borne').map(a => `${a.repere}:X`),
     ...def.appareils.filter(a => MOTEURS.has(a.symbole)).map(a => `${a.repere}:PE`)]);
@@ -275,7 +281,7 @@ export function dangers(def) {
 /** Appareils qu'on manœuvre à la main : ceux dont un contact n'est piloté par aucune bobine. */
 export function commandes(/** @type {Schema} */ def) {
   const pilotes = new Set(def.appareils.filter(a => (ORGANES[a.symbole] ?? []).some(([, , n]) => n === 'B')).map(a => a.repere));
-  return [...new Set(def.appareils.filter(a => !pilotes.has(a.repere) && (ORGANES[a.symbole] ?? []).some(([, , n]) => CONTACTS.has(n)))
+  return [...new Set(def.appareils.filter(a => !pilotes.has(a.repere) && organesDe(def, a).some(([, , n]) => CONTACTS.has(n)))
     .map(a => a.repere))];
 }
 

@@ -223,10 +223,11 @@ export default async function ({ t }) {
   t.ok(['demarrage-direct', 'inversion-sens', 'etoile-triangle', 'temporisations'].every(id => evaluer(si(id), si(id)).verdict === 'juste'),
     'chaque schéma de l\'industrie, comparé à lui-même : juste (le battement de deux marches opposées appuyées ensemble, présent dans le schéma juste, n\'est pas une faute)');
   const dd = si('demarrage-direct'), sansC = (def, ...cs) => def.conducteurs.filter(x => !cs.some(c => JSON.stringify(c) === JSON.stringify(x)));
-  const am1 = [[290, 170], [330, 170], [330, 180]], am2 = [[330, 220], [330, 230], [290, 230]];
+  // Commande décalée de 50 vers le bas depuis la précoupure de Q1 (#51).
+  const am1 = [[290, 220], [330, 220], [330, 230]], am2 = [[330, 270], [330, 280], [290, 280]];
   const vDirect = {
     sansMaintien: evaluer(dd, variante(dd, { conducteurs: sansC(dd, am1, am2) })),
-    arretShunte: evaluer(dd, variante(dd, { conducteurs: sansC(dd, am1), ajouter: [[[290, 115], [330, 115], [330, 180]]] })),
+    arretShunte: evaluer(dd, variante(dd, { conducteurs: sansC(dd, am1), ajouter: [[[290, 165], [330, 165], [330, 230]]] })),
     deuxPhases: evaluer(dd, variante(dd, { conducteurs: sansC(dd, [[100, 140], [100, 170]]) }))
   };
   t.ok(vDirect.sansMaintien.verdict === 'faux' && vDirect.arretShunte.verdict === 'danger' && vDirect.arretShunte.raisons.includes('marche-intempestive') &&
