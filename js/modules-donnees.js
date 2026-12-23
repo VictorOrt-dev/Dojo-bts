@@ -383,6 +383,7 @@ export const MODULES = [
     ],
     isolement: [],
     depannage: [],
+    logique: ["logique-simple-allumage", "logique-va-et-vient", "logique-telerupteur", "logique-minuterie"],
     memos: [
       "eclairage"
     ]

@@ -4,7 +4,8 @@
 // Les bonnes réponses viennent du moteur (js/logique.js), jamais des données.
 
 import { simuler, avancerTemps, commandes, dessinerLogique, evaluer, variante, tracer, derouler } from './logique.js';
-import { gagnerXP, noterSession } from './xp.js';
+import { gagnerXP, noterReponse, noterSession } from './xp.js';
+import { estCritique } from './securite.js';
 import { afficherBilan } from './entrainement.js';
 import { frontispice, typo } from './mise-en-page.js';
 import { melanger } from './hasard.js';
@@ -12,6 +13,7 @@ import { esc } from './util.js';
 import { badgeStatut } from './statuts.js';
 import { blocRisque, ligneNorme } from './tuteur.js';
 import { chargerLogique } from './logique-donnees.js';
+import { COULEUR_TENSION } from './symboles.js';
 
 const XP_BONNE = 10;
 const TOUCHES = ['A', 'B', 'C', 'D'];
@@ -31,8 +33,8 @@ const DANGERS = {
 const SECURITE = 'Ce schéma montre ce qu\'il prévoit, pas l\'installation réelle. Avant de toucher, on identifie le circuit, on le coupe, on condamne et on vérifie l\'absence de tension (VAT) avec un détecteur bipolaire, jamais un tournevis testeur. Intervenir sur une installation demande une formation et une habilitation.';
 const LEGENDE = `<p class="legende-logique">
   <span><svg width="34" height="10" aria-hidden="true"><defs><marker id="sens-legende" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="4" markerHeight="4" orient="auto"><path d="M1 0.8 L4.6 3 L1 5.2" fill="none" stroke="#0057B8" stroke-width="1.4"/></marker></defs><polyline points="2,5 17,5 32,5" fill="none" stroke="#0057B8" stroke-width="3" marker-mid="url(#sens-legende)"/></svg> courant (les chevrons donnent le sens)</span>
-  <span><svg width="34" height="10" aria-hidden="true"><line x1="2" y1="5" x2="32" y2="5" stroke="#0057B8" stroke-width="1.6" stroke-dasharray="3 3"/></svg> sous tension, sans courant : danger au toucher</span>
-  <span class="petit">Non marqué : ce schéma n'y prévoit pas de tension. Ce n'est pas une preuve : sur le terrain, tout fil est sous tension tant qu'il n'est pas vérifié. Le bleu montre l'état, pas la couleur du fil.</span>
+  <span><svg width="34" height="10" aria-hidden="true"><line x1="2" y1="5" x2="32" y2="5" stroke="${COULEUR_TENSION}" stroke-width="1.6" stroke-dasharray="3 3"/></svg> sous tension, sans courant : danger au toucher</span>
+  <span class="petit">Non marqué : ce schéma n'y prévoit pas de tension. Ce n'est pas une preuve : sur le terrain, tout fil est sous tension tant qu'il n'est pas vérifié. Les couleurs montrent l'état, pas la couleur du fil.</span>
 </p>`;
 
 export async function renderLogique({ vue, definirTitre, params }) {
@@ -168,6 +170,9 @@ function jouer(vue, ex, def, exercices) {
       vue.querySelectorAll('.choix-btn').forEach(y => { y.disabled = true; });
       b.classList.add(avis.verdict === 'juste' ? 'juste' : 'faux');
       if (avis.verdict === 'juste' && s.essaisCompleter === 1) gagner();
+      // Premier essai seulement (comme « Refaire » ailleurs) : une erreur de sécurité attend sur le module jusqu'à ce
+      // que l'exercice soit refait juste du premier coup.
+      if (s.essaisCompleter === 1) noterReponse('schema', ex.id, avis.verdict === 'juste', { critique: estCritique('logique', { alertes: avis.verdict === 'danger' ? 1 : 0 }) });
       vue.querySelector('#schema-complet').innerHTML = cadre(dessinerLogique(propose, avis.exemple));
       const danger = avis.verdict === 'danger';
       // Un court-circuit se dit seul ; la coupure du neutre dit déjà que la lampe éteinte reste reliée à la phase.

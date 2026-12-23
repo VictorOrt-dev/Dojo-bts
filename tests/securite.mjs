@@ -64,6 +64,8 @@ export default async function ({ t, url: U, navigateur }) {
     ['banc', { alertes: 0 }, false, 'banc sans alerte'],
     ['isolement', { alertes: 1 }, true, 'mesure d\'isolement avec alerte'],
     ['isolement', { alertes: 0, reussi: false }, false, 'mesure d\'isolement ratée sans alerte'],
+    ['logique', { alertes: 1 }, true, 'logique câblée : câblage dangereux choisi à « Compléter »'],
+    ['logique', { alertes: 0, reussi: false }, false, 'logique câblée : câblage faux sans danger'],
     ['schema', { alertes: 3 }, false, 'mode inconnu']
   ];
   const fauxCas = cas.filter(([mode, issue, attendu]) => S.estCritique(mode, issue) !== attendu);
@@ -136,8 +138,18 @@ export default async function ({ t, url: U, navigateur }) {
     && pBloque.type === 'en-cours' && pBloque.module.id === 'S01' && pBloque.href === '#/entrainement/module?m=S01' && pBloque.desc.includes('erreur de sécurité'),
     `prochaine séance : « ${pRevoir.desc} » / « ${pBloque.desc} » → fiche du module S01`);
 
+  // Logique câblée (H02) : l'erreur de « Compléter » est notée dans les statistiques du mode Schéma électrique.
+  const h02 = P.moduleParId('H02');
+  const eH = etat => P.etatModule(etat, h02);
+  const h02Avant = eH(maitriser(h02, { 'schema:logique-telerupteur': { essais: 1, reussites: 0, critique: T0 + 1 * H } }));
+  const h02Apres = eH(maitriser(h02, { 'schema:logique-telerupteur': { essais: 2, reussites: 1, critique: T0 + 40 * H } }));
+  const h02Efface = eH(maitriser(h02, { 'schema:logique-telerupteur': { essais: 2, reussites: 1 } }));
+  const h02Autre = eH(maitriser(h02, { 'reco:logique-telerupteur': { essais: 1, reussites: 0, critique: T0 + 1 * H } }));
+  t.ok(eH(maitriser(h02)).maitrise && !h02Avant.maitrise && h02Avant.bloqueSecurite && JSON.stringify(h02Avant.critiques.map(c => [c.mode, c.id])) === '[["logique","logique-telerupteur"]]'
+    && h02Apres.maitrise && h02Apres.aRevoir && h02Apres.statut === 'a-revoir' && h02Efface.statut === 'maitrise' && h02Autre.critiques.length === 0,
+    'logique câblée : un câblage dangereux à « Compléter » (H02) empêche la maîtrise, ou la fait repasser « à revoir » ; effacé par une réussite ; lu dans les statistiques du mode Schéma électrique seulement');
   const importeurs = fs.readdirSync(path.join(RACINE, 'js')).filter(f => f.endsWith('.js') && /from\s+['"]\.\/securite\.js['"]/.test(fs.readFileSync(path.join(RACINE, 'js', f), 'utf8'))).sort();
-  t.ok(importeurs.join() === 'banc.js,depannage-ecran.js,examen.js,isolement.js,panne.js,quiz.js,xp.js' && MODULES.length === 14,
+  t.ok(importeurs.join() === 'banc.js,depannage-ecran.js,examen.js,isolement.js,logique-ecran.js,panne.js,quiz.js,xp.js' && MODULES.length === 14,
     `securite.js lu par les écrans qui notent une réponse et par xp.js (${importeurs.join(', ')}) ; validation.js (niveaux), les XP et les insignes n'en dépendent pas`);
   // ---------------------------------------------------------------------------------------------------------------
   t.section('S3. Écrans (navigateur) : l\'erreur critique enregistrée par chaque exercice, effacée à la réussite, montrée sur la fiche du module');

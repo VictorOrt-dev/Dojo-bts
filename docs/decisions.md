@@ -98,8 +98,9 @@ différées et les transferts ne sont comptés qu'à partir de l'étape 2.3.
 
 - **Erreur critique** : une mauvaise réponse à une question de reconnaissance du domaine « securite » (pas « Je ne
   sais pas encore », ni une question passée à l'examen, ni le mini-quiz du socle) ; au moins un choix « danger » dans
-  un cas de panne ; au moins une alerte de sécurité au banc ou pendant une mesure d'isolement. Les calculs n'en
-  produisent jamais.
+  un cas de panne ; au moins une alerte de sécurité au banc ou pendant une mesure d'isolement ; en logique câblée, un
+  câblage dangereux choisi au premier essai de l'étape « Compléter » (décision du porteur, 2026-12-22 ; le nouvel essai
+  qui suit, « Refaire », ne compte pas). Les calculs n'en produisent jamais.
 - **Effacement** : seule une réussite de ce même exercice efface l'erreur ; une erreur ordinaire la garde.
 - **Effet** : tant qu'une erreur critique attend sur un exercice du module, les autres réussites ne la compensent pas.
   Avant la maîtrise, elle l'empêche ; après, le module repasse « à revoir », sans retirer ni rang, ni insigne, ni XP.

@@ -7,7 +7,7 @@
 // terrain : c'est seulement ce que prévoit le schéma.
 // Ce n'est pas le solveur du banc (js/circuit.js, figé) : ici, ni ohms ni volts, seulement qui conduit et qui porte la phase.
 
-import { bornes, COULEUR_INTERACTION, xml } from './symboles.js';
+import { bornes, COULEUR_INTERACTION, COULEUR_TENSION, xml } from './symboles.js';
 import { equipotentielles, dessinerSchema, jonctions } from './schemas.js';
 
 /** @typedef {import('./schemas.js').Schema} Schema */
@@ -320,7 +320,7 @@ const pts = l => l.map(p => p.join(',')).join(' ');
 
 /**
  * Le schéma dans l'état calculé par simuler() : vue recadrée sans folio, courant en trait plein bleu avec chevrons
- * dans le sens du courant, tension sans courant en tirets bleus, contacts actionnés dessinés au travail, récepteurs
+ * dans le sens du courant, tension sans courant en tirets orange foncé, contacts actionnés dessinés au travail, récepteurs
  * qui fonctionnent mis en évidence. halo : repère de l'appareil à manœuvrer (cadre ambre) ; points : repères
  * numérotés (exercice « compléter »).
  * @param {Schema} def @param {ReturnType<typeof simuler> | null} res
@@ -331,7 +331,7 @@ export function dessinerLogique(def, res, { halo = '', points = [] } = {}) {
   const blanc = tr.filter(x => x.etat).map(x => `<polyline points="${pts(x.points)}" stroke="#fff" stroke-width="3.4"/>`).join('');
   const bleu = tr.filter(x => x.etat).map(x => {
     const [p, q] = x.sens < 0 ? [x.points[1], x.points[0]] : x.points;
-    if (x.etat === 'tension') return `<polyline class="tension" points="${pts([p, q])}" stroke-width="1.6" stroke-dasharray="3 3"/>`;
+    if (x.etat === 'tension') return `<polyline class="tension" points="${pts([p, q])}" stroke="${COULEUR_TENSION}" stroke-width="1.6" stroke-dasharray="3 3"/>`;
     const long = Math.abs(q[0] - p[0]) + Math.abs(q[1] - p[1]) >= 14;
     return `<polyline class="courant" points="${pts(long ? [p, [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], q] : [p, q])}" stroke-width="3"${long ? ' marker-mid="url(#sens-courant)"' : ''}/>`;
   }).join('');
