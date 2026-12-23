@@ -77,17 +77,24 @@ export function chargerPlaywright() {
 // Page iPhone 13 qui collecte les erreurs de console et les exceptions.
 // profil : profil enregistré avant le premier affichage, pour que les suites qui ne testent pas le premier
 // lancement arrivent directement sur l'accueil ; null = vrai premier lancement (écran « Où en es-tu ? »).
-export async function nouvellePage(navigateur, { profil = 'formation', ...options } = {}) {
+// Types de calcul (ids des générateurs), lus dans le source : l'importer ici lancerait storage.js hors navigateur.
+export const IDS_CALCUL = [...fs.readFileSync(path.join(RACINE, 'js/calcul.js'), 'utf8').split('export const GENERATEURS = [')[1].split('\n];')[0]
+  .matchAll(/\{\n {4}id: '([a-z0-9-]+)'/g)].map(m => m[1]);
+
+// exemplesVus : l'exemple guidé de chaque calcul (P19) compte comme déjà vu, pour que les suites qui n'en parlent pas
+// trouvent l'exercice tout de suite ; false pour un vrai premier calcul (suite calcul-exemple).
+export async function nouvellePage(navigateur, { profil = 'formation', exemplesVus = true, ...options } = {}) {
   const { devices } = chargerPlaywright();
   const contexte = await navigateur.newContext({ ...devices['iPhone 13'], ...options });
   if (profil) {
-    await contexte.addInitScript(p => {
+    const exemples = exemplesVus ? Object.fromEntries(IDS_CALCUL.map(id => [id, 1])) : undefined;
+    await contexte.addInitScript(({ p, exemples }) => {
       if (sessionStorage.getItem('elec-learning:test-profil')) return;
       sessionStorage.setItem('elec-learning:test-profil', '1');
       if (!localStorage.getItem('elec-learning:v1') && !localStorage.getItem('dojo:v1')) {
-        localStorage.setItem('elec-learning:v1', JSON.stringify({ version: 1, profil: p }));
+        localStorage.setItem('elec-learning:v1', JSON.stringify({ version: 1, profil: p, exemples }));
       }
-    }, profil);
+    }, { p: profil, exemples });
   }
   const page = await contexte.newPage();
   page.erreurs = [];

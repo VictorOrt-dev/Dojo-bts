@@ -1522,7 +1522,7 @@ export function renderCalcul({ vue, definirTitre, auNettoyage, params }) {
   // Clavier physique (ordinateur, clavier Bluetooth) en plus du clavier à l'écran.
   const surTouche = ev => {
     const ex = exerciceCourant();
-    if (!ex || ex.termine || ex.choix || ev.metaKey || ev.ctrlKey) return;
+    if (!ex || ex.termine || ex.choix || ev.metaKey || ev.ctrlKey || vue.querySelector('.exemple-guide')) return;
     if (/^[0-9]$/.test(ev.key)) taper(ev.key);
     else if (ev.key === ',' || ev.key === '.') taper(',');
     else if (ev.key === 'Backspace') taper('⌫');
@@ -1533,9 +1533,61 @@ export function renderCalcul({ vue, definirTitre, auNettoyage, params }) {
   document.addEventListener('keydown', surTouche);
   auNettoyage(() => document.removeEventListener('keydown', surTouche));
 
+  // P19 : un exemple résolu, avec d'autres valeurs, en trois étapes (règle, calcul posé, piège). Montré seul avant le
+  // premier calcul de chaque type, puis à la demande (« Revoir l'exemple ») ; il ne compte ni dans le score ni en XP.
+  const exemples = new Map();   // générateur → exemple tiré : le même quand on le revoit
+  const exempleDe = ex => {
+    if (!exemples.has(ex.generateur.id)) {
+      let e = ex.generateur.creer();
+      for (let i = 0; i < 20 && e.enonce === ex.enonce; i++) e = ex.generateur.creer();
+      exemples.set(ex.generateur.id, e);
+    }
+    return exemples.get(ex.generateur.id);
+  };
+  const montrerExemple = (ex, premier) => {
+    const e = exempleDe(ex);
+    if (premier) stockage.modifier(s => { s.exemples = { ...(s.exemples ?? {}), [ex.generateur.id]: Date.now() }; });
+    const etapes = [
+      `<div class="lecon"><p class="lecon-titre">1 · La règle</p><p>${esc(typo(e.explication.split(/(?<=\.) /)[0]))}</p></div>`,
+      `<div><p class="surtitre">2 · Le calcul posé</p><p class="solution">${esc(typo(e.solution))}</p></div>`,
+      `<div class="piege-terrain"><p class="lecon-titre">3 · Le piège</p><p>${esc(typo(e.piege))}</p></div>`];
+    vue.classList.add('avec-exemple');   // l'exercice reste en place, caché : la saisie en cours ne se perd pas
+    vue.insertAdjacentHTML('afterbegin', `
+      <section class="exemple-guide explication est-decouverte" tabindex="-1">
+        <p class="surtitre">${esc(ex.generateur.titre)} · exemple</p>
+        <p class="verdict"><span class="tampon tampon-decouverte">Je te montre.</span></p>
+        <p class="enonce">${esc(typo(e.enonce))}</p>
+        <div class="exemple-etapes" aria-live="polite"></div>
+        <button type="button" id="exemple-passer" class="je-ne-sais-pas">${premier ? 'Je connais déjà, passer' : 'Retour à mon calcul'}</button>
+        <div class="action-collee"><button id="exemple-suivant" class="btn principal" type="button"></button></div>
+      </section>`);
+    const bloc = vue.querySelector('.exemple-guide');
+    let n = 0;
+    const etape = () => {
+      bloc.querySelector('.exemple-etapes').insertAdjacentHTML('beforeend', etapes[n++]);
+      const fin = n === etapes.length;
+      bloc.querySelector('#exemple-suivant').textContent = !fin ? 'Étape suivante' : premier ? 'À toi : d\'autres valeurs' : 'Retour à mon calcul';
+      if (fin) bloc.querySelector('#exemple-passer')?.remove();
+    };
+    const fermer = () => {
+      bloc.remove(); vue.classList.remove('avec-exemple');
+      window.scrollTo(0, 0);
+      if (!premier) vue.querySelector('#revoir-exemple')?.focus();
+    };
+    bloc.querySelector('#exemple-suivant').addEventListener('click', () => (n < etapes.length ? etape() : fermer()));
+    bloc.querySelector('#exemple-passer').addEventListener('click', fermer);
+    etape();
+    window.scrollTo(0, 0);
+    bloc.focus();
+  };
+  auNettoyage(() => vue.classList.remove('avec-exemple'));
+
   const afficherExercice = () => {
     const ex = exerciceCourant();
     saisie = '';
+    vue.classList.remove('avec-exemple');
+    const etat = stockage.lire();
+    const premier = !etat.exemples?.[ex.generateur.id] && !etat.stats?.calcul?.elements?.[ex.generateur.id];
     vue.innerHTML = `
       ${enCours && !session.resultats.length ? reprise.bandeauReprise(enCours) : ''}
       <p class="niveau-seance">${revision ? `<span class="pastille-revision">Révision</span> ${etiquetteNiveau(exerciceCourant().generateur.niveau)}` : ex.rappel ? `<span class="pastille-revision" title="Un calcul raté il y a quelques jours, avec de nouvelles valeurs">Rappel d'erreur</span> ${etiquetteNiveau(ex.generateur.niveau)}` : mod ? `<span class="pastille-module">Module ${mod.id}</span> ${etiquetteNiveau(ex.generateur.niveau)}` : etiquetteNiveau(niveau, { long: true })}${dom ? ` ${pucesDomaines([dom])}` : ''}</p>
@@ -1546,6 +1598,7 @@ export function renderCalcul({ vue, definirTitre, auNettoyage, params }) {
         ${badgeStatut(`calcul:${ex.generateur.id}`)}
         <p class="enonce">${esc(typo(ex.enonce))}</p>
         ${ex.aide ? `<p class="aide">${esc(typo(ex.aide))}</p>` : ''}
+        <button type="button" id="revoir-exemple" class="lien-exemple">Revoir l'exemple</button>
       </section>
       <div class="pousse-bas">
         ${ex.choix
@@ -1569,7 +1622,9 @@ export function renderCalcul({ vue, definirTitre, auNettoyage, params }) {
     }
     vue.querySelector('#je-ne-sais-pas').addEventListener('click', () => terminer(ex, null));
     vue.querySelector('#reprendre-serie')?.addEventListener('click', () => { if (reprendre(enCours)) poursuivre(); else afficherExercice(); });
+    vue.querySelector('#revoir-exemple').addEventListener('click', () => montrerExemple(ex, false));
     window.scrollTo(0, 0);
+    if (premier) montrerExemple(ex, true);
   };
 
   // valeur : nombre saisi ou choix touché ; null : « Je ne sais pas encore » (réponse et fiche dépliée, sans verdict
@@ -1580,6 +1635,7 @@ export function renderCalcul({ vue, definirTitre, auNettoyage, params }) {
     const decouverte = valeur === null;
     const juste = !decouverte && (ex.choix ? valeur === ex.reponse : estJuste(valeur, ex.reponse, ex.tolerance));
     vue.querySelector('#je-ne-sais-pas')?.remove();
+    vue.querySelector('#revoir-exemple')?.remove();
 
     session.resultats.push(juste);
     vue.querySelectorAll('.borne')[session.index].className = `borne ${juste ? 'juste' : decouverte ? 'faux decouverte' : 'faux'}`;

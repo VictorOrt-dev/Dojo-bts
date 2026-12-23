@@ -119,7 +119,8 @@ function controleDesSauvegardes(t) {
     acquisAncienneRegle: { reco: [1], calcul: [], casNiveaux: [], cas: ['vat-avant-intervention'], banc: true },
     modules: { S01: { seances: [{ t: 1761900000000, score: 9, total: 10, mode: 'reco' }] }, S02: { seances: [], acquis: 'anterieur', depuis: 1761900000000 } },
     migrationModules: false, ajoutsModules: 2, parcoursChoisi: 'habitat', objectif: { quotidien: 3, atteints: ['2026-10-31'] },
-    quotidien: { jour: '2026-11-01', seances: 1 }, jokers: ['2026-10-29'], celebres: { 'module-S02': 1761900000000 }
+    quotidien: { jour: '2026-11-01', seances: 1 }, jokers: ['2026-10-29'], celebres: { 'module-S02': 1761900000000 },
+    exemples: { ohm: 1761900000000 }
   };
   const r = controler(valide);
   t.ok(r.anomalies.length === 0 && isDeepStrictEqual(r.etat, valide), 'sauvegarde conforme : acceptée telle quelle');
@@ -146,6 +147,8 @@ function controleDesSauvegardes(t) {
   refuse({ version: 1, derniereSauvegarde: 'hier' }, 'derniereSauvegarde', 'date de sauvegarde en texte');
   refuse({ version: 1, preferences: { matiere: '<img src=x onerror=alert(1)>' } }, 'matiere', 'thème inconnu (injection)');
   refuse({ version: 1, profil: 'expert' }, 'profil', 'profil inconnu');
+  refuse({ version: 1, exemples: { ohm: 'hier' } }, 'exemples', 'exemple guidé daté en texte');
+  refuse({ version: 1, exemples: ['ohm'] }, 'exemples', 'exemples guidés en liste');
   refuse({ version: 1, positionnement: { niveau: 5, score: 8, date: 1 } }, 'positionnement', 'niveau de positionnement hors de 0 à 3');
   refuse({ version: 1, positionnement: { niveau: 2, score: '8', date: 1 } }, 'positionnement', 'score de positionnement en texte');
   refuse({ version: 1, positionnement: { niveau: 1, score: 6, date: 1, niveaux: { calcul: 3 } } }, 'positionnement', 'niveau d\'un mode au-dessus du niveau atteint');

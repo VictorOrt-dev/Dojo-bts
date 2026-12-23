@@ -1,0 +1,119 @@
+// P19 (choix du porteur, 2026-12-23 : forme B, « Je connais déjà, passer », « Revoir l'exemple » sans perdre la saisie) :
+// avant le premier calcul d'un type, un exemple résolu avec d'autres valeurs, en trois étapes (règle, calcul posé,
+// piège). Montré automatiquement une seule fois par type, jamais pour un type déjà pratiqué ; il ne compte ni dans le
+// score, ni en XP, ni dans les statistiques.
+
+import { nouvellePage, IDS_CALCUL } from './outils.mjs';
+
+const net = x => String(x ?? '').replace(/[\s  ]+/g, ' ').trim();
+
+export default async function ({ t, url: U, navigateur }) {
+  t.section('P19. Exemple guidé au premier calcul d\'un type');
+  const { contexte, page: p } = await nouvellePage(navigateur, { profil: 'debutant', exemplesVus: false });
+  const etat = () => p.evaluate(() => JSON.parse(localStorage.getItem('elec-learning:v1')));
+  const courant = () => p.evaluate(async () => { const s = (await import('/js/calcul.js')).sessionEnCours(); const e = s.exercices[s.index]; return { id: e.generateur.id, enonce: e.enonce, choix: !!e.choix }; });
+  const visible = sel => p.isVisible(sel);
+
+  t.ok(IDS_CALCUL.join() === (await (async () => { await p.goto(U + '#/entrainement'); await p.waitForSelector('.modes', { state: 'attached' }); return p.evaluate(async () => (await import('/js/calcul.js')).GENERATEURS.map(g => g.id).join()); })()),
+    `outil de test : les ${IDS_CALCUL.length} types de calcul lus dans le source sont exactement ceux de GENERATEURS`);
+
+  // Premier calcul d'un module : l'exemple d'abord, l'exercice caché derrière.
+  await p.goto(U + '#/entrainement/calcul?m=S01'); await p.waitForSelector('.exemple-guide');
+  const ex = await courant();
+  const titre = net(await p.textContent('.exemple-guide .surtitre'));
+  const enonceExemple = net(await p.textContent('.exemple-guide .enonce'));
+  t.ok(!ex.choix && await visible('.exemple-guide .tampon') && net(await p.textContent('.exemple-guide .tampon')) === 'Je te montre.'
+      && !(await visible('.clavier')) && !(await visible('.exercice')) && await p.locator('.session-entete').count() === 1 && !(await visible('.session-entete'))
+      && await p.locator('.clavier').count() === 1,
+    `premier calcul « ${titre} » : écran « Je te montre. », l'exercice prêt mais caché derrière`);
+  t.ok(enonceExemple !== net(ex.enonce) && enonceExemple.length > 20, `l'exemple a d'autres valeurs que l'exercice (« ${enonceExemple} »)`);
+  const etapes = async () => p.$$eval('.exemple-etapes .lecon-titre, .exemple-etapes .surtitre', l => l.map(e => e.textContent.trim()));
+  t.ok((await etapes()).join() === '1 · La règle' && net(await p.textContent('#exemple-suivant')) === 'Étape suivante'
+      && net(await p.textContent('#exemple-passer')) === 'Je connais déjà, passer',
+    'une étape à la fois : d\'abord la règle seule, « Étape suivante » et « Je connais déjà, passer »');
+
+  const tailles = await p.$$eval('#exemple-suivant, #exemple-passer', l => l.map(b => Math.round(b.getBoundingClientRect().height)));
+  t.ok(tailles.length === 2 && tailles.every(h => h >= 44) && await p.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth),
+    `boutons de l'exemple d'au moins 44 px de haut (${tailles.join(', ')} px), aucun débordement horizontal`);
+
+  // Le clavier physique ne tape rien derrière l'exemple.
+  await p.keyboard.press('7');
+  await p.click('#exemple-suivant');
+  t.ok((await etapes()).join() === '1 · La règle,2 · Le calcul posé' && /=/.test(await p.textContent('.exemple-etapes .solution')), 'puis le calcul posé, sous la règle');
+  await p.click('#exemple-suivant');
+  t.ok((await etapes()).join() === '1 · La règle,2 · Le calcul posé,3 · Le piège' && net(await p.textContent('#exemple-suivant')) === 'À toi : d\'autres valeurs'
+      && await p.locator('#exemple-passer').count() === 0,
+    'puis le piège ; « À toi : d\'autres valeurs », sans « passer » à la dernière étape');
+  await p.click('#exemple-suivant');
+  await p.waitForSelector('.clavier');
+  const e1 = await etat();
+  t.ok(await p.locator('.exemple-guide').count() === 0 && await visible('.exercice') && net(await p.textContent('.exercice .enonce')) === net(ex.enonce)
+      && net(await p.textContent('#reponse')) === '' && net(await p.textContent('.session-score')) === 'Score 00',
+    '« À toi » : l\'exercice, tel qu\'il était, sans rien de tapé derrière l\'exemple, score inchangé');
+  t.ok(e1.exemples?.[ex.id] > 0 && !e1.stats?.calcul?.elements?.[ex.id] && !(e1.xp > 0),
+    `exemple noté comme vu pour « ${ex.id} », hors statistiques et sans XP`);
+
+  // « Revoir l'exemple » : mêmes valeurs, et la saisie en cours ne se perd pas.
+  for (const k of ['1', '2', ',', '5']) await p.click(`[data-touche="${k}"]`);
+  const lien = await p.locator('#revoir-exemple').boundingBox();
+  t.ok(net(await p.textContent('#revoir-exemple')) === 'Revoir l\'exemple' && lien.height >= 44,
+    `pendant le calcul : le lien discret « Revoir l'exemple » (${Math.round(lien.height)} px de haut)`);
+  await p.click('#revoir-exemple'); await p.waitForSelector('.exemple-guide');
+  t.ok(net(await p.textContent('.exemple-guide .enonce')) === enonceExemple && !(await visible('.clavier'))
+      && net(await p.textContent('#exemple-passer')) === 'Retour à mon calcul',
+    'revu : le même exemple, depuis la première étape, « Retour à mon calcul »');
+  await p.keyboard.press('9');
+  await p.click('#exemple-passer'); await p.waitForSelector('.clavier');
+  t.ok(net(await p.textContent('#reponse')) === '12,5' && await p.evaluate(() => document.activeElement?.id) === 'revoir-exemple',
+    `retour : la saisie en cours est intacte (« ${net(await p.textContent('#reponse'))} »), le focus revient sur le lien`);
+  await p.click('#revoir-exemple'); await p.waitForSelector('.exemple-guide');
+  await p.click('#exemple-suivant'); await p.click('#exemple-suivant');
+  t.ok(net(await p.textContent('#exemple-suivant')) === 'Retour à mon calcul', 'revu jusqu\'au bout : « Retour à mon calcul » à la dernière étape');
+  await p.click('#exemple-suivant'); await p.waitForSelector('.clavier');
+  t.ok(net(await p.textContent('#reponse')) === '12,5', 'saisie toujours intacte après les trois étapes');
+
+  // Après la réponse : plus de lien, la correction prend la place.
+  await p.click('.clavier .valider'); await p.waitForSelector('#suivant');
+  t.ok(await p.locator('#revoir-exemple').count() === 0, 'réponse donnée : « Revoir l\'exemple » disparaît, la correction suit');
+
+  // Une seule fois par type : la même série rouverte ne remontre pas l'exemple de ce type.
+  await p.goto(U + '#/entrainement'); await p.waitForSelector('.modes', { state: 'attached' });
+  await p.evaluate(id => { const e = JSON.parse(localStorage.getItem('elec-learning:v1')); e.stats.calcul.elements[id] = undefined; delete e.stats.calcul.elements[id]; localStorage.setItem('elec-learning:v1', JSON.stringify(e)); }, ex.id);
+  await p.reload(); await p.waitForSelector('.modes', { state: 'attached' });
+  const premierType = async () => {
+    for (let i = 0; i < 15; i++) {
+      await p.goto(U + '#/entrainement'); await p.waitForSelector('.modes', { state: 'attached' });
+      await p.goto(U + '#/entrainement/calcul?m=S01'); await p.waitForSelector('.exercice', { state: 'attached' });
+      if ((await courant()).id === ex.id) return true;
+    }
+    return false;
+  };
+  t.ok(await premierType() && await visible('.clavier') && await p.locator('.exemple-guide').count() === 0,
+    `« ${ex.id} » de nouveau en premier, sans réponse enregistrée : l'exemple, déjà vu, ne revient pas tout seul`);
+
+  // « Je connais déjà, passer » : l'exercice tout de suite, et l'exemple compte comme vu.
+  const { contexte: c2, page: p2 } = await nouvellePage(navigateur, { profil: 'formation', exemplesVus: false });
+  await p2.goto(U + '#/entrainement/calcul?n=1'); await p2.waitForSelector('.exemple-guide');
+  const id2 = await p2.evaluate(async () => { const s = (await import('/js/calcul.js')).sessionEnCours(); return s.exercices[s.index].generateur.id; });
+  await p2.click('#exemple-passer'); await p2.waitForSelector('.clavier');
+  const e2 = await p2.evaluate(() => JSON.parse(localStorage.getItem('elec-learning:v1')));
+  t.ok(await p2.locator('.exemple-guide').count() === 0 && e2.exemples?.[id2] > 0, `« Je connais déjà, passer » : l'exercice tout de suite, exemple de « ${id2} » compté comme vu`);
+  await c2.close();
+
+  // Un type déjà pratiqué (réponse enregistrée avant cette version) : pas d'exemple automatique, le lien reste.
+  const { contexte: c3, page: p3 } = await nouvellePage(navigateur, { profil: null });
+  await c3.addInitScript(ids => {
+    if (sessionStorage.getItem('fait')) return;
+    sessionStorage.setItem('fait', '1');
+    const elements = Object.fromEntries(ids.map(id => [id, { essais: 1, reussites: 1 }]));
+    localStorage.setItem('elec-learning:v1', JSON.stringify({ version: 1, profil: 'formation', stats: { calcul: { elements } } }));
+  }, IDS_CALCUL);
+  await p3.goto(U + '#/entrainement/calcul?n=1'); await p3.waitForSelector('.exercice', { state: 'attached' });
+  await p3.waitForTimeout(300);
+  t.ok(await p3.isVisible('.clavier') && await p3.locator('.exemple-guide').count() === 0 && await p3.isVisible('#revoir-exemple'),
+    'type déjà pratiqué avant cette version : l\'exercice directement, « Revoir l\'exemple » à portée');
+  await c3.close();
+
+  t.ok(p.erreurs.length === 0, 'exemple guidé : aucune erreur dans la console' + (p.erreurs.length ? ' — ' + p.erreurs.join(' | ') : ''));
+  await contexte.close();
+}
