@@ -1293,6 +1293,14 @@ code { font-size: .85em; padding: 1px 6px; border-radius: 6px; background: var(-
   background: none; color: var(--texte-2); font: 600 15px/1.2 var(--police); text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
 }
 .je-ne-sais-pas:active { background: var(--surface-2); }
+/* ---------- Exemple guidé au premier calcul d'un type (P19) ---------- */
+.avec-exemple > :not(.exemple-guide):not(.bandeau-reprise) { display: none; }
+.exemple-guide:focus { outline: none; }
+.exemple-etapes > * { margin-top: 14px; }
+.lien-exemple {
+  display: inline-flex; align-items: center; min-height: 44px; margin: 4px 0 0; padding: 0; border: 0;
+  background: none; color: var(--lien); font: 600 15px/1.2 var(--police); text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+}
 .borne.decouverte { background: var(--lien); }
 .tampon-decouverte { color: var(--lien); }
 .note-decouverte { margin: 10px 0 0; font-size: 14px; color: var(--texte-2); }

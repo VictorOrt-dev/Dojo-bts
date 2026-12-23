@@ -219,7 +219,7 @@ F, Q, M et les bornes U1, U2 ; l'écran n'est pas relié depuis l'accueil (seule
 
 ## Exemple guidé au premier calcul (V1 présentable · 2, 2026-12-23)
 
-### P19 · « Je te montre, puis à toi » au premier calcul d'un type (statut : proposée, maquette)
+### P19 · « Je te montre, puis à toi » au premier calcul d'un type (statut : retenue le 2026-12-23, forme B, appliquée)
 
 - **Problème constaté** : l'audit du 6 décembre (D9, « montrer avant d'évaluer ») l'a relevé. Au premier calcul d'un
   type (loi d'Ohm, courant à travers le corps…), le débutant reçoit l'énoncé et le clavier, sans exemple. Il n'a que
@@ -235,3 +235,6 @@ F, Q, M et les bornes U1, U2 ; l'écran n'est pas relié depuis l'accueil (seule
 - **Captures** : `0-aujourdhui.png`, `A-exemple-au-dessus.png`, `B1-je-te-montre-etape1.png`, `B3-je-te-montre-fin.png`
   (maquette injectée dans le vrai écran, iPhone 13, envoyées au porteur).
 - **Effort** : moyen (écran des calculs, « déjà vu » par type lu dans les statistiques, tests, reprise d'une série).
+- **Choix du porteur (2026-12-23)** : forme B, avec « Je connais déjà, passer » sur l'écran « Je te montre » et un lien
+  discret « Revoir l'exemple » pendant le calcul, qui rouvre les étapes sans perdre la saisie. Montré automatiquement
+  une seule fois par type, hors score. Appliqué (README › « Exemple guidé au premier calcul d'un type »).

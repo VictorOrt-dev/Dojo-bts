@@ -14,8 +14,8 @@ Mis à jour en fin de session (skill `clore-session`), 40 lignes au plus. Récap
 L'app prête à être testée par 3 ou 4 vrais débutants, en bâtiment ET en industrie. Dans l'ordre :
 1. Schémas interactifs de logique câblée : fait (bâtiment #49, industrie #53 : 4 + 4 exercices en relecture ; limites
    dans `docs/doutes-contenu.md` : verrouillage mécanique, inertie, réarmement du thermique).
-2. Finition pour le débutant : fait (#56) : lexique de l'industrie (46 termes), « Erreur de sécurité » touchable et dite
-   en clair, logique câblée à l'accueil. Reste : exemple guidé au premier calcul (P19, ton choix A ou B), 2.4.
+2. Finition pour le débutant : fait (#56, #59) : lexique (46 termes, dont 8 de l'industrie), « Erreur de sécurité »
+   touchable et dite en clair, logique câblée à l'accueil, exemple guidé au premier calcul (P19, forme B). Reste : 2.4.
 3. Parcours bâtiment et industrie complets, sans module trop mince. Manques de l'industrie relevés (I03, I04 sous le
    seuil ; I03, I04 sans pratique interactive) : `docs/parcours-industrie-manques.md`, ordre à choisir.
 4. Les deux parcours joués par avocat-debutant, du premier lancement à la fin d'un module ; corriger ce qui bloque.
@@ -23,8 +23,8 @@ En attente : présentable à un formateur (P3 de l'audit pédagogique), faute de
 
 ## En attente de tes décisions (doutes mineurs : `docs/doutes-contenu.md`)
 - Étendre D5 aux distracteurs de reconnaissance ? · Lot 4 : consignation en étapes à chaque intervention ?
-- Goût (`docs/propositions-ux.md`) : P19, exemple guidé A ou B ; P15 à P18, logique câblée ; rangs et insignes ; séance
-  qui ne compte pas avant 24 h ; « Belle séance. » à 6/8 ; « À vérifier » et « Objectifs à relire… » montrés au débutant.
+- Goût (`docs/propositions-ux.md`) : P15 à P18, logique câblée ; rangs et insignes ; séance qui ne compte pas avant
+  24 h ; « Belle séance. » à 6/8 ; « À vérifier » et « Objectifs à relire… » montrés au débutant.
 - Au formateur : arrêt seul ou étiquette = « danger » ? sectionneur ouvert en charge ? seuils proportionnels ? précoupure
   de Q1, KM2 puis KM1 en étoile-triangle (avec †) ? modéliser le verrouillage mécanique ? Type AC tranché (D11).
 - Photos : recherche suspendue le 2026-12-19, 7 photos gardées, les autres appareils en dessin (`docs/photos-a-prendre.md`).

@@ -16,7 +16,7 @@ export function brancherRaccourcisChoix() {
     if (document.getElementById('sas') || document.querySelector('.bulle-lexique:not([hidden])')) return;
     const i = 'abcd'.indexOf(ev.key.toLowerCase());
     const bouton = i >= 0 ? document.querySelectorAll('#vue .choix-btn')[i] : null;
-    if (bouton && !bouton.disabled) { ev.preventDefault(); bouton.click(); }
+    if (bouton && !bouton.disabled && bouton.getClientRects().length) { ev.preventDefault(); bouton.click(); }   // caché (exemple guidé) : rien
   });
 }
 

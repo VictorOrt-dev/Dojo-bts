@@ -378,7 +378,7 @@ export default async function ({ t, url: U, navigateur }) {
   await ctx2.setOffline(true);
   await p2.reload(); await p2.waitForSelector('.selecteur');
   await p2.goto(U + '#/entrainement/panne?c=variateur-surtension'); await p2.waitForSelector('.etape');
-  await p2.goto(U + '#/entrainement/calcul?n=3&d=hta'); await p2.waitForSelector('.clavier');
+  await p2.goto(U + '#/entrainement/calcul?n=3&d=hta'); await p2.waitForSelector('.exemple-guide'); await p2.waitForSelector('.clavier', { state: 'attached' });   // ancienne sauvegarde : l'exemple guidé d'abord
   await p2.goto(U + '#/entrainement/reco?n=3'); await p2.waitForSelector('.reco-visuel img');
   const imageOk = await p2.evaluate(() => new Promise(r => { const i = document.querySelector('.reco-visuel img'); i.complete ? r(i.naturalWidth > 0) : (i.onload = () => r(true), i.onerror = () => r(false)); }));
   t.ok(imageOk, 'sans réseau : l\'app s\'ouvre, cas de panne, calculs HTA et images disponibles');

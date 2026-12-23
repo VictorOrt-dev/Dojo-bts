@@ -44,7 +44,8 @@ export function etatParDefaut() {
     objectif: { quotidien: 2, atteints: [] }, // v3 : séances par jour visées (1 à 5), jours où l'objectif a été atteint
     quotidien: null,          // v3 : { jour: « AAAA-MM-JJ », seances } : les séances du jour
     jokers: [],               // v3 : jours de série couverts par un joker (« AAAA-MM-JJ »), un par semaine au plus
-    celebres: {}              // v3 : moments déjà célébrés (module maîtrisé, rang…) : { clé: date }
+    celebres: {},             // v3 : moments déjà célébrés (module maîtrisé, rang…) : { clé: date }
+    exemples: {}              // P19 : exemples guidés déjà montrés, par type de calcul : { id du générateur: date }
   };
 }
 
@@ -329,6 +330,13 @@ export function controler(donnees) {
   if (donnees.celebres !== undefined) {
     if (!estObjet(donnees.celebres) || Object.keys(donnees.celebres).length > 300) anomalies.push('celebres : attendu { clé: date }');
     else etat.celebres = filtrerEntrees(donnees.celebres, 'celebres', anomalies, (v, c) => {
+      if (!estHorodatage(v)) { anomalies.push(`${c} : date attendue`); return undefined; }
+      return v;
+    });
+  }
+  if (donnees.exemples !== undefined) {
+    if (!estObjet(donnees.exemples) || Object.keys(donnees.exemples).length > 300) anomalies.push('exemples : attendu { calcul: date }');
+    else etat.exemples = filtrerEntrees(donnees.exemples, 'exemples', anomalies, (v, c) => {
       if (!estHorodatage(v)) { anomalies.push(`${c} : date attendue`); return undefined; }
       return v;
     });

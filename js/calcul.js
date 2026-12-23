@@ -1393,6 +1393,27 @@ export function lireNombre(texte) {
 }
 
 // tolerance : relative (0,02 = ±2 %) ; un exercice peut fixer la sienne (ex. tension au volt près).
+// Valeurs qu'un énoncé écrit dans une unité donnée : « 2 200 µF », « 0,2 A », « 230/400 V » → en V : 230, 400.
+const BLANC = '[ \\u00a0\\u202f]';   // espace, insécable, fine insécable (milliers de toLocaleString('fr-FR'))
+const NOMBRE = `\\d+(?:${BLANC}\\d{3})*(?:[.,]\\d+)?`;
+export function valeursEn(texte, unite) {
+  if (!unite) return [];
+  const u = unite.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return [...String(texte).matchAll(new RegExp(`(${NOMBRE}(?:/${NOMBRE})*)${BLANC}?${u}(?![\\p{L}])`, 'gu'))]
+    .flatMap(m => m[1].split('/')).map(n => Number(n.replace(/[ \u00a0\u202f]/g, '').replace(',', '.')));
+}
+
+// P19 : exemple guidé d'un type de calcul pour une série. Jamais un énoncé de la série, ni la réponse d'un de ses calculs
+// de ce type, ni un énoncé qui écrit cette réponse (question inverse : « 400 V… entre phase et neutre ? » pour un calcul
+// qui attend 400) : l'exemple ne donne aucune réponse. null quand le type a trop peu de valeurs pour cela (pas d'exemple).
+export function tirerExemple(g, exercices) {
+  const memes = exercices.filter(x => x.generateur.id === g.id);
+  const donne = e => memes.some(x => x.enonce === e.enonce
+    || (!x.choix && [e.reponse, ...valeursEn(e.enonce, x.unite)].some(v => estJuste(v, x.reponse, x.tolerance))));
+  for (let i = 0; i < 60; i++) { const e = g.creer(); if (!donne(e)) return e; }
+  return null;
+}
+
 export function estJuste(valeur, attendu, tolerance = TOLERANCE) {
   return Math.abs(valeur - attendu) <= tolerance * Math.abs(attendu);
 }
@@ -1493,6 +1514,7 @@ export function renderCalcul({ vue, definirTitre, auNettoyage, params }) {
   const reprendre = s => {
     const ex = (s.exercices ?? []).map(({ gid, ...reste }) => { const g = GENERATEURS.find(x => x.id === gid); return g && { generateur: g, ...reste }; });
     if (!ex.length || ex.some(e => !e)) { reprise.effacer('calcul'); return false; }   // calculs modifiés depuis : on repart à zéro
+    exemples.clear();   // autre série : les exemples se tirent contre ses propres calculs
     Object.assign(session, { exercices: ex, index: s.resultats.length, score: s.score ?? 0, xp: s.xp ?? 0, resultats: [...s.resultats], rappelsReussis: s.rappelsReussis ?? 0 });
     rappels = s.rappels ?? [];
     return true;
@@ -1522,7 +1544,7 @@ export function renderCalcul({ vue, definirTitre, auNettoyage, params }) {
   // Clavier physique (ordinateur, clavier Bluetooth) en plus du clavier à l'écran.
   const surTouche = ev => {
     const ex = exerciceCourant();
-    if (!ex || ex.termine || ex.choix || ev.metaKey || ev.ctrlKey) return;
+    if (!ex || ex.termine || ex.choix || ev.metaKey || ev.ctrlKey || vue.querySelector('.exemple-guide')) return;
     if (/^[0-9]$/.test(ev.key)) taper(ev.key);
     else if (ev.key === ',' || ev.key === '.') taper(',');
     else if (ev.key === 'Backspace') taper('⌫');
@@ -1533,9 +1555,65 @@ export function renderCalcul({ vue, definirTitre, auNettoyage, params }) {
   document.addEventListener('keydown', surTouche);
   auNettoyage(() => document.removeEventListener('keydown', surTouche));
 
+  // P19 : un exemple résolu, avec d'autres valeurs, en trois étapes (règle, calcul posé, piège). Montré seul avant le
+  // premier calcul de chaque type, puis à la demande (« Revoir l'exemple ») ; il ne compte ni dans le score ni en XP.
+  const exemples = new Map();   // générateur → exemple tiré (le même quand on le revoit), ou null s'il n'y en a pas
+  const exempleDe = ex => {
+    const g = ex.generateur;
+    if (!exemples.has(g.id)) exemples.set(g.id, tirerExemple(g, session.exercices));
+    return exemples.get(g.id);
+  };
+  const montrerExemple = (ex, premier) => {
+    const e = exempleDe(ex);
+    if (premier) stockage.modifier(s => { s.exemples = { ...(s.exemples ?? {}), [ex.generateur.id]: Date.now() }; });
+    const etapes = [
+      `<div class="lecon"><p class="lecon-titre">1 · La règle</p><p>${esc(typo(e.explication.split(/(?<=\.) /)[0]))}</p></div>`,
+      `<div><p class="surtitre">2 · Le calcul posé</p><p class="solution">${esc(typo(e.solution))}</p></div>`,
+      `<div class="piege-terrain"><p class="lecon-titre">3 · Le piège</p><p>${esc(typo(e.piege))}</p></div>`];
+    vue.classList.add('avec-exemple');   // l'exercice reste en place, caché : la saisie en cours ne se perd pas
+    const bandeau = vue.querySelector(':scope > .bandeau-reprise');   // reste visible : la série en cours se reprend d'ici
+    (bandeau ?? vue).insertAdjacentHTML(bandeau ? 'afterend' : 'afterbegin', `
+      <section class="exemple-guide explication est-decouverte" tabindex="-1">
+        <p class="surtitre">${esc(ex.generateur.titre)} · exemple</p>
+        <p class="verdict"><span class="tampon tampon-decouverte">Je te montre.</span></p>
+        <p class="enonce">${esc(typo(e.enonce))}</p>
+        <div class="exemple-etapes" aria-live="polite"></div>
+        <button type="button" id="exemple-passer" class="je-ne-sais-pas">${premier ? 'Je connais déjà, passer' : 'Retour à mon calcul'}</button>
+        <div class="action-collee"><button id="exemple-suivant" class="btn principal" type="button"></button></div>
+      </section>`);
+    const bloc = vue.querySelector('.exemple-guide');
+    let n = 0, pret = 0;   // pret : un double toucher ne saute pas l'étape qui vient de s'ouvrir
+    const etape = () => {
+      bloc.querySelector('.exemple-etapes').insertAdjacentHTML('beforeend', etapes[n++]);
+      const fin = n === etapes.length;
+      bloc.querySelector('#exemple-suivant').textContent = !fin ? 'Étape suivante' : premier ? 'À toi : d\'autres valeurs' : 'Retour à mon calcul';
+      if (fin) bloc.querySelector('#exemple-passer')?.remove();
+    };
+    const fermer = () => {
+      bloc.remove(); vue.classList.remove('avec-exemple');
+      window.scrollTo(0, 0);
+      const cible = premier ? vue.querySelector('.exercice .enonce') : vue.querySelector('#revoir-exemple');
+      if (premier) cible.tabIndex = -1;
+      cible.focus();
+    };
+    bloc.querySelector('#exemple-suivant').addEventListener('click', () => {
+      if (Date.now() < pret) return;
+      if (n < etapes.length) { etape(); pret = Date.now() + 400; } else fermer();
+    });
+    bloc.querySelector('#exemple-passer').addEventListener('click', fermer);
+    etape();
+    window.scrollTo(0, 0);
+    bloc.focus();
+  };
+  auNettoyage(() => vue.classList.remove('avec-exemple'));
+
   const afficherExercice = () => {
     const ex = exerciceCourant();
     saisie = '';
+    vue.classList.remove('avec-exemple');
+    const etat = stockage.lire();
+    const exemple = !!exempleDe(ex);
+    const premier = exemple && !etat.exemples?.[ex.generateur.id] && !etat.stats?.calcul?.elements?.[ex.generateur.id];
     vue.innerHTML = `
       ${enCours && !session.resultats.length ? reprise.bandeauReprise(enCours) : ''}
       <p class="niveau-seance">${revision ? `<span class="pastille-revision">Révision</span> ${etiquetteNiveau(exerciceCourant().generateur.niveau)}` : ex.rappel ? `<span class="pastille-revision" title="Un calcul raté il y a quelques jours, avec de nouvelles valeurs">Rappel d'erreur</span> ${etiquetteNiveau(ex.generateur.niveau)}` : mod ? `<span class="pastille-module">Module ${mod.id}</span> ${etiquetteNiveau(ex.generateur.niveau)}` : etiquetteNiveau(niveau, { long: true })}${dom ? ` ${pucesDomaines([dom])}` : ''}</p>
@@ -1546,6 +1624,7 @@ export function renderCalcul({ vue, definirTitre, auNettoyage, params }) {
         ${badgeStatut(`calcul:${ex.generateur.id}`)}
         <p class="enonce">${esc(typo(ex.enonce))}</p>
         ${ex.aide ? `<p class="aide">${esc(typo(ex.aide))}</p>` : ''}
+        ${exemple ? '<button type="button" id="revoir-exemple" class="lien-exemple">Revoir l\'exemple</button>' : ''}
       </section>
       <div class="pousse-bas">
         ${ex.choix
@@ -1569,7 +1648,9 @@ export function renderCalcul({ vue, definirTitre, auNettoyage, params }) {
     }
     vue.querySelector('#je-ne-sais-pas').addEventListener('click', () => terminer(ex, null));
     vue.querySelector('#reprendre-serie')?.addEventListener('click', () => { if (reprendre(enCours)) poursuivre(); else afficherExercice(); });
+    vue.querySelector('#revoir-exemple')?.addEventListener('click', () => montrerExemple(ex, false));
     window.scrollTo(0, 0);
+    if (premier) montrerExemple(ex, true);
   };
 
   // valeur : nombre saisi ou choix touché ; null : « Je ne sais pas encore » (réponse et fiche dépliée, sans verdict
@@ -1580,6 +1661,7 @@ export function renderCalcul({ vue, definirTitre, auNettoyage, params }) {
     const decouverte = valeur === null;
     const juste = !decouverte && (ex.choix ? valeur === ex.reponse : estJuste(valeur, ex.reponse, ex.tolerance));
     vue.querySelector('#je-ne-sais-pas')?.remove();
+    vue.querySelector('#revoir-exemple')?.remove();
 
     session.resultats.push(juste);
     vue.querySelectorAll('.borne')[session.index].className = `borne ${juste ? 'juste' : decouverte ? 'faux decouverte' : 'faux'}`;

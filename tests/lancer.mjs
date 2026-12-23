@@ -42,6 +42,7 @@ const SUITES = {
   'lancement': { fichier: './lancement.mjs', navigateur: true, titre: 'Prêt pour le lancement : prise en main, données locales, ergonomie iPhone' },
   'ergonomie': { fichier: './ergonomie.mjs', navigateur: true, titre: 'Ergonomie de terrain : banc sous le pouce, lisibilité, thème (navigateur iPhone 13)' },
   'statuts': { fichier: './statuts.mjs', navigateur: true, titre: 'Statuts des contenus : registre, audit, affichage (Node + navigateur iPhone 13)' },
+  'calcul-exemple': { fichier: './calcul-exemple.mjs', navigateur: true, titre: 'P19 · exemple guidé au premier calcul d\'un type (navigateur iPhone 13)' },
   'doutes': { fichier: './doutes.mjs', navigateur: true, titre: 'Doutes signalés : notice une fois, « Signaler un doute », liste du Carnet (Node + navigateur iPhone 13)' },
   'fiabilite': { fichier: './fiabilite.mjs', navigateur: true, titre: 'Fiabilité des récompenses et couvertures rétablies (Node + navigateur iPhone 13)' },
   'maitrise-pratique': { fichier: './maitrise-pratique.mjs', navigateur: true, titre: 'Module achevé par une mise en pratique : annonce et bonus (navigateur iPhone 13)' },
