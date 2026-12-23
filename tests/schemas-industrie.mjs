@@ -39,7 +39,8 @@ export default async function ({ t }) {
    * l'auto-maintien). e : { appuyes, ecoules (temporisation finie), retenus (temporisé au repos encore fermé), declenche, ouverts (sectionneurs ouverts) }.
    */
   const fermes = (def, bob, e) => def.appareils.flatMap(a => (ORGANES[a.symbole] ?? []).filter(([, , n]) => ({
-    NO: def.appareils.some(b => b.repere === a.repere && BOBINES.has(b.symbole)) ? bob.has(a.repere) : !e.ouverts?.includes(a.repere),
+    // Contact de précoupure : un NO qui porte le repère d'un sectionneur suit le sectionneur ; tout autre NO suit sa bobine.
+    NO: def.appareils.some(b => b.repere === a.repere && b.symbole === 'sectionneur-fusible') ? !e.ouverts?.includes(a.repere) : bob.has(a.repere),
     SEC: !e.ouverts?.includes(a.repere), NF: !bob.has(a.repere), BP: e.appuyes?.includes(a.repere), BPF: !e.appuyes?.includes(a.repere),
     TH: !e.declenche, X: true, NOT: bob.has(a.repere) && e.ecoules?.includes(a.repere), NFT: !(bob.has(a.repere) && e.ecoules?.includes(a.repere)),
     NOR: bob.has(a.repere) || e.retenus?.includes(a.repere)
@@ -54,6 +55,8 @@ export default async function ({ t }) {
   const explorer = (def, avant, e0 = {}) => {
     // La durée T ne court qu'une fois la bobine alimentée : une temporisation n'est écoulée que pour une bobine déjà
     // alimentée à l'état de départ.
+    // shortcut: la durée n'est pas remise à zéro si la bobine retombe puis ré-attire pendant une même exploration ;
+    // à revoir si un schéma en dépend.
     const e = { ...e0, ecoules: e0.ecoules?.filter(r => [...avant].includes(r)) };
     const cleDe = b => [...b].sort().join('+');
     const vus = new Map(), stables = new Map(), file = [new Set(avant)];
@@ -87,6 +90,9 @@ export default async function ({ t }) {
   const bobKM1 = dd0.appareils.find(a => a.repere === 'KM1' && a.symbole === 'bobine');
   const enCourt = { ...dd0, conducteurs: [...dd0.conducteurs, bornes('bobine', bobKM1).map(b => [b.x, b.y])] };
   t.ok(etat(enCourt, [], { appuyes: ['S2'] }).court && !etat(dd0, [], { appuyes: ['S2'] }).court, 'court-circuit détecté : bobine de KM1 shuntée, S2 enfoncé relie le 24 V au 0 V');
+  const orphelin = { ...dd0, appareils: dd0.appareils.map(a => (a.repere === 'KM1' && a.symbole === 'contact-no' ? { ...a, repere: 'KM9' } : a)) };
+  t.ok(etat(orphelin, etat(orphelin, [], { appuyes: ['S2'] }).bobines).bobines.size === 0,
+    'contact NO sans bobine ni sectionneur (repère KM9 mal tapé) : reste ouvert, KM1 ne se maintient pas');
   // Court-circuit seulement de passage : KA1 et KA2 toujours alimentés ; KA1 13-14 et KA2 21-22 en série entre 24 V et 0 V.
   // Si KA1 attire avant KA2, le 24 V est un instant relié au 0 V ; l'état final, lui, est sain.
   const passage = { id: 'passage', titre: 'Essai', largeur: 300, hauteur: 300, potentiels: [{ nom: '24V', x: 50, y: 80 }, { nom: '0V', x: 50, y: 210 }],
@@ -202,6 +208,8 @@ export default async function ({ t }) {
     'S1 ou F1 : tout retombe');
   t.ok(etat(et, triangle.bobines, { ouverts: ['Q1'], ecoules: ['KA1'] }).bobines.size === 0 && etat(inv, av.bobines, { ouverts: ['Q1'] }).bobines.size === 0,
     'Q1 ouvert en marche (triangle, inversion) : la précoupure fait tout retomber');
+  t.ok([dd, inv, et].every(d => etat(d, [], { appuyes: ['S2'], ouverts: ['Q1'] }).bobines.size === 0) && etat(inv, [], { appuyes: ['S3'], ouverts: ['Q1'] }).bobines.size === 0,
+    'Q1 ouvert : S2 (ou S3) ne démarre rien (direct, inversion, étoile-triangle)');
   const cas = [[], ['KA1', 'KM1', 'KM2'], ['KA1', 'KM1', 'KM3']].flatMap(b => [[], ['KA1']].flatMap(ec => [[], ['S2']].map(ap => etat(et, b, { appuyes: ap, ecoules: ec }))));
   t.ok(cas.every(r => r.passages.every(b => !(b.has('KM2') && b.has('KM3'))) && !r.battement && !r.court && !r.course),
     `jamais KM2 (étoile) et KM3 (triangle) ensemble, quel que soit l'ordre de basculement, états de passage compris (${cas.length} cas)`);
