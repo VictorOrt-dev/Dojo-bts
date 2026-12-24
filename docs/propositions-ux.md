@@ -273,6 +273,14 @@ Une proposition par module, avec une autre forme possible. Contenu « en relectu
 
 Ordre : P21 A codée (règles : `docs/decisions.md`, D13) ; P20 A ensuite, maquette d'abord.
 
+### P23 · « Objectif du jour atteint. Bien joué. » après une intervention ratée (statut : proposée)
+
+- **Problème constaté** (avocat-debutant, exercice du variateur) : la deuxième séance du jour déclenche ce bandeau même
+  quand elle finit sur une erreur de sécurité. « Bien joué » s'affiche alors par-dessus « intervention ratée ».
+- **Proposition** : après une erreur de sécurité, garder le bandeau sans « Bien joué » : « Objectif du jour atteint : 2 séances. »
+  Vaut pour tous les exercices pratiques (`js/celebration.js`).
+- **Effort** : petit.
+
 ## Séances de questions et de calculs (lot 2 · 2.4, 2026-12-24)
 
 ### P22 · Cacher aussi la barre du bas pendant une séance (statut : retenue par le porteur le 2026-12-24, appliquée)

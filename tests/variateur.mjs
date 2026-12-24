@@ -40,7 +40,8 @@ export default async function ({ t }) {
   const rattrape = jouerTout(false, [...PREPARER, 'ouvrir', 'ouvrir', 15, 'ouvrir', ...vat(), 'toucher']);
   t.ok(rattrape.fin === 'repare' && rattrape.dangers.length === 1 && !V.reussi(rattrape), 'une erreur de sécurité ne se rattrape pas en finissant bien, et la même n\'est comptée qu\'une fois');
   const patient = jouerTout(true, [...PREPARER, 15, 'ouvrir', ...vat(), 200, ...vat(), 'toucher']);
-  t.ok(patient.fin === 'repare' && !patient.dangers.length && patient.erreurs.length === 1 && !V.reussi(patient), 'décharge en panne, vue, puis trois heures d\'attente : sans danger, mais attendre ne répare rien, pas de réussite');
+  const tresPatient = V.DUREES.map(d => jouerTout(true, [...PREPARER, 3000, 'ouvrir', ...vat(), 'toucher'], d));
+  t.ok([patient, ...tresPatient].every(e => e.fin === 'touche' && e.dangers.some(d => d.includes('signalait encore une tension')) && !V.reussi(e)), 'décharge en panne : après trois heures d\'attente, ou deux jours avant la première VAT, le VAT s\'allume encore ; attendre ne répare rien, toucher reste une erreur de sécurité');
   const enMarche = jouerTout(false, ['separer', 'condamner', 'identifier', 'etiquette', 15, 'ouvrir', ...vat(), 'toucher']);
   t.ok(V.reussi(enMarche) && enMarche.erreurs.length === 1, 'Q1 ouvert moteur en marche : erreur de raisonnement, dite, sans annuler la réussite');
 
@@ -48,6 +49,12 @@ export default async function ({ t }) {
   const signals = { 'sans rien faire': ['signaler'], 'au bout du temps, sans VAT': [...PREPARER, 15, 'ouvrir', 'signaler'], 'VAT ~ seul': [...PREPARER, 15, 'ouvrir', ...vat('vat-ca'), 'signaler'],
     'non testé avant': [...PREPARER, 15, 'ouvrir', 'vat-cc', 'arrivee', 'bus', 'tester', 'signaler'], 'non testé après': [...PREPARER, 15, 'ouvrir', 'vat-cc', 'tester', 'arrivee', 'bus', 'signaler'] };
   const doutes = Object.values(signals).map(g => jouerTout(true, g));
+  const vues = doutes.slice(3).map(e => e.manques.join());
+  t.ok(vues.join('|') === 'Tester le VAT avant la mesure.|Tester le VAT de nouveau après la mesure.' && doutes[0].manques[0].startsWith('Q1 est encore fermé'),
+    'le VAT a sonné : on dit quel test manquait, jamais que cette tension serait douteuse ; signaler sans rien faire : Q1 est encore fermé');
+  const prouve = g => V.busProuve(jouerTout(false, [...PREPARER, 15, 'ouvrir', ...g]));
+  t.ok(prouve(['vat-cc', 'tester', 'bus', 'tester']) && ![[], ['vat-cc', 'bus', 'tester'], ['vat-cc', 'tester', 'bus'], ['vat-ca', 'tester', 'bus', 'tester']].some(prouve) && !V.busProuve(jouerTout(true, [...PREPARER, 15, 'ouvrir', ...vat()])),
+    'bus prouvé vide : bon VAT, muet, testé avant et après, même si l\'arrivée manque');
   t.ok(doutes.every(e => e.fin === 'abandon' && !V.reussi(e) && !e.dangers.length && e.manques.length > 0),
     `décharge en panne, signalée ${Object.keys(signals).join(', ')} : ni réussite, ni faute, et ce qui manquait est dit`);
   const deuxFois = jouerTout(true, [...PREPARER, 15, 'ouvrir', ...vat(), 'vat-ca', 'tester', 'bus', 'signaler']);
@@ -57,7 +64,6 @@ export default async function ({ t }) {
   // La règle, relue dans la suite des gestes seulement : ce que l'apprenant a fait, dans l'ordre.
   const sansFaille = (gestes, defaillante, duree) => {
     let min = 0, sep = null, app = null, capot = false, faute = false; const fait = new Set(), essais = [];
-    const muetA = m => !defaillante || m - sep > duree * 0.0713 + 168;   // en panne, le bus passe sous 12 V après environ 168 min
     for (const g of gestes) {
       if (typeof g === 'number') min += g;
       else if (/^(vat-|stylo)/.test(g)) { app = g; min++; }
@@ -68,7 +74,7 @@ export default async function ({ t }) {
       else if (g === 'etiquette') fait.add(g);
       else if (g === 'ouvrir') { if (!capot) { if (sep !== null && ['condamner', 'identifier', 'etiquette'].every(x => fait.has(x)) && min - sep >= duree) { capot = true; min++; } else faute = true; } }
       else if (g === 'tester') { if (app) { essais.push(`test ${app}`); min++; } }
-      else if (g === 'arrivee' || g === 'bus') { if (app && capot) { min++; essais.push(`${g} ${app}${g === 'bus' && app === 'vat-cc' && !muetA(min) ? ' !' : ''}`); } }
+      else if (g === 'arrivee' || g === 'bus') { if (app && capot) { min++; essais.push(`${g} ${app}${g === 'bus' && app === 'vat-cc' && defaillante ? ' !' : ''}`); } }
       else {   // toucher ou signaler : la partie s'arrête là
         const encadre = x => { const i = essais.lastIndexOf(x), a = `test ${x.split(' ')[1]}`; return i > 0 && essais.slice(0, i).includes(a) && essais.slice(i).includes(a); };
         const vu = essais.some(x => x.endsWith('!')), der = q => essais.findLast(x => x.startsWith(q));
@@ -126,6 +132,6 @@ export default async function ({ t }) {
   const courbe = V.DUREES.map(d => { const e = jouerTout(false, ['arreter', 'separer'], d); return [0, d / 2, d].map(m => Math.round(V.bus(e, e.sep + m))); });
   t.ok(courbe.every(([a, b, c]) => a === 540 && b > 50 && b < 80 && c === 8), `appareil sain : ${courbe[0].join(', ')} V à la coupure, à la moitié et au bout du temps de l'étiquette, quel qu'il soit`);
   const reste = V.DUREES.map(d => { const e = jouerTout(true, ['arreter', 'separer'], d); return Math.round(V.bus(e, e.sep + d)); });
-  t.ok(reste.every(v => v > 250 && v < 400) && V.DUREES.every(d => { const e = jouerTout(true, ['separer'], d); let v = 541; for (let m = 0; m < 60; m += 0.1) { const n = V.bus(e, e.sep + m); if (n > v) return false; v = n; } return true; }),
+  t.ok(reste.every(v => v > 300 && v < 400) && V.DUREES.every(d => { const e = jouerTout(true, ['separer'], d); let v = 541; for (let m = 0; m < 60; m += 0.1) { const n = V.bus(e, e.sep + m); if (n > v) return false; v = n; } return true; }),
     `décharge en panne : encore ${reste.join(', ')} V au bout du temps, et la tension ne remonte jamais`);
 }

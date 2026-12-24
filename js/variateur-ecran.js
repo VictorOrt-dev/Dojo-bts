@@ -3,7 +3,7 @@
 // Pendant l'exercice, ni la tension du bus ni l'état de l'appareil (tiré au hasard à chaque partie) ne sont jamais donnés,
 // y compris dans les textes pour lecteur d'écran : seulement ce que l'apprenant verrait sur le terrain. Le bilan montre tout.
 
-import { APPAREILS, NOMS, PEUT_TUER, tirer, demarrer, jouer, bus, extinction, ecranAllume, reussi } from './variateur.js';
+import { APPAREILS, NOMS, PEUT_TUER, busProuve, tirer, demarrer, jouer, bus, extinction, ecranAllume, reussi } from './variateur.js';
 import { badgeStatut, noteCorrection } from './statuts.js';
 import { mentionSimulation } from './simulation.js';
 import { typo } from './mise-en-page.js';
@@ -84,7 +84,7 @@ function courbe(e) {
       <text class="fin" x="346" y="210">${e.sep === null ? 'minutes (Q1 jamais ouvert)' : 'minutes après l\'ouverture de Q1'}</text>
       <polyline points="${points}" fill="none" stroke="var(--etincelle)" stroke-width="3" stroke-linejoin="round"/>${marques}
     </svg>
-    <ol>${reperes.map((r, i) => `<li${r.danger ? ' class="danger"' : ''}><span>${i + 1}</span><span>${t(r.nom)}${e.sep === null ? '' : `<span class="discret">${r.t < e.sep ? 'avant la coupure' : t(`${Math.round(r.t - e.sep)} min après la coupure`)}</span>`}</span><b>${t(volts(r.v))}</b></li>`).join('')}</ol>
+    <ol>${reperes.map((r, i) => `<li${r.danger ? ' class="danger"' : ''}><span>${i + 1}</span><span>${t(r.nom)}${e.sep === null ? '' : `<span class="discret">${r.t < e.sep ? 'avant la coupure' : t(r.t - e.sep < 1 ? 'moins d\'une minute après la coupure' : `${Math.round(r.t - e.sep)} min après la coupure`)}</span>`}</span><b>${t(volts(r.v))}</b></li>`).join('')}</ol>
     <p class="discret">Appareil inventé. Sa durée de décharge et son état, sain ou en panne, sont tirés au hasard à chaque partie. Sur le terrain, la seule durée qui compte est celle de l'étiquette, et la seule preuve est la VAT.</p></section>`;
 }
 
@@ -128,6 +128,7 @@ export function renderVariateur({ vue, s, auNettoyage }) {
       ${dernier ? `<div id="dep-retour" class="dep-retour ${TONS[dernier.ton]}" data-ton="${dernier.ton}" role="status" tabindex="-1"><p>${t(maj(dernier.texte))}</p>${dernier.details ? liste(dernier.details) : ''}</div>` : ''}
       <section class="dep-etape"${e.t || e.journal.length ? ' data-commence' : ''} aria-label="Tes gestes">${zone()}</section>
       <details class="approfondir"><summary>Les mots de cet écran</summary><ul>
+        <li><b>Départ</b> : la ligne qui alimente un appareil depuis l'armoire. <b>Q1</b> : l'interrupteur-sectionneur de ce départ, il le coupe et l'isole.</li>
         <li><b>Condensateur</b> : réservoir de charge électrique. Il garde sa tension après la coupure.</li>
         <li><b>Bus continu</b> : le circuit interne du variateur, en courant continu, où sont les condensateurs. Ses bornes : DC+ et DC−.</li>
         <li><b>Arrivée</b> : les bornes L1, L2, L3 où entre le courant du réseau, après Q1.</li>
@@ -142,15 +143,19 @@ export function renderVariateur({ vue, s, auNettoyage }) {
   };
 
   // Redessine, garde ensemble à l'écran le résultat et les gestes suivants (la scène en haut), et place le focus.
-  const cadrer = cible => {
+  const cadrer = (cible, sceneEntiere = false) => {
     $(cible)?.focus({ preventScroll: true });
     const cadre = sel => $(sel)?.getBoundingClientRect(), sc = cadre('.var-scene'), gestes = cadre('.var-gestes, .var-attente');
     if (!sc) return;   // le bilan
     const haut = document.querySelector('.topbar')?.getBoundingClientRect().bottom ?? 0;
-    window.scrollBy({ top: Math.max(sc.top - haut - 8, Math.min(gestes.bottom + 12 - innerHeight, (cadre('#dep-retour') ?? cadre('.dep-etape')).top - haut - 8)), behavior: 'instant' });
+    window.scrollBy({ top: sceneEntiere ? sc.top - haut - 8 : Math.max(sc.top - haut - 8, Math.min(gestes.bottom + 12 - innerHeight, (cadre('#dep-retour') ?? cadre('.dep-etape')).top - haut - 8)), behavior: 'instant' });
   };
   const aller = cible => { dernier = null; afficher(); cadrer(cible); };
-  const agir = geste => { dernier = jouer(e, geste); afficher(); cadrer('#dep-retour'); };
+  const agir = geste => {
+    dernier = jouer(e, geste);
+    if (!note && e.dangers.length) enregistrer(false);
+    afficher(); cadrer('#dep-retour', geste.type === 'ouvrir' && e.capot);   // le capot vient de s'ouvrir : on montre les bornes
+  };
 
   const attendre = () => {
     debut = e.t;
@@ -170,24 +175,31 @@ export function renderVariateur({ vue, s, auNettoyage }) {
     afficher(); cadrer('#dep-retour');
   };
 
+  // Une erreur de sécurité s'enregistre au moment du geste : quitter l'exercice ne l'efface pas. Une seule fois par partie.
+  let note = false;
+  const enregistrer = ok => {
+    note = true;
+    noterReponse('depannage', s.id, ok, { critique: estCritique('depannage', { alertes: e.dangers.length }), geste: e.fin === 'touche' ? 'Intervenir sans VAT concluante' : 'Ouvrir le capot trop tôt' });
+  };
+
   const conclure = () => {
     const ok = reussi(e), n = e.dangers.length, c = s.conclusion;
     const doute = e.fin === 'abandon' && !n;   // s'arrêter dans le doute : ni réussite, ni erreur, rien n'est enregistré
-    const refait = estARefaire('depannage', s.id);   // avant noterReponse
+    const refait = estARefaire('depannage', s.id);   // avant enregistrer
     const xp = ok && !refait ? 30 + (e.erreurs.length ? 0 : 20) : 0;
     if (xp) gagnerXP(xp);
     if (!doute) {
       const maitrisesAvant = modulesMaitrises();
-      noterReponse('depannage', s.id, ok, { critique: estCritique('depannage', { alertes: n }), geste: e.fin === 'touche' ? 'Intervenir sans VAT concluante' : 'Ouvrir le capot trop tôt' });
+      if (!note) enregistrer(ok);
       noterSession('depannage', ok ? 1 : 0);
       feterMaitrisesPratique(maitrisesAvant);
     }
-    const message = ok ? (e.fin === 'signale' ? 'Bonne décision : tu n\'as pas touché.' : 'Intervention sûre.')
-      : n ? `${n > 1 ? `${n} erreurs` : 'Une erreur'} de sécurité : intervention ratée.`
-      : e.fin === 'repare' ? 'Sans danger, mais mauvaise décision.' : 'Tu t\'es arrêté dans le doute : ce n\'est jamais une faute.';
+    const message = n ? `${n > 1 ? `${n} erreurs` : 'Une erreur'} de sécurité : intervention ratée.`
+      : ok ? (e.erreurs.length ? 'Intervention sûre, méthode à revoir.' : e.fin === 'signale' ? 'Bonne décision : tu n\'as pas touché.' : 'Intervention sûre.')
+      : e.vu ? 'Tu t\'es arrêté devant une tension : ce n\'est jamais une faute.' : 'Tu t\'es arrêté dans le doute : ce n\'est jamais une faute.';
     const touche = e.fin === 'touche' ? e.reperes.at(-1) : null;
     const suite = !e.manques.length ? 'Ta VAT était concluante, sans aucune tension : tu pouvais remplacer le ventilateur.'
-      : e.vu ? 'Tu as vu la tension et tu n\'as pas touché : c\'est le bon réflexe. Pour que ta VAT soit valable, il manquait :' : 'Pour décider sur une preuve, il manquait :';
+      : e.vu ? 'Tu as vu la tension et tu n\'as pas touché : c\'est le bon réflexe. Une tension signalée se croit toujours, même sans test. Pour que l\'exercice compte, il manquait la méthode complète :' : 'Pour décider sur une preuve, il manquait :';
     vue.innerHTML = `
       <section class="bilan" id="dep-retour" tabindex="-1">
         <p class="surtitre">Rapport d'intervention</p>
@@ -197,19 +209,20 @@ export function renderVariateur({ vue, s, auNettoyage }) {
       ${touche ? `<div class="alerte-securite"><p class="lecon-titre">Au moment où ${e.capot ? 'tu as touché' : 'tu voulais intervenir'}</p><p>${t(
         touche.v > PEUT_TUER ? `Le bus continu était encore à environ ${volts(touche.v)}. Un contact peut tuer.`
         : touche.v >= 12 ? `Il restait environ ${volts(touche.v)}, et tu ne le savais pas. Plus tôt, c'étaient des centaines de volts.`
+        : busProuve(e) ? 'Le bus continu était vide, et tu l\'avais prouvé. Mais rien ne prouvait que l\'arrivée était coupée.'
         : 'Le bus était déchargé, mais tu n\'en avais pas la preuve. La chance n\'est pas une vérification.')}</p></div>` : ''}
       ${doute ? `<div class="lecon"><p class="lecon-titre">La suite</p><p>${t(suite)}</p>${e.manques.length ? liste(e.manques) : ''}<p>Rien n'est noté dans ta progression : ni réussite, ni erreur.</p></div>` : ''}
       ${n ? `<div class="alerte-securite"><p class="lecon-titre">Erreurs de sécurité</p>${liste(e.dangers)}</div>` : ''}
-      ${mentionSimulation({ detail: true })}
-      ${noteCorrection(`depannage:${s.id}`, { titre: `Dépannage : ${s.titre}` })}
+      ${e.erreurs.length ? `<div class="diagnostic"><p class="lecon-titre">Raisonnement</p>${liste(e.erreurs)}</div>` : ''}
       ${courbe(e)}
       ${!ok && !doute ? `<div class="lecon"><p class="lecon-titre">Exercice noté dans « Mes erreurs »</p><p>${t(`Il y reste jusqu'à ce que tu le réussisses.${n ? ` L'erreur de sécurité compte aussi dans ta progression, module « ${moduleParId(moduleDe('depannage', s.id)).titre} ».` : ''}`)}</p></div>` : ''}
-      ${e.erreurs.length ? `<div class="diagnostic"><p class="lecon-titre">Raisonnement</p>${liste(e.erreurs)}</div>` : ''}
       <div class="essentiel">
         <div class="lecon"><p class="lecon-titre">Ce qu'il y avait</p><p>${t(e.defaillante ? c.causeDefaillante : c.cause)}</p></div>
         <div class="lecon"><p class="lecon-titre">La leçon</p><p>${t(c.lecon)}</p></div>
         ${blocRisque(c.risque, { court: true })}
       </div>
+      ${mentionSimulation({ detail: true })}
+      ${noteCorrection(`depannage:${s.id}`, { titre: `Dépannage : ${s.titre}` })}
       ${ok || doute ? '' : zoneMemo('depannage', s.id)}
       ${enSavoirPlus(`
         <div class="piege-terrain"><p class="lecon-titre">Le piège</p><p>${t(c.piege)}</p></div>

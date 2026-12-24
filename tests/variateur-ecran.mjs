@@ -164,6 +164,29 @@ export default async function ({ t, url: U, navigateur }) {
   const mesures = await p.evaluate(() => ({ large: document.documentElement.scrollWidth <= innerWidth, bas: Math.round(document.querySelector('.var-gestes').getBoundingClientRect().bottom), h: innerHeight,
     petits: [...document.querySelectorAll('.var-gestes button, .var-lieux button')].filter(b => b.getBoundingClientRect().height < 44).length }));
   t.ok(mesures.large && mesures.bas <= mesures.h && mesures.petits === 0, `téléphone : aucun débordement, les gestes de mesure entiers à l'écran (${mesures.bas} px sur ${mesures.h}), boutons de 44 px au moins`);
+  await ouvrir(SAIN); await faire(...PREPARER, 10, 'ouvrir');
+  const bornes = await p.evaluate(() => { const r = document.querySelector('.var-scene svg').getBoundingClientRect(), h = document.querySelector('.topbar').getBoundingClientRect().bottom, m = document.querySelector('#dep-retour').getBoundingClientRect(); return r.top >= h && r.bottom <= innerHeight && m.bottom <= innerHeight; });
+  t.ok(bornes, 'capot ouvert : le dessin des bornes et le résultat sont entiers à l\'écran');
+
+  t.section('P21 · retours des relectures (relecteur-technique, avocat-debutant)');
+  const essais = async () => (await suivi())?.essais ?? 0;
+  const n0 = await essais();
+  await ouvrir(SAIN); await faire('ouvrir', 'ouvrir');
+  const pendant = await lu();
+  t.ok(await essais() === n0 + 1 && pendant.journal.at(-1).id === ID && pendant.journal.at(-1).geste === 'Ouvrir le capot trop tôt' && !pendant.journal.at(-1).corrige && (await suivi()).critique > 0,
+    'capot ouvert en service : l\'erreur est enregistrée au moment du geste, une seule fois');
+  p.once('dialog', d => d.accept()); await p.click('#retour'); await p.waitForSelector('.modes');
+  t.ok((await suivi()).critique > 0 && await essais() === n0 + 1, 'quitter l\'exercice ne l\'efface pas');
+  await ouvrir(SAIN); await faire('ouvrir', 'signaler'); await p.waitForSelector('.bilan');
+  t.ok(await essais() === n0 + 2 && (await texte('.bilan')).includes('Une erreur de sécurité : intervention ratée.'), 'puis « Arrêter et signaler » : ratée, comptée une seule fois au bilan');
+  await ouvrir(SAIN); await faire(...PREPARER, 10, 'ouvrir', 'vat-cc', 'tester', 'bus', 'tester', 'toucher'); await p.waitForSelector('.bilan');
+  t.ok((await texte('#vue')).includes('Le bus continu était vide, et tu l\'avais prouvé. Mais rien ne prouvait que l\'arrivée était coupée.'), 'bus prouvé, arrivée oubliée : le bilan ne dit pas que la preuve du bus ne valait rien');
+  await ouvrir(SAIN); await faire('etiquette', 'separer', 'condamner', 'identifier', 10, 'ouvrir', ...VAT, 'toucher'); await p.waitForSelector('.bilan');
+  t.ok((await texte('.bilan')).includes('Intervention sûre, méthode à revoir.') && (await texte('.diagnostic')).includes('Q1 ouvert moteur en marche'), 'Q1 ouvert moteur en marche : réussi, et le titre dit que la méthode est à revoir');
+  await ouvrir(PANNE); await faire(...PREPARER, 10, 'ouvrir', 'vat-cc', 'arrivee', 'bus', 'signaler'); await p.waitForSelector('.bilan');
+  const vue = await texte('#vue');
+  t.ok(vue.includes('Tu t\'es arrêté devant une tension : ce n\'est jamais une faute.') && vue.includes('Une tension signalée se croit toujours, même sans test.') && !vue.includes('son silence ne veut rien dire'),
+    'tension vue par un VAT non testé : s\'arrêter est juste, et le bilan ne fait pas douter de cette tension');
   await contexte.close();
   t.ok(s.type === 'variateur' && s.relecture === true, 'contenu marqué « relecture »');
 }

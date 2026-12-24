@@ -247,9 +247,9 @@
       "risque": "Plusieurs centaines de volts continus derrière de gros condensateurs : électrocution, ou arc avec projection de métal fondu.",
       "norme": "NF C 18-510 (énergies résiduelles) · IEC 61800-5-1 (variateurs) · NF EN 61243-3 (VAT)",
       "savoirPlus": [
-        "Un moteur encore entraîné par sa charge (eau qui redescend dans la pompe, convoyeur en pente) peut réalimenter le variateur, même Q1 ouvert, surtout un moteur à aimants permanents. On attend l'arrêt complet.",
+        "Un moteur encore entraîné par sa charge (eau qui redescend dans la pompe, convoyeur en pente) peut réalimenter le variateur, même Q1 ouvert, surtout un moteur à aimants permanents. On attend l'arrêt complet. Si la charge peut repartir, on la bloque d'abord (vanne fermée, frein ou calage, selon la notice), puis on attend le temps de l'étiquette et on fait la VAT.",
         "Le nom des bornes du bus change selon la marque : la notice dit où mesurer. Une mauvaise paire de bornes peut rester muette, bus chargé.",
-        "Beaucoup de VAT voient l'alternatif et le continu, pas tous : lis le marquage. Muet veut dire « sous le seuil du VAT », pas forcément zéro.",
+        "Beaucoup de VAT voient l'alternatif et le continu, pas tous : lis le marquage. Muet veut dire « sous le seuil du VAT », pas forcément zéro. Et le temps écoulé, il peut rester quelques dizaines de volts : si le VAT s'allume, on ne touche pas.",
         "D'autres variateurs ont une commande alimentée à part : on sépare toutes les sources.",
         "Jamais de court-circuit improvisé entre DC+ et DC− : arc et métal fondu."
       ]

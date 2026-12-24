@@ -11,7 +11,7 @@ export const APPAREILS = Object.freeze([
   { id: 'vat-ca', nom: 'VAT bipolaire', marquage: ['~ 12 à 690 V'] },
   { id: 'vat-cc', nom: 'VAT bipolaire', marquage: ['~ 12 à 1 000 V', '⎓ 12 à 1 000 V'] }
 ]);
-const SERVICE = 540, EXTINCTION = 400, RESTE = 8, SEUIL_VAT = 12;   // volts
+const SERVICE = 540, EXTINCTION = 400, RESTE = 8, SEUIL_VAT = 12, PANNE = 200;   // volts
 export const PEUT_TUER = 120;   // volts continus : limite de la très basse tension
 
 /** Un appareil au hasard, à chaque partie : sain ou défaillant, et le temps de son étiquette. Rien ne l'annonce à l'écran. */
@@ -26,10 +26,10 @@ export const demarrer = ({ defaillante, duree }) => ({
 /** Minutes entre la coupure et l'extinction de l'écran : les mêmes, que la décharge marche ou non (rien ne l'annonce). */
 export const extinction = e => e.duree * Math.log(SERVICE / EXTINCTION) / Math.log(SERVICE / RESTE);
 
-/** Tension du bus : elle se vide en ralentissant ; en panne, presque plus rien ne la décharge une fois l'écran éteint. */
+/** Tension du bus : elle se vide en ralentissant ; en panne, elle reste dangereuse, aussi longtemps qu'on attende. */
 export function bus(e, t = e.t) {
   const s = e.sep === null ? 0 : Math.max(0, t - e.sep), x = extinction(e);
-  return e.defaillante && s > x ? EXTINCTION * Math.exp(-(s - x) / 48) : SERVICE * Math.exp(-s * Math.log(SERVICE / RESTE) / e.duree);
+  return e.defaillante && s > x ? PANNE + (EXTINCTION - PANNE) * Math.exp(-(s - x) / 30) : SERVICE * Math.exp(-s * Math.log(SERVICE / RESTE) / e.duree);
 }
 export const ecranAllume = e => e.sep === null || e.t - e.sep < extinction(e);
 
@@ -37,6 +37,12 @@ export const ecranAllume = e => e.sep === null || e.t - e.sep < extinction(e);
 const teste = (e, i, sens) => e.essais.some((x, j) => x.quoi === 'test' && x.app === e.essais[i].app && (sens < 0 ? j < i : j > i));
 const PAS_AVANT = 'VAT non testé avant la mesure : s\'il est en panne, son silence ne veut rien dire.';
 const PAS_APRES = 'VAT non testé de nouveau après la mesure : il a pu tomber en panne entre-temps.';
+
+/** Le bus continu était prouvé vide : dernière vérification faite avec le bon VAT, muet, testé avant et après. */
+export function busProuve(e) {
+  const i = e.essais.findLastIndex(x => x.quoi === 'bus'), x = e.essais[i];
+  return !!x && x.app === 'vat-cc' && !x.presence && teste(e, i, -1) && teste(e, i, 1);
+}
 
 /** Ce qui manque pour que la VAT prouve l'absence de tension, dans l'ordre où on l'explique. */
 export function manquesVat(e) {
@@ -57,10 +63,10 @@ export function manquesVat(e) {
 /** Ce qui manque pour que le signalement s'appuie sur une VAT valable, qui a montré la tension restante. */
 export function manquesSignalement(e) {
   const vues = e.essais.flatMap((x, i) => x.presence ? [i] : []);   // présence : seulement par le VAT prévu pour le continu
-  if (!vues.length) return manquesVat(e);
+  if (!vues.length) return [...(e.sep === null ? ['Q1 est encore fermé : le variateur est toujours alimenté.'] : []), ...manquesVat(e)];
   if (vues.some(i => teste(e, i, -1) && teste(e, i, 1))) return [];   // une même mesure, encadrée par ses deux tests
   const i = vues.at(-1);
-  return [...(teste(e, i, -1) ? [] : [PAS_AVANT]), ...(teste(e, i, 1) ? [] : [PAS_APRES])];
+  return [...(teste(e, i, -1) ? [] : ['Tester le VAT avant la mesure.']), ...(teste(e, i, 1) ? [] : ['Tester le VAT de nouveau après la mesure.'])];
 }
 
 export const NOMS = Object.freeze({
@@ -89,7 +95,7 @@ export function jouer(e, geste) {
   switch (geste.type) {
     case 'arreter':
       if (e.arret) return dit(0, 'déjà fait.');
-      if (e.sep !== null) return dit(0, 'le moteur est déjà arrêté, Q1 est ouvert.');
+      if (e.sep !== null) return dit(0, 'Q1 est ouvert : le moteur n\'est plus alimenté.');
       e.arret = true;
       return dit(1, 'le moteur s\'arrête. L\'écran du variateur affiche « Prêt ».');
     case 'separer':
@@ -105,7 +111,7 @@ export function jouer(e, geste) {
     case 'identifier':
       if (e.identifie) return dit(0, 'déjà fait.');
       e.identifie = true;
-      return dit(2, 'le schéma et les repères le confirment : Q1 alimente ce variateur, et c\'est sa seule source.');
+      return dit(2, 'le schéma et les repères le confirment : Q1 est la seule alimentation de ce variateur. La vanne de la pompe est fermée : l\'eau ne peut pas la faire tourner.');
     case 'etiquette':
       e.lue = true;
       return dit(0, `attendre ${e.duree} min après la coupure, puis vérifier l'absence de tension.`);
@@ -148,7 +154,6 @@ export function jouer(e, geste) {
     case 'toucher': {
       const m = e.capot ? manquesVat(e) : ['Le capot est fermé : tu voulais intervenir sans aucune vérification.'];
       faute('Intervention', m);
-      if (!m.length && e.vu) e.erreurs.push('Le VAT avait montré une tension après le temps de l\'étiquette : la décharge est en panne. Il fallait t\'arrêter et signaler, pas réparer et remettre en service.');
       repere(!m.length ? 'Ventilateur remplacé' : e.capot ? 'Tu as touché' : 'Tu voulais intervenir', m.length > 0);
       e.fin = m.length ? 'touche' : 'repare';
       return dit(0, m.length ? 'avant une VAT concluante.' : 'fait, hors tension.', m.length ? 'danger' : 'ok');
@@ -164,5 +169,5 @@ export function jouer(e, geste) {
   }
 }
 
-/** Réussi : réparé après une VAT concluante sans tension vue, ou signalé après une VAT valable qui a montré la tension ; sans danger. */
-export const reussi = e => ((e.fin === 'repare' && !e.vu) || e.fin === 'signale') && !e.dangers.length;
+/** Réussi : réparé après une VAT concluante, ou signalé après une VAT valable qui a montré la tension ; sans danger. */
+export const reussi = e => (e.fin === 'repare' || e.fin === 'signale') && !e.dangers.length;
