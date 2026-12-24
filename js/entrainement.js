@@ -352,10 +352,12 @@ const ICONES_MODES = {
 };
 
 // En-tête d'une séance : numéro, score, et le bornier (une borne par question).
+// commence : séance commencée, « Retour » demande d'abord (app.js) ; 'reprise' : elle se reprend depuis l'accueil ;
+// null : une question seule, rien à perdre.
 // total : nombre de questions de la séance (moins de 10 quand un domaine en compte peu).
-export function enteteSession(numero, score, resultats = [], total = TAILLE_SESSION) {
+export function enteteSession(numero, score, resultats = [], total = TAILLE_SESSION, commence = '') {
   return `
-    <div class="session-entete">
+    <div class="session-entete"${resultats.length && commence !== null ? ` data-commence="${commence}"` : ''}>
       <div class="session-chiffres"><span aria-hidden="true">Question ${deuxChiffres(numero)}/${deuxChiffres(total)}</span><span class="session-score">Score ${deuxChiffres(score)}</span><span class="visuellement-cache">Question ${numero} sur ${total}</span></div>
       ${bornier(numero - 1, resultats, total)}
     </div>`;

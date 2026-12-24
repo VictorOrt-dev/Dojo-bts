@@ -160,16 +160,35 @@ async function router() {
   }
 }
 
-// Cas de panne, banc, dépannage : la barre du bas est cachée (css), « Retour » est la sortie. Commencé, l'exercice
-// ([data-commence]) serait perdu : on demande d'abord.
+// Séance ou exercice : la barre du bas est cachée (css), « Retour » est la sortie. Commencé ([data-commence]), on demande
+// d'abord ; 'reprise' : une série se reprend là où on l'a laissée, le reste est à refaire depuis le début.
+function peutQuitter() {
+  const commence = vue.querySelector('[data-commence]')?.dataset.commence;
+  return commence === undefined || confirm(commence === 'reprise'
+    ? 'Quitter la séance ? Tes réponses sont gardées : tu pourras la reprendre depuis l\'accueil.'
+    : 'Quitter cet exercice ? Il n\'est pas fini : tu le reprendras au début.');
+}
+let sortieConfirmee = false;
 boutonRetour.addEventListener('click', () => {
-  if (vue.querySelector('[data-commence]') && !confirm('Quitter cet exercice ? Il n\'est pas fini : tu le reprendras au début.')) return;
+  if (!peutQuitter()) return;
+  sortieConfirmee = navigationInterne;
   if (navigationInterne) history.back();
   else location.assign(pageParente(lireHash()) ?? '#/entrainement');
 });
 
+// Le geste « retour » du téléphone (ou le bouton du navigateur) ne s'empêche pas : quand on l'apprend, l'adresse a déjà
+// changé. L'écran, lui, n'a pas bougé : même question, et si c'est non, on remet l'adresse sans rien redessiner.
+// history.state marque les adresses déjà ouvertes : un lien touché en arrive une neuve, sans marque, et n'est pas concerné.
+let adresse = location.href;
+const marquer = () => { if (!history.state) history.replaceState({ vu: true }, ''); };
+marquer();
+document.addEventListener('click', marquer, true);   // un lien vers l'adresse déjà ouverte peut effacer la marque, sans hashchange
 window.addEventListener('hashchange', () => {
+  if (history.state && !sortieConfirmee && !peutQuitter()) { history.pushState({ vu: true }, '', adresse); return; }
+  sortieConfirmee = false;
   navigationInterne = true;
+  adresse = location.href;
+  marquer();
   router();
 });
 

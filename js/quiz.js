@@ -106,7 +106,7 @@ export async function renderReco({ vue, definirTitre, params }) {
     vue.innerHTML = `
       ${enCours && !session.resultats.length ? reprise.bandeauReprise(enCours) : ''}
       <p class="niveau-seance">${seule ? `<span class="pastille-revision">Mes erreurs</span> ${etiquetteNiveau(q.niveau)}` : revision ? `<span class="pastille-revision">Révision</span> ${etiquetteNiveau(q.niveau)}` : q.rappel ? `<span class="pastille-revision" title="Une erreur d'il y a quelques jours, glissée dans ta séance">Rappel d'erreur</span> ${etiquetteNiveau(q.niveau)}` : mod ? `<span class="pastille-module">Module ${mod.id}</span> ${etiquetteNiveau(q.niveau)}` : etiquetteNiveau(niveau, { long: true })}${dom ? ` ${pucesDomaines([dom])}` : ''}</p>
-      ${enteteSession(session.index + 1, session.score, session.resultats, session.questions.length)}
+      ${enteteSession(session.index + 1, session.score, session.resultats, session.questions.length, seule ? null : 'reprise')}
       <figure class="reco-visuel ${q.type === 'symbole' ? 'symbole' : 'materiel'}">
         ${planche(q.image)}
         ${legendeCouleurs(q.image)}
@@ -154,6 +154,7 @@ export async function renderReco({ vue, definirTitre, params }) {
     let gain = 0;
     if (!essai) {
       session.resultats.push(juste);
+      if (!seule) vue.querySelector('.session-entete').dataset.commence = 'reprise';
       if (q.rappel) session.rappelsReussis = (session.rappelsReussis ?? 0) + (juste ? 1 : 0);
       vue.querySelectorAll('.borne')[session.index].className = `borne ${juste ? 'juste' : decouverte ? 'faux decouverte' : 'faux'}`;
       noterReponse('reco', q.id, juste, { critique: danger, geste: choisi ?? '', decouverte });

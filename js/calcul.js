@@ -1621,7 +1621,7 @@ export function renderCalcul({ vue, definirTitre, auNettoyage, params }) {
     vue.innerHTML = `
       ${enCours && !session.resultats.length ? reprise.bandeauReprise(enCours) : ''}
       <p class="niveau-seance">${seul ? `<span class="pastille-revision">Mes erreurs</span> ${etiquetteNiveau(seul.niveau)}` : revision ? `<span class="pastille-revision">Révision</span> ${etiquetteNiveau(exerciceCourant().generateur.niveau)}` : ex.rappel ? `<span class="pastille-revision" title="Un calcul raté il y a quelques jours, avec de nouvelles valeurs">Rappel d'erreur</span> ${etiquetteNiveau(ex.generateur.niveau)}` : mod ? `<span class="pastille-module">Module ${mod.id}</span> ${etiquetteNiveau(ex.generateur.niveau)}` : etiquetteNiveau(niveau, { long: true })}${dom ? ` ${pucesDomaines([dom])}` : ''}</p>
-      ${enteteSession(session.index + 1, session.score, session.resultats, session.exercices.length)}
+      ${enteteSession(session.index + 1, session.score, session.resultats, session.exercices.length, 'reprise')}
       <section class="exercice">
         <p class="surtitre">${esc(ex.generateur.titre)}</p>
         <p class="reco-domaines">${pucesDomaines(ex.generateur.domaines)}</p>
@@ -1668,6 +1668,7 @@ export function renderCalcul({ vue, definirTitre, auNettoyage, params }) {
     vue.querySelector('#revoir-exemple')?.remove();
 
     session.resultats.push(juste);
+    if (!seul) vue.querySelector('.session-entete').dataset.commence = 'reprise';
     vue.querySelectorAll('.borne')[session.index].className = `borne ${juste ? 'juste' : decouverte ? 'faux decouverte' : 'faux'}`;
     vue.querySelector('.clavier')?.remove(); // le clavier laisse la place à la correction
     if (!decouverte) vue.querySelector('.nixie')?.classList.add(juste ? 'juste' : 'faux');

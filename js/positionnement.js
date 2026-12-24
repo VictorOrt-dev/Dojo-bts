@@ -102,6 +102,7 @@ export async function renderPositionnement({ vue, definirTitre }) {
       if (q.choix[j] === q.bonne) b.classList.add('juste'); else if (j === i) b.classList.add('faux');
     });
     partie.resultats.push({ mode: q.mode, niveau: q.niveau, juste });
+    vue.querySelector('.session-entete').dataset.commence = '';
     vue.querySelectorAll('.borne')[partie.index].className = `borne ${juste ? 'juste' : 'faux'}`;
     const derniere = partie.index === liste.length - 1;
     const zone = vue.querySelector('#explication');

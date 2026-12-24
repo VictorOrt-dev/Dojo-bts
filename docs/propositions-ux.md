@@ -241,10 +241,11 @@ F, Q, M et les bornes U1, U2 ; l'écran n'est pas relié depuis l'accueil (seule
 
 ## Séances de questions et de calculs (lot 2 · 2.4, 2026-12-24)
 
-### P22 · Cacher aussi la barre du bas pendant une séance (statut : proposée)
+### P22 · Cacher aussi la barre du bas pendant une séance (statut : retenue par le porteur le 2026-12-24, appliquée)
 
 - **Problème constaté** : le porteur la croyait déjà cachée pendant une séance ; elle ne l'est que pour un cas, un banc
   et un dépannage depuis l'étape 2.4. En séance, un toucher sur un onglet fait sortir (la série se reprend ensuite).
-- **Proposition** : la cacher aussi en reconnaissance, en calcul, en isolement et en logique câblée. « Retour » reste sans
-  confirmation là où la série se reprend.
+- **Appliqué** : cachée aussi en reconnaissance, en calcul, en isolement, en logique câblée, et sur les écrans qui ont le
+  même en-tête de séance (examen, schéma, positionnement). « Retour » et le geste « retour » du téléphone demandent
+  confirmation si la séance est commencée, et disent si elle se reprend ou non.
 - **Effort** : petit (une règle CSS et ses tests).
