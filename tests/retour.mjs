@@ -82,6 +82,15 @@ export default async function ({ t, url: U, navigateur }) {
   const rouvert = await p.waitForSelector('#tester', { timeout: 4000 }).then(() => true, () => false); await p.waitForTimeout(500);
   t.ok(rouvert && await p.locator('#tester').count() === 1 && p.url().endsWith(`isolement?s=${iso}`), 'rapport, puis accueil et même exercice d\'un trait : l\'exercice est bien rouvert');
 
+  // Adresse inconnue (redirigée vers l'accueil), puis aussitôt une autre : c'est la dernière demandée qui reste. Course : 25 essais.
+  await aller('#/entrainement', '.salut'); let perdues = 0;
+  for (let i = 0; i < 25; i++) {
+    await p.goto(U + '#/x'); await p.goto(U + '#/profil'); await p.waitForTimeout(120);
+    if (!p.url().endsWith('#/profil')) perdues++;
+    await aller('#/entrainement', '.salut');
+  }
+  t.ok(!perdues, `adresse inconnue, puis aussitôt le Carnet, 25 fois : le Carnet reste ouvert (${perdues} perdue)`);
+
   t.section('Écran qui redirige : « Retour » ne tourne pas en rond');
   // Rien à réviser, module sans calcul, ancien lien : l'adresse demandée mène à une autre.
   const sansCalcul = MODULES.find(m => !m.calcul.length).id;

@@ -153,7 +153,7 @@ async function router() {
   } catch (err) {
     renderErreur(err, ecran);
   }
-  if (jeton === navigation && !ecran.hasChildNodes()) { position--; remplace = location.href; }   // écran qui redirige (location.replace) : l'adresse suivante prend sa place
+  if (jeton === navigation && !ecran.hasChildNodes()) position--;   // écran qui redirige (location.replace) : l'adresse suivante prend sa place
   else if (jeton === navigation) {
     vue.replaceWith(ecran);
     vue = ecran;
@@ -169,7 +169,7 @@ function peutQuitter() {
     ? 'Quitter la séance ? Tes réponses sont gardées : tu pourras la reprendre depuis l\'accueil.'
     : 'Quitter cet exercice ? Il n\'est pas fini : tu le reprendras au début.');
 }
-let sortieConfirmee = false, refuse = false, remplace = '';   // remplace : l'adresse qui prend la place de celle-ci
+let sortieConfirmee = false, refuse = false;
 boutonRetour.addEventListener('click', () => {
   if (!peutQuitter()) return;
   if (navigationInterne && position) { sortieConfirmee = true; history.back(); }
@@ -182,9 +182,7 @@ boutonRetour.addEventListener('click', () => {
 // history.state.n numérote les adresses déjà ouvertes : un lien touché en arrive une neuve, sans numéro, et n'est pas concerné.
 let adresse = location.href;
 let position = history.state?.n ?? 0;
-const adresses = { [position]: adresse, [position - 1]: history.state?.avant };   // par numéro
-// `avant` : l'adresse d'où l'on vient, gardée avec le numéro, car un rechargement vide `adresses`.
-const marquer = () => { if (!history.state) history.replaceState({ n: position, avant: adresses[position - 1] }, ''); };
+const marquer = () => { if (!history.state) history.replaceState({ n: position }, ''); };
 marquer();
 // Un rapport affiché : l'exercice est fini, le lien touché prend sa place dans l'historique. « Retour » ne repasse donc pas
 // par des exercices finis, montrés comme neufs. Lien vers l'adresse déjà ouverte (« Séance suivante du module ») : on la rejoue.
@@ -193,7 +191,7 @@ document.addEventListener('click', ev => {
   if (!lien || !vue.querySelector('.bilan') || ev.defaultPrevented || ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
   ev.preventDefault();
   if (lien.href === location.href) router();
-  else { position--; remplace = lien.href; location.replace(lien.href); }
+  else { position--; location.replace(lien.href); }
 });
 document.addEventListener('click', marquer, true);   // un lien vers l'adresse déjà ouverte peut effacer le numéro, sans hashchange
 window.addEventListener('hashchange', () => {
@@ -203,14 +201,18 @@ window.addEventListener('hashchange', () => {
   position = n ?? position + 1;
   sortieConfirmee = refuse = false;
   navigationInterne = true;
-  adresse = adresses[position] = location.href;
-  adresses[position - 1] ??= history.state?.avant;
+  adresse = location.href;
   marquer();
-  // Une adresse remplacée par celle d'avant (lien d'un rapport, écran qui redirige) : la même deux fois de suite, et « Retour »
-  // ne ferait rien. On recule d'une ; l'adresse ne change pas, donc sans hashchange.
-  if (adresse === remplace && adresse === adresses[position - 1]) { position--; history.back(); }
-  remplace = '';
   router();
+});
+// Une adresse remplacée par celle d'avant (lien d'un rapport, écran qui redirige) est deux fois de suite dans l'historique :
+// y revenir ne change rien à l'écran, et n'envoie pas de hashchange. « Retour » continue donc d'un cran.
+window.addEventListener('popstate', () => {
+  const n = history.state?.n;
+  if (n === undefined || n >= position || location.href !== adresse) return;
+  position = n;
+  const parente = pageParente(lireHash());
+  if (n) history.back(); else if (parente) location.assign(parente);
 });
 
 appliquerTheme();
