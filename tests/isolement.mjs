@@ -70,6 +70,11 @@ export default async function ({ t, url: U, navigateur }) {
   // (20 kΩ, qui ne laissent pas passer de quoi faire déclencher un 30 mA). Même vérification, autre valeur attendue.
   t.ok(r.v === '0,00', 'N-PE : contact franc, 0,00 MΩ');
   await p.click('.choix-btn:has-text("chercher le point")'); await p.waitForSelector('.bilan');
+  t.ok((await p.textContent('.bilan')).includes('Exercice réussi cette fois.') && !(await p.textContent('.bilan')).includes('+50 XP') && await p.locator('.erreur-corrigee').count() === 1,
+    'mesure refaite après une erreur : corrigée, sans XP (D12)');
+  await ouvrir('iso-neutre-terre');
+  await p.click('[data-prep="consigne"]'); await mesurer('N', 'PE');
+  await p.click('.choix-btn:has-text("chercher le point")'); await p.waitForSelector('.bilan');
   t.ok((await p.textContent('.bilan')).includes('Mesure de pro') && (await p.textContent('.bilan')).includes('+50 XP'), 'mesure clé faite, bonne conclusion, sans faute : « Mesure de pro », +50 XP');
 
   // TBTS : 250 V conseillé

@@ -182,12 +182,12 @@ export default async function ({ t, url: U, navigateur }) {
   await jouer(true, async () => {
     t.ok(!(await p.isVisible('.lecon')) && await p.isVisible('.approfondir'), 'bonne réponse : explication repliée (« Pourquoi c\'est ça »)');
   });
-  t.ok(await xpDe() === 20, `niveau I parfait après une séance ratée : XP = ${await xpDe()} (attendu 20 : corriger une erreur ne rapporte rien, il reste le bonus de séance ; D12)`);
+  t.ok(await xpDe() === 170, `niveau I parfait après une séance ratée : XP = ${await xpDe()} (attendu 10 × 15 + 20 : dix questions nouvelles, notions découvertes × 1,5)`);
   await p.click('.bilan ~ .actions a[href="#/entrainement/reco?n=2"], a[href="#/entrainement/reco?n=2"]');
   await p.waitForSelector('.choix-btn');
   t.ok((await p.textContent('.niveau-seance')).includes('Pratique courante'), 'après 10/10, « Passer au niveau II » ouvre le niveau II');
   await jouer(true);
-  t.ok(await xpDe() === 20 + 250, `niveau II parfait, notions découvertes : XP = ${await xpDe()} (attendu +23 × 10 + 20 : 15 × 1,5 arrondi)`);
+  t.ok(await xpDe() === 170 + 250, `niveau II parfait, notions découvertes : XP = ${await xpDe()} (attendu +23 × 10 + 20 : 15 × 1,5 arrondi)`);
   t.ok(!(await p.evaluate(() => window.__toasts ?? [])).some(t => t.includes('Compagnon')), 'plus de rang « acheté » avec de l\'XP : les rangs se gagnent en maîtrisant des modules');
   const st = await etat();
   t.ok(st.stats.reco.niveaux[1] === 10 && st.stats.reco.niveaux[2] === 10, 'meilleur score enregistré par niveau');

@@ -28,7 +28,7 @@ export const blocSurFaux = (suite = '') => `<div class="sur-mais-faux"><p class=
   <p>${typo(`Sur un chantier, tu aurais agi sans vérifier. Même sûr de toi, vérifie toujours. C'est noté dans ton Carnet${suite}.`)}</p></div>`;
 
 // Au bilan d'un exercice refait et réussi : l'erreur est corrigée, et la suivante est à un toucher.
-// titre : faux quand le message du bilan garde quelque chose à dire (« raisonnement à revoir »).
+// titre : faux quand le message du bilan garde quelque chose à dire (« raisonnement à revoir », méthode).
 export function signalerCorrection(vue, mode, id, refait, titre = true) {
   const etat = stockage.lire();
   if (!refait || aCorriger(etat, mode, id)) return;

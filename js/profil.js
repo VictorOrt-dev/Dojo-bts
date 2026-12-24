@@ -149,7 +149,6 @@ function resumePositionnement(p) {
   return `Positionnement : ${p.score}/12 · ${modes.join(', ')}.`;
 }
 
-// « À réviser » : erreurs enregistrées, revues à intervalles croissants (leitner.js).
 export async function renderProfil({ vue, definirTitre }) {
   definirTitre('Carnet');
   decernerBadges();   // insignes mérités par un état importé ou ancien

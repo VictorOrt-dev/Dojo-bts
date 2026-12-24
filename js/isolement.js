@@ -275,7 +275,7 @@ function jouer(vue, s, scenarios) {
         <a class="btn${autre ? '' : ' principal'}" href="#/entrainement/isolement?s=${encodeURIComponent(s.id)}&r=${Date.now()}">Refaire cette mesure</a>
         <a class="btn" href="#/entrainement/isolement">Toutes les mesures</a>
       </div>`;
-    signalerCorrection(vue, 'isolement', s.id, refait);
+    signalerCorrection(vue, 'isolement', s.id, refait, parfait);
     remplirMemo(vue.querySelector('.zone-memo'));
     window.scrollTo(0, 0);
   };
