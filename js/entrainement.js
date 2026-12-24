@@ -12,6 +12,7 @@ import { anneau, STATUTS } from './carte.js';
 import { feterModule } from './fete-module.js';
 import { jouer } from './sons.js';
 import { deuxChiffres, typo } from './mise-en-page.js';
+import { SANS_XP } from './refaire.js';
 import { DIFFICULTES } from './difficulte.js';
 import { esc } from './util.js';
 import { DOMAINES, puceDomaine } from './domaines.js';
@@ -324,7 +325,8 @@ export async function renderEntrainement({ vue, definirTitre }) {
       <summary>Notice · XP et rangs</summary>
       <table class="tableau">
         ${DIFFICULTES.map(d => `<tr><td>Bonne réponse · niveau ${d.romain} (${esc(d.nom.toLowerCase())})</td><td>+${d.xp} XP</td></tr>`).join('')}
-        <tr><td>Notion découverte, ou erreur corrigée en révision</td><td>× ${String(FACTEURS.decouverte).replace('.', ',')}</td></tr>
+        <tr><td>Notion découverte</td><td>× ${String(FACTEURS.decouverte).replace('.', ',')}</td></tr>
+        <tr><td>Exercice refait pour corriger une erreur</td><td>sans XP</td></tr>
         <tr><td>Notion déjà acquise (3 bonnes réponses de suite)</td><td>× ${String(FACTEURS.acquis).replace('.', ',')}</td></tr>
         <tr><td>Séance sans faute (5 questions ou plus)</td><td>+${BAREME.sessionParfaite} XP</td></tr>
         <tr><td>Module maîtrisé</td><td>+${BONUS_MODULE} XP</td></tr>
@@ -358,11 +360,15 @@ export function enteteSession(numero, score, resultats = [], total = TAILLE_SESS
     </div>`;
 }
 
+// Ce que rapporte une bonne réponse, à côté du verdict : « +10 XP », ou « Erreur corrigée », qui ne rapporte rien (D12).
+export const libelleGain = (gain, { raison }) => (gain ? `<span class="gain">+${gain} XP${raison ? ` · ${raison}` : ''}</span>` : raison === 'Erreur corrigée' ? `<span class="gain">${raison}</span>` : '');
+
 // Rapport de fin de séance.
 // suite (facultatif) : { href, libelle } pour proposer le niveau supérieur après une bonne séance.
 // valide : cette séance vient de faire valider le niveau (validation.js) → tampon « Niveau validé ».
+// refait : exercice refait pour corriger une erreur, sans XP (refaire.js).
 // progression (facultatif) : ce qui manque encore pour valider le niveau (« 18/26 questions vues · 1 séance réussie sur 2 »).
-export function afficherBilan(vue, { score, total = TAILLE_SESSION, xpGagne, onRejouer, suite = null, valide = false, rappels = null, progression = null, tampon = 'Niveau validé', progressionLibelle = 'Pour valider le niveau', rejouerLibelle = 'Une autre séance de ce niveau' }) {
+export function afficherBilan(vue, { score, total = TAILLE_SESSION, xpGagne, onRejouer, suite = null, valide = false, rappels = null, progression = null, tampon = 'Niveau validé', progressionLibelle = 'Pour valider le niveau', rejouerLibelle = 'Une autre séance de ce niveau', refait = false }) {
   const parfait = score === total;
   const taux = score / total;
   const message = parfait ? 'Sans faute.' : taux >= 0.7 ? 'Belle séance.' : taux >= 0.4 ? 'Ça vient, continue.' : 'Reprends les explications, puis recommence.';
@@ -373,7 +379,7 @@ export function afficherBilan(vue, { score, total = TAILLE_SESSION, xpGagne, onR
       ${valide ? '<p class="tampon-valide" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' + esc(tampon) + '</p>' : ''}
       <p class="bilan-message">${message}</p>
       ${progression && !valide ? `<p class="bilan-progression">${esc(progressionLibelle)} : ${esc(progression)}</p>` : ''}
-      <p class="bilan-xp">+${xpGagne} XP${parfait && total >= SEANCE_MIN_BONUS ? ' · bonus sans faute' : ''}</p>
+      <p class="bilan-xp">${refait ? SANS_XP : xpGagne ? `+${xpGagne} XP${parfait && total >= SEANCE_MIN_BONUS ? ' · bonus sans faute' : ''}` : 'Pas d\'XP cette fois'}</p>
       ${rappels ? `<p class="bilan-rappels">Dont ${rappels.total} rappel${rappels.total > 1 ? 's' : ''} d'erreurs passées : ${rappels.reussis} retrouvé${rappels.reussis > 1 ? 's' : ''}${rappels.reussis === rappels.total ? ', bien ancré' + (rappels.total > 1 ? 's' : '') : ''}.</p>` : ''}
     </section>
     ${carteNiveau()}

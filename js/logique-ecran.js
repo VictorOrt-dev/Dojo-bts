@@ -7,9 +7,10 @@
 import { simuler, avancerTemps, commandes, dessinerLogique, evaluer, variante, tracer, derouler } from './logique.js';
 import { gagnerXP, noterReponse, noterSession } from './xp.js';
 import { estCritique } from './securite.js';
-import { afficherBilan } from './entrainement.js';
+import { afficherBilan, libelleGain } from './entrainement.js';
 import { frontispice, typo } from './mise-en-page.js';
 import { melanger } from './hasard.js';
+import { estARefaire, signalerCorrection } from './refaire.js';
 import { esc } from './util.js';
 import { badgeStatut } from './statuts.js';
 import { blocRisque, ligneNorme } from './tuteur.js';
@@ -98,6 +99,7 @@ function etatTexte(res) {
 }
 
 function jouer(vue, ex, def, exercices) {
+  const refait = estARefaire('schema', ex.id);
   const s = { score: 0, xp: 0, total: 2, essaisCompleter: 0 };
   let partie = separation(def) === null ? null : 'commande';
   const dessin = (d, r, o) => recadrer(dessinerLogique(d, r, o), def, partie);
@@ -109,7 +111,8 @@ function jouer(vue, ex, def, exercices) {
     redessiner();
   }));
   const titre = `<p class="niveau-seance"><span class="pastille-module">${esc(ex.module)} · ${esc(ex.titre)}</span></p>`;
-  const gagner = () => { s.score++; s.xp += XP_BONNE; gagnerXP(XP_BONNE); };
+  const gagner = () => { s.score++; if (!refait) { s.xp += XP_BONNE; gagnerXP(XP_BONNE); } };
+  const gain = libelleGain(refait ? 0 : XP_BONNE, { raison: '' });
 
   const predire = () => {
     const p = ex.predire;
@@ -134,7 +137,7 @@ function jouer(vue, ex, def, exercices) {
       const bonne = options.find(o => JSON.stringify(o.trace) === attendu);
       vue.querySelector('#explication').innerHTML = `
         <section class="explication ${juste ? 'est-juste' : 'est-faux'}">
-          <p class="verdict"><span class="tampon">${juste ? 'Juste.' : 'Pas encore.'}</span>${juste ? `<span class="gain">+${XP_BONNE} XP</span>` : ''}</p>
+          <p class="verdict"><span class="tampon">${juste ? 'Juste.' : 'Pas encore.'}</span>${juste ? gain : ''}</p>
           ${juste ? '' : `<p class="attendu">C'était : <strong>${esc(typo(bonne.libelle))}</strong></p>`}
           <p>Fais-le toi-même : manœuvre les appareils et regarde le courant.</p>
           <div class="action-collee"><button id="suivant" class="btn principal" type="button">Observer</button></div>
@@ -231,7 +234,7 @@ function jouer(vue, ex, def, exercices) {
       if (avis.verdict === 'juste' && s.essaisCompleter === 1) gagner();
       // Premier essai seulement (comme « Refaire » ailleurs) : une erreur de sécurité attend sur le module jusqu'à ce
       // que l'exercice soit refait juste du premier coup.
-      if (s.essaisCompleter === 1) noterReponse('schema', ex.id, avis.verdict === 'juste', { critique: estCritique('logique', { alertes: avis.verdict === 'danger' ? 1 : 0 }) });
+      if (s.essaisCompleter === 1) noterReponse('schema', ex.id, avis.verdict === 'juste', { critique: estCritique('logique', { alertes: avis.verdict === 'danger' ? 1 : 0 }), geste: x.libelle });
       montre = () => cadre(dessin(propose, avis.exemple));
       vue.querySelector('#schema-complet').innerHTML = montre();
       const danger = avis.verdict === 'danger';
@@ -241,7 +244,7 @@ function jouer(vue, ex, def, exercices) {
       const textes = danger ? raisons.map(r => DANGERS[r]) : [];
       vue.querySelector('#explication').innerHTML = `
         <section class="explication ${danger ? 'est-danger' : avis.verdict === 'juste' ? 'est-juste' : 'est-faux'}">
-          <p class="verdict"><span class="tampon">${danger ? 'Erreur de sécurité' : avis.verdict === 'juste' ? 'Juste.' : 'Pas encore.'}</span>${danger ? '<span class="gain">Danger</span>' : avis.verdict === 'juste' && s.essaisCompleter === 1 ? `<span class="gain">+${XP_BONNE} XP</span>` : ''}</p>
+          <p class="verdict"><span class="tampon">${danger ? 'Erreur de sécurité' : avis.verdict === 'juste' ? 'Juste.' : 'Pas encore.'}</span>${danger ? '<span class="gain">Danger</span>' : avis.verdict === 'juste' && s.essaisCompleter === 1 ? (refait ? '<span class="gain">Erreur corrigée</span>' : gain) : ''}</p>
           <p>${esc(typo(x.pourquoi))}</p>
           ${textes.map(t => `<p><strong>${esc(typo(t))}</strong></p>`).join('')}
           ${danger ? `${raisons.includes('court-circuit') ? '' : '<p>Même quand il fonctionne, un câblage dangereux compte comme une erreur.</p>'}${blocRisque(x.risque ?? ex.risque)}${ligneNorme(ex.norme)}` : ''}
@@ -256,9 +259,10 @@ function jouer(vue, ex, def, exercices) {
     const famille = exercices.filter(e => industrie(e) === industrie(ex));
     const suivant = famille[famille.indexOf(ex) + 1];
     afficherBilan(vue, {
-      score: s.score, total: s.total, xpGagne: s.xp, onRejouer: () => jouer(vue, ex, def, exercices), rejouerLibelle: 'Refaire cet exercice',
+      score: s.score, total: s.total, xpGagne: s.xp, onRejouer: () => jouer(vue, ex, def, exercices), rejouerLibelle: 'Refaire cet exercice', refait,
       suite: suivant ? { href: `#/entrainement/logique?e=${encodeURIComponent(suivant.id)}`, libelle: `Exercice suivant : ${suivant.titre}` } : { href: '#/entrainement/logique', libelle: 'Tous les exercices' }
     });
+    signalerCorrection(vue, 'schema', ex.id, refait);
   };
 
   predire();

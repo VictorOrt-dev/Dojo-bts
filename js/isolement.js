@@ -19,6 +19,7 @@ import { DIFFICULTES, etiquetteNiveau } from './difficulte.js';
 import { pucesDomaines } from './domaines.js';
 import { blocRisque, risqueComplet, ligneNorme, enSavoirPlus } from './tuteur.js';
 import { melanger } from './hasard.js';
+import { estARefaire, signalerCorrection, SANS_XP } from './refaire.js';
 import { esc } from './util.js';
 import { zoneMemo, remplirMemo } from './memos.js';
 import { noterIsolementPropre } from './recompenses.js';
@@ -226,10 +227,11 @@ function jouer(vue, s, scenarios) {
     const ipManquant = s.ipRequis && !s.cles.some(k => etat.ip.has(k));
     const juste = v.bon && !manquantes.length && !ipManquant;
     const parfait = juste && !etat.dangers.length && !etat.degats.length && !etat.methode.length;
-    const xp = juste ? Math.max(10, 30 - 15 * etat.dangers.length - 10 * etat.degats.length - 5 * etat.methode.length) + (parfait ? 20 : 0) : 0;
+    const refait = estARefaire('isolement', s.id);   // avant noterReponse
+    const xp = juste && !refait ? Math.max(10, 30 - 15 * etat.dangers.length - 10 * etat.degats.length - 5 * etat.methode.length) + (parfait ? 20 : 0) : 0;
     if (xp) gagnerXP(xp);
     const maitrisesAvant = modulesMaitrises();
-    noterReponse('isolement', s.id, juste && !etat.dangers.length, { critique: estCritique('isolement', { alertes: etat.dangers.length }) });
+    noterReponse('isolement', s.id, juste && !etat.dangers.length, { critique: estCritique('isolement', { alertes: etat.dangers.length }), geste: etat.dangers[0] });
     if (juste && !etat.degats.length) noterIsolementPropre(s.id);
     noterSession('isolement', juste ? 1 : 0);
     feterMaitrisesPratique(maitrisesAvant);   // annonce différée : elle s'affiche par-dessus le rapport
@@ -239,7 +241,7 @@ function jouer(vue, s, scenarios) {
       <section class="bilan">
         <p class="surtitre">Rapport de mesure</p>
         <p class="bilan-message">${message}</p>
-        <p class="bilan-xp">${xp ? `+${xp} XP` : 'Pas d\'XP cette fois'}</p>
+        <p class="bilan-xp">${refait ? SANS_XP : xp ? `+${xp} XP` : 'Pas d\'XP cette fois'}</p>
       </section>
       ${mentionSimulation({ detail: true })}
       ${noteCorrection(`isolement:${s.id}`, { titre: `Isolement : ${s.titre}` })}
@@ -273,6 +275,7 @@ function jouer(vue, s, scenarios) {
         <a class="btn${autre ? '' : ' principal'}" href="#/entrainement/isolement?s=${encodeURIComponent(s.id)}&r=${Date.now()}">Refaire cette mesure</a>
         <a class="btn" href="#/entrainement/isolement">Toutes les mesures</a>
       </div>`;
+    signalerCorrection(vue, 'isolement', s.id, refait);
     remplirMemo(vue.querySelector('.zone-memo'));
     window.scrollTo(0, 0);
   };

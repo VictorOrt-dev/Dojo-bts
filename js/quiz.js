@@ -3,7 +3,7 @@
 
 import { gagnerXP, noterReponse, noterSession, BAREME, gainPondere } from './xp.js';
 import { estCritique } from './securite.js';
-import { TAILLE_SESSION, SEANCE_MIN_BONUS, enteteSession, afficherBilan, bilanModule } from './entrainement.js';
+import { TAILLE_SESSION, SEANCE_MIN_BONUS, enteteSession, afficherBilan, bilanModule, libelleGain } from './entrainement.js';
 import { DIFFICULTES, difficulte, etiquetteNiveau, renderChoixNiveau, lienSeance } from './difficulte.js';
 import { domaine, filtrerParDomaine, pucesDomaines } from './domaines.js';
 import { blocRisque, risqueComplet, ligneNorme, enSavoirPlus, resume, MOTS_POURQUOI } from './tuteur.js';
@@ -20,6 +20,7 @@ import { planche } from './photos.js';
 import * as reprise from './reprise.js';
 import { aReviser, rappelsPourSeance, intercaler } from './leitner.js';
 import { zoneMemo, remplirMemo } from './memos.js';
+import { estARefaire, signalerCorrection } from './refaire.js';
 import { esc } from './util.js';
 
 const LEGENDES = {
@@ -37,10 +38,13 @@ export async function renderReco({ vue, definirTitre, params }) {
   const revision = params?.get('revision') === '1';
   // Séance d'un module (?m=S01) : ses questions seulement, la première découverte dans un ordre logique (I → III).
   const mod = revision ? null : moduleParId(params?.get('m'));
+  // « Refaire » depuis « Mes erreurs » (?refaire=id) : cette question seule. Ni XP, ni séance comptée, ni série à reprendre.
+  const seule = toutes.find(q => q.id === params?.get('refaire'));
+  const refait = !!seule && estARefaire('reco', seule.id);
   if (mod) definirTitre(`Module ${mod.id}`);
   const dues = revision ? new Set(aReviser(stockage.lire(), 'reco').map(r => r.id)) : null;
   const diff = difficulte(niveau);
-  const disponibles = revision ? toutes.filter(q => dues.has(q.id)) : mod ? toutes.filter(q => mod.reco.includes(q.id)) : diff ? filtrerParDomaine(toutes, dom).filter(q => q.niveau === niveau) : [];
+  const disponibles = seule ? [seule] : revision ? toutes.filter(q => dues.has(q.id)) : mod ? toutes.filter(q => mod.reco.includes(q.id)) : diff ? filtrerParDomaine(toutes, dom).filter(q => q.niveau === niveau) : [];
   if (revision && !disponibles.length) { location.hash = '#/entrainement/revision'; return; }
   if (!disponibles.length) {
     renderChoixNiveau(vue, {
@@ -59,7 +63,7 @@ export async function renderReco({ vue, definirTitre, params }) {
 
   // Séance ordinaire : d'abord les questions jamais vues, puis les erreurs du niveau à réviser (validation.js) ; les
   // erreurs d'il y a quelques jours (même niveau ou plus bas, même domaine) y sont glissées en rappel.
-  let rappels = revision ? [] : rappelsPourSeance(stockage.lire(), 'reco', {
+  let rappels = revision || seule ? [] : rappelsPourSeance(stockage.lire(), 'reco', {
     admis: id => mod ? mod.reco.includes(id) : toutes.some(q => q.id === id && q.niveau <= niveau && filtrerParDomaine([q], dom).length)
   });
   const session = {
@@ -77,8 +81,8 @@ export async function renderReco({ vue, definirTitre, params }) {
   const cleSerie = reprise.cle('reco', params?.toString());
   const enCours = reprise.lire('reco', cleSerie);
   const lien = (() => { const p = new URLSearchParams(params ?? ''); p.delete('r'); p.set('reprendre', '1'); return `#/entrainement/reco?${p}`; })();
-  const libelle = revision ? 'Révision · reconnaissance' : mod ? `Module ${mod.id} · questions` : `Reconnaissance · niveau ${difficulte(niveau).romain}${dom ? ` · ${domaine(dom).nom.toLowerCase()}` : ''}`;
-  const sauverSerie = () => reprise.enregistrer('reco', {
+  const libelle = seule ? '' : revision ? 'Révision · reconnaissance' : mod ? `Module ${mod.id} · questions` : `Reconnaissance · niveau ${difficulte(niveau).romain}${dom ? ` · ${domaine(dom).nom.toLowerCase()}` : ''}`;
+  const sauverSerie = () => seule || reprise.enregistrer('reco', {
     cle: cleSerie, href: lien, libelle, total: session.questions.length,
     ids: session.questions.map(q => ({ id: q.id, ...(q.rappel ? { rappel: true } : {}) })),
     resultats: session.resultats, score: session.score, xp: session.xp, rappelsReussis: session.rappelsReussis ?? 0, rappels
@@ -101,7 +105,7 @@ export async function renderReco({ vue, definirTitre, params }) {
 
     vue.innerHTML = `
       ${enCours && !session.resultats.length ? reprise.bandeauReprise(enCours) : ''}
-      <p class="niveau-seance">${revision ? `<span class="pastille-revision">Révision</span> ${etiquetteNiveau(q.niveau)}` : q.rappel ? `<span class="pastille-revision" title="Une erreur d'il y a quelques jours, glissée dans ta séance">Rappel d'erreur</span> ${etiquetteNiveau(q.niveau)}` : mod ? `<span class="pastille-module">Module ${mod.id}</span> ${etiquetteNiveau(q.niveau)}` : etiquetteNiveau(niveau, { long: true })}${dom ? ` ${pucesDomaines([dom])}` : ''}</p>
+      <p class="niveau-seance">${seule ? `<span class="pastille-revision">Mes erreurs</span> ${etiquetteNiveau(q.niveau)}` : revision ? `<span class="pastille-revision">Révision</span> ${etiquetteNiveau(q.niveau)}` : q.rappel ? `<span class="pastille-revision" title="Une erreur d'il y a quelques jours, glissée dans ta séance">Rappel d'erreur</span> ${etiquetteNiveau(q.niveau)}` : mod ? `<span class="pastille-module">Module ${mod.id}</span> ${etiquetteNiveau(q.niveau)}` : etiquetteNiveau(niveau, { long: true })}${dom ? ` ${pucesDomaines([dom])}` : ''}</p>
       ${enteteSession(session.index + 1, session.score, session.resultats, session.questions.length)}
       <figure class="reco-visuel ${q.type === 'symbole' ? 'symbole' : 'materiel'}">
         ${planche(q.image)}
@@ -152,12 +156,12 @@ export async function renderReco({ vue, definirTitre, params }) {
       session.resultats.push(juste);
       if (q.rappel) session.rappelsReussis = (session.rappelsReussis ?? 0) + (juste ? 1 : 0);
       vue.querySelectorAll('.borne')[session.index].className = `borne ${juste ? 'juste' : decouverte ? 'faux decouverte' : 'faux'}`;
-      noterReponse('reco', q.id, juste, { critique: danger });
+      noterReponse('reco', q.id, juste, { critique: danger, geste: choisi ?? '' });
       if (juste) {
         session.score++;
-        gain = pondere.gain;
+        gain = seule ? 0 : pondere.gain;
         session.xp += gain;
-        gagnerXP(gain);
+        if (gain) gagnerXP(gain);
         const score = vue.querySelector('.session-score');
         if (score) score.textContent = `Score ${deuxChiffres(session.score)}`;   // le compteur vers lequel file l'étincelle de l'XP
       }
@@ -191,7 +195,7 @@ export async function renderReco({ vue, definirTitre, params }) {
              <p class="note-decouverte">Pas de point perdu : cette question reviendra dans ta révision, puis dans une séance, pour l'ancrer.</p>
              ${enSavoirPlus(`${risqueComplet(q.risque)}${ficheTechnique}`, 'Le risque, en vrai, et la fiche technique')}`
           : juste
-          ? `<p class="verdict"><span class="tampon">Bien vu.</span>${essai ? '' : `<span class="gain">+${gain} XP${pondere.raison ? ` · ${pondere.raison}` : ''}</span>`}</p>
+          ? `<p class="verdict"><span class="tampon">Bien vu.</span>${essai ? '' : libelleGain(gain, pondere)}</p>
              ${enSavoirPlus(`${lecon}${blocRisque(q.risque)}${ficheTechnique}`, 'Pourquoi c\'est ça, et le risque')}`
           : `<p class="verdict"><span class="tampon">${danger ? 'Erreur de sécurité' : 'Pas encore.'}</span></p>
              <div class="essentiel">
@@ -215,8 +219,13 @@ export async function renderReco({ vue, definirTitre, params }) {
     session.index++;
     if (session.index < session.questions.length) return afficherQuestion();
 
-    reprise.effacer('reco');   // série terminée : plus rien à reprendre
     const total = session.questions.length;
+    if (seule) {
+      afficherBilan(vue, { score: session.score, total, xpGagne: 0, refait: true, onRejouer: () => renderReco({ vue, definirTitre, params }),
+        rejouerLibelle: 'Refaire cette question', suite: { href: '#/entrainement/erreurs', libelle: 'Retour à « Mes erreurs »' } });
+      return signalerCorrection(vue, 'reco', seule.id, refait);
+    }
+    reprise.effacer('reco');   // série terminée : plus rien à reprendre
     if (session.score === total && total >= SEANCE_MIN_BONUS) {
       session.xp += BAREME.sessionParfaite;
       gagnerXP(BAREME.sessionParfaite);

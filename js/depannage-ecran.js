@@ -12,6 +12,7 @@ import { DIFFICULTES, etiquetteNiveau } from './difficulte.js';
 import { pucesDomaines } from './domaines.js';
 import { blocRisque, risqueComplet, ligneNorme, enSavoirPlus } from './tuteur.js';
 import { melanger } from './hasard.js';
+import { estARefaire, signalerCorrection, demanderConfiance, blocSurFaux, SANS_XP } from './refaire.js';
 import { esc } from './util.js';
 import { gagnerXP, noterReponse, noterSession, statsMode } from './xp.js';
 import { estCritique } from './securite.js';
@@ -52,6 +53,7 @@ function intervenir(vue, s, scenarios) {
   const ordreHyp = melanger(s.hypotheses.map(h => h.id));
   const ordreCtl = melanger(s.controles.map(c => c.id));
   const choisis = new Set();   // sélection en cours (risques, hypothèses, résultats)
+  let surFaux = false;         // « Sûr » de la cause, et faux
   const nomHyp = id => s.hypotheses.find(h => h.id === id)?.texte ?? id;
 
   const agir = action => {
@@ -110,7 +112,7 @@ function intervenir(vue, s, scenarios) {
         `<li${i === rang ? ' aria-current="step"' : i < rang ? ' class="faite"' : ''}>${NOMS_ETAPES[e]}</li>`).join('')}</ol>
       <div class="bon-intervention"><p class="lecon-titre">Symptôme</p><p>${t(s.symptome)}</p></div>
       ${dernier ? retourHtml(dernier) : ''}
-      <section class="dep-etape" aria-labelledby="dep-titre-etape">
+      <section class="dep-etape"${rang ? ' data-commence' : ''} aria-labelledby="dep-titre-etape">
         <h3 id="dep-titre-etape" class="surtitre">${rang + 1} · ${NOMS_ETAPES[etat.etape]}</h3>
         ${panneau()}
       </section>
@@ -132,17 +134,24 @@ function intervenir(vue, s, scenarios) {
     vue.querySelector('#dep-consigne')?.addEventListener('click', () => agir({ type: etat.consigne ? 'deconsigner' : 'consigner' }));
     vue.querySelectorAll('[data-controle]').forEach(b => b.addEventListener('click', () => agir({ type: 'controle', id: b.dataset.controle })));
     vue.querySelector('#dep-finir')?.addEventListener('click', () => agir({ type: 'finir' }));
-    vue.querySelectorAll('[data-cause]').forEach(b => b.addEventListener('click', () => agir({ type: 'interpreter', cause: b.dataset.cause })));
+    vue.querySelectorAll('[data-cause]').forEach(b => b.addEventListener('click', () => {
+      const cause = b.dataset.cause;
+      const repondre = sur => { surFaux = sur && cause !== s.cause; agir({ type: 'interpreter', cause }); };
+      if (dernier?.ton === 'erreur') return repondre(false);   // l'app vient de corriger sa lecture : la question n'aurait plus de sens
+      vue.querySelectorAll('[data-cause]').forEach(x => x.classList.toggle('choisie', x === b));
+      demanderConfiance(b.closest('.choix'), repondre);
+    }));
   };
 
   const conclure = () => {
     const r = rapport(s, etat);
     const c = s.conclusion;
     // XP : rien sans réussite (D7 : cause prouvée, aucun geste dangereux) ; bonus sans erreur ni contrôle inutile.
-    const xp = r.reussi ? 30 + (r.erreurs.length || r.inutiles.length ? 0 : 20) : 0;
+    const refait = estARefaire('depannage', s.id);   // avant noterReponse
+    const xp = r.reussi && !refait ? 30 + (r.erreurs.length || r.inutiles.length ? 0 : 20) : 0;
     if (xp) gagnerXP(xp);
     const maitrisesAvant = modulesMaitrises();
-    noterReponse('depannage', s.id, r.reussi, { critique: estCritique('depannage', { alertes: r.dangers.length }) });
+    noterReponse('depannage', s.id, r.reussi, { critique: estCritique('depannage', { alertes: r.dangers.length }), geste: r.dangers[0], surFaux });
     noterSession('depannage', r.reussi ? 1 : 0);
     feterMaitrisesPratique(maitrisesAvant);   // annonce différée : elle s'affiche par-dessus le rapport
     // « De pro » : réussi (D7) ET sans erreur de raisonnement ; réussi avec des erreurs : le dire.
@@ -159,9 +168,10 @@ function intervenir(vue, s, scenarios) {
         <p class="surtitre">Rapport d'intervention</p>
         <p class="bilan-message">${message}</p>
         ${!r.reussi && nDangers ? `<p class="bilan-diagnostic">Diagnostic : ${diagnostic}.</p>` : ''}
-        <p class="bilan-xp">${xp ? `+${xp} XP` : 'Pas d\'XP cette fois'}</p>
+        <p class="bilan-xp">${refait ? SANS_XP : xp ? `+${xp} XP` : 'Pas d\'XP cette fois'}</p>
       </section>
       ${nDangers ? `<div class="alerte-securite"><p class="lecon-titre">Erreurs de sécurité</p><ul>${r.dangers.map(d => `<li>${t(d)}</li>`).join('')}</ul></div>` : ''}
+      ${surFaux ? blocSurFaux() : ''}
       ${mentionSimulation({ detail: true })}
       ${noteCorrection(`depannage:${s.id}`, { titre: `Dépannage : ${s.titre}` })}
       <ul class="stats">
@@ -191,6 +201,7 @@ function intervenir(vue, s, scenarios) {
         ${r.reussi ? `<a class="btn${autre ? '' : ' principal'}" href="#/entrainement/depannage?s=${encodeURIComponent(s.id)}&r=${Date.now()}">Refaire ce dépannage</a>` : ''}
         <a class="btn" href="#/entrainement/depannage">Tous les dépannages</a>
       </div>`;
+    signalerCorrection(vue, 'depannage', s.id, refait, !r.erreurs.length);
     remplirMemo(vue.querySelector('.zone-memo'));
     window.scrollTo(0, 0);
   };
