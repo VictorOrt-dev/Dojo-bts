@@ -16,9 +16,10 @@ L'app prête à être testée par 3 ou 4 vrais débutants, en bâtiment ET en in
    dans `docs/doutes-contenu.md` : verrouillage mécanique, inertie, réarmement du thermique).
 2. Finition pour le débutant : fait (#56, #59) : lexique (46 termes, dont 8 de l'industrie), « Erreur de sécurité »
    touchable et dite en clair, logique câblée à l'accueil, exemple guidé au premier calcul (P19), « Mes erreurs » et confiance (2.4, D12).
-3. Parcours bâtiment et industrie complets, sans module trop mince. Manques de l'industrie relevés (I03, I04 sous le
-   seuil ; I03, I04 sans pratique interactive) : `docs/parcours-industrie-manques.md`, ordre à choisir.
+3. Parcours complets, sans module trop mince : I03 et I04 au seuil V1 (2026-12-24, en relecture). Reste : un exercice
+   pratique pour l'automate (I01) et un pour le variateur (I02), à choisir (P20, P21 de `docs/propositions-ux.md`).
 4. Les deux parcours joués par avocat-debutant, du premier lancement à la fin d'un module ; corriger ce qui bloque.
+Après la V1 : schémas du TGBT et du poste HTA/BT, exercice des serrures (`docs/parcours-industrie-manques.md`).
 En attente : présentable à un formateur (P3 de l'audit pédagogique), faute de formateur pour l'instant.
 
 ## En attente de tes décisions (doutes mineurs : `docs/doutes-contenu.md`)

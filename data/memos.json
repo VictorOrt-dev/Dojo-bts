@@ -107,7 +107,8 @@
         "reco-cuisson-6",
         "reco-prises-nombre",
         "reco-lave-linge",
-        "reco-selectivite"
+        "reco-selectivite",
+        "reco-iz-groupement"
       ],
       "calcul": [
         "magnetique-courbe",
@@ -256,7 +257,13 @@
     "domaine": "tri",
     "cibles": {
       "reco": [
-        "sym-moteur"
+        "sym-moteur",
+        "reco-tension-composee",
+        "reco-cable-5g",
+        "reco-ordre-phases",
+        "reco-puissance-tension",
+        "reco-neutre-equilibre",
+        "reco-neutre-harmoniques"
       ],
       "calcul": [
         "tensions-reseau",
@@ -269,7 +276,8 @@
         "tensions-industrie"
       ],
       "panne": [
-        "neutre-tgbt"
+        "neutre-tgbt",
+        "desequilibre-phases-atelier"
       ]
     },
     "texte": "`U = V × √3` : 400 V entre phases ↔ 230 V phase-neutre.\n\n```\nP = √3 U I cos φ    Q = √3 U I sin φ    S = √3 U I\n```\n\n- **Étoile** : chaque enroulement voit V ; `I = J`\n- **Triangle** : chaque enroulement voit U ; `J = I / √3`\n- **Boucherot** : on additionne les **P** et les **Q**, jamais les S\n- **Compensation** : `Qc = P × (tan φ1 − tan φ2)`\n\n**Neutre coupé** : les récepteurs monophasés se retrouvent en série sous 400 V ; le moins chargé prend la plus grosse tension."
@@ -284,6 +292,9 @@
         "chute-mono",
         "chute-tri",
         "chute-24v"
+      ],
+      "reco": [
+        "reco-chute-en-charge"
       ]
     },
     "texte": "Cuivre en service : **ρ = 0,0225 Ω·mm²/m** (cos φ ≈ 1, réactance négligée).\n\n```\nMonophasé / 24 V : ΔU = 2 × ρ × L × I / S     (aller + retour)\nTriphasé :         ΔU = √3 × ρ × L × I / S    (rapportée à 400 V)\n```\n\nLimites (installation alimentée par le réseau public) : **3 %** éclairage, **5 %** autres usages.\n\nEn 24 V, **1 V = 4 %** : une électrovanne peut ne plus coller sous 21,6 V.\n\n> Une chute se mesure **en charge** : à vide, on lit la même tension partout."
@@ -296,7 +307,8 @@
       "reco": [
         "sym-transfo",
         "reco-icc-transfo",
-        "reco-couplage-dyn11"
+        "reco-couplage-dyn11",
+        "reco-plaque-transfo"
       ],
       "calcul": [
         "rapport-transfo",
@@ -315,7 +327,9 @@
       "reco": [
         "sym-sectionneur-terre",
         "reco-dgpt2",
-        "reco-fusible-percuteur"
+        "reco-fusible-percuteur",
+        "reco-voyants-presence-tension",
+        "reco-cellule-panneau-terre"
       ],
       "calcul": [
         "hta-courant"
@@ -326,7 +340,7 @@
         "hta-manoeuvre-serrures"
       ]
     },
-    "texte": "- En 20 kV, l'arc s'amorce **sans contact** : on ne s'approche pas, on ne force rien\n- **Serrures** : BT ouverte → interrupteur HTA ouvert → **sectionneur de terre** fermé → clé de porte\n- **DGPT2** : gaz, pression, température. Déclenchement sur gaz = **défaut interne** : pas de réenclenchement\n- Fusible à **percuteur** : ouvre les trois pôles de l'interrupteur\n- Enclenchement d'un transformateur : appel de **8 à 12 In**, d'où les réglages du plan de protection\n\nCourant HTA : `I = S / (√3 × 20 kV)` (630 kVA ≈ 18 A)."
+    "texte": "- En 20 kV, l'arc s'amorce **sans contact** : on ne s'approche pas, on ne force rien\n- **Ordre** (personne habilitée) : BT verrouillée ouverte → interrupteur HTA ouvert, condamné, cellule identifiée → **VAT** → **sectionneur de terre** fermé → clé de porte. Aucune serrure ne remplace la VAT ; la consignation continue côté BT\n- **DGPT2** : gaz, pression, température. Déclenchement sur gaz = **défaut interne** : pas de réenclenchement\n- Fusible à **percuteur** : ouvre les trois pôles de l'interrupteur\n- Enclenchement d'un transformateur : appel de **8 à 12 In**, d'où les réglages du plan de protection\n\nCourant HTA : `I = S / (√3 × 20 kV)` (630 kVA ≈ 18 A)."
   },
   {
     "id": "moteur-asynchrone",

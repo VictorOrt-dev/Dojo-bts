@@ -15,5 +15,7 @@ export const AJOUTS_MODULES = Object.freeze([
   { le: '2026-12-11', module: 'S02', reco: ['reco-habilitation-bs'], panne: ['victime-electrisation', 'habilitation-prise'] },
   { le: '2026-12-11', module: 'S07', reco: ['reco-terre-mesureur', 'reco-terre-tt-100', 'reco-continuite-200ma', 'reco-ddr-temps-300ms'] },
   { le: '2026-12-15', module: 'S05', depannage: ['differentiel-heures-creuses'] },
-  { le: '2026-12-15', module: 'I02', depannage: ['convoyeur-thermique-roulement'] }
+  { le: '2026-12-15', module: 'I02', depannage: ['convoyeur-thermique-roulement'] },
+  { le: '2026-12-24', module: 'I03', reco: ['reco-tension-composee', 'reco-cable-5g', 'reco-ordre-phases', 'reco-puissance-tension', 'reco-iz-groupement', 'reco-chute-en-charge', 'reco-neutre-equilibre', 'reco-neutre-harmoniques'], panne: ['desequilibre-phases-atelier'] },
+  { le: '2026-12-24', module: 'I04', reco: ['reco-voyants-presence-tension', 'reco-cellule-panneau-terre', 'reco-plaque-transfo'] }
 ]);
