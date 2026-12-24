@@ -45,6 +45,11 @@ export default async function ({ t }) {
   const enMarche = jouerTout(false, ['separer', 'condamner', 'identifier', 'etiquette', 15, 'ouvrir', ...vat(), 'toucher']);
   t.ok(V.reussi(enMarche) && enMarche.erreurs.length === 1, 'Q1 ouvert moteur en marche : erreur de raisonnement, dite, sans annuler la réussite');
 
+  const enPlus = [['vat-ca', 'tester', 'bus', 'tester'], ['bus'], ['arrivee'], ['stylo', 'arrivee', 'bus']].map(g => jouerTout(false, [...PREPARER, 15, 'ouvrir', ...vat(), ...g, 'toucher']));
+  t.ok(enPlus.every(e => V.reussi(e) && V.busProuve(e)), 'preuve faite, puis une mesure de plus (VAT ~, stylo, ou même VAT sans nouveau test) : la preuve reste valable');
+  const enPlusPanne = jouerTout(true, [...PREPARER, 15, 'ouvrir', ...vat(), 'vat-ca', 'tester', 'bus', 'tester', 'toucher']);
+  t.ok(!V.reussi(enPlusPanne) && enPlusPanne.dangers.some(d => d.includes('signalait encore une tension')), 'tension vue, puis un VAT ~ resté muet : toucher reste une erreur de sécurité, et on rappelle la tension vue');
+
   t.section('P21 · signaler : une réussite seulement après une VAT valable');
   const signals = { 'sans rien faire': ['signaler'], 'au bout du temps, sans VAT': [...PREPARER, 15, 'ouvrir', 'signaler'], 'VAT ~ seul': [...PREPARER, 15, 'ouvrir', ...vat('vat-ca'), 'signaler'],
     'non testé avant': [...PREPARER, 15, 'ouvrir', 'vat-cc', 'arrivee', 'bus', 'tester', 'signaler'], 'non testé après': [...PREPARER, 15, 'ouvrir', 'vat-cc', 'tester', 'arrivee', 'bus', 'signaler'] };
@@ -76,11 +81,11 @@ export default async function ({ t }) {
       else if (g === 'tester') { if (app) { essais.push(`test ${app}`); min++; } }
       else if (g === 'arrivee' || g === 'bus') { if (app && capot) { min++; essais.push(`${g} ${app}${g === 'bus' && app === 'vat-cc' && defaillante ? ' !' : ''}`); } }
       else {   // toucher ou signaler : la partie s'arrête là
-        const encadre = x => { const i = essais.lastIndexOf(x), a = `test ${x.split(' ')[1]}`; return i > 0 && essais.slice(0, i).includes(a) && essais.slice(i).includes(a); };
-        const vu = essais.some(x => x.endsWith('!')), der = q => essais.findLast(x => x.startsWith(q));
+        const encadre = x => essais.some((y, i) => y === x && [essais.slice(0, i), essais.slice(i)].every(l => l.includes(`test ${x.split(' ')[1]}`)));
+        const vu = essais.some(x => x.endsWith('!'));
         if (faute) return false;
         if (g === 'signaler') return essais.some((x, i) => x === 'bus vat-cc !' && essais.slice(0, i).includes('test vat-cc') && essais.slice(i).includes('test vat-cc'));
-        return capot && !vu && der('bus') === 'bus vat-cc' && encadre('bus vat-cc') && ['arrivee vat-ca', 'arrivee vat-cc'].includes(der('arrivee')) && encadre(der('arrivee'));
+        return capot && !vu && encadre('bus vat-cc') && (encadre('arrivee vat-ca') || encadre('arrivee vat-cc'));
       }
     }
     return false;

@@ -53,6 +53,14 @@ export default async function ({ t }) {
     ['domaines absents', c => { delete c.domaines; }]
   ];
   for (const [nom, f] of refus) t.ok(casse(f).length > 0, `refusé : ${nom}`);
+  {
+    const V = { id: 'exemple-variateur', type: 'variateur', niveau: 2, domaines: ['tri'], titre: 'Titre', symptome: 'Symptôme', conclusion: { ...S.conclusion, causeDefaillante: 'Décharge en panne.', savoirPlus: ['À savoir.'] } };
+    const dit = f => { const c = structuredClone(V); f(c); return D.verifierScenario(c).join(' ; '); };
+    t.ok(D.verifierScenario(V).length === 0, 'exercice du variateur : accepté sans les 7 étapes');
+    t.ok([c => { delete c.conclusion.causeDefaillante; }, c => { delete c.conclusion.savoirPlus; }, c => { c.conclusion.savoirPlus = []; }, c => { c.conclusion.savoirPlus = ['']; }].every(f => dit(f).includes('causeDefaillante et savoirPlus')), 'refusé : variateur sans causeDefaillante, ou sans savoirPlus');
+    t.ok(dit(c => { delete c.conclusion; }).includes('conclusion complète'), 'refusé sans planter : variateur sans conclusion');
+    t.ok(dit(c => { c.type = 'automate'; }).includes('type inconnu : automate'), 'refusé : type inconnu');
+  }
   t.ok(D.verifierScenario(null).length > 0 && D.verifierScenario({}).length > 0, 'refusé : scénario absent ou vide');
   {
     let lance = null, anomalies = [];

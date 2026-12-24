@@ -173,7 +173,7 @@ export default async function ({ t, url: U, navigateur }) {
   const n0 = await essais();
   await ouvrir(SAIN); await faire('ouvrir', 'ouvrir');
   const pendant = await lu();
-  t.ok(await essais() === n0 + 1 && pendant.journal.at(-1).id === ID && pendant.journal.at(-1).geste === 'Ouvrir le capot trop tôt' && !pendant.journal.at(-1).corrige && (await suivi()).critique > 0,
+  t.ok(await essais() === n0 + 1 && pendant.journal.at(-1).id === ID && pendant.journal.at(-1).geste === 'Ouvrir le capot sans préparation complète' && !pendant.journal.at(-1).corrige && (await suivi()).critique > 0,
     'capot ouvert en service : l\'erreur est enregistrée au moment du geste, une seule fois');
   p.once('dialog', d => d.accept()); await p.click('#retour'); await p.waitForSelector('.modes');
   t.ok((await suivi()).critique > 0 && await essais() === n0 + 1, 'quitter l\'exercice ne l\'efface pas');
@@ -187,6 +187,13 @@ export default async function ({ t, url: U, navigateur }) {
   const vue = await texte('#vue');
   t.ok(vue.includes('Tu t\'es arrêté devant une tension : ce n\'est jamais une faute.') && vue.includes('Une tension signalée se croit toujours, même sans test.') && !vue.includes('son silence ne veut rien dire'),
     'tension vue par un VAT non testé : s\'arrêter est juste, et le bilan ne fait pas douter de cette tension');
+  await ouvrir(SAIN); await faire(...PREPARER, 10, 'ouvrir', ...VAT, ...Array(6).fill('bus'), 'tester', 'toucher'); await p.waitForSelector('.bilan');
+  const reperes = await p.locator('.var-courbe li').allTextContents();
+  t.ok(reperes.filter(x => x.includes('Bus continu vérifié')).length === 2 && await p.locator('.var-courbe .num').count() === reperes.length && (await texte('.bilan')).includes('Intervention sûre.'),
+    'bus vérifié sept fois : réussi, et la courbe ne repère que la première et la dernière');
+  await ouvrir(SAIN); await lieu('variateur'); await p.click('[data-geste="attendre"]'); await p.clock.runFor(2000);
+  let sortie = ''; p.once('dialog', d => { sortie = d.message(); d.accept(); }); await p.click('#retour'); await p.waitForSelector('.modes');
+  t.ok(sortie !== '', 'attendre en premier, puis « Retour » : la sortie est confirmée aussi');
   await contexte.close();
   const src = lire('js/variateur-ecran.js'), ordre = ['modulesMaitrises()', 'enregistrer(ok)', 'feterMaitrisesPratique(maitrisesAvant)'].map(x => src.lastIndexOf(x));
   t.ok(ordre[0] > 0 && ordre[0] < ordre[1] && ordre[1] < ordre[2], 'module achevé par cet exercice : maîtrises relevées avant d\'enregistrer le résultat, annoncées après, comme les autres écrans de pratique');

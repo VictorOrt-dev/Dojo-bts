@@ -38,20 +38,27 @@ const teste = (e, i, sens) => e.essais.some((x, j) => x.quoi === 'test' && x.app
 const PAS_AVANT = 'VAT non testé avant la mesure : s\'il est en panne, son silence ne veut rien dire.';
 const PAS_APRES = 'VAT non testé de nouveau après la mesure : il a pu tomber en panne entre-temps.';
 
-/** Le bus continu était prouvé vide : dernière vérification faite avec le bon VAT, muet, testé avant et après. */
-export function busProuve(e) {
-  const i = e.essais.findLastIndex(x => x.quoi === 'bus'), x = e.essais[i];
-  return !!x && x.app === 'vat-cc' && !x.presence && teste(e, i, -1) && teste(e, i, 1);
-}
+// La mesure i prouve l'absence de tension : bon appareil, muet, testé avant et après.
+const prouve = (e, i) => {
+  const { quoi, app, presence } = e.essais[i];
+  return !presence && (quoi === 'bus' ? app === 'vat-cc' : app !== 'stylo') && teste(e, i, -1) && teste(e, i, 1);
+};
+// La mesure à juger : celle qui prouve, sinon la dernière. Une mesure de plus n'annule pas une preuve déjà faite.
+const mesureJugee = (e, quoi) => {
+  const i = e.essais.findLastIndex((x, j) => x.quoi === quoi && prouve(e, j));
+  return i < 0 ? e.essais.findLastIndex(x => x.quoi === quoi) : i;
+};
+/** Le bus continu était prouvé vide. */
+export const busProuve = e => { const i = mesureJugee(e, 'bus'); return i >= 0 && prouve(e, i); };
 
 /** Ce qui manque pour que la VAT prouve l'absence de tension, dans l'ordre où on l'explique. */
 export function manquesVat(e) {
-  const der = quoi => e.essais.findLastIndex(x => x.quoi === quoi), bu = der('bus'), ar = der('arrivee'), m = [];
+  const bu = mesureJugee(e, 'bus'), ar = mesureJugee(e, 'arrivee'), m = [];
   if (bu < 0) return ['Aucune VAT sur le bus continu. L\'écran et le voyant éteints, le temps écoulé ou la coupure de Q1 ne prouvent pas que les condensateurs sont vides.'];
   const b = e.essais[bu], a = e.essais[ar];
   if (b.app === 'stylo') m.push('Un détecteur sans contact n\'est pas un VAT, et il ne voit pas le continu : une fois Q1 ouvert, il reste muet même avec des centaines de volts sur le bus.');
   if (b.app === 'vat-ca') m.push('Ton VAT n\'est prévu que pour l\'alternatif (~). Sur le bus continu, il peut rester éteint alors que la tension est là.');
-  if (b.presence) m.push('Le VAT signalait encore une tension sur le bus continu.');
+  if (e.vu) m.push('Le VAT signalait encore une tension sur le bus continu.');
   if (!a) m.push('Aucune VAT à l\'arrivée (L1, L2, L3) : elle prouve que les trois phases sont coupées, sur le bon départ.');
   else if (a.app === 'stylo' && b.app !== 'stylo') m.push('Un détecteur sans contact n\'est pas un VAT : à l\'arrivée non plus, il ne prouve rien.');
   const mesures = a ? [bu, ar] : [bu];

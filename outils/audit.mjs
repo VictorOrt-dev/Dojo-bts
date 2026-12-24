@@ -219,7 +219,7 @@ async function auditerContenu() {
     ...GENERATEURS.filter(g => g.niveau === 1).map(g => [g.id, [g.titre, g.risque, ...Array.from({ length: 30 }, () => { const e = g.creer(); return [e.enonce, e.explication, e.piege, e.solution].join(' '); })]]),
     ...cas.filter(c => c.niveau === 1).map(c => [c.id, [c.titre, c.contexte, ...c.etapes.flatMap(e => [e.situation, e.question, ...e.choix.flatMap(x => [x.texte, x.explication])])]]),
     ...bancs.flatMap(b => b.pannes.filter(p => p.niveau === 1).map(p => [p.id, [p.symptome]])),
-    ...depannages.filter(s => s.niveau === 1).map(s => [s.id, [s.titre, s.symptome, ...s.risques.flatMap(r => [r.texte, r.pourquoi]), ...s.hypotheses.flatMap(h => [h.texte, h.pourquoi]), ...s.controles.flatMap(c => [c.texte, c.resultat, c.danger]), ...Object.values(s.conclusion ?? {})]]),
+    ...depannages.filter(s => s.niveau === 1).map(s => [s.id, [s.titre, s.symptome, ...(s.risques ?? []).flatMap(r => [r.texte, r.pourquoi]), ...(s.hypotheses ?? []).flatMap(h => [h.texte, h.pourquoi]), ...(s.controles ?? []).flatMap(c => [c.texte, c.resultat, c.danger]), ...Object.values(s.conclusion ?? {})]]),
     ['guide-du-banc', GESTES.map(g => g.texte)]
   ];
   const lc = ligne('Lexique', 'couverture-niveau-I', 1, '');

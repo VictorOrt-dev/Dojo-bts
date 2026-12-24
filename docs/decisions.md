@@ -423,10 +423,12 @@ rien rapporter ». Appliquée dans `js/xp.js`, `js/gamification.js`, `js/journal
 - **La tension du bus continu n'est jamais donnée pendant l'exercice**, lecteur d'écran compris : seulement ce que montre
   l'appareil de mesure. La courbe est au bilan. Le temps est accéléré, et l'écran le dit.
 - **VAT concluante** : bus continu (VAT prévu pour le continu) **et** arrivée, sans tension, appareil testé avant et après.
+  Une mesure de plus n'annule pas une preuve déjà faite, sauf si un VAT signale une tension.
 - **Réussi** : réparer après une VAT concluante ; ou signaler après une VAT valable, testée avant
   et après, qui a montré la tension. Jamais avec une erreur de sécurité dans la partie.
 - **Erreur de sécurité** (progression et « Mes erreurs ») : toucher sans VAT concluante ; ouvrir le capot sans avoir séparé,
   condamné, identifié, lu l'étiquette ou attendu son temps. Elle est enregistrée au moment du geste : quitter ne l'efface pas.
+  « Mes erreurs » garde le premier geste dangereux de la partie ; le bilan les dit tous.
 - **Signaler sans VAT valable** : ni réussite, ni faute, rien n'est enregistré ; l'écran dit ce qui manquait.
 - **Décharge en panne** : la tension reste dangereuse aussi longtemps qu'on attende (simplifié, un vrai bus finirait par se
   vider en heures) : attendre ne doit jamais passer pour une réparation.

@@ -59,7 +59,8 @@ function scene(e) {
 
 // La courbe du bilan : la tension que l'apprenant ne voyait pas, avec ses gestes repérés dessus.
 function courbe(e) {
-  const reperes = [...e.reperes];
+  // Un geste répété n'est repéré qu'à sa première et à sa dernière fois, sinon les numéros se recouvrent.
+  const reperes = e.reperes.filter((r, i, l) => l.findIndex(x => x.nom === r.nom) === i || l.findLastIndex(x => x.nom === r.nom) === i);
   if (e.sep !== null) {
     const off = e.sep + extinction(e), fin = e.sep + e.duree;
     if (e.t >= off) reperes.push({ nom: 'L\'écran et le voyant s\'éteignent', t: off, v: bus(e, off) });
@@ -126,7 +127,7 @@ export function renderVariateur({ vue, s, auNettoyage }) {
         <div class="var-montre"><p class="discret">Ta montre avance à chaque geste, et quand tu attends.</p><strong>${heure(e.t)}</strong></div></div>
       ${e.lue ? `<div class="var-etiquette"><strong>Condensateurs chargés</strong>${t(`Attendre ${e.duree} min après la coupure avant d'ouvrir, puis vérifier l'absence de tension entre DC+ et DC−.`)}</div>` : ''}
       ${dernier ? `<div id="dep-retour" class="dep-retour ${TONS[dernier.ton]}" data-ton="${dernier.ton}" role="status" tabindex="-1"><p>${t(maj(dernier.texte))}</p>${dernier.details ? liste(dernier.details) : ''}</div>` : ''}
-      <section class="dep-etape"${e.t || e.journal.length ? ' data-commence' : ''} aria-label="Tes gestes">${zone()}</section>
+      <section class="dep-etape"${e.t || e.journal.length || horloge ? ' data-commence' : ''} aria-label="Tes gestes">${zone()}</section>
       <details class="approfondir"><summary>Les mots de cet écran</summary><ul>
         <li><b>Départ</b> : la ligne qui alimente un appareil depuis l'armoire. <b>Q1</b> : l'interrupteur-sectionneur de ce départ, il le coupe et l'isole.</li>
         <li><b>Condensateur</b> : réservoir de charge électrique. Il garde sa tension après la coupure.</li>
@@ -179,7 +180,7 @@ export function renderVariateur({ vue, s, auNettoyage }) {
   let note = false;
   const enregistrer = ok => {
     note = true;
-    noterReponse('depannage', s.id, ok, { critique: estCritique('depannage', { alertes: e.dangers.length }), geste: e.fin === 'touche' ? 'Intervenir sans VAT concluante' : 'Ouvrir le capot trop tôt' });
+    noterReponse('depannage', s.id, ok, { critique: estCritique('depannage', { alertes: e.dangers.length }), geste: e.fin === 'touche' ? 'Intervenir sans VAT concluante' : 'Ouvrir le capot sans préparation complète' });
   };
 
   const conclure = () => {
@@ -215,7 +216,7 @@ export function renderVariateur({ vue, s, auNettoyage }) {
       ${n ? `<div class="alerte-securite"><p class="lecon-titre">Erreurs de sécurité</p>${liste(e.dangers)}</div>` : ''}
       ${e.erreurs.length ? `<div class="diagnostic"><p class="lecon-titre">Raisonnement</p>${liste(e.erreurs)}</div>` : ''}
       ${courbe(e)}
-      ${!ok && !doute ? `<div class="lecon"><p class="lecon-titre">Exercice noté dans « Mes erreurs »</p><p>${t(`Il y reste jusqu'à ce que tu le réussisses.${n ? ` L'erreur de sécurité compte aussi dans ta progression, module « ${moduleParId(moduleDe('depannage', s.id)).titre} ».` : ''}`)}</p></div>` : ''}
+      ${!ok && !doute ? `<div class="lecon"><p class="lecon-titre">Exercice noté dans « Mes erreurs »</p><p>${t(`Il y reste jusqu'à ce que tu le réussisses. L'erreur de sécurité compte aussi dans ta progression, module « ${moduleParId(moduleDe('depannage', s.id)).titre} ».`)}</p></div>` : ''}
       <div class="essentiel">
         <div class="lecon"><p class="lecon-titre">Ce qu'il y avait</p><p>${t(e.defaillante ? c.causeDefaillante : c.cause)}</p></div>
         <div class="lecon"><p class="lecon-titre">La leçon</p><p>${t(c.lecon)}</p></div>

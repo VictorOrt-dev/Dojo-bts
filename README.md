@@ -150,7 +150,7 @@ data/schemas-batiment.json CONTENU des schémas du bâtiment (simple allumage, v
                         d'un logement ; plans d'une chambre et d'un couloir), en relecture
 data/schemas-industrie.json CONTENU des schémas de l'industrie (démarrage direct, inversion du sens de rotation, étoile-triangle,
                         temporisations travail et repos), commande en 24 V, en relecture
-data/depannage.json     CONTENU des scénarios de dépannage en 7 étapes (lot 4)
+data/depannage.json     CONTENU des scénarios de dépannage : deux en 7 étapes (lot 4), et l'exercice du variateur (P21)
 data/logique-batiment.json CONTENU des exercices de logique câblée du bâtiment (en relecture ; réponses calculées par js/logique.js)
 data/logique-industrie.json CONTENU des exercices de logique câblée de l'industrie (I01, I02 ; en relecture ; mêmes règles)
 data/banc-*.json        CIRCUITS et pannes du banc de mesure (départ moteur, étoile-triangle, éclairage)
@@ -517,7 +517,7 @@ le chemin normal par `vers`. Exemples : `pompe-thermique-rearme`, `tgbt-reenclen
 4.4, `docs/decisions.md` › D8) : XP (30, plus 20 sans erreur ni contrôle inutile, rien sur un échec), suivi
 `stats.depannage` (révision espacée, erreur critique sur un geste dangereux), statut « Réussi » ou « Fait » dans la liste,
 mémo après un échec, ligne au Carnet, dimension « Diagnostic » ; un dépannage réussi met son module en pratique (S05,
-I02, rattachés par `depannage` dans `js/modules-donnees.js` et des ajouts D6). Deux scénarios en relecture (niveaux I et II), clés `depannage:<id>` au registre,
+I02, rattachés par `depannage` dans `js/modules-donnees.js` et des ajouts D6). Deux scénarios en 7 étapes (niveaux I et II) et l'exercice du variateur, en relecture, clés `depannage:<id>` au registre,
 vérifiés par l'audit (format, normes, risque, piège, domaines). Un scénario : `id`, `niveau`, `domaines`, `titre`,
 `symptome` ; `risques` (`texte`, `reel`, `pourquoi` ; au moins un vrai et un faux) ; `hypotheses` (`id`, `texte`,
 `plausible`, `pourquoi` ; au moins 3) ; `controles` (`id`, `texte`, `minutes`, `etat` : `consigne`, `service` ou `libre`,
