@@ -1,4 +1,4 @@
-# État du projet : mis à jour le 2026-12-23
+# État du projet : mis à jour le 2026-12-24
 
 Mis à jour en fin de session (skill `clore-session`), 40 lignes au plus. Récapitulatif : https://claude.ai/artifact/G6pxZQu2cE2WmCHkvQwVGY
 
@@ -15,7 +15,7 @@ L'app prête à être testée par 3 ou 4 vrais débutants, en bâtiment ET en in
 1. Schémas interactifs de logique câblée : fait (bâtiment #49, industrie #53 : 4 + 4 exercices en relecture ; limites
    dans `docs/doutes-contenu.md` : verrouillage mécanique, inertie, réarmement du thermique).
 2. Finition pour le débutant : fait (#56, #59) : lexique (46 termes, dont 8 de l'industrie), « Erreur de sécurité »
-   touchable et dite en clair, logique câblée à l'accueil, exemple guidé au premier calcul (P19, forme B). Reste : 2.4.
+   touchable et dite en clair, logique câblée à l'accueil, exemple guidé au premier calcul (P19), « Mes erreurs » et confiance (2.4, D12).
 3. Parcours bâtiment et industrie complets, sans module trop mince. Manques de l'industrie relevés (I03, I04 sous le
    seuil ; I03, I04 sans pratique interactive) : `docs/parcours-industrie-manques.md`, ordre à choisir.
 4. Les deux parcours joués par avocat-debutant, du premier lancement à la fin d'un module ; corriger ce qui bloque.
@@ -23,7 +23,7 @@ En attente : présentable à un formateur (P3 de l'audit pédagogique), faute de
 
 ## En attente de tes décisions (doutes mineurs : `docs/doutes-contenu.md`)
 - Étendre D5 aux distracteurs de reconnaissance ? · Lot 4 : consignation en étapes à chaque intervention ?
-- Goût (`docs/propositions-ux.md`) : P15 à P18, logique câblée ; rangs et insignes ; séance qui ne compte pas avant
+- Goût (`docs/propositions-ux.md`) : P15 à P18, logique câblée ; P22, barre cachée en séance ; rangs et insignes ; séance qui ne compte pas avant
   24 h ; « Belle séance. » à 6/8 ; « À vérifier » et « Objectifs à relire… » montrés au débutant.
 - Au formateur : arrêt seul ou étiquette = « danger » ? sectionneur ouvert en charge ? seuils proportionnels ? précoupure
   de Q1, KM2 puis KM1 en étoile-triangle (avec †) ? modéliser le verrouillage mécanique ? Type AC tranché (D11).
@@ -35,5 +35,5 @@ En attente : présentable à un formateur (P3 de l'audit pédagogique), faute de
 
 ## Repères
 - V1 bâtiment close le 2026-12-15 (`outils/v1.mjs`, O8). Reportés : B2, #13, `controler()` et champs inconnus ;
-  sauvegarde au plafond 175 Ko (IndexedDB attend 2.4). Ensuite : lots 6 (sans formateur) et 7 (finition, XP).
+  sauvegarde au plafond 175 Ko (IndexedDB : à décider, le journal pèse 30 Ko au plus). Ensuite : lots 6 (sans formateur) et 7 (finition, XP).
 - Ouvert : pratique différée (non) ; « Acquis » sans aide (oui) ; bonus « sans faute » (lot 7) ; `#annonce` (Y3).
