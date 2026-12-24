@@ -153,7 +153,7 @@ async function router() {
   } catch (err) {
     renderErreur(err, ecran);
   }
-  if (jeton === navigation && !ecran.hasChildNodes()) { position--; remplace = true; }   // écran qui redirige (location.replace) : l'adresse suivante prend sa place
+  if (jeton === navigation && !ecran.hasChildNodes()) { position--; remplace = location.href; }   // écran qui redirige (location.replace) : l'adresse suivante prend sa place
   else if (jeton === navigation) {
     vue.replaceWith(ecran);
     vue = ecran;
@@ -169,7 +169,7 @@ function peutQuitter() {
     ? 'Quitter la séance ? Tes réponses sont gardées : tu pourras la reprendre depuis l\'accueil.'
     : 'Quitter cet exercice ? Il n\'est pas fini : tu le reprendras au début.');
 }
-let sortieConfirmee = false, refuse = false, remplace = false;   // remplace : l'adresse suivante prend la place de celle-ci
+let sortieConfirmee = false, refuse = false, remplace = '';   // remplace : l'adresse qui prend la place de celle-ci
 boutonRetour.addEventListener('click', () => {
   if (!peutQuitter()) return;
   if (navigationInterne && position) { sortieConfirmee = true; history.back(); }
@@ -193,7 +193,7 @@ document.addEventListener('click', ev => {
   if (!lien || !vue.querySelector('.bilan') || ev.defaultPrevented || ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
   ev.preventDefault();
   if (lien.href === location.href) router();
-  else { position--; remplace = true; location.replace(lien.href); }
+  else { position--; remplace = lien.href; location.replace(lien.href); }
 });
 document.addEventListener('click', marquer, true);   // un lien vers l'adresse déjà ouverte peut effacer le numéro, sans hashchange
 window.addEventListener('hashchange', () => {
@@ -208,8 +208,8 @@ window.addEventListener('hashchange', () => {
   marquer();
   // Une adresse remplacée par celle d'avant (lien d'un rapport, écran qui redirige) : la même deux fois de suite, et « Retour »
   // ne ferait rien. On recule d'une ; l'adresse ne change pas, donc sans hashchange.
-  if (remplace && adresse === adresses[position - 1]) { position--; history.back(); }
-  remplace = false;
+  if (adresse === remplace && adresse === adresses[position - 1]) { position--; history.back(); }
+  remplace = '';
   router();
 });
 
