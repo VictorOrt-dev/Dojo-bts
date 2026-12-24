@@ -188,5 +188,7 @@ export default async function ({ t, url: U, navigateur }) {
   t.ok(vue.includes('Tu t\'es arrêté devant une tension : ce n\'est jamais une faute.') && vue.includes('Une tension signalée se croit toujours, même sans test.') && !vue.includes('son silence ne veut rien dire'),
     'tension vue par un VAT non testé : s\'arrêter est juste, et le bilan ne fait pas douter de cette tension');
   await contexte.close();
+  const src = lire('js/variateur-ecran.js'), ordre = ['modulesMaitrises()', 'enregistrer(ok)', 'feterMaitrisesPratique(maitrisesAvant)'].map(x => src.lastIndexOf(x));
+  t.ok(ordre[0] > 0 && ordre[0] < ordre[1] && ordre[1] < ordre[2], 'module achevé par cet exercice : maîtrises relevées avant d\'enregistrer le résultat, annoncées après, comme les autres écrans de pratique');
   t.ok(s.type === 'variateur' && s.relecture === true, 'contenu marqué « relecture »');
 }

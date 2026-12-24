@@ -199,7 +199,7 @@ export function renderVariateur({ vue, s, auNettoyage }) {
       : e.vu ? 'Tu t\'es arrêté devant une tension : ce n\'est jamais une faute.' : 'Tu t\'es arrêté dans le doute : ce n\'est jamais une faute.';
     const touche = e.fin === 'touche' ? e.reperes.at(-1) : null;
     const suite = !e.manques.length ? 'Ta VAT était concluante, sans aucune tension : tu pouvais remplacer le ventilateur.'
-      : e.vu ? 'Tu as vu la tension et tu n\'as pas touché : c\'est le bon réflexe. Une tension signalée se croit toujours, même sans test. Pour que l\'exercice compte, il manquait la méthode complète :' : 'Pour décider sur une preuve, il manquait :';
+      : e.vu ? 'Tu as vu la tension et tu n\'as pas touché : c\'est le bon réflexe. Une tension signalée se croit toujours, même sans test. Pour que l\'exercice compte, il manquait la méthode complète :' : 'Ce qui empêchait de décider sur une preuve :';
     vue.innerHTML = `
       <section class="bilan" id="dep-retour" tabindex="-1">
         <p class="surtitre">Rapport d'intervention</p>
