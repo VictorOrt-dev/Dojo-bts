@@ -157,8 +157,20 @@ export default async function ({ t, url: U, navigateur }) {
       await p.click('#exemple-suivant'); trouve = /ρ ×/.test(await p.textContent('.exemple-guide .solution'));
     }
     const aide = net(await p.textContent('.exemple-etapes .aide'));
-    t.ok(trouve && ['ρ', 'résistivité', 'L : longueur', 'S : section', 'I : courant'].every(x => aide.includes(x)), `chute de tension : « ${aide} »`);
+    t.ok(trouve && ['ρ', 'résistivité', 'L : longueur du câble en m, aller simple', 'S : section', 'I : courant'].every(x => aide.includes(x)), `chute de tension : « ${aide} »`);
     await contexte.close();
+  }
+
+  // ---------------------------------------------------------------------------------------------------------------
+  t.section('S01 : rien ne se lit comme « mesure sous tension chez toi »');
+  {
+    const { GENERATEURS } = await import('../js/calcul.js');
+    const enonces = Array.from({ length: 80 }, () => GENERATEURS.find(g => g.id === 'tension-attendue').creer().enonce);
+    const q = Object.fromEntries(lire('reconnaissance.json').map(x => [x.id, x])), tension = q['reco-decouverte-tension'];
+    t.ok(enonces.every(e => /électricien habilité mesure/.test(e) && !/\btu\b/i.test(e)) && /^Un électricien habilité/.test(tension.question) && /^Geste de pro habilité : ne l'essaie pas chez toi/.test(tension.reperage),
+      'tension d\'une prise, tension attendue : la mesure est faite par un électricien habilité');
+    const textes = ['reco-decouverte-phase', 'reco-couleur-neutre'].map(id => JSON.stringify(q[id]));
+    t.ok(textes.every(x => /ne prouve rien/.test(x) && /consignation et VAT/.test(x) && !/confirme/.test(x)) && !/pointe/.test(textes[0]), 'couleurs : elles aident à repérer, elles ne prouvent rien ; consignation et VAT avant de toucher');
   }
 
   // ---------------------------------------------------------------------------------------------------------------

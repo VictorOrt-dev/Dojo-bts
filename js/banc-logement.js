@@ -27,7 +27,7 @@ export function voyants(ctx) {
   return [
     { libelle: 'AGCP Q0', valeur: etat.consigne ? 'consigné' : 'fermé', etat: etat.consigne ? 'neutre' : 'ok' },
     { libelle: 'Différentiel 30 mA', valeur: etat.relais ? 'déclenché' : 'enclenché', etat: etat.relais ? 'alerte' : 'ok' },
-    { libelle: 'Interrupteur du séjour', valeur: etat.tl ? 'position allumé' : 'position éteint', etat: etat.tl ? 'ok' : 'neutre' },
+    { libelle: 'Interrupteur du séjour', valeur: etat.tl ? 'position allumé' : 'position éteint', etat: 'neutre' },
     { libelle: 'Lampe du séjour', valeur: r.lampe ? 'allumée' : 'éteinte', etat: r.lampe ? 'ok' : 'neutre' },
     { libelle: 'Radiateur', valeur: r.radiateur ? 'chauffe' : 'froid', etat: r.radiateur ? 'ok' : 'neutre' }
   ];

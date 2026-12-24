@@ -166,7 +166,7 @@ export const GENERATEURS = [
           const chute = parmi([4.6, 6.9, 9.2, 11.5, 13.8]);
           const arrivee = depart - chute;
           return {
-            enonce: `Charge en marche, tu mesures ${nb(depart)} V au tableau et ${nb(arrivee)} V aux bornes du récepteur. Chute de tension en % (par rapport à 230 V) ?`,
+            enonce: `Charge en marche, un électricien habilité mesure ${nb(depart)} V au tableau et ${nb(arrivee)} V aux bornes du récepteur. Chute de tension en % (par rapport à 230 V) ?`,
             unite: '%', reponse: chute / 230 * 100, donnees: { type: 'mesure', depart, arrivee },
             solution: `ΔU = ${nb(depart)} − ${nb(arrivee)} = ${nb(chute)} V ; ΔU % = ${nb(chute)} / 230 × 100 = ${nb(chute / 230 * 100)} %`,
             explication: 'Deux mesures en charge, au départ et à l\'arrivée, donnent directement la chute de tension réelle de la ligne : ΔU = U départ − U arrivée, rapportée à la tension nominale (230 V). Repère NF C 15-100 (réseau public BT) : 3 % pour l\'éclairage, 5 % pour les autres usages.',
@@ -183,7 +183,7 @@ export const GENERATEURS = [
           const depart = parmi([230, 232, 234]);
           const du = 2 * RHO_CUIVRE * L * I / S;
           return {
-            enonce: `Tu mesures ${depart} V au départ d'un circuit monophasé : câble cuivre ${nb(S)} mm², ${L} m, récepteur de ${I} A en marche. Quelle tension dois-tu lire aux bornes du récepteur ?`,
+            enonce: `Un électricien habilité mesure ${depart} V au départ d'un circuit monophasé : câble cuivre ${nb(S)} mm², ${L} m, récepteur de ${I} A en marche. Quelle tension doit-il lire aux bornes du récepteur ?`,
             aide: 'ρ cuivre = 0,0225 Ω·mm²/m · cos φ = 1 · réponse au volt près',
             unite: 'V', reponse: depart - du, tolerance: 0.004, donnees: { type: 'estimation', S, I, L, depart },
             solution: `ΔU = 2 × ρ × L × I / S = 2 × 0,0225 × ${L} × ${I} / ${nb(S)} = ${nb(du)} V ; U attendue = ${depart} − ${nb(du)} = ${nb(depart - du)} V`,
@@ -1404,7 +1404,7 @@ export function valeursEn(texte, unite) {
     .flatMap(m => m[1].split('/')).map(n => Number(n.replace(/[ \u00a0\u202f]/g, '').replace(',', '.')));
 }
 
-const LETTRES_CHUTE = 'ρ (« rhô ») : résistivité, la résistance que le métal du câble oppose au courant · L : longueur en m · S : section en mm² · I : courant en A';
+const LETTRES_CHUTE = 'ρ (« rhô ») : résistivité, la résistance d\'un fil de 1 m et 1 mm² · L : longueur du câble en m, aller simple · S : section en mm² · I : courant en A';
 
 // P19 : exemple guidé d'un type de calcul pour une série. Jamais un énoncé de la série, ni la réponse d'un de ses calculs
 // de ce type, ni un énoncé qui écrit cette réponse (question inverse : « 400 V… entre phase et neutre ? » pour un calcul
@@ -1584,7 +1584,7 @@ export function renderCalcul({ vue, definirTitre, auNettoyage, params }) {
     if (premier) stockage.modifier(s => { s.exemples = { ...(s.exemples ?? {}), [ex.generateur.id]: Date.now() }; });
     const etapes = [
       `<div class="lecon"><p class="lecon-titre">1 · La règle</p><p>${esc(typo(e.explication.split(/(?<=\.) /)[0]))}</p></div>`,
-      `<div><p class="surtitre">2 · Le calcul posé</p><p class="solution">${esc(typo(e.solution))}</p>${/ρ × /.test(e.solution) ? `<p class="aide">${typo(LETTRES_CHUTE)}</p>` : ''}</div>`,
+      `<div><p class="surtitre">2 · Le calcul posé</p><p class="solution">${esc(typo(e.solution))}</p>${/ρ × L × I/.test(e.solution) ? `<p class="aide">${typo(LETTRES_CHUTE)}</p>` : ''}</div>`,
       `<div class="piege-terrain"><p class="lecon-titre">3 · Le piège</p><p>${esc(typo(e.piege))}</p></div>`];
     vue.classList.add('avec-exemple');   // l'exercice reste en place, caché : la saisie en cours ne se perd pas
     const bandeau = vue.querySelector(':scope > .bandeau-reprise');   // reste visible : la série en cours se reprend d'ici

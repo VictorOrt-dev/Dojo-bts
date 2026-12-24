@@ -34,7 +34,7 @@ export const LEXIQUE = [
   { id: 'no', terme: 'NO (contact à fermeture)', motifs: [{ re: 'NO' }], def: 'Contact ouvert au repos, qui se ferme quand on actionne l\'appareil (bouton Marche, contact 13-14).' },
   { id: 'nf', terme: 'NF (contact à ouverture)', motifs: [{ re: 'NF(?! ?(?:C|EN|X)\\b)' }], def: 'Contact fermé au repos, qui s\'ouvre quand on actionne l\'appareil (bouton Arrêt, contact 95-96).' },
   { id: 'com', terme: 'COM', motifs: [{ re: 'COM' }], def: 'Borne commune du multimètre (fil noir) : la référence de la mesure, souvent posée au neutre ou au 0 V.' },
-  { id: 'volumes', terme: 'Volumes (salle de bains)', motifs: [{ re: 'volumes? [012]', i: true }], def: 'Zones autour de la baignoire ou de la douche : 0 dedans, 1 au-dessus, 2 jusqu\'à 60 cm autour.' },
+  { id: 'volumes', terme: 'Volumes (salle de bains)', motifs: [{ re: 'volumes? [012]', i: true }], def: 'Zones autour d\'une baignoire ou d\'une douche à receveur : 0 dedans, 1 au-dessus, 2 jusqu\'à 60 cm autour.' },
   { id: 'ol', terme: 'OL', motifs: [{ re: 'OL' }], def: '« Over Limit », hors calibre. En Ω : circuit ouvert, le courant ne passe pas.' },
   { id: 'slt', terme: 'Schémas TT, TN, IT', motifs: [{ re: 'schémas? de liaison à la terre', i: true }, { re: 'SLT' }, { re: 'TN-[CS]' }, { re: 'TT' }, { re: 'TN' }, { re: 'IT' }], def: 'Schéma de liaison à la terre : la façon de relier le neutre et les masses à la terre.' },
   { id: 'selectivite', terme: 'Sélectivité', motifs: [{ re: 'sélectivités?', i: true }, { re: 'sélecti(?:f|fs|ve|ves)', i: true }], def: 'Seule la protection juste en amont du défaut coupe : le reste de l\'installation reste alimenté.' },
