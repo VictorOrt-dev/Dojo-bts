@@ -45,8 +45,10 @@ export async function renderReco({ vue, definirTitre, params }) {
   const dues = revision ? new Set(aReviser(stockage.lire(), 'reco').map(r => r.id)) : null;
   const diff = difficulte(niveau);
   const disponibles = seule ? [seule] : revision ? toutes.filter(q => dues.has(q.id)) : mod ? toutes.filter(q => mod.reco.includes(q.id)) : diff ? filtrerParDomaine(toutes, dom).filter(q => q.niveau === niveau) : [];
-  if (revision && !disponibles.length) { location.hash = '#/entrainement/revision'; return; }
-  if (!disponibles.length) {
+  // Tout répondu juste, puis quittée avant le rapport : plus rien n'est dû, mais la série se reprend quand même.
+  const aFinir = revision && params?.get('reprendre') === '1' && reprise.lire('reco', reprise.cle('reco', params.toString()));
+  if (revision && !disponibles.length && !aFinir) { location.hash = '#/entrainement/revision'; return; }
+  if (!disponibles.length && !aFinir) {
     renderChoixNiveau(vue, {
       mode: 'reco',
       base: '#/entrainement/reco',

@@ -5,7 +5,7 @@
 // Les réponses du quiz rejoignent la révision espacée (une erreur revient plus tard), sans XP ni « Pas encore ».
 
 import * as stockage from './storage.js';
-import { noterReponse } from './xp.js';
+import { gainPondere, noterReponse } from './xp.js';
 import { compterSeance } from './gamification.js';
 import { emettre } from './evenements.js';
 import { decernerBadges } from './recompenses.js';
@@ -190,7 +190,7 @@ export function renderSocle({ vue, definirTitre, params }) {
         ${r ? `<section class="explication ${r.juste ? 'est-juste' : 'est-decouverte'}">
           <p class="verdict"><span class="tampon${r.juste ? '' : ' tampon-decouverte'}">${r.juste ? 'Juste.' : 'Presque : voici l\'idée.'}</span></p>
           <div class="lecon"><p class="lecon-titre">L'explication</p><p>${esc(typo(q.explication))}</p></div>
-          ${r.juste ? '' : `<p class="note-decouverte">Aucun point perdu : cette notion reviendra dans ta révision. <a href="#/entrainement/socle?p=${PILIERS.find(p => p.id === q.pilier).numero}">Revoir le pilier</a></p>`}
+          ${r.juste ? '' : `<p class="note-decouverte">${r.garde ? 'Aucun point perdu : cette' : 'Cette'} notion reviendra dans ta révision. <a href="#/entrainement/socle?p=${PILIERS.find(p => p.id === q.pilier).numero}">Revoir le pilier</a></p>`}
           <div class="action-collee"><button type="button" class="btn principal" id="socle-question-suivante">${s.question < QUIZ.length - 1 ? 'Question suivante' : 'Terminer'}</button></div>
         </section>` : ''}
       </div>`;
@@ -201,6 +201,7 @@ export function renderSocle({ vue, definirTitre, params }) {
       // Une erreur rejoint la révision espacée. Quiz de découverte : jamais critique ; une bonne réponse juste après la
       // leçon est une réussite avec aide (reussites.js), la révision vérifiera la notion plus tard, sans aide.
       noterReponse(q.revision[0], q.revision[1], c.juste, { assiste: true, decouverte: true });
+      s.reponses[s.question].garde = gainPondere(...q.revision, 1).promis;   // tarif normal gardé (D12)
       afficherQuestion();
       vue.querySelector('.explication')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }));

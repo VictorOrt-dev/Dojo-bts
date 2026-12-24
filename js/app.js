@@ -171,20 +171,24 @@ function peutQuitter() {
 let sortieConfirmee = false;
 boutonRetour.addEventListener('click', () => {
   if (!peutQuitter()) return;
-  sortieConfirmee = navigationInterne;
-  if (navigationInterne) history.back();
+  if (navigationInterne && position) { sortieConfirmee = true; history.back(); }
   else location.assign(pageParente(lireHash()) ?? '#/entrainement');
 });
 
 // Le geste « retour » du téléphone (ou le bouton du navigateur) ne s'empêche pas : quand on l'apprend, l'adresse a déjà
-// changé. L'écran, lui, n'a pas bougé : même question, et si c'est non, on remet l'adresse sans rien redessiner.
-// history.state marque les adresses déjà ouvertes : un lien touché en arrive une neuve, sans marque, et n'est pas concerné.
+// changé. L'écran, lui, n'a pas bougé : même question, et si c'est non, on revient à l'adresse sans rien redessiner (sans en
+// ajouter une : Chromium saute celles ajoutées sans toucher la page, et le geste suivant quitterait l'app sans demander).
+// history.state.n numérote les adresses déjà ouvertes : un lien touché en arrive une neuve, sans numéro, et n'est pas concerné.
 let adresse = location.href;
-const marquer = () => { if (!history.state) history.replaceState({ vu: true }, ''); };
+let position = history.state?.n ?? 0;
+const marquer = () => { if (!history.state) history.replaceState({ n: position }, ''); };
 marquer();
-document.addEventListener('click', marquer, true);   // un lien vers l'adresse déjà ouverte peut effacer la marque, sans hashchange
+document.addEventListener('click', marquer, true);   // un lien vers l'adresse déjà ouverte peut effacer le numéro, sans hashchange
 window.addEventListener('hashchange', () => {
-  if (history.state && !sortieConfirmee && !peutQuitter()) { history.pushState({ vu: true }, '', adresse); return; }
+  if (location.href === adresse) return;   // l'adresse vient d'être remise
+  const n = history.state?.n;
+  if (n !== undefined && !sortieConfirmee && !peutQuitter()) { history.go(position - n || 1); return; }   // 0 rechargerait la page
+  position = n ?? position + 1;
   sortieConfirmee = false;
   navigationInterne = true;
   adresse = location.href;

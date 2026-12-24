@@ -390,14 +390,15 @@ rien rapporter ». Appliquée dans `js/xp.js`, `js/gamification.js`, `js/journal
 - **Règle** : tant qu'une erreur est en attente sur un exercice, le réussir la corrige et rapporte 0 XP, quel que soit
   le chemin (« Refaire », révision, séance, liste). La réussite d'après reprend le tarif normal (× 1, puis × 0,5 une
   fois acquis). Le × 1,5 reste réservé à une notion découverte. Inchangés : bonus de séance, de module, examen.
-- **Une question ou un calcul refait seul** ne rapporte jamais d'XP et ne compte pas comme séance.
+- **Une question ou un calcul refait seul** ne rapporte pas d'XP (sauf tarif gardé, ci-dessous) et ne compte pas comme séance.
 - **« Je ne sais pas encore »** (question ou calcul), décidé par le porteur le 2026-12-24 : la bonne réponse d'après
   rapporte le tarif normal (× 1), quel que soit le chemin, **une seule fois par exercice**. L'app le dit : « Tu as bien
   fait de le dire : aucun point perdu ».
   - Une vraie erreur garde la règle ci-dessus : dit alors qu'une erreur attend déjà, ou suivi d'une erreur avant la bonne
     réponse, « Je ne sais pas encore » ne rapporte rien ; l'app ne promet rien dans ces cas.
   - Une seule fois, pour qu'il ne paie pas de le toucher en boucle sur une question déjà sue.
-  - Le mini-quiz du socle, qui affichait déjà « Aucun point perdu », suit la même règle : c'est maintenant vrai.
+  - Le mini-quiz du socle, qui affichait déjà « Aucun point perdu », suit la même règle, et ne le
+    dit plus que si c'est vrai.
   - Une question « passée » à l'examen reste une erreur, comme l'écran l'annonce.
   - Champ de sauvegarde : `nsp` sur l'exercice (« du » : tarif à verser ; « verse » : déjà versé). Une version plus
     ancienne de l'app l'ignore et l'efface : la réussite d'après rapporterait alors 0 XP, sans autre perte.

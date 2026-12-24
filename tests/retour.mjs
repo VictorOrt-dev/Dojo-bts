@@ -3,9 +3,10 @@
 // n'a pas bougé. Limite : Chromium ne joue pas le balayage de Safari ; à vérifier au doigt sur un iPhone.
 
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
-import { nouvellePage, RACINE } from './outils.mjs';
+import { chargerPlaywright, nouvellePage, RACINE } from './outils.mjs';
 
 const donnees = f => JSON.parse(fs.readFileSync(path.join(RACINE, 'data', f), 'utf8'));
 
@@ -81,6 +82,37 @@ export default async function ({ t, url: U, navigateur }) {
   await p.click('.schema-intro .btn.principal'); await p.waitForSelector('.choix-btn'); await premierChoix();
   await p.goBack(); await p.waitForFunction(() => location.hash.includes('seance=1'));
   t.ok(demandes === 1 && await p.locator('.explication').count() === 1, 'écran d\'avant dont l\'adresse a perdu sa marque : une demande, et la correction est toujours à l\'écran');
+  // Première adresse ouverte (lien direct), quittée puis retrouvée par le geste : aucun écran de l'app derrière.
+  const { contexte: c1, page: p1 } = await nouvellePage(navigateur); p1.on('dialog', d => d.accept());
+  await p1.goto(`${U}#/entrainement/isolement?s=${iso}`); await p1.waitForSelector('#tester');
+  await p1.evaluate(() => { location.hash = '#/profil'; }); await p1.waitForSelector('.bloc-erreurs'); await p1.goBack(); await p1.waitForSelector('#tester');
+  await p1.click('[data-prep="consigne"]'); await p1.click('#retour');
+  t.ok(await p1.waitForSelector('#vue .prochaine', { timeout: 4000 }).then(() => true, () => false), 'exercice ouvert par un lien direct : « Retour » mène à l\'accueil, sans quitter l\'app');
+  await c1.close();
   t.ok(p.erreurs.length === 0, 'retour : aucune erreur dans la console' + (p.erreurs.length ? ` — ${p.erreurs.join(' | ')}` : ''));
   await contexte.close();
+
+  // Chromium, quand on recule par son interface, saute les adresses ajoutées sans toucher la page ; Playwright (goBack), non.
+  // D'où une extension minuscule qui recule comme l'utilisateur, et aucun p.evaluate ni p.click entre les gestes : ils comptent comme un toucher.
+  t.section('Le vrai retour du navigateur : plusieurs refus de suite, sans toucher la page');
+  const dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'retour-')), ext = path.join(dossier, 'ext');
+  fs.mkdirSync(ext);
+  fs.writeFileSync(path.join(ext, 'manifest.json'), '{"manifest_version":3,"name":"retour","version":"1","permissions":["tabs"],"background":{"service_worker":"bg.js"}}');
+  fs.writeFileSync(path.join(ext, 'bg.js'), "self.reculer = async () => { const [o] = await chrome.tabs.query({ url: 'http://127.0.0.1/*' }); await chrome.tabs.goBack(o.id); };");
+  const pw = chargerPlaywright(), { defaultBrowserType: _n, ...iphone } = pw.devices['iPhone 13'];
+  const vrai = await pw.chromium.launchPersistentContext(path.join(dossier, 'profil'), { channel: 'chromium', headless: true, ...iphone, args: [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`] });
+  try {
+    await vrai.addInitScript(() => { localStorage['elec-learning:v1'] ??= JSON.stringify({ version: 1, profil: 'formation' }); });
+    const deLExtension = x => x.url().startsWith('chrome-extension');
+    const fond = vrai.serviceWorkers().find(deLExtension) ?? await vrai.waitForEvent('serviceworker', { predicate: deLExtension });
+    const q = await vrai.newPage(), attendre = ms => new Promise(f => setTimeout(f, ms));
+    let n = 0, oui = false;
+    q.on('dialog', d => { n++; return oui ? d.accept() : d.dismiss(); });
+    await q.goto(U); await q.waitForSelector('#vue .prochaine');
+    await q.click('.modes a[href="#/entrainement/isolement"]'); await q.click('.ligne-isolement a, a.ligne-isolement'); await q.click('[data-prep="consigne"]'); await attendre(300);
+    const url = q.url(), suite = [];
+    for (let i = 1; i <= 3; i++) { await fond.evaluate(() => self.reculer()).catch(() => {}); await attendre(600); suite.push(`${n} demande(s), ${q.url() === url ? 'resté' : q.url()}`); }
+    oui = true; await fond.evaluate(() => self.reculer()).catch(() => {}); await attendre(600);
+    t.ok(isDeepStrictEqual(suite, ['1 demande(s), resté', '2 demande(s), resté', '3 demande(s), resté']) && n === 4 && q.url().endsWith('#/entrainement/isolement'), `trois refus de suite : ${suite.join(' ; ')} ; puis oui : la liste des mesures (${q.url().split('#')[1] ?? q.url()})`);
+  } finally { await vrai.close(); fs.rmSync(dossier, { recursive: true, force: true }); }
 }

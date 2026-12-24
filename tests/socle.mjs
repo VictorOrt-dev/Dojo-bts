@@ -78,6 +78,19 @@ export default async function ({ t, url: U, navigateur }) {
     await contexte.close();
   }
 
+  // ---------- « Aucun point perdu » : seulement quand c'est vrai (D12) ----------
+  for (const [cas, champs] of [['tarif déjà versé une fois', { reussites: 1, recents: '01', nsp: 'verse' }], ['une vraie erreur attend déjà', { reussites: 0, recents: '0', boite: 1, revoir: Date.now() }]]) {
+    const { contexte, page: p } = await nouvellePage(navigateur);
+    await p.goto(U + '#/entrainement'); await p.waitForSelector('.prochaine');
+    await p.evaluate(x => { const e = JSON.parse(localStorage['elec-learning:v1']); e.stats = { reco: { sessions: 1, meilleurScore: 0, derniereSession: Date.now(), elements: { 'reco-decouverte-courant': { essais: 2, ...x } } } }; localStorage['elec-learning:v1'] = JSON.stringify(e); }, champs);
+    await p.reload(); await p.waitForSelector('.prochaine'); await p.goto(U + '#/entrainement/socle?p=4'); await p.click('#socle-suivant');
+    await p.locator('[data-choix]:not([data-choix="0"])').first().click(); await p.waitForSelector('.explication');
+    const note = net(await p.textContent('.note-decouverte'));
+    const gain = await p.evaluate(async () => (await import('/js/xp.js')).gainPondere('reco', 'reco-decouverte-courant', 10).gain);
+    t.ok(gain === 0 && note === 'Cette notion reviendra dans ta révision. Revoir le pilier', `mini-quiz, ${cas} : la réussite d'après rapportera ${gain} XP, et l'app ne promet rien (« ${note} »)`);
+    await contexte.close();
+  }
+
   // ---------- Grand débutant qui quitte le socle en route ----------
   {
     const { contexte, page: p } = await nouvellePage(navigateur, { profil: null });

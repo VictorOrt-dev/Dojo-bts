@@ -42,6 +42,28 @@ export default async function ({ t, url: U, navigateur }) {
   const repris = await p.evaluate(async () => (await import('/js/calcul.js')).sessionEnCours().exercices.map(e => e.enonce));
   t.ok(JSON.stringify(repris) === JSON.stringify(enonces) && (await chiffres()).startsWith('Question 02/10'), 'calculs repris à la question 2, avec exactement les mêmes valeurs');
 
+  // ---------- Révision dont tout est répondu : plus rien n'est dû, le rapport reste à voir ----------
+  for (const [mode, id] of [['reco', 'sym-voyant'], ['calcul', 'ohm']]) {
+    const { contexte: c, page: q } = await nouvellePage(navigateur);
+    q.on('dialog', d => d.accept());
+    await q.goto(U + '#/entrainement'); await q.waitForSelector('.prochaine');
+    await q.evaluate(async ([m, i]) => { const e = JSON.parse(localStorage['elec-learning:v1']); e.stats = { [m]: { sessions: 1, meilleurScore: 0, derniereSession: Date.now(), elements: { [i]: { essais: 1, reussites: 0, recents: '0', boite: 1, revoir: Date.now() - 1000 } } } }; localStorage['elec-learning:v1'] = JSON.stringify(e); }, [mode, id]);
+    await q.reload(); await q.waitForSelector('.prochaine'); await q.goto(U + `#/entrainement/${mode}?revision=1`); await q.waitForSelector('.session-entete');
+    if (mode === 'reco') {
+      const i = await q.evaluate(async () => { const l = await (await fetch('data/reconnaissance.json')).json(), nom = l.find(x => x.id === 'sym-voyant').nom, f = s => s.replace(/\s+/g, ' '); return [...document.querySelectorAll('.choix-btn')].findIndex(b => f(b.textContent).includes(f(nom))); });
+      await q.click(`.choix-btn >> nth=${i}`);
+    } else {
+      const v = await q.evaluate(async () => (await import('/js/calcul.js')).sessionEnCours().exercices[0].reponse);
+      for (const k of String(Math.round(v * 100) / 100).replace('.', ',')) await q.click(`[data-touche="${k}"]`);
+      await q.click('.clavier .valider');
+    }
+    await q.waitForSelector('.explication.est-juste'); await q.click('#retour'); await q.waitForSelector('.carte-reprise');
+    await q.click('.carte-reprise'); const bilan = await q.waitForSelector('.bilan', { timeout: 4000 }).then(() => true, () => false);
+    await q.goto(U + '#/entrainement'); await q.waitForSelector('.prochaine');
+    t.ok(bilan && !(await q.$('.carte-reprise')), `révision (${mode}) entièrement répondue puis quittée : « À reprendre » mène au rapport, et la carte disparaît`);
+    await c.close();
+  }
+
   // ---------- Examen blanc ----------
   await p.goto(U + '#/entrainement/examen?duree=8'); await p.click('#commencer-examen'); await p.waitForSelector('.choix-btn');
   await p.click('.choix-btn >> nth=0'); await p.waitForTimeout(100); await p.click('.choix-btn >> nth=0');

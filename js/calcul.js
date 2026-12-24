@@ -1482,7 +1482,8 @@ export function renderCalcul({ vue, definirTitre, auNettoyage, params }) {
   if (mod && !duModule.length) { location.hash = `#/entrainement/module?m=${mod.id}`; return; }
   if (mod) definirTitre(`Module ${mod.id}`);
   const dus = revision ? aReviser(stockage.lire(), 'calcul').map(r => r.id).filter(id => GENERATEURS.some(g => g.id === id)) : [];
-  if (revision && !dus.length) { location.hash = '#/entrainement/revision'; return; }
+  const aFinir = revision && params?.get('reprendre') === '1' && reprise.lire('calcul', reprise.cle('calcul', params.toString()));   // voir renderReco
+  if (revision && !dus.length && !aFinir) { location.hash = '#/entrainement/revision'; return; }
   if (!seul && !revision && !mod && (!diff || !generateursDe(niveau, dom).length)) {
     renderChoixNiveau(vue, {
       mode: 'calcul',
