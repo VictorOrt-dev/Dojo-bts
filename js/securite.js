@@ -2,7 +2,8 @@
 // vérifiée par tests/securite.mjs et par la vérification de types (npm run types).
 //
 // Une ERREUR CRITIQUE est une erreur de sécurité. Les autres réussites ne la compensent pas : elle reste en attente sur
-// l'exercice concerné (champ `critique` de ses statistiques, date de l'erreur) jusqu'à ce qu'il soit de nouveau réussi.
+// l'exercice concerné (champ `critique` de ses statistiques, date de l'erreur) jusqu'à ce qu'il soit de nouveau réussi
+// (seule exception : D15, sauvegarde.js › rendreOrdinaire).
 // Sont critiques :
 //   - reconnaissance : une mauvaise réponse à une question du domaine « securite » (pas « Je ne sais pas encore », ni
 //     une question passée à l'examen, ni le mini-quiz de découverte du socle) ;

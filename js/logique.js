@@ -324,9 +324,9 @@ function essais(def) {
  * (commande sur le neutre, PE actif, court-circuit, récepteur éteint resté sous tension…), « juste » s'il fait la même
  * chose dans toutes les manœuvres, sinon « faux » (un battement est un défaut de fonctionnement, pas un danger).
  * raisons : codes des dangers et anomalies relevés.
+ * exemple : le premier état où un danger se voit (à montrer), sinon l'état de repos.
  * commandeProtegee : commande 24 V protégée, installation consignée ; un court-circuit seul y est une erreur ordinaire (D15).
  * @param {Schema} juste @param {Schema} propose @param {{ commandeProtegee?: boolean }} [options]
- * exemple : le premier état où un danger se voit (à montrer), sinon l'état de repos.
  * @returns {{ verdict: 'juste' | 'faux' | 'danger', raisons: string[], exemple: ReturnType<typeof simuler> }}
  */
 export function evaluer(juste, propose, { commandeProtegee = false } = {}) {

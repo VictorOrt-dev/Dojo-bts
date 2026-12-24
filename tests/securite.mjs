@@ -183,6 +183,12 @@ export default async function ({ t, url: U, navigateur }) {
     && !encore.maitrise && encore.critiques.length === 1 && encore.critiques[0].id === 'logique-demarrage-direct'
     && isDeepStrictEqual(avec({}, corrigee).journal, corrigee) && isDeepStrictEqual(controler(libre).etat, libre),
     'D15 : l\'apprenant n\'est plus bloqué (I01 maîtrisé), l\'exercice reste dans « Mes erreurs » en erreur ordinaire ; une autre erreur de sécurité de I01 bloque toujours ; erreur déjà corrigée inchangée ; relire ne change plus rien');
+  const { demarrer } = await import('../js/storage.js');
+  const { etatParDefaut } = await import('../js/sauvegarde.js');
+  const brut15 = JSON.stringify({ ...etatParDefaut(), ...maitriser(i01, bloquee), journal: entree }), ecritures = [];
+  const depart = demarrer({ getItem: k => (k === 'elec-learning:v1' ? brut15 : null), setItem: k => ecritures.push(k), removeItem: k => ecritures.push(k) });
+  t.ok(P.etatModule(depart.etat, i01).maitrise && depart.etat.stats.schema.elements['logique-temporisations'].critique === undefined && !depart.protection && !depart.instantane && !ecritures.length,
+    'D15 au démarrage : l\'erreur est convertie en mémoire, sans rien écrire ni créer d\'instantané');
   const importeurs = fs.readdirSync(path.join(RACINE, 'js')).filter(f => f.endsWith('.js') && /from\s+['"]\.\/securite\.js['"]/.test(fs.readFileSync(path.join(RACINE, 'js', f), 'utf8'))).sort();
   t.ok(importeurs.join() === 'banc.js,depannage-ecran.js,examen.js,isolement.js,logique-ecran.js,panne.js,quiz.js,variateur-ecran.js,xp.js' && MODULES.length === 14,
     `securite.js lu par les écrans qui notent une réponse et par xp.js (${importeurs.join(', ')}) ; validation.js (niveaux), les XP et les insignes n'en dépendent pas`);

@@ -710,7 +710,8 @@ la cause, la démarche d'un pro et le piège du cas.
   de son module, hors critères de maîtrise). Un court-circuit seul dans un exercice `commandeProtegee` (24 V protégé,
   installation consignée) est une erreur ordinaire (D15). Les calculs n'en produisent pas.
 - **Enregistrement** : la date de l'erreur, dans le champ facultatif `critique` des statistiques de l'exercice
-  (`xp.noterReponse`). Une erreur ordinaire la garde ; seule une réussite de ce même exercice l'efface. Pas de changement
+  (`xp.noterReponse`). Une erreur ordinaire la garde ; seule une réussite de ce même exercice l'efface
+  (exception, D15 : celle de `logique-temporisations`, convertie à la lecture de la sauvegarde). Pas de changement
   de version de la sauvegarde ni de migration : les anciennes sauvegardes n'ont simplement pas ce champ, et une valeur
   invalide est écartée au contrôle (`sauvegarde.js`).
 - **Effet sur les modules** (`progression.js`) : tant qu'une erreur critique attend sur un exercice du module, les autres
