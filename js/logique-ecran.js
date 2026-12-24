@@ -15,6 +15,7 @@ import { esc } from './util.js';
 import { badgeStatut } from './statuts.js';
 import { blocRisque, ligneNorme } from './tuteur.js';
 import { chargerLogique } from './logique-donnees.js';
+import { jouerAutomate } from './automate-ecran.js';
 import { COULEUR_TENSION, symbole } from './symboles.js';
 
 const XP_BONNE = 10;
@@ -45,6 +46,10 @@ export async function renderLogique({ vue, definirTitre, params }) {
   definirTitre('Logique câblée');
   const { schemas, exercices } = await chargerLogique();
   const ex = exercices.find(e => e.id === params?.get('e'));
+  if (ex?.type === 'automate') {
+    const rejouer = () => jouerAutomate({ vue, ex, bandeau, rejouer });
+    return rejouer();
+  }
   if (ex) return jouer(vue, ex, schemas.find(s => s.id === ex.schema), exercices);
   const groupe = (nom, liste) => `<h2 class="section-titre">${nom}</h2>
     <div class="liste-pratique">${liste.map(e => `<a class="ligne" href="#/entrainement/logique?e=${encodeURIComponent(e.id)}">

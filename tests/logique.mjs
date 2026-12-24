@@ -142,7 +142,7 @@ export default async function ({ t }) {
     'quatre exercices, un par schéma du bâtiment (simple allumage, va-et-vient, télérupteur, minuterie), rattachés à H02');
   const { MODULES } = await import('../js/modules-donnees.js');
   const declares = MODULES.flatMap(m => (m.logique ?? []).map(id => `${m.id}:${id}`)).sort();
-  const tousExercices = [...exercices, ...JSON.parse(lire('data/logique-industrie.json')).exercices];
+  const tousExercices = [...exercices, ...['industrie', 'automate'].flatMap(f => JSON.parse(lire(`data/logique-${f}.json`)).exercices)];
   t.ok(JSON.stringify(declares) === JSON.stringify(tousExercices.map(e => `${e.module}:${e.id}`).sort()) && !MODULES.some(m => (m.logique ?? []).length && !m.reco),
     `exercices déclarés dans leur module (js/modules-donnees.js, champ logique) : la progression lit leurs erreurs de sécurité (${declares.join(', ')})`);
   t.ok(exercices.every(e => e.relecture === true && !('statut' in e) && /non validé par un formateur/.test(JSON.parse(lire('data/logique-batiment.json'))._note)),

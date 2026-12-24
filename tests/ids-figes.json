@@ -341,7 +341,8 @@
     "logique-demarrage-direct",
     "logique-inversion-sens",
     "logique-etoile-triangle",
-    "logique-temporisations"
+    "logique-temporisations",
+    "logique-automate-capteur"
   ],
   "registre": [
     "reco:sym-contact-no",
@@ -633,6 +634,7 @@
     "logique:logique-inversion-sens",
     "logique:logique-etoile-triangle",
     "logique:logique-temporisations",
+    "logique:logique-automate-capteur",
     "reco:reco-tension-composee",
     "reco:reco-cable-5g",
     "reco:reco-ordre-phases",

@@ -467,7 +467,7 @@ export const MODULES = [
     ],
     isolement: [],
     depannage: [],
-    logique: ["logique-demarrage-direct", "logique-temporisations"],
+    logique: ["logique-demarrage-direct", "logique-temporisations", "logique-automate-capteur"],
     // Simple renvoi vers des mesures d'isolement de S07 : elles comptent dans S07, pas ici.
     renvois: ["iso-commande-24v"],
     memos: [

@@ -258,7 +258,7 @@ async function auditerContenu() {
   // ---------- Statuts des contenus (bloquant) : validé, en relecture, à vérifier ; validation traçable ----------
   const registreStatuts = lire('data/statuts.json').elements;
   const cles = [...tousElements.map(([mode, id]) => `${mode}:${id}`), ...(Array.isArray(memos) ? memos : memos.memos).map(m => `memo:${m.id}`),
-    ...APPAREILS.map(a => `appareil:${a.id}`), ...MODULES.map(m => `module:${m.id}`), ...['batiment', 'industrie'].flatMap(f => lire(`data/logique-${f}.json`).exercices.map(e => `logique:${e.id}`))];
+    ...APPAREILS.map(a => `appareil:${a.id}`), ...MODULES.map(m => `module:${m.id}`), ...['batiment', 'industrie', 'automate'].flatMap(f => lire(`data/logique-${f}.json`).exercices.map(e => `logique:${e.id}`))];
   const ls = ligne('Statuts', 'registre-des-statuts', 0, '');
   const anomaliesStatuts = controlerStatuts(registreStatuts, cles);
   ls.controles += cles.length * 2;
