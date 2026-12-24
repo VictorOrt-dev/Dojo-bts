@@ -12,7 +12,7 @@ import { nouvellePage, RACINE } from './outils.mjs';
 
 export default async function ({ t, url: U, navigateur }) {
   const { exercices } = JSON.parse(fs.readFileSync(path.join(RACINE, 'data/logique-batiment.json'), 'utf8'));
-  const industrie = JSON.parse(fs.readFileSync(path.join(RACINE, 'data/logique-industrie.json'), 'utf8')).exercices;
+  const industrie = ['industrie', 'automate'].flatMap(f => JSON.parse(fs.readFileSync(path.join(RACINE, `data/logique-${f}.json`), 'utf8')).exercices);
   const { contexte, page: p } = await nouvellePage(navigateur);
   const texte = async sel => (await p.textContent(sel)).replace(/\s+/g, ' ').trim();
   const lu = async () => JSON.parse(await p.evaluate(() => localStorage.getItem('elec-learning:v1')) ?? '{}');

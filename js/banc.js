@@ -695,7 +695,7 @@ function demarrer(vue, banc, panne, { tuto = false, libre = false, retour = null
     const qualite = noterReponse('banc', panne.id, reussie, { critique: estCritique('banc', { alertes: etat.dangers.length }), assiste: etat.indices > 0, inedit: panne.id !== T.PANNE_TUTO, geste: etat.dangers[0], surFaux: etat.surFaux });
     // D4 (docs/decisions.md) : sans indice cette fois, mais ceux de cette panne ont été vus il y a moins de 24 h.
     const aideRecue = reussie && !etat.indices && qualite?.assistee;
-    noterSession('banc', etat.resolu ? 1 : 0);
+    noterSession('banc', etat.resolu ? 1 : 0, undefined, undefined, etat.dangers.length > 0);
     feterMaitrisesPratique(maitrisesAvant);   // annonce différée : elle s'affiche par-dessus le rapport
     const etapeBanc = progressionNiveau(stockage.lire(), 'banc');
     const plus20 = etat.surFaux ? '' : ' (+20 XP)';   // « Sûr », mais faux : la prochaine réussite corrige, sans XP (D12)

@@ -155,7 +155,7 @@ function intervenir(vue, s, scenarios) {
     const maitrisesAvant = modulesMaitrises();
     // Un risque oublié n'est pas un geste, et le citer donnerait la réponse de l'exercice à refaire.
     noterReponse('depannage', s.id, r.reussi, { critique: estCritique('depannage', { alertes: r.dangers.length }), geste: r.dangers.find(d => !d.startsWith('Risque oublié')), surFaux });
-    noterSession('depannage', r.reussi ? 1 : 0);
+    noterSession('depannage', r.reussi ? 1 : 0, undefined, undefined, r.dangers.length > 0);
     feterMaitrisesPratique(maitrisesAvant);   // annonce différée : elle s'affiche par-dessus le rapport
     // « De pro » : réussi (D7) ET sans erreur de raisonnement ; réussi avec des erreurs : le dire.
     // Une erreur de sécurité passe avant le diagnostic : le titre l'annonce d'abord (parcours d'avocat-debutant, 2026-12-16).

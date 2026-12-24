@@ -15,6 +15,7 @@ import { esc } from './util.js';
 import { badgeStatut } from './statuts.js';
 import { blocRisque, ligneNorme } from './tuteur.js';
 import { chargerLogique } from './logique-donnees.js';
+import { jouerAutomate } from './automate-ecran.js';
 import { COULEUR_TENSION, symbole } from './symboles.js';
 
 const XP_BONNE = 10;
@@ -45,6 +46,10 @@ export async function renderLogique({ vue, definirTitre, params }) {
   definirTitre('Logique câblée');
   const { schemas, exercices } = await chargerLogique();
   const ex = exercices.find(e => e.id === params?.get('e'));
+  if (ex?.type === 'automate') {
+    const rejouer = () => jouerAutomate({ vue, ex, bandeau, rejouer });
+    return rejouer();
+  }
   if (ex) return jouer(vue, ex, schemas.find(s => s.id === ex.schema), exercices);
   const groupe = (nom, liste) => `<h2 class="section-titre">${nom}</h2>
     <div class="liste-pratique">${liste.map(e => `<a class="ligne" href="#/entrainement/logique?e=${encodeURIComponent(e.id)}">
@@ -100,7 +105,7 @@ function etatTexte(res) {
 
 function jouer(vue, ex, def, exercices) {
   const refait = estARefaire('schema', ex.id);
-  const s = { score: 0, xp: 0, total: 2, essaisCompleter: 0 };
+  const s = { score: 0, xp: 0, total: 2, essaisCompleter: 0, danger: false };
   let partie = separation(def) === null ? null : 'commande';
   const dessin = (d, r, o) => recadrer(dessinerLogique(d, r, o), def, partie);
   /** Onglets Commande / Puissance : redessinent le schéma de l'étape en cours. */
@@ -239,6 +244,7 @@ function jouer(vue, ex, def, exercices) {
       montre = () => cadre(dessin(propose, avis.exemple));
       vue.querySelector('#schema-complet').innerHTML = montre();
       const danger = avis.verdict === 'danger';
+      if (danger) s.danger = true;
       // Un court-circuit se dit seul ; la coupure du neutre dit déjà que la lampe éteinte reste reliée à la phase.
       const raisons = avis.raisons.includes('court-circuit') ? ['court-circuit']
         : avis.raisons.filter(r => DANGERS[r] && !(r === 'eteint-sous-tension' && avis.raisons.includes('coupure-neutre')));
@@ -256,7 +262,7 @@ function jouer(vue, ex, def, exercices) {
   };
 
   const fin = () => {
-    noterSession('schema', 0);   // la séance compte ; le record (sur 10) reste celui du quiz « Schéma électrique »
+    noterSession('schema', 0, undefined, undefined, s.danger);   // la séance compte ; le record (sur 10) reste celui du quiz « Schéma électrique »
     const famille = exercices.filter(e => industrie(e) === industrie(ex));
     const suivant = famille[famille.indexOf(ex) + 1];
     afficherBilan(vue, {

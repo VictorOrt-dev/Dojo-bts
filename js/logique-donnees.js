@@ -3,13 +3,13 @@
 // ne casserait pas l'import de carte.js.
 
 let donnees = null;
-const FICHIERS = ['data/schemas-batiment.json', 'data/logique-batiment.json', 'data/schemas-industrie.json', 'data/logique-industrie.json'];
-/** Schémas et exercices du bâtiment puis de l'industrie, chargés une fois. */
+const FICHIERS = ['data/schemas-batiment.json', 'data/logique-batiment.json', 'data/schemas-industrie.json', 'data/logique-industrie.json', 'data/logique-automate.json'];
+/** Schémas et exercices du bâtiment puis de l'industrie (automate compris), chargés une fois. */
 export function chargerLogique() {
   donnees ??= Promise.all(FICHIERS.map(f => fetch(f).then(r => {
     if (!r.ok) throw new Error(`${f} : ${r.status}`);
     return r.json();
-  }))).then(([sb, lb, si, li]) => ({ schemas: [...sb.schemas, ...si.schemas], exercices: [...lb.exercices, ...li.exercices] }))
+  }))).then(([sb, lb, si, li, la]) => ({ schemas: [...sb.schemas, ...si.schemas], exercices: [...lb.exercices, ...li.exercices, ...la.exercices] }))
     .catch(e => { donnees = null; throw e; });
   return donnees;
 }

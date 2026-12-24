@@ -644,4 +644,40 @@
 .etincelle .var-courbe li .discret { display: block; }
 .etincelle .var-courbe li b { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .etincelle .var-courbe li.danger b { color: var(--danger-texte); }
+/* ---------- Exercice de l'automate (js/automate-ecran.js) ---------- */
+.etincelle .auto-programme { margin: 0 0 12px; padding: 12px 14px; border-radius: 14px; background: var(--etincelle-fond); font-size: 15px; line-height: 1.4; }
+.etincelle .auto-programme b { display: block; font-size: 13px; color: var(--etincelle-texte); }
+.etincelle .auto-scene { margin: 0 0 10px; border: 2px solid var(--bordure); border-radius: 18px; background: var(--surface); overflow: hidden; }
+.etincelle .auto-scene svg { display: block; width: 100%; height: auto; }
+.etincelle .auto-scene text { font: 600 13px var(--police-corps); fill: var(--texte); text-anchor: middle; }
+.etincelle .auto-scene .tapis { stroke-dasharray: 10 8; }
+/* Le tapis avance quand le convoyeur tourne : c'est ce qu'on observe. Mouvement réduit : le texte suffit. */
+@media (prefers-reduced-motion: no-preference) {
+  .etincelle .auto-scene .roule .tapis { animation: auto-roule .6s linear infinite; }
+  .etincelle .auto-scene .roule.libre .piece { animation: auto-passe 2.4s linear infinite; }
+}
+@keyframes auto-roule { to { stroke-dashoffset: -18; } }
+@keyframes auto-passe { to { transform: translateX(70px); } }
+.etincelle .auto-voyants { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 12px; padding: 0; list-style: none; }
+.etincelle .auto-voyants li { padding: 8px 6px; border: 2px solid var(--bordure); border-radius: 14px; background: var(--surface); text-align: center; font-size: 13px; line-height: 1.3; }
+.etincelle .auto-voyants b { display: block; font-size: 15px; }
+.etincelle .auto-voyants li.on { border-color: var(--succes); background: var(--succes-fond); }
+.etincelle .auto-plan text { font: 600 12.5px Arial, sans-serif; fill: #14171F; }
+.etincelle .auto-plan .p { font-weight: 500; }
+.etincelle .auto-plan .absent { font-size: 22px; }
+.etincelle .auto-legende { display: grid; gap: 4px; margin: 4px 6px 6px; font: 500 13px/1.35 Arial, sans-serif; color: #14171F; }
+.etincelle .auto-legende span { display: flex; align-items: center; gap: 8px; }
+.etincelle .auto-legende svg { flex: none; }
+.etincelle .auto-commandes .rep { width: auto; padding: 0 10px; white-space: nowrap; }
+.etincelle .auto-chemin { margin: 0 0 18px; padding: 14px 16px; border: 2px solid var(--bordure); border-radius: 18px; background: var(--surface); }
+.etincelle .auto-chemin h2 { margin: 0 0 8px; font: 700 18px/1.3 var(--police-titre); }
+.etincelle .auto-chemin ol { margin: 0 0 12px; padding-left: 22px; }
+.etincelle .auto-chemin li { margin: 0 0 6px; }
+.etincelle .auto-chemin p { margin: 0; }
+#question .alerte-securite, .etincelle .auto-bilan { margin-bottom: 16px; }
+.etincelle .auto-essai { width: 100%; margin: 0 0 14px; border-collapse: collapse; font-size: 15px; }
+.etincelle .auto-essai :is(th, td) { padding: 7px 4px; border-bottom: 1px solid var(--bordure); text-align: left; }
+.etincelle .auto-essai thead th { font-size: 13px; color: var(--texte-3); }
+.etincelle .auto-essai tr:last-child > * { font-weight: 700; }
+
 .etincelle .logique-etapes li.en-cours span { color: #14171F; }   /* encre sur l'ambre, dans les deux thèmes */
