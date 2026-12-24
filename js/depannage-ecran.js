@@ -151,7 +151,8 @@ function intervenir(vue, s, scenarios) {
     const xp = r.reussi && !refait ? 30 + (r.erreurs.length || r.inutiles.length ? 0 : 20) : 0;
     if (xp) gagnerXP(xp);
     const maitrisesAvant = modulesMaitrises();
-    noterReponse('depannage', s.id, r.reussi, { critique: estCritique('depannage', { alertes: r.dangers.length }), geste: r.dangers[0], surFaux });
+    // Un risque oublié n'est pas un geste, et le citer donnerait la réponse de l'exercice à refaire.
+    noterReponse('depannage', s.id, r.reussi, { critique: estCritique('depannage', { alertes: r.dangers.length }), geste: r.dangers.find(d => !d.startsWith('Risque oublié')), surFaux });
     noterSession('depannage', r.reussi ? 1 : 0);
     feterMaitrisesPratique(maitrisesAvant);   // annonce différée : elle s'affiche par-dessus le rapport
     // « De pro » : réussi (D7) ET sans erreur de raisonnement ; réussi avec des erreurs : le dire.

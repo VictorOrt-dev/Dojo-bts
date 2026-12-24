@@ -384,6 +384,9 @@ rien rapporter ». Appliquée dans `js/xp.js`, `js/gamification.js`, `js/journal
   le chemin (« Refaire », révision, séance, liste). La réussite d'après reprend le tarif normal (× 1, puis × 0,5 une
   fois acquis). Le × 1,5 reste réservé à une notion découverte. Inchangés : bonus de séance, de module, examen.
 - **Une question ou un calcul refait seul** ne rapporte jamais d'XP et ne compte pas comme séance.
+- **« Je ne sais pas encore »** suit la même règle : la réussite d'après efface l'erreur, sans XP (l'app ne distingue pas
+  les deux). La phrase « Pas de point perdu » devient « Tu as bien fait de le dire ». Autre choix possible : lui laisser
+  des XP, au prix d'un champ de plus dans la sauvegarde.
 - **Maîtrise, révision, erreurs de sécurité** : rien ne change ; la réussite compte, seul le gain d'XP disparaît.
 - **Confiance** : demandée une fois par intervention (cas, banc, dépannage), avant le verdict. « Sûr, mais faux » est mis
   en avant au bilan et dans « Mes erreurs » ; il ne retire ni score ni XP.

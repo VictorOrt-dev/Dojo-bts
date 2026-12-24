@@ -92,7 +92,7 @@ export async function renderErreurs({ vue, definirTitre }) {
       ? typo('Refais l\'exercice. Réussi, l\'erreur passe dans « Corrigées ».')
       : 'Quand tu te trompes, l\'erreur vient ici. Tu refais l\'exercice quand tu veux.' })}
     ${reste ? '' : '<p class="vide-revision">Aucune erreur à corriger pour l\'instant.</p>'}
-    ${groupe('secu', 'Erreurs de sécurité', secu, 'Dans ces exercices, tu as choisi un geste qui peut blesser ou tuer. Commence par là.')}
+    ${groupe('secu', 'Erreurs de sécurité', secu, 'Dans ces exercices, tu as choisi un geste ou une réponse qui peut blesser ou tuer. Commence par là.')}
     ${groupe('sur', 'Sûr, mais faux', sur, 'Tu étais sûr de toi, et c\'était faux. Même sûr, vérifie toujours.')}
     ${groupe('autres', secu.length || sur.length ? 'Autres erreurs' : 'Erreurs', autres)}
     ${corrigees.length ? `<details class="approfondir journal-corrigees"><summary>Corrigées (${corrigees.length})</summary><ul class="journal-liste">${corrigees.map(carte).join('')}</ul></details>` : ''}

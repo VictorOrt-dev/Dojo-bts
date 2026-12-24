@@ -263,7 +263,7 @@ export default async function ({ t, url: U, navigateur }) {
     for (let i = 0; i < plan.length; i++) {
       await p.waitForFunction(n => document.querySelector('.session-chiffres')?.textContent.includes(`Question ${String(n).padStart(2, '0')}/15`), i + 1);
       if (plan[i] === 'passer') await p.click('#passer');
-      else await p.click(`.choix-btn[data-i="${plan[i] === 'juste' ? examen[i].bonne : (examen[i].bonne + 1) % examen[i].n}"]`); await confiance(p);
+      else await p.click(`.choix-btn[data-i="${plan[i] === 'juste' ? examen[i].bonne : (examen[i].bonne + 1) % examen[i].n}"]`);
     }
     if (examen) await p.waitForSelector('.bilan-examen');
     const ex = await statsDe(p);

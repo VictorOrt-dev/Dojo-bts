@@ -3,7 +3,7 @@
 
 import { gagnerXP, noterReponse, noterSession, BAREME, gainPondere } from './xp.js';
 import { estCritique } from './securite.js';
-import { TAILLE_SESSION, SEANCE_MIN_BONUS, enteteSession, afficherBilan, bilanModule, libelleGain } from './entrainement.js';
+import { TAILLE_SESSION, SEANCE_MIN_BONUS, enteteSession, afficherBilan, bilanModule } from './entrainement.js';
 import { DIFFICULTES, difficulte, etiquetteNiveau, renderChoixNiveau, lienSeance } from './difficulte.js';
 import { domaine, filtrerParDomaine, pucesDomaines } from './domaines.js';
 import { blocRisque, risqueComplet, ligneNorme, enSavoirPlus, resume, MOTS_POURQUOI } from './tuteur.js';
@@ -20,7 +20,7 @@ import { planche } from './photos.js';
 import * as reprise from './reprise.js';
 import { aReviser, rappelsPourSeance, intercaler } from './leitner.js';
 import { zoneMemo, remplirMemo } from './memos.js';
-import { estARefaire, signalerCorrection } from './refaire.js';
+import { estARefaire, signalerCorrection, libelleGain } from './refaire.js';
 import { esc } from './util.js';
 
 const LEGENDES = {
@@ -192,7 +192,7 @@ export async function renderReco({ vue, definirTitre, params }) {
                ${lecon}
              </div>
              ${zoneMemo('reco', q.id, { ouvert: true })}
-             <p class="note-decouverte">Pas de point perdu : cette question reviendra dans ta révision, puis dans une séance, pour l'ancrer.</p>
+             <p class="note-decouverte">Tu as bien fait de le dire : cette question reviendra dans ta révision, puis dans une séance, pour l'ancrer.</p>
              ${enSavoirPlus(`${risqueComplet(q.risque)}${ficheTechnique}`, 'Le risque, en vrai, et la fiche technique')}`
           : juste
           ? `<p class="verdict"><span class="tampon">Bien vu.</span>${essai ? '' : libelleGain(gain, pondere)}</p>

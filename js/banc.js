@@ -698,6 +698,7 @@ function demarrer(vue, banc, panne, { tuto = false, libre = false, retour = null
     noterSession('banc', etat.resolu ? 1 : 0);
     feterMaitrisesPratique(maitrisesAvant);   // annonce différée : elle s'affiche par-dessus le rapport
     const etapeBanc = progressionNiveau(stockage.lire(), 'banc');
+    const plus20 = etat.surFaux ? '' : ' (+20 XP)';   // « Sûr », mais faux : la prochaine réussite corrige, sans XP (D12)
     const message = !etat.resolu ? 'Intervention abandonnée.' : parfait ? 'Diagnostic de pro.' : etat.dangers.length ? 'Réparé, mais pas en sécurité.' : 'Panne réparée.';
     vue.innerHTML = `
       <section class="bilan">
@@ -717,8 +718,8 @@ function demarrer(vue, banc, panne, { tuto = false, libre = false, retour = null
       </ul>
       <p class="bilan-progression">${etapeBanc.valide && !etapeBanc.ancien ? 'Étape « Banc » du parcours validée.' : `Étape « Banc » du parcours : ${esc(etapeBanc.texte)}.`}</p>
       ${reussie && !parfait ? `<div class="lecon objectif-suivant"><p class="lecon-titre">Intervention validée</p><p>${etat.indices
-        ? `Réparée sans alerte de sécurité, avec ${etat.indices} indice${etat.indices > 1 ? 's' : ''} : l'étape du parcours compte, mais c'est une réussite avec aide. Pour la maîtrise du module, il faut une panne réparée sans indice. Objectif suivant : la même panne sans indice, pour le bonus « sans faute » (+20 XP).`
-        : 'Réparée sans alerte de sécurité : l\'intervention compte. Pour le « sans faute » (+20 XP) : aucune pièce changée pour rien, dans les temps du technicien confirmé.'}</p></div>` : ''}
+        ? `Réparée sans alerte de sécurité, avec ${etat.indices} indice${etat.indices > 1 ? 's' : ''} : l'étape du parcours compte, mais c'est une réussite avec aide. Pour la maîtrise du module, il faut une panne réparée sans indice. Objectif suivant : la même panne sans indice, pour le bonus « sans faute »${plus20}.`
+        : `Réparée sans alerte de sécurité : l'intervention compte. Pour le « sans faute »${plus20} : aucune pièce changée pour rien, dans les temps du technicien confirmé.`}</p></div>` : ''}
       ${aideRecue ? `<div class="lecon aide-recente"><p class="lecon-titre">Pour la maîtrise du module</p><p>Réparée sans indice, mais tu as vu les indices de cette panne il y a moins de ${SEUILS.module.aideHeures} h : elle compte encore comme une réussite avec aide. Répare une autre panne du module sans indice, ou celle-ci de nouveau ${SEUILS.module.aideHeures} h après les indices.</p></div>` : ''}
       ${etat.resolu && etat.dangers.length ? `<div class="diagnostic"><p class="lecon-titre">Pas encore validée</p><p>La panne est réparée, mais avec une alerte de sécurité : refais une intervention sans geste dangereux pour la valider.</p></div>` : ''}
       ${etat.dangers.length ? `<div class="alerte-securite"><p class="lecon-titre">Gestes dangereux</p><p>${etat.dangers.map(d => esc(d)).join(' · ')}</p></div>` : ''}

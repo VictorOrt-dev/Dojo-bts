@@ -360,9 +360,6 @@ export function enteteSession(numero, score, resultats = [], total = TAILLE_SESS
     </div>`;
 }
 
-// Ce que rapporte une bonne réponse, à côté du verdict : « +10 XP », ou « Erreur corrigée », qui ne rapporte rien (D12).
-export const libelleGain = (gain, { raison }) => (gain ? `<span class="gain">+${gain} XP${raison ? ` · ${raison}` : ''}</span>` : raison === 'Erreur corrigée' ? `<span class="gain">${raison}</span>` : '');
-
 // Rapport de fin de séance.
 // suite (facultatif) : { href, libelle } pour proposer le niveau supérieur après une bonne séance.
 // valide : cette séance vient de faire valider le niveau (validation.js) → tampon « Niveau validé ».

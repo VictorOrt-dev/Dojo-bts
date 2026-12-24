@@ -98,7 +98,7 @@ export default async function ({ t, url: U, navigateur }) {
   const cibles = await p.$$eval('.confiance .btn', b => b.map(x => Math.round(x.getBoundingClientRect().height)));
   t.ok(cibles.every(h => h >= 44) && await p.evaluate(() => document.activeElement.classList.contains('confiance')), `deux grandes cibles (${cibles.join(' et ')} px), le focus sur la question`);
   await choix(derniere, 'danger'); await confiance(p, true);
-  t.ok(await p.locator('.explication.est-danger .sur-mais-faux').count() === 1 && (await texte('.sur-mais-faux')).includes('continue le cas') && await p.locator('.confiance').count() === 0,
+  t.ok(await p.locator('.explication.est-danger .sur-mais-faux').count() === 1 && (await texte('.sur-mais-faux')).includes('Ce sera noté dans ton Carnet à la fin du cas.') && await p.locator('.confiance').count() === 0,
     '« Sûr », et c\'est dangereux : verdict de sécurité, puis « Sûr, mais faux »');
   await p.click('#suite'); await pretes(); await choix(derniere, 'bon');
   t.ok(await p.locator('.confiance').count() === 0 && await p.locator('.explication.est-juste').count() === 1, 'nouvel essai dans le même cas : la question n\'est pas reposée');
@@ -144,13 +144,25 @@ export default async function ({ t, url: U, navigateur }) {
   t.ok(await p.locator('.confiance').count() === 0, 'banc : une seule question par intervention');
   await actionBanc('consigner'); await actionBanc('essai'); await p.waitForSelector('.bilan');
   const eb = await lu();
-  t.ok(await p.locator('.sur-mais-faux').count() === 1 && eb.journal.at(-1).id === 'fu1-fondu' && eb.journal.at(-1).sur && !eb.journal.at(-1).corrige && eb.stats.banc.elements['fu1-fondu'].reussites === 1,
-    'banc réparé, mais « Sûr » d\'une mauvaise pièce : la réparation compte, « Sûr, mais faux » est noté');
+  t.ok(await p.locator('.sur-mais-faux').count() === 1 && !(await texte('#vue')).includes('+20 XP') && eb.journal.at(-1).id === 'fu1-fondu' && eb.journal.at(-1).sur && !eb.journal.at(-1).corrige && eb.stats.banc.elements['fu1-fondu'].reussites === 1,
+    'banc réparé, mais « Sûr » d\'une mauvaise pièce : la réparation compte, « Sûr, mais faux » est noté, et le bonus de 20 XP n\'est pas promis');
   const xpBanc = await xpDe();
   await aller('#/entrainement/banc?panne=fu1-fondu', '.console-banc');
   await actionBanc('consigner'); await actionBanc('remplacer', 'fu1'); await confiance(p, true); await actionBanc('consigner'); await actionBanc('essai'); await p.waitForSelector('.bilan');
   t.ok(await p.locator('.sur-mais-faux').count() === 0 && (await texte('.erreur-corrigee')).includes('Erreur corrigée') && !(await texte('.erreur-corrigee')).includes('demain') && (await texte('.bilan-xp')).startsWith('Exercice refait') && await xpDe() === xpBanc,
     'banc refait avec la bonne pièce : corrigé, sans XP, sans promettre une révision qui n\'est pas prévue');
+  // Même adresse, autre panne (« Nouvelle panne cachée » ne change pas l'adresse) : « Erreur suivante » doit rouvrir la bonne.
+  await p.evaluate(async () => { const { noterReponse } = await import('/js/xp.js'); noterReponse('banc', 'bobine-coupee', false, { critique: true }); });
+  await aller('#/entrainement/banc?panne=bobine-coupee', '.console-banc');
+  const lienSuivant = await p.evaluate(async () => {
+    const { signalerCorrection } = await import('/js/refaire.js'); const { noterReponse } = await import('/js/xp.js');
+    noterReponse('banc', 'fu1-fondu', false); noterReponse('banc', 'fu1-fondu', true);
+    const vue = document.createElement('div'); vue.innerHTML = '<section class="bilan"><p class="bilan-message"></p></section>';
+    signalerCorrection(vue, 'banc', 'fu1-fondu', true);
+    return vue.querySelector('.erreur-corrigee a').hash;
+  });
+  t.ok(lienSuivant.startsWith('#/entrainement/banc?panne=bobine-coupee') && lienSuivant !== new URL(p.url()).hash, `« Erreur suivante » vers l'adresse déjà ouverte : le lien en diffère, le toucher agit (${lienSuivant.replace(/\d+$/, '…')})`);
+  await p.evaluate(async () => (await import('/js/xp.js')).noterReponse('banc', 'bobine-coupee', true));
   await aller('#/entrainement/banc?panne=fu1-fondu', '.console-banc');
   for (let i = 0; i < 20 && await p.locator('[data-action="remplacer"][data-suggere]').count() === 0; i++) {
     await p.click('.bouton-indice');
@@ -180,6 +192,15 @@ export default async function ({ t, url: U, navigateur }) {
   await jusquaCause([]);
   await p.click(`[data-cause="${S.cause}"]`);
   t.ok(await p.locator('.confiance').count() === 0 && await p.locator('.bilan').count() === 1, 'dépannage : l\'app vient de corriger la lecture des résultats, la question n\'est pas posée');
+  // Risque oublié à l'étape 2 : une erreur de sécurité, mais pas un geste ; le citer donnerait la réponse à cocher.
+  await aller(`#/entrainement/depannage?s=${S.id}`, '#dep-suivant'); await p.click('#dep-suivant'); await p.click('#dep-valider');
+  for (const h of S.hypotheses) if (h.plausible) await p.click(`[data-choix="${h.id}"]`);
+  await p.click('#dep-valider'); await p.click('[data-controle="rampe-differentiel"]'); await p.click('#dep-finir'); await p.click('#dep-valider');
+  await p.click(`[data-cause="${S.cause}"]`); await confiance(p); await p.waitForSelector('.bilan');
+  await aller('#/entrainement/erreurs', '.erreur-carte');
+  const carteDep = await texte(`[data-erreur="depannage:${S.id}"]`), oublies = S.risques.filter(r => r.reel).map(r => r.texte);
+  t.ok(await p.locator(`.journal-groupe.secu [data-erreur="depannage:${S.id}"]`).count() === 1 && !/oubli/i.test(carteDep) && !oublies.some(r => carteDep.includes(r)),
+    'dépannage, risques oubliés : erreur de sécurité, sans citer le risque à cocher');
   // Prouvé cette fois (la rampe et les départs débranchés un à un écartent les autres causes) : réussi, corrigé, sans XP.
   const xpDep = await xpDe();
   await jusquaCause([...ECARTEES, 'autre-appareil'], ['rampe-differentiel', 'chauffe-eau-ouvert']);

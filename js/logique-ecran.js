@@ -7,10 +7,10 @@
 import { simuler, avancerTemps, commandes, dessinerLogique, evaluer, variante, tracer, derouler } from './logique.js';
 import { gagnerXP, noterReponse, noterSession } from './xp.js';
 import { estCritique } from './securite.js';
-import { afficherBilan, libelleGain } from './entrainement.js';
+import { afficherBilan } from './entrainement.js';
 import { frontispice, typo } from './mise-en-page.js';
 import { melanger } from './hasard.js';
-import { estARefaire, signalerCorrection } from './refaire.js';
+import { estARefaire, signalerCorrection, libelleGain } from './refaire.js';
 import { esc } from './util.js';
 import { badgeStatut } from './statuts.js';
 import { blocRisque, ligneNorme } from './tuteur.js';
@@ -262,7 +262,7 @@ function jouer(vue, ex, def, exercices) {
       score: s.score, total: s.total, xpGagne: s.xp, onRejouer: () => jouer(vue, ex, def, exercices), rejouerLibelle: 'Refaire cet exercice', refait,
       suite: suivant ? { href: `#/entrainement/logique?e=${encodeURIComponent(suivant.id)}`, libelle: `Exercice suivant : ${suivant.titre}` } : { href: '#/entrainement/logique', libelle: 'Tous les exercices' }
     });
-    signalerCorrection(vue, 'schema', ex.id, refait);
+    signalerCorrection(vue, 'schema', ex.id, refait, s.score === s.total);
   };
 
   predire();

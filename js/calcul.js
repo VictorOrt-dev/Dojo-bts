@@ -4,8 +4,8 @@
 // d'une erreur, la référence normative et les erreurs types qu'il sait reconnaître.
 
 import { gagnerXP, noterReponse, noterSession, BAREME, gainPondere } from './xp.js';
-import { TAILLE_SESSION, SEANCE_MIN_BONUS, enteteSession, afficherBilan, bilanModule, libelleGain } from './entrainement.js';
-import { estARefaire, signalerCorrection } from './refaire.js';
+import { TAILLE_SESSION, SEANCE_MIN_BONUS, enteteSession, afficherBilan, bilanModule } from './entrainement.js';
+import { estARefaire, signalerCorrection, libelleGain } from './refaire.js';
 import { DIFFICULTES, difficulte, etiquetteNiveau, renderChoixNiveau, lienSeance } from './difficulte.js';
 import { domaine, filtrerParDomaine, pucesDomaines } from './domaines.js';
 import { blocRisque, risqueComplet, ligneNorme, enSavoirPlus, resume, MOTS_POURQUOI } from './tuteur.js';
@@ -1717,7 +1717,7 @@ export function renderCalcul({ vue, definirTitre, auNettoyage, params }) {
                ${rappel}
              </div>
              ${zoneMemo('calcul', ex.generateur.id, { ouvert: true })}
-             <p class="note-decouverte">Pas de point perdu : ce calcul reviendra avec d'autres valeurs, dans ta révision puis dans une séance.</p>
+             <p class="note-decouverte">Tu as bien fait de le dire : ce calcul reviendra avec d'autres valeurs, dans ta révision puis dans une séance.</p>
              ${enSavoirPlus(`${piege}${risqueComplet(ex.generateur.risque)}${norme}`, 'Le piège, le risque, la norme')}`
           : juste
           ? `<p class="verdict"><span class="tampon">Juste.</span>${libelleGain(gain, pondere)}</p>
