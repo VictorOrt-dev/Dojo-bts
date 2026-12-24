@@ -2,7 +2,7 @@
 // convoyeur. Logique pure : tout se déduit du montage, aucune bonne réponse n'est écrite dans les données.
 // Le programme : pièce détectée (entrée allumée), sortie éteinte, convoyeur arrêté ; sinon le convoyeur tourne.
 // L'entrée attend du +24 V. Un court-circuit de cette commande 24 V protégée, installation consignée, est une erreur
-// ordinaire, jamais une erreur de sécurité (docs/decisions.md › D14).
+// ordinaire, jamais une erreur de sécurité (docs/decisions.md › D15).
 
 /** @typedef {{ sortie: 'pnp' | 'npn', contact: 'no' | 'nf', noir: 'entree' | '24v' | '0v', coupe: boolean }} Montage */
 

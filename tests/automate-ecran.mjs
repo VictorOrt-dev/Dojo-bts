@@ -1,5 +1,5 @@
 // P20 A, à l'écran : « Du capteur à la sortie » (js/automate-ecran.js). Les règles sont vérifiées par tests/automate.mjs ;
-// ici, ce que l'apprenant voit et ce qui est enregistré, dont : aucun choix n'est une « erreur de sécurité » (D14).
+// ici, ce que l'apprenant voit et ce qui est enregistré, dont : aucun choix n'est une « erreur de sécurité » (D15).
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -91,7 +91,7 @@ export default async function ({ t, url: U, navigateur }) {
   t.ok(el1.essais === 1 && el1.critique === undefined && e1.stats.schema.sessions === 1 && !JSON.stringify(e1.journal ?? []).includes('"critique":true') && /01\/04/.test(b1) && e1.xp === 10,
     'bilan : 1 sur 4, 10 XP, un seul essai noté, aucune erreur critique');
   t.ok(/Et si le fil casse/.test(b1) && /ce n'est pas une sécurité/.test(b1) && /Avant de dégager, une personne habilitée consigne/.test(b1) && /IEC 60947-5-2/.test(b1), 'bilan : la leçon, le fil cassé, la consignation, la norme');
-  t.ok(/Seul ton premier essai compte\. L'exercice t'attend dans « Mes erreurs »/.test(b1), 'bilan imparfait : ce qui compte et où l\'exercice se refait');
+  t.ok(/Le score compte les réponses justes du premier coup/.test(b1) && /Tu as fini par trouver le bon câblage\. L'exercice t'attend dans « Mes erreurs »/.test(b1), 'bilan imparfait : ce qui compte et où l\'exercice se refait');
   t.ok(fin === AVEC_BRAVO, `objectif du jour : une erreur ordinaire garde les félicitations (« ${fin} »)`);
   await p.goto(U + '#/entrainement/module?m=I01'); await p.waitForSelector('.actions-module');
   t.ok(!await p.locator('.securite-attente').count(), 'fiche du module I01 : aucune erreur de sécurité en attente');
@@ -102,11 +102,11 @@ export default async function ({ t, url: U, navigateur }) {
   await p.click(`a[href*="${ID}"]`); await p.waitForSelector('.auto-plan');
   await jusquaCompleter(); await choisir(PNP); await suite('.absent'); await choisir(A_ENTREE); await suite('.bilan');
   const e2 = await lu();
-  t.ok(e2.xp === 10 && e2.stats.schema.elements[ID].reussites === 1 && (await texte('#vue')).includes('Erreur corrigée') && !/Seul ton premier essai/.test(await texte('#vue')) && /04\/04/.test(await texte('#vue')), 'refait sans faute : erreur corrigée, sans XP (D12)');
+  t.ok(e2.xp === 10 && e2.stats.schema.elements[ID].reussites === 1 && (await texte('#vue')).includes('Erreur corrigée') && !/du premier coup|Tu as fini par trouver/.test(await texte('#vue')) && /04\/04/.test(await texte('#vue')), 'refait sans faute : erreur corrigée, sans XP (D12)');
   await p.click('#rejouer'); await p.waitForSelector('.auto-plan'); await choisir(ex.predire.options[1].libelle); await suite('#piece'); await p.click('#pourquoi'); await p.waitForSelector('.auto-chemin');
   await choisir(ENTREE); await suite('.absent'); await choisir(PNP); await suite('.absent'); await choisir(A_ENTREE); await suite('.bilan');
   const b3 = await texte('#vue');
-  t.ok(/03\/04/.test(b3) && /Seul ton premier essai compte\./.test(b3) && !/Tu as fini par trouver|t'attend dans/.test(b3), 'erreur à « Prédire » seulement : le bilan ne prétend pas que le câblage était raté');
+  t.ok(/03\/04/.test(b3) && /Le score compte les réponses justes du premier coup/.test(b3) && !/Tu as fini par trouver|t'attend dans/.test(b3), 'erreur à « Prédire » seulement : le bilan ne prétend pas que le câblage était raté');
   await p.click('#rejouer'); await p.waitForSelector('.auto-plan'); await jusquaCompleter(); await choisir(PNP);
   t.ok((await suivi()).essais === 3, 'premier choix juste : rien n\'est noté avant le dernier');
   await suite('.absent'); await choisir(A_ENTREE); await suite('.bilan');

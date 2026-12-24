@@ -439,7 +439,7 @@ rien rapporter ». Appliquée dans `js/xp.js`, `js/gamification.js`, `js/journal
 - Le : — (AAAA-MM-JJ)
 - Décision et remarques : —
 
-## D14 · Un court-circuit dans une commande 24 V protégée et consignée est une erreur ordinaire
+## D15 · Un court-circuit dans une commande 24 V protégée et consignée est une erreur ordinaire
 
 **Statut : décidée par le porteur le 2026-12-24 ; non validée par un formateur.** Appliquée dans `js/automate-ecran.js`
 (exercice « Du capteur à la sortie », P20) ; tests : `tests/automate.mjs`, `tests/automate-ecran.mjs`.

@@ -1,7 +1,7 @@
 // Écran de l'exercice de l'automate, « Du capteur à la sortie » (P20 A) : ouvert par la logique câblée (logique-ecran.js)
 // pour un exercice de type « automate ». Les règles sont dans js/automate.js, les textes dans data/logique-automate.json.
 // Prédire les voyants, Observer (pièce, fil cassé), Comprendre (le trajet du signal), Compléter (le détecteur, puis le fil
-// noir). Aucun choix n'y est une erreur de sécurité, court-circuit 24 V compris (docs/decisions.md › D14).
+// noir). Aucun choix n'y est une erreur de sécurité, court-circuit 24 V compris (docs/decisions.md › D15).
 
 import { JUSTE, CHAINE, etat, respecte, voyantSuivant } from './automate.js';
 import { gagnerXP, noterReponse, noterSession } from './xp.js';
@@ -193,7 +193,8 @@ export function jouerAutomate({ vue, ex, bandeau, rejouer }) {
     noterSession('schema', 0);   // comme les autres exercices de logique câblée : la séance compte, pas le record du quiz
     const total = 2 + ex.completer.length;
     afficherBilan(vue, { score: s.score, total, xpGagne: s.xp, onRejouer: rejouer, rejouerLibelle: 'Refaire cet exercice', refait, suite: { href: '#/entrainement/logique', libelle: 'Tous les exercices' } });
-    vue.querySelector('.bilan').insertAdjacentHTML('afterend', `<div class="auto-bilan">${s.score < total ? `<p class="discret">${t(s.rate ? 'Tu as fini par trouver le bon câblage. Seul ton premier essai compte. L\'exercice t\'attend dans « Mes erreurs ».' : 'Seul ton premier essai compte.')}</p>` : ''}${ex.bilan.map(b => `<div class="lecon"><p class="lecon-titre">${t(b.titre)}</p><p>${t(b.texte)}</p></div>`).join('')}
+    if (s.score < total) vue.querySelector('.bilan-message').textContent = 'Exercice terminé. Le score compte les réponses justes du premier coup : refais-le pour le gagner.';
+    vue.querySelector('.bilan').insertAdjacentHTML('afterend', `<div class="auto-bilan">${s.rate ? `<p class="discret">${t('Tu as fini par trouver le bon câblage. L\'exercice t\'attend dans « Mes erreurs ».')}</p>` : ''}${ex.bilan.map(b => `<div class="lecon"><p class="lecon-titre">${t(b.titre)}</p><p>${t(b.texte)}</p></div>`).join('')}
       ${alerte({ titre: 'À retenir', texte: ex.retenir })}${ligneNorme(ex.norme)}</div>`);
     signalerCorrection(vue, 'schema', ex.id, refait, s.score === total);
   };

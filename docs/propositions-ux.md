@@ -271,7 +271,7 @@ Une proposition par module, avec une autre forme possible. Contenu « en relectu
   moins utile à la sécurité.
 - **Effort** : A moyen (déroulé par gestes, comme le Dépannage en 7 étapes ; horloge simulée, comme le banc) ; B gros.
 
-P21 A et P20 A codées (règles : `docs/decisions.md`, D13 et D14).
+P21 A et P20 A codées (règles : `docs/decisions.md`, D13 et D15).
 
 ### P24 · « Mes erreurs » et les étapes « Prédire » et « Comprendre » (statut : proposée)
 
