@@ -644,3 +644,4 @@
 .etincelle .var-courbe li .discret { display: block; }
 .etincelle .var-courbe li b { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .etincelle .var-courbe li.danger b { color: var(--danger-texte); }
+.etincelle .logique-etapes li.en-cours span { color: #14171F; }   /* encre sur l'ambre, dans les deux thèmes */
