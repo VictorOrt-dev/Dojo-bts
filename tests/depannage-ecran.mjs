@@ -36,6 +36,9 @@ export default async function ({ t, url: U, navigateur }) {
   const cocher = async vals => { for (const v of vals) await p.click(`[data-choix="${v}"]`); await p.click('#dep-valider'); };
   const etape = () => p.textContent('.etapes-depannage [aria-current="step"]');
   const plausibles = s => s.hypotheses.filter(h => h.plausible).map(h => h.id);
+  // Le texte de chaque bouton occupe la largeur de l'écran (défaut constaté le 2026-12-23 : 30 px, un mot par ligne).
+  const largeurs = [];
+  const mesurer = async nom => { largeurs.push([nom, await p.$$eval('.dep-etape .choix-btn > span', s => Math.round(Math.min(...s.map(x => x.getBoundingClientRect().width))))]); };
   const reels = s => s.risques.map((r, i) => r.reel ? i : -1).filter(i => i >= 0);
 
   t.section('Lot 4 · 4.3 · accès depuis l\'accueil');
@@ -52,14 +55,17 @@ export default async function ({ t, url: U, navigateur }) {
     'étape 1 · Symptôme : le symptôme et la pastille « En relecture »');
   await p.click('#dep-suivant');
   t.ok(await etape() === 'Risques' && await p.locator('[data-choix]').count() === S1.risques.length, 'étape 2 · Risques : un bouton par risque');
+  await mesurer('risques');
   await p.click(`[data-choix="${reels(S1)[0]}"]`);
   const presse = await p.getAttribute(`[data-choix="${reels(S1)[0]}"]`, 'aria-pressed');
   await p.click(`[data-choix="${reels(S1)[0]}"]`);
   t.ok(presse === 'true' && await p.getAttribute(`[data-choix="${reels(S1)[0]}"]`, 'aria-pressed') === 'false', 'bouton à bascule : aria-pressed suit le choix');
   await cocher(reels(S1));
   t.ok(await ton() === 'ok' && await etape() === 'Hypothèses', 'risques bien repérés : retour « ok », étape 3 · Hypothèses');
+  await mesurer('hypothèses');
   await cocher(plausibles(S1));
   t.ok(await ton() === 'ok' && await etape() === 'Contrôles' && (await texte('.dep-installation')).includes('sous tension'), 'hypothèses justes : étape 4 · Contrôles, installation sous tension');
+  await mesurer('contrôles');
   await p.click('[data-controle="rampe-differentiel"]');
   t.ok((await texte('#dep-retour')).includes('21 mA') && (await texte('.journal')).includes('21 mA'), 'contrôle en service : son résultat, noté au journal');
   const rampe = p.locator('[data-controle="rampe-differentiel"]');
@@ -73,8 +79,12 @@ export default async function ({ t, url: U, navigateur }) {
   t.ok((await texte('#dep-retour')).includes('8 kΩ'), 'contrôle hors tension, consigné : son résultat');
   await p.click('#dep-finir');
   t.ok(await etape() === 'Résultats' && await p.locator('[data-choix]').count() === plausibles(S1).length, 'étape 5 · Résultats : les hypothèses retenues');
+  await mesurer('résultats');
   await cocher(['differentiel-trop-sensible', 'autre-appareil']);
   t.ok(await ton() === 'ok' && await etape() === 'Interprétation', 'lecture juste : étape 6 · Interprétation');
+  await mesurer('interprétation');
+  t.ok(largeurs.length === 5 && largeurs.every(([, l]) => l >= 200),
+    `texte des choix lisible aux 5 étapes, jamais un mot par ligne (${largeurs.map(([n, l]) => `${n} ${l} px`).join(', ')})`);
   await p.click(`[data-cause="${S1.cause}"]`); await p.waitForSelector('.bilan-message');
   const r1 = await texte('#vue');
   t.ok(r1.includes('Dépannage de pro.') && /Temps d'intervention\s*30 min/.test(r1) && /Erreurs de sécurité\s*0/.test(r1) && /Erreurs de raisonnement\s*0/.test(r1) && /Contrôles inutiles\s*0/.test(r1),
