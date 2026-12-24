@@ -5,7 +5,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { nouvellePage, RACINE, confiance } from './outils.mjs';
+import { nouvellePage, RACINE, confiance, guetterObjectif, SANS_BRAVO } from './outils.mjs';
 
 export default async function ({ t, url: U, navigateur }) {
   const D = await import('../js/depannage.js');
@@ -115,8 +115,11 @@ export default async function ({ t, url: U, navigateur }) {
   t.ok(await ton() === 'info' && (await texte('.journal li:last-child')).startsWith('Refusé : ') && !(await texte('.journal li:last-child')).includes('21 mA'),
     'contrôle en service demandé consigné : refusé sans danger, au journal « Refusé », sans résultat');
   await p.click('[data-controle="isolement-resistance"]');
+  const bandeau = await guetterObjectif(p);
   await p.click('#dep-finir'); await cocher([]);
   await p.click(`[data-cause="${S1.cause}"]`); await confiance(p); await p.waitForSelector('.bilan-message');
+  const finObjectif = (await bandeau()).replace(/\s+/g, ' ');
+  t.ok(finObjectif === SANS_BRAVO, `P23 · objectif du jour atteint sur une intervention ratée : compté, sans félicitations (« ${finObjectif} »)`);
   const r2 = await texte('#vue');
   t.ok((await texte('.bilan-message')) === '3 erreurs de sécurité : intervention ratée.' && (await texte('.bilan-diagnostic')) === 'Diagnostic : cause prouvée.'
     && /Erreurs de sécurité\s*3/.test(r2) && await p.locator('.alerte-securite li').count() === 3

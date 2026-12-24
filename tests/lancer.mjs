@@ -17,6 +17,8 @@ const SUITES = {
   'depannage-ecran': { fichier: './depannage-ecran.mjs', navigateur: true, titre: 'Écran du dépannage en 7 étapes, lot 4 (navigateur iPhone 13)' },
   'variateur': { fichier: './variateur.mjs', navigateur: false, titre: 'P21 · exercice du variateur : aucun chemin ne réussit sans VAT concluante (Node)' },
   'variateur-ecran': { fichier: './variateur-ecran.mjs', navigateur: true, titre: 'P21 · écran du variateur : tirage caché, tension jamais donnée, « Mes erreurs » (navigateur iPhone 13)' },
+  'automate': { fichier: './automate.mjs', navigateur: false, titre: 'P20 · exercice de l\'automate : voyants, court-circuit, montages (Node)' },
+  'automate-ecran': { fichier: './automate-ecran.mjs', navigateur: true, titre: 'P20 · écran de l\'automate : prédire, observer, comprendre, compléter ; aucune erreur de sécurité (navigateur iPhone 13)' },
   'symboles': { fichier: './symboles.mjs', navigateur: false, titre: 'Lot 5 · bibliothèque de symboles des schémas : IEC 60617, IEC 81346, noir sur blanc (Node)' },
   'schemas': { fichier: './schemas.mjs', navigateur: false, titre: 'Lot 5 · schémas du bâtiment : dessin, jonctions, équipotentielles, électriquement justes (Node)' },
   'schemas-industrie': { fichier: './schemas-industrie.mjs', navigateur: false, titre: 'Lot 5 · schémas de l\'industrie : équipotentielles, séquences simulées, verrouillages (Node)' },

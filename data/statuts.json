@@ -2322,6 +2322,14 @@
         "statut": "en-relecture"
       }
     },
+    "logique:logique-automate-capteur": {
+      "pedagogique": {
+        "statut": "en-relecture"
+      },
+      "technique": {
+        "statut": "en-relecture"
+      }
+    },
     "reco:reco-tension-composee": {
       "pedagogique": {
         "statut": "en-relecture"

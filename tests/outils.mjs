@@ -114,6 +114,25 @@ export function attendreAnimations(page, max = 3000) {
   ]).then(() => undefined), max);
 }
 
+// Objectif du jour (P23) : la prochaine fin d'exercice l'atteint (objectif réglé à 1, aucune séance faite aujourd'hui) ;
+// renvoie la fonction qui attend le bandeau : son texte, et si le jour est bien compté.
+export async function guetterObjectif(page) {
+  await page.evaluate(() => {
+    const d = new Date(), deux = n => String(n).padStart(2, '0'), jour = `${d.getFullYear()}-${deux(d.getMonth() + 1)}-${deux(d.getDate())}`;
+    const e = JSON.parse(localStorage.getItem('elec-learning:v1'));
+    e.objectif = { quotidien: 1, atteints: [] }; e.quotidien = { jour, seances: 0 };
+    if (e.celebres) delete e.celebres[`objectif-${jour}`];
+    localStorage.setItem('elec-learning:v1', JSON.stringify(e));
+    document.querySelectorAll('.felicitation').forEach(f => f.remove());
+  });
+  return async () => {
+    const texte = await page.waitForSelector('.felicitation', { timeout: 4000 }).then(el => el.textContent()).catch(() => 'aucun bandeau');
+    const e = await page.evaluate(() => JSON.parse(localStorage.getItem('elec-learning:v1')));
+    return `${texte.trim()} ${e.objectif.atteints.includes(e.quotidien.jour) ? 'Compté.' : 'Pas compté.'}`;
+  };
+}
+export const SANS_BRAVO = 'Objectif du jour atteint : 1 séance. Compté.', AVEC_BRAVO = 'Objectif du jour atteint : 1 séance. Bien joué. Compté.';
+
 // Confiance (lot 2 · 2.4) : la question posée une fois par cas de panne, banc et dépannage, avant le verdict. Répond si elle
 // est affichée ; qu'elle le soit au bon moment, et seulement là, est vérifié par la suite journal.
 export async function confiance(page, sur = false) {

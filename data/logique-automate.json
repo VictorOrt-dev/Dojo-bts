@@ -1,0 +1,94 @@
+{
+ "_note": "Exercice de l'automate (P20 A, module I01), en 4 étapes, écran js/automate-ecran.js. Les bonnes réponses ne sont pas écrites ici : js/automate.js les calcule (voyants allumés, voyant suivant, montage qui respecte le programme). Contenu en relecture, non validé par un formateur.",
+ "exercices": [
+  {
+   "id": "logique-automate-capteur",
+   "type": "automate",
+   "module": "I01",
+   "titre": "Du capteur à la sortie",
+   "relecture": true,
+   "domaines": ["tbt-cc"],
+   "risque": "Un convoyeur qui ne s'arrête pas au bon moment écrase ou bloque les pièces. Celui qui vient dégager peut se faire happer.",
+   "norme": "IEC 60947-5-2 (détecteurs), IEC 61131-2 (entrées et sorties d'automate)",
+   "programme": "Pièce détectée : convoyeur arrêté. Pas de pièce : convoyeur en marche.",
+   "automate": "L'automate lit ses entrées, applique son programme et commande ses sorties. B1 est le détecteur, I0.3 l'entrée, Q0.1 la sortie. Sur le schéma, les grands ronds sont les voyants, verts quand ils sont allumés ; les petits sont des bornes. Sortie allumée : KA1 est alimenté, le convoyeur tourne.",
+   "mots": [
+    ["Automate", "petit ordinateur de la machine. Il lit ses entrées, applique son programme, commande ses sorties. Celui-ci est simplifié : une vraie machine a aussi marche, arrêt et arrêt d'urgence, et ne doit pas redémarrer seule quand le courant revient."],
+    ["Entrée I0.3 (ou %I0.3)", "la borne où arrive le signal du détecteur. Le fil dessous est son retour au 0 V."],
+    ["Sortie Q0.1 (ou %Q0.1)", "la borne qui commande le relais."],
+    ["Détecteur inductif B1", "il voit une pièce en métal sans la toucher."],
+    ["PNP", "quand il conduit, son fil noir donne du +24 V."],
+    ["NPN", "quand il conduit, son fil noir est relié au 0 V."],
+    ["NO", "conduit (laisse passer) quand il voit la pièce."],
+    ["NF", "conduit quand il ne la voit pas."],
+    ["KA1", "relais. Alimenté, il fait tourner le convoyeur par le contacteur du moteur, qui n'est pas dessiné."],
+    ["Consigner", "séparer du courant (le bouton d'arrêt ne suffit pas), cadenasser, identifier, vérifier l'absence de tension, pour que rien ne reparte. Réservé à une personne habilitée."]
+   ],
+   "predire": {
+    "question": "Une pièce en métal arrive devant B1. Quels voyants sont allumés ?",
+    "juste": "B1 voit la pièce, l'entrée reçoit le signal, le programme éteint la sortie : le convoyeur s'arrête.",
+    "options": [
+     { "libelle": "B1 et l'entrée. La sortie s'éteint.", "voyants": ["b1", "entree"] },
+     { "libelle": "B1, l'entrée et la sortie.", "voyants": ["b1", "entree", "q"], "pourquoi": "Le signal arrive bien, mais le programme dit : pièce détectée, convoyeur arrêté. Il éteint la sortie." },
+     { "libelle": "B1 et la sortie. L'entrée reste éteinte.", "voyants": ["b1", "q"], "pourquoi": "L'automate ne voit la pièce que par son entrée : B1 l'allume. C'est ensuite le programme qui éteint la sortie." }
+    ]
+   },
+   "observer": {
+    "titre": "En vrai, il repart tout seul",
+    "texte": "B1 ne voit que le métal : ta main n'arrête pas le convoyeur. Et si tu retires la pièce, il repart aussitôt. Avant d'y toucher, une personne habilitée consigne."
+   },
+   "comprendre": {
+    "etapes": [
+     "B1 est alimenté en permanence : brun au 24 V, bleu au 0 V.",
+     "Il voit la pièce : il relie le brun au noir. Le +24 V arrive à l'entrée I0.3, et son voyant s'allume.",
+     "Le programme lit l'entrée et éteint la sortie Q0.1. KA1 n'est plus alimenté, le convoyeur s'arrête."
+    ],
+    "detecteur": "Ce détecteur est un PNP, NO. PNP : son fil noir donne du +24 V, ce que cette entrée attend. NO : il conduit quand il voit la pièce.",
+    "question": "Le convoyeur ne s'arrête plus. Une pièce est devant B1, et B1 est allumé. En suivant le signal dans l'ordre, quel voyant vient ensuite ?",
+    "apres": "b1",
+    "options": [
+     { "libelle": "Celui de l'entrée I0.3.", "voyant": "entree" },
+     { "libelle": "Celui de la sortie Q0.1.", "voyant": "q", "pourquoi": "Il servira, mais après. Un convoyeur qui tourne ne prouve pas que la sortie est allumée : KA1 ou le contacteur peut être resté fermé, collé." },
+     { "libelle": "Aucun : je change B1.", "voyant": null, "pourquoi": "B1 est un NO et il est allumé : il voit la pièce. Le changer sans chercher ne réparerait sans doute rien." }
+    ],
+    "securite": {
+     "titre": "Cet arrêt n'est pas une sécurité",
+     "texte": "Un fil cassé, et la machine continue. Arrêtée par B1, elle peut repartir seule. Avant de dégager une pièce, une personne habilitée consigne le convoyeur. L'arrêt d'urgence ne remplace pas la consignation."
+    },
+    "partage": "Le voyant de l'entrée partage la chaîne en deux :",
+    "eteint": "le signal se perd avant, ou l'entrée ne le lit pas. Fil noir, bornes, détecteur (type ou panne), puis l'entrée elle-même.",
+    "allume": "le signal arrive. On cherche après : la sortie, KA1, le contacteur, et le programme en dernier.",
+    "multimetre": "Mesure réservée à une personne habilitée : armoire ouverte, sous tension. En tension continue, entre l'entrée et le 0 V, pièce devant B1. Environ 0 V : le signal se perd avant. Environ 24 V : il arrive. Si le voyant reste éteint, on soupçonne l'entrée elle-même ou son retour au 0 V."
+   },
+   "completer": [
+    {
+     "manque": "detecteur",
+     "question": "Convoyeur consigné, 24 V coupé. B1 est à remplacer, et cette entrée attend du +24 V. Lequel prends-tu ?",
+     "suite": "Le fil noir",
+     "plus": "Les couleurs des fils sont les mêmes en PNP et en NPN : seule la référence, sur le corps du détecteur, fait la différence.",
+     "choix": [
+      { "libelle": "PNP, contact NO.", "montage": { "sortie": "pnp", "contact": "no" }, "pourquoi": "Il voit la pièce, son fil noir donne du +24 V : c'est ce que cette entrée attend." },
+      { "libelle": "NPN, contact NO.", "montage": { "sortie": "npn", "contact": "no" }, "pourquoi": "Son voyant s'allume, mais son fil noir est relié au 0 V. L'entrée attend du +24 V : elle ne voit rien, et le convoyeur ne s'arrête plus." },
+      { "libelle": "PNP, contact NF.", "montage": { "sortie": "pnp", "contact": "nf" }, "pourquoi": "Il donne du +24 V quand il n'y a pas de pièce. Avec ce programme, tout marche à l'envers. Son voyant suit en général sa sortie : ici, il est éteint devant la pièce." },
+      { "libelle": "NPN, contact NF.", "montage": { "sortie": "npn", "contact": "nf" }, "pourquoi": "Son fil noir est relié au 0 V quand il conduit. L'entrée attend du +24 V : elle ne voit jamais rien, et le convoyeur ne s'arrête plus." }
+     ]
+    },
+    {
+     "manque": "noir",
+     "question": "Convoyeur toujours consigné, commande 24 V protégée par un disjoncteur. Le brun ira au 24 V, le bleu au 0 V. Et le fil noir ?",
+     "suite": "Terminer",
+     "choix": [
+      { "libelle": "À l'entrée I0.3.", "montage": { "noir": "entree" }, "pourquoi": "Le noir porte le signal : il va à l'entrée. Brun au 24 V, bleu au 0 V, noir à l'entrée." },
+      { "libelle": "Au 24 V.", "montage": { "noir": "24v" }, "pourquoi": "Le signal n'arrive jamais à l'entrée : le convoyeur ne s'arrête plus." },
+      { "libelle": "Au 0 V.", "montage": { "noir": "0v" }, "pourquoi": "Court-circuit : dès que B1 voit une pièce, il relie le 24 V au 0 V. Ici, la protection coupe le 24 V : tout s'éteint, le convoyeur s'arrête par panne, pas grâce au programme. Sur une autre machine, B1 peut se protéger ou griller : l'entrée ne reçoit rien, et le convoyeur ne s'arrête plus.", "risque": "En 230 V ou en 400 V, un court-circuit est toujours une erreur de sécurité. En 24 V aussi, s'il met quelqu'un en danger. Mal protégé, il peut faire chauffer les fils. Si le détecteur grille, le convoyeur ne s'arrête plus." }
+     ]
+    }
+   ],
+   "bilan": [
+    { "titre": "La leçon", "texte": "On suit le signal dans l'ordre : voyant du détecteur, voyant de l'entrée, voyant de la sortie. Le premier voyant qui ne dit pas ce qu'il devrait montre où chercher." },
+    { "titre": "Et si le fil casse ?", "texte": "Avec un contact NO, un fil cassé ressemble à « pas de pièce » : la machine continue. Pour un arrêt, on préfère souvent un contact NF et un programme écrit pour lui : si le fil casse, la machine s'arrête. Même ainsi, ce n'est pas une sécurité : protéger une personne demande des appareils et un circuit prévus pour cela." }
+   ],
+   "retenir": "Une machine arrêtée par un détecteur peut repartir seule. Avant de dégager, une personne habilitée consigne."
+  }
+ ]
+}

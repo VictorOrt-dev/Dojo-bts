@@ -2,7 +2,7 @@
 
 *Généré par `node outils/audit.mjs` (aussi exécuté par la CI à chaque envoi) : ne pas modifier à la main.*
 
-**285 éléments, 5298 contrôles automatiques, 0 anomalie.**
+**285 éléments, 5300 contrôles automatiques, 0 anomalie.**
 
 | Famille | Éléments | Contrôles | Anomalies |
 |---|---|---|---|
@@ -18,7 +18,7 @@
 | Couleurs | 7 | 14 | 0 |
 | Lexique | 48 | 1422 | 0 |
 | Modules | 1 | 485 | 0 |
-| Statuts | 1 | 671 | 0 |
+| Statuts | 1 | 673 | 0 |
 
 ## Ce qui est contrôlé
 
@@ -78,7 +78,7 @@ Par module du socle et de l'habitat : au moins 8 questions de reconnaissance, 2 
 
 ## Statuts de validation (data/statuts.json)
 
-0 validé · 89 en relecture · 212 à vérifier. Aucun contenu n'est présenté comme validé sans une validation humaine nommée et datée.
+0 validé · 90 en relecture · 212 à vérifier. Aucun contenu n'est présenté comme validé sans une validation humaine nommée et datée.
 
 ## Contenu en relecture
 
@@ -442,4 +442,4 @@ Par module du socle et de l'habitat : au moins 8 questions de reconnaissance, 2 
 | Lexique | `reperes` | — |  | 3 | ✔ |
 | Lexique | `couverture-niveau-I` | I |  | 1281 | ✔ |
 | Modules | `rattachement-et-structure` |  |  | 485 | ✔ |
-| Statuts | `registre-des-statuts` |  |  | 671 | ✔ |
+| Statuts | `registre-des-statuts` |  |  | 673 | ✔ |

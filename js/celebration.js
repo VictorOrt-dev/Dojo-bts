@@ -72,7 +72,8 @@ export function feliciter(texte, { cle, son = 'objectif' } = {}) {
 export function brancherFelicitations() {
   const arrets = [
     ecouter('joker', ({ jour }) => setTimeout(() => feliciter('Série protégée : ton joker de la semaine couvre hier.', { cle: `joker-${jour}`, son: 'clic' }), 400)),
-    ecouter('objectif-atteint', ({ jour, seances }) => setTimeout(() => feliciter(`Objectif du jour atteint : ${seances} séance${seances > 1 ? 's' : ''}. Bien joué.`, { cle: `objectif-${jour}` }), 600))
+    // Sur une erreur de sécurité (P23) : l'objectif est dit, sans « Bien joué » ni son de réussite.
+    ecouter('objectif-atteint', ({ jour, seances, danger }) => setTimeout(() => feliciter(`Objectif du jour atteint : ${seances} séance${seances > 1 ? 's' : ''}.${danger ? '' : ' Bien joué.'}`, { cle: `objectif-${jour}`, son: danger ? 'clic' : 'objectif' }), 600))
   ];
   return () => arrets.forEach(arreter => arreter());
 }

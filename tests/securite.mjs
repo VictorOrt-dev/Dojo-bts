@@ -11,7 +11,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
-import { RACINE, nouvellePage, imageQuestion, confiance } from './outils.mjs';
+import { RACINE, nouvellePage, imageQuestion, confiance, guetterObjectif, SANS_BRAVO, AVEC_BRAVO } from './outils.mjs';
 
 const lire = f => JSON.parse(fs.readFileSync(path.join(RACINE, f), 'utf8'));
 const net = x => String(x ?? '').replace(/[\s\u00a0\u202f]+/g, ' ').trim();
@@ -195,8 +195,11 @@ export default async function ({ t, url: U, navigateur }) {
       await p.waitForSelector('.rapport-panne');
       return critiqueDe(await statsDe(p), 'panne', 'commande-hs');
     };
-    const casDanger = await jouerCas(true);
-    const casPropre = await jouerCas(false);
+    const bandeaux = {};   // P23 : le bandeau de l'objectif du jour à la fin de chaque intervention
+    let bandeau = await guetterObjectif(p);
+    const casDanger = await jouerCas(true); bandeaux.cas = await bandeau();
+    bandeau = await guetterObjectif(p);
+    const casPropre = await jouerCas(false); const bandeauPropre = await bandeau();
     t.ok(recent(casDanger) && casPropre === undefined,
       'cas de panne « commande-hs » : un choix dangereux (panne pourtant trouvée) → erreur critique enregistrée ; refait sans faute → effacée');
 
@@ -210,8 +213,10 @@ export default async function ({ t, url: U, navigateur }) {
     await p.goto(U + '#/entrainement'); await p.goto(U + '#/entrainement/banc?panne=cable-pupitre'); await p.waitForSelector('.tableau-bord');
     await action('remplacer', 'transfo');
     const alertesBanc = await p.evaluate(async () => (await import('/js/banc.js')).interventionEnCours().dangers.length);
+    bandeau = await guetterObjectif(p);
     await action('consigner'); await action('remplacer', 'cable'); await action('consigner'); await action('essai');
     await p.waitForSelector('.bilan');
+    bandeaux.banc = await bandeau();
     const banc = await statsDe(p);
     t.ok(alertesBanc === 1 && recent(critiqueDe(banc, 'banc', 'cable-pupitre')) && banc.banc.elements['cable-pupitre'].reussites === 0,
       `banc « cable-pupitre » : pièce remplacée sans consigner (${alertesBanc} alerte), panne réparée → pas une réussite, erreur critique enregistrée`);
@@ -222,10 +227,25 @@ export default async function ({ t, url: U, navigateur }) {
     await mesurer('L1', 'PE');
     await p.click('[data-prep="consigne"]'); await p.click('[data-prep="debranche"]');
     for (const [a, b] of [['L1', 'PE'], ['L1', 'L2'], ['L2', 'PE'], ['L3', 'PE']]) await mesurer(a, b);
-    await p.click('.choix-btn:has-text("sécher")'); await p.waitForSelector('.bilan');
+    bandeau = await guetterObjectif(p);
+    await p.click('.choix-btn:has-text("sécher")'); await p.waitForSelector('.bilan'); bandeaux.isolement = await bandeau();
     const iso = await statsDe(p);
     t.ok(recent(critiqueDe(iso, 'isolement', 'iso-moteur-variateur')) && net(await p.textContent('main')).includes('Bonne conclusion'),
       'mesure d\'isolement « iso-moteur-variateur » : essai sans consigner puis bonne conclusion → erreur critique enregistrée');
+
+    // P23 : pas de félicitations après une intervention ratée pour erreur de sécurité ; l'objectif du jour reste compté.
+    t.ok(net(await p.textContent('.bilan-message')) === 'Bonne conclusion, mais pas en sécurité.', 'mesure d\'isolement avec une alerte de sécurité : le bilan ne félicite pas');
+    await p.goto(U + '#/entrainement'); await p.goto(U + '#/entrainement/depannage?s=variateur-ventilateur'); await p.waitForSelector('.var-scene');
+    bandeau = await guetterObjectif(p);
+    await p.click('[data-lieu="variateur"]'); await p.click('[data-geste="ouvrir"]'); await p.click('[data-geste="signaler"]'); await p.waitForSelector('.bilan'); bandeaux.variateur = await bandeau();
+    await p.goto(U + '#/entrainement'); await p.goto(U + '#/entrainement/logique?e=logique-temporisations'); await p.click('.choix-btn');
+    for (const [sel, suivant] of [['#suivant', '#pourquoi'], ['#pourquoi', '#schema-comprendre'], ['#suivant', '#schema-complet']]) { await p.click(sel); await p.waitForSelector(suivant); }
+    bandeau = await guetterObjectif(p);
+    const choix = lire('data/logique-industrie.json').exercices.find(e => e.id === 'logique-temporisations').completer.choix;
+    const cabler = async i => { await p.waitForSelector('.choix-btn:not([disabled])'); await p.locator('.choix-btn', { hasText: net(choix[i].libelle) }).click(); await p.click('#suivant'); };
+    await cabler(1); await cabler(0); await p.waitForSelector('.bilan'); bandeaux.logique = await bandeau();
+    t.ok(Object.keys(bandeaux).length === 5 && Object.values(bandeaux).every(b => net(b) === SANS_BRAVO) && net(bandeauPropre) === AVEC_BRAVO,
+      `objectif du jour atteint sur une erreur de sécurité : compté, dit sans « Bien joué » (${Object.entries(bandeaux).map(([m, b]) => `${m} : ${net(b)}`).join(' ; ')}) ; intervention propre : « ${net(bandeauPropre)} »`);
 
     // Reconnaissance (domaine sécurité) : une mauvaise réponse, puis « Je ne sais pas encore ».
     const question = async () => {
