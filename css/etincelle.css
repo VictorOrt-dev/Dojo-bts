@@ -162,6 +162,7 @@
   letter-spacing: 0;
   transition: transform 100ms ease-out, border-bottom-width 100ms ease-out, margin 100ms ease-out;
 }
+.etincelle .dep-etape .choix-btn { grid-template-columns: 1fr auto; }   /* sans lettre A, B, C : le texte prend la largeur, la coche à droite */
 .etincelle .choix-btn:active:not(:disabled) { transform: translateY(2px); border-bottom-width: 1px; margin-bottom: 2px; background: var(--surface); }
 .etincelle .choix-touche { width: 30px; height: 30px; border-radius: var(--rayon-pastille); background: var(--surface-2); box-shadow: none; font: 600 13px/1 var(--police-corps); color: var(--texte-2); }
 .etincelle .choix-btn:disabled { opacity: 1; color: var(--texte-2); }
@@ -218,6 +219,7 @@
 .etincelle .verdict { align-items: center; gap: 10px; margin: 0 0 12px; }
 .etincelle .verdict::before { content: ""; flex: none; width: 26px; height: 26px; --icone: var(--icone-ok); }
 .etincelle .tampon { font: 700 21px/1.2 var(--police-titre); letter-spacing: -0.01em; }
+.etincelle .section-titre, .etincelle .bilan-message { font-family: var(--police-titre); font-weight: 700; }
 .etincelle .est-juste .verdict, .etincelle .est-juste .tampon { color: var(--succes-texte); }
 .etincelle .est-faux .verdict, .etincelle .est-faux .tampon, .etincelle .est-moyen .verdict, .etincelle .est-moyen .tampon { color: var(--erreur); }
 .etincelle .est-faux .verdict::before, .etincelle .est-moyen .verdict::before { --icone: var(--icone-non); }

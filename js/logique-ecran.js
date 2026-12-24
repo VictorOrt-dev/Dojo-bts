@@ -252,7 +252,7 @@ function jouer(vue, ex, def, exercices) {
   };
 
   const fin = () => {
-    noterSession('schema', s.score);
+    noterSession('schema', 0);   // la séance compte ; le record (sur 10) reste celui du quiz « Schéma électrique »
     const famille = exercices.filter(e => industrie(e) === industrie(ex));
     const suivant = famille[famille.indexOf(ex) + 1];
     afficherBilan(vue, {

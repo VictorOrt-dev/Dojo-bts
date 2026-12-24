@@ -11,7 +11,7 @@ import { assurerMigration } from './contenu.js';
 import { anneau, STATUTS } from './carte.js';
 import { feterModule } from './fete-module.js';
 import { jouer } from './sons.js';
-import { deuxChiffres } from './mise-en-page.js';
+import { deuxChiffres, typo } from './mise-en-page.js';
 import { DIFFICULTES } from './difficulte.js';
 import { esc } from './util.js';
 import { DOMAINES, puceDomaine } from './domaines.js';
@@ -43,7 +43,7 @@ export function carteNiveau(etat = stockage.lire()) {
       <div class="rang-corps">
         <p class="rang-surtitre">Rang ${r.index + 1} sur ${r.total}</p>
         <p class="rang-nom">${esc(r.nom)}${r.provisoire ? ' <span class="qualif qualif-provisoire" data-fiabilite="provisoire">provisoire</span>' : n ? ' <span class="qualif qualif-confirme" data-fiabilite="confirme">confirmé</span>' : ''}</p>
-        <p class="rang-detail">${r.suivant ? `${r.reste} module${r.reste > 1 ? 's' : ''} à maîtriser pour « ${esc(r.suivant.nom)} »` : 'Tous les modules sont maîtrisés.'}${r.provisoire ? `${r.suivant ? '.' : ''} Rang confirmé : « ${esc(r.rangConfirme.nom)} » (contenu validé par un formateur).` : ''}</p>
+        <p class="rang-detail">${typo(`${r.suivant ? `${r.reste} module${r.reste > 1 ? 's' : ''} à maîtriser pour « ${esc(r.suivant.nom)} »` : 'Tous les modules sont maîtrisés.'}${r.provisoire ? `${r.suivant ? '.' : ''} Rang confirmé : « ${esc(r.rangConfirme.nom)} » (contenu validé par un formateur).` : ''}`)}</p>
       </div>
       <dl class="rang-chiffres"><div><dt>XP</dt><dd class="mono" data-compteur="${lireXP()}">${lireXP()}</dd></div><div><dt>Modules</dt><dd class="mono">${n}</dd></div><div><dt>Séances</dt><dd class="mono">${sessions}</dd></div></dl>
     </section>`;
@@ -88,6 +88,13 @@ function record(mode) {
   return s.sessions ? `${deuxChiffres(s.meilleurScore)}/${TAILLE_SESSION}` : '';
 }
 
+// Quiz « Schéma électrique ». Avant l'étape 2.4, un exercice de logique câblée (noté sur 2) écrivait dans ce record : un
+// record de 2 au plus, quand de la logique a été faite, ne vient pas du quiz.
+function recordSchema() {
+  const { meilleurScore, elements } = statsMode('schema');
+  return meilleurScore <= 2 && Object.keys(elements).length ? '' : record('schema');
+}
+
 // Les 9 modes de l'accueil ; leur ordre dépend du profil (voir parcours.ordreModes).
 const MODES = {
   banc: { titre: 'Banc de mesure', desc: 'Panne cachée sur 3 circuits : départ moteur direct, étoile-triangle, éclairage · multimètre, pince, consignation · guide pas à pas', record: () => bancsReussis() },
@@ -96,7 +103,7 @@ const MODES = {
   reco: { titre: 'Reconnaissance', desc: 'Symboles normalisés, matériel, repérages · par domaine et par niveau', record: () => record('reco') },
   isolement: { titre: 'Mesure d\'isolement', desc: 'Mégohmmètre 250 / 500 / 1 000 V DC · lecture à 1 min, indice de polarisation', record: () => mesuresReussies() },
   depannage: { titre: 'Dépannage en 7 étapes', desc: 'Symptôme, risques, hypothèses, contrôles, résultats, cause prouvée · la démarche du dépanneur', record: () => depannagesReussis() },
-  schema: { titre: 'Schéma électrique', desc: 'Symbole, appareil réel, fonction : 24 appareils, un quiz et un catalogue', record: () => record('schema') },
+  schema: { titre: 'Schéma électrique', desc: 'Symbole, appareil réel, fonction : 24 appareils, un quiz et un catalogue', record: () => recordSchema() },
   logique: { titre: 'Logique câblée', desc: 'Prédire, voir le courant passer, compléter le câblage · éclairage, minuterie, démarrage moteur, étoile-triangle', record: () => logiquesReussies() },
   examen: { titre: 'Bilan · Examen d\'entraînement', desc: '15 questions et calculs tirés au sort, 15 minutes, sans aide ni correction avant la fin · bilan par compétence', record: () => recordExamen() }
 };
@@ -322,7 +329,7 @@ export async function renderEntrainement({ vue, definirTitre }) {
         <tr><td>Séance sans faute (5 questions ou plus)</td><td>+${BAREME.sessionParfaite} XP</td></tr>
         <tr><td>Module maîtrisé</td><td>+${BONUS_MODULE} XP</td></tr>
         <tr><td>Rapidité</td><td>sans effet</td></tr>
-        ${RANGS.map(r => `<tr><td>Rang « ${esc(r.nom)} »</td><td>${r.modules} module${r.modules > 1 ? 's' : ''} maîtrisé${r.modules > 1 ? 's' : ''}</td></tr>`).join('')}
+        ${RANGS.map(r => `<tr><td>${typo(`Rang « ${esc(r.nom)} »`)}</td><td>${r.modules} module${r.modules > 1 ? 's' : ''} maîtrisé${r.modules > 1 ? 's' : ''}</td></tr>`).join('')}
       </table>
     </details>${debutant ? `
     </details>` : ''}`;
