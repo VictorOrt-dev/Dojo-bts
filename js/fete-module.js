@@ -12,6 +12,8 @@ import * as stockage from './storage.js';
 
 // Module maîtrisé : bonus d'XP, et rang supérieur si ce module fait franchir un palier.
 export function feterModule(mod, apres) {
+  // Écrite tout de suite (D6, contenu.js › aGarder) : l'app peut être fermée ici, avant de repasser par l'accueil.
+  stockage.modifier(e => { e.modules = { ...e.modules, [mod.id]: { ...(e.modules?.[mod.id] ?? { seances: [] }), acquis: 'anterieur', depuis: apres.maitriseLe ?? Date.now() } }; });
   gagnerXP(BONUS_MODULE);
   const n = carteModules(stockage.lire()).filter(e => e.maitrise).length;
   const rang = rangPour(n);

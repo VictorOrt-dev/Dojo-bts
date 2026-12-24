@@ -57,6 +57,8 @@ export default async function ({ t, url: U, navigateur }) {
   const gain = (await xp()) - xp0;
   t.ok((await etatS01()).maitrise && /Module maîtrisé/.test(carte) && /S01/.test(carte) && /\+100 XP/.test(carte) && gain === gainCas + 100,
     `cas « ${cas.id} » réussi : S01 maîtrisé, annonce « ${net(carte).slice(0, 70)}… », ${gain} XP gagnés (${gainCas} du cas + 100 de bonus)`);
+  const ecrit = await p.evaluate(() => JSON.parse(localStorage.getItem('elec-learning:v1')).modules.S01);
+  t.ok(ecrit.acquis === 'anterieur' && ecrit.depuis === depart.modules.S01.seances[1].t && ecrit.seances.length === 2, 'maîtrise écrite dans la sauvegarde dès l\'annonce, sans repasser par l\'accueil (D6), datée de la 2e séance');
   t.ok(net(await p.textContent('.bilan-message')) === 'Intervention exemplaire.', `bilan sans faute : « ${net(await p.textContent('.bilan-message'))} »`);
   await p.click('.celebration button, .celebration a').catch(() => {});
 

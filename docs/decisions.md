@@ -247,6 +247,13 @@ ces modules les voyait repasser « en cours », et les modules qui en dépendent
 - **Étendue le 2026-12-11 (V1 · 4, application de la règle, sans nouveau choix)** : un ajout peut aussi porter des cas
   de panne, des pannes de banc ou des mesures. Le premier cas d'un module qui n'avait aucune mise en pratique (H03) ne la
   rend pas exigible pour la maîtrise d'avant ; seules les questions ajoutées sont « à découvrir ».
+- **Maîtrise écrite dès qu'elle est acquise (correctif demandé par le porteur le 2026-12-24)** : juste après une mise en
+  ligne, un téléphone peut garder 10 min une partie des anciens fichiers. Si la liste d'ajouts arrivait avant le module, l'ajout
+  était compté comme pris en compte et la maîtrise perdue pour de bon ; dans l'ordre inverse, elle disparaissait le temps du
+  mélange. Désormais `acquis` et `depuis` sont écrits à l'annonce de la maîtrise (`fete-module.js`) et à l'ouverture de
+  l'accueil ou de la carte (`contenu.js`) : la maîtrise ne dépend plus des fichiers reçus, ni du journal des séances (60 au
+  plus). L'affichage ne change pas : « Maîtrisé », et « acquis antérieur » seulement une fois du contenu ajouté. Mêmes champs
+  qu'avant : un retour en arrière ne perd rien. Tests : `tests/melange.mjs`.
 - **Hors règle** : un module « à revoir » (erreurs de révision ou erreur critique après la maîtrise) le reste ; un acquis
   antérieur (migration v2 → v3) le reste aussi, sans rien enregistrer de plus.
 
