@@ -243,7 +243,8 @@
   ],
   "depannage": [
     "differentiel-heures-creuses",
-    "convoyeur-thermique-roulement"
+    "convoyeur-thermique-roulement",
+    "variateur-ventilateur"
   ],
   "memo": [
     "bases-electricite",
@@ -623,6 +624,7 @@
     "panne:va-et-vient-commun-inverse",
     "depannage:differentiel-heures-creuses",
     "depannage:convoyeur-thermique-roulement",
+    "depannage:variateur-ventilateur",
     "logique:logique-simple-allumage",
     "logique:logique-va-et-vient",
     "logique:logique-telerupteur",

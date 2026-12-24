@@ -2250,6 +2250,14 @@
         "statut": "en-relecture"
       }
     },
+    "depannage:variateur-ventilateur": {
+      "pedagogique": {
+        "statut": "en-relecture"
+      },
+      "technique": {
+        "statut": "en-relecture"
+      }
+    },
     "logique:logique-simple-allumage": {
       "pedagogique": {
         "statut": "en-relecture"

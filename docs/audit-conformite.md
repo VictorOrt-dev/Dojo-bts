@@ -2,7 +2,7 @@
 
 *Généré par `node outils/audit.mjs` (aussi exécuté par la CI à chaque envoi) : ne pas modifier à la main.*
 
-**283 éléments, 5279 contrôles automatiques, 0 anomalie.**
+**284 éléments, 5293 contrôles automatiques, 0 anomalie.**
 
 | Famille | Éléments | Contrôles | Anomalies |
 |---|---|---|---|
@@ -14,11 +14,11 @@
 | Banc · Démarrage étoile-triangle | 4 | 78 | 0 |
 | Banc · Tableau d'un logement | 3 | 59 | 0 |
 | Mesure d'isolement | 8 | 103 | 0 |
-| Dépannage | 2 | 18 | 0 |
+| Dépannage | 3 | 27 | 0 |
 | Couleurs | 7 | 14 | 0 |
 | Lexique | 47 | 1417 | 0 |
-| Modules | 1 | 483 | 0 |
-| Statuts | 1 | 668 | 0 |
+| Modules | 1 | 485 | 0 |
+| Statuts | 1 | 671 | 0 |
 
 ## Ce qui est contrôlé
 
@@ -78,11 +78,11 @@ Par module du socle et de l'habitat : au moins 8 questions de reconnaissance, 2 
 
 ## Statuts de validation (data/statuts.json)
 
-0 validé · 88 en relecture · 212 à vérifier. Aucun contenu n'est présenté comme validé sans une validation humaine nommée et datée.
+0 validé · 89 en relecture · 212 à vérifier. Aucun contenu n'est présenté comme validé sans une validation humaine nommée et datée.
 
 ## Contenu en relecture
 
-68 éléments nouveaux, affichés « En relecture » dans l'app, à valider avec le formateur :
+69 éléments nouveaux, affichés « En relecture » dans l'app, à valider avec le formateur :
 
 - Reconnaissance · reco-tableau-differentiel
 - Reconnaissance · reco-eclairage-15
@@ -152,6 +152,7 @@ Par module du socle et de l'habitat : au moins 8 questions de reconnaissance, 2 
 - Banc · tableau-logement · radiateur-isolement
 - Dépannage · differentiel-heures-creuses
 - Dépannage · convoyeur-thermique-roulement
+- Dépannage · variateur-ventilateur
 
 ## Détail
 
@@ -384,6 +385,7 @@ Par module du socle et de l'habitat : au moins 8 questions de reconnaissance, 2 
 | Mesure d'isolement | `iso-moteur-vernis` | III | IEC 60034-27-4:2018 · IEC 60364-6:2016 | 14 | ✔ |
 | Dépannage | `differentiel-heures-creuses` | I | NF C 15-100 (édition à vérifier) (partie 7-771, différentiel 30 mA sur les circuits du logement) ; IEC 61008-1:2010 (plage de déclenchement) ; IEC 60364-6:2016 (mesure d'isolement) | 9 | ✔ |
 | Dépannage | `convoyeur-thermique-roulement` | II | IEC 60947-4-1:2018 (relais thermique, classe de déclenchement) ; IEC 60204-1:2016 (§ 7.3, protection des moteurs contre l'échauffement ; § 5.4, prévention des démarrages inattendus) ; NF C 18-510:2012+A1:2020 (consignation) | 9 | ✔ |
+| Dépannage | `variateur-ventilateur` | II | NF C 18-510:2012+A1:2020 (énergies résiduelles) · IEC 61800-5-1:2022 (variateurs) · NF EN 61243-3:2014 (VAT) | 9 | ✔ |
 | Couleurs | `mat-conducteurs.svg` | — |  | 2 | ✔ |
 | Couleurs | `mat-capteur.svg` | — |  | 2 | ✔ |
 | Couleurs | `mat-arret-urgence.svg` | — |  | 2 | ✔ |
@@ -438,5 +440,5 @@ Par module du socle et de l'habitat : au moins 8 questions de reconnaissance, 2 
 | Lexique | `coller` | — |  | 3 | ✔ |
 | Lexique | `reperes` | — |  | 3 | ✔ |
 | Lexique | `couverture-niveau-I` | I |  | 1279 | ✔ |
-| Modules | `rattachement-et-structure` |  |  | 483 | ✔ |
-| Statuts | `registre-des-statuts` |  |  | 668 | ✔ |
+| Modules | `rattachement-et-structure` |  |  | 485 | ✔ |
+| Statuts | `registre-des-statuts` |  |  | 671 | ✔ |

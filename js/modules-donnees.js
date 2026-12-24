@@ -528,7 +528,8 @@ export const MODULES = [
     ],
     isolement: [],
     depannage: [
-      "convoyeur-thermique-roulement"
+      "convoyeur-thermique-roulement",
+      "variateur-ventilateur"
     ],
     logique: ["logique-inversion-sens", "logique-etoile-triangle"],
     renvois: ["iso-moteur-variateur", "iso-alternateur-humide", "iso-moteur-vernis"],
