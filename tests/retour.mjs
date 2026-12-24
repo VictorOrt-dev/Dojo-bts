@@ -82,6 +82,11 @@ export default async function ({ t, url: U, navigateur }) {
   await p.click('.schema-intro .btn.principal'); await p.waitForSelector('.choix-btn'); await premierChoix();
   await p.goBack(); await p.waitForFunction(() => location.hash.includes('seance=1'));
   t.ok(demandes === 1 && await p.locator('.explication').count() === 1, 'écran d\'avant dont l\'adresse a perdu sa marque : une demande, et la correction est toujours à l\'écran');
+  // Historique : accueil, accueil du schéma, séance.
+  await p.evaluate(() => { document.querySelector('#vue').temoin = 'saut'; history.go(-2); }); await p.waitForTimeout(500);
+  t.ok(demandes === 2 && await p.evaluate(() => location.hash.includes('seance=1') && document.querySelector('#vue').temoin === 'saut'), 'saut de deux écrans d\'un coup (appui long), refusé : l\'adresse et l\'écran reviennent');
+  accepter = true; await p.click('#retour');
+  t.ok(await p.waitForSelector('.schema-intro', { timeout: 4000 }).then(() => true, () => false), '« Retour » accepté : l\'écran d\'où l\'on vient, pas l\'accueil');
   // Première adresse ouverte (lien direct), quittée puis retrouvée par le geste : aucun écran de l'app derrière.
   const { contexte: c1, page: p1 } = await nouvellePage(navigateur); p1.on('dialog', d => d.accept());
   await p1.goto(`${U}#/entrainement/isolement?s=${iso}`); await p1.waitForSelector('#tester');
