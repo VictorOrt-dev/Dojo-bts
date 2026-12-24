@@ -463,7 +463,8 @@ Appliquée dans `js/tuteur.js`, `js/progression.js` et `js/carte.js` ; tests : `
 ## D15 · Un court-circuit dans une commande 24 V protégée et consignée est une erreur ordinaire
 
 **Statut : décidée par le porteur le 2026-12-24 ; non validée par un formateur.** Appliquée dans `js/automate-ecran.js`
-(exercice « Du capteur à la sortie », P20) ; tests : `tests/automate.mjs`, `tests/automate-ecran.mjs`.
+(exercice « Du capteur à la sortie », P20) et `js/logique.js` ; tests : `tests/automate.mjs`, `tests/automate-ecran.mjs`,
+`tests/logique.mjs`, `tests/logique-ecran.mjs`, `tests/securite.mjs`.
 
 - **Règle** : relier le 24 V au 0 V dans une commande 24 V **protégée**, installation **consignée**, est une erreur ordinaire
   (« Pas encore. »). Le court-circuit et ses conséquences restent expliqués.
@@ -472,9 +473,11 @@ Appliquée dans `js/tuteur.js`, `js/progression.js` et `js/carte.js` ; tests : `
   L'arrêt automatique par un détecteur de production n'en fait pas partie : il ne protège personne, et l'exercice le dit.
 - **L'exercice le dit** : la question annonce l'installation consignée et la commande protégée ; l'explication rappelle qu'en
   230 V ou en 400 V, c'est toujours une erreur de sécurité, et en 24 V aussi si quelqu'un est en danger.
-- **Exercices déjà en ligne** : inchangés, à la demande du porteur. Un seul est touché, `logique-temporisations` (choix « Au 0 V
-  de la commande », compté comme erreur de sécurité). Il ne dit ni « consigné » ni « protégée » : l'aligner demande aussi de
-  l'écrire dans sa question. En attente de sa décision.
+- **« Temporisations travail et repos »** (`logique-temporisations`), aligné à la demande du porteur le 2026-12-24 : la question dit
+  « Commande 24 V protégée, installation consignée par une personne habilitée » ; relier le 24 V au 0 V y est une erreur
+  ordinaire, toujours expliquée. C'est le seul exercice déclaré `commandeProtegee`, et seul le court-circuit y est adouci.
+- **Erreur déjà en attente** sur cet exercice : elle devient ordinaire à la lecture de la sauvegarde (`js/sauvegarde.js`) et reste
+  dans « Mes erreurs ». Aucune autre erreur de sécurité ne change (`tests/securite.mjs`, une erreur posée sur chaque contenu).
 
 ### Validation
 

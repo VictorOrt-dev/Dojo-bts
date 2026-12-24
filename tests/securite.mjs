@@ -148,6 +148,47 @@ export default async function ({ t, url: U, navigateur }) {
   t.ok(eH(maitriser(h02)).maitrise && !h02Avant.maitrise && h02Avant.bloqueSecurite && JSON.stringify(h02Avant.critiques.map(c => [c.mode, c.id])) === '[["logique","logique-telerupteur"]]'
     && h02Apres.maitrise && h02Apres.aRevoir && h02Apres.statut === 'a-revoir' && h02Efface.statut === 'maitrise' && h02Autre.critiques.length === 0,
     'logique câblée : un câblage dangereux à « Compléter » (H02) empêche la maîtrise, ou la fait repasser « à revoir » ; effacé par une réussite ; lu dans les statistiques du mode Schéma électrique seulement');
+  // D15 : l'erreur de sécurité en attente sur « logique-temporisations » devient ordinaire. Une erreur de sécurité est posée sur
+  // CHAQUE contenu de l'app, dans les statistiques et dans le journal : toutes les autres doivent rester, à l'identique.
+  const DEVENUE = 'schema:logique-temporisations';
+  const partout = Object.keys(lire('data/statuts.json').elements).map(k => k.replace(/^logique:/, 'schema:').split(':'))
+    .filter(([mode]) => ['reco', 'calcul', 'panne', 'banc', 'isolement', 'depannage', 'schema'].includes(mode));
+  const ratee = (id, i) => ({ essais: 2, reussites: 1, recents: '10', critique: T0 + i, boite: 1, revoir: T0 + i });
+  const stats15 = {};
+  partout.forEach(([mode, id], i) => { (stats15[mode] ??= { sessions: 1, meilleurScore: 0, derniereSession: T0, elements: {} }).elements[id] = ratee(id, i); });
+  const change = [];
+  let journaux = 0, sansAnomalie = true;
+  for (let i = 0; i < partout.length; i += 40) {   // le journal garde 60 entrées au plus
+    const journal = partout.slice(i, i + 40).map(([mode, id], k) => ({ mode, id, t: T0 + k, secu: true, geste: 'Au 0 V' }));
+    const { etat, anomalies } = controler({ version: 4, stats: stats15, journal });
+    sansAnomalie &&= !anomalies.length;
+    journaux += etat.journal.length;
+    journal.forEach((x, k) => { if (!isDeepStrictEqual(etat.journal[k], x)) change.push(['journal', x, etat.journal[k]]); });
+    if (!i) for (const [mode, id] of partout) if (!isDeepStrictEqual(etat.stats[mode].elements[id], stats15[mode].elements[id])) change.push(['stats', `${mode}:${id}`, etat.stats[mode].elements[id], stats15[mode].elements[id]]);
+  }
+  const [cs, cj] = ['stats', 'journal'].map(x => change.find(c => c[0] === x));
+  const { critique: _c, ...restant } = cs?.[3] ?? {};
+  t.ok(partout.length > 220 && ['reco', 'panne', 'banc', 'isolement', 'depannage', 'schema'].every(m => partout.some(x => x[0] === m)) && journaux === partout.length && sansAnomalie
+    && change.length === 2 && cs[1] === DEVENUE && isDeepStrictEqual(cs[2], restant) && `${cj[1].mode}:${cj[1].id}` === DEVENUE && !('secu' in cj[2]) && cj[2].geste === 'Au 0 V' && cj[2].t === cj[1].t,
+    `D15 : ${partout.length} erreurs de sécurité en attente, une par contenu ; seule celle de « logique-temporisations » devient ordinaire (statistiques et journal), les autres sont intactes`);
+  const { mesErreurs } = await import('../js/journal.js');
+  const i01 = P.moduleParId('I01');
+  const avec = (plus, journal) => controler({ version: 4, ...maitriser(i01, plus), journal }).etat;
+  const bloquee = { 'schema:logique-temporisations': { essais: 1, reussites: 0, recents: '0', boite: 1, revoir: T0, critique: T0 + 1 * H } };
+  const entree = [{ mode: 'schema', id: 'logique-temporisations', t: T0 + 1 * H, secu: true }];
+  const libre = avec(bloquee, entree), mes = mesErreurs(libre);
+  const encore = P.etatModule(avec({ ...bloquee, 'schema:logique-demarrage-direct': { essais: 1, reussites: 0, critique: T0 + 1 * H } }, entree), i01);
+  const corrigee = [{ ...entree[0], corrige: T0 + 2 * H }];
+  t.ok(!P.etatModule(maitriser(i01, bloquee), i01).maitrise && P.etatModule(libre, i01).maitrise && P.etatModule(libre, i01).statut === 'maitrise' && mes.secu.length === 0 && mes.autres.length === 1
+    && !encore.maitrise && encore.critiques.length === 1 && encore.critiques[0].id === 'logique-demarrage-direct'
+    && isDeepStrictEqual(avec({}, corrigee).journal, corrigee) && isDeepStrictEqual(controler(libre).etat, libre),
+    'D15 : l\'apprenant n\'est plus bloqué (I01 maîtrisé), l\'exercice reste dans « Mes erreurs » en erreur ordinaire ; une autre erreur de sécurité de I01 bloque toujours ; erreur déjà corrigée inchangée ; relire ne change plus rien');
+  const { demarrer } = await import('../js/storage.js');
+  const { etatParDefaut } = await import('../js/sauvegarde.js');
+  const brut15 = JSON.stringify({ ...etatParDefaut(), ...maitriser(i01, bloquee), journal: entree }), ecritures = [];
+  const depart = demarrer({ getItem: k => (k === 'elec-learning:v1' ? brut15 : null), setItem: k => ecritures.push(k), removeItem: k => ecritures.push(k) });
+  t.ok(P.etatModule(depart.etat, i01).maitrise && depart.etat.stats.schema.elements['logique-temporisations'].critique === undefined && !depart.protection && !depart.instantane && !ecritures.length,
+    'D15 au démarrage : l\'erreur est convertie en mémoire, sans rien écrire ni créer d\'instantané');
   const importeurs = fs.readdirSync(path.join(RACINE, 'js')).filter(f => f.endsWith('.js') && /from\s+['"]\.\/securite\.js['"]/.test(fs.readFileSync(path.join(RACINE, 'js', f), 'utf8'))).sort();
   t.ok(importeurs.join() === 'banc.js,depannage-ecran.js,examen.js,isolement.js,logique-ecran.js,panne.js,quiz.js,variateur-ecran.js,xp.js' && MODULES.length === 14,
     `securite.js lu par les écrans qui notent une réponse et par xp.js (${importeurs.join(', ')}) ; validation.js (niveaux), les XP et les insignes n'en dépendent pas`);
@@ -238,10 +279,10 @@ export default async function ({ t, url: U, navigateur }) {
     await p.goto(U + '#/entrainement'); await p.goto(U + '#/entrainement/depannage?s=variateur-ventilateur'); await p.waitForSelector('.var-scene');
     bandeau = await guetterObjectif(p);
     await p.click('[data-lieu="variateur"]'); await p.click('[data-geste="ouvrir"]'); await p.click('[data-geste="signaler"]'); await p.waitForSelector('.bilan'); bandeaux.variateur = await bandeau();
-    await p.goto(U + '#/entrainement'); await p.goto(U + '#/entrainement/logique?e=logique-temporisations'); await p.click('.choix-btn');
+    await p.goto(U + '#/entrainement'); await p.goto(U + '#/entrainement/logique?e=logique-demarrage-direct'); await p.click('.choix-btn');
     for (const [sel, suivant] of [['#suivant', '#pourquoi'], ['#pourquoi', '#schema-comprendre'], ['#suivant', '#schema-complet']]) { await p.click(sel); await p.waitForSelector(suivant); }
     bandeau = await guetterObjectif(p);
-    const choix = lire('data/logique-industrie.json').exercices.find(e => e.id === 'logique-temporisations').completer.choix;
+    const choix = lire('data/logique-industrie.json').exercices.find(e => e.id === 'logique-demarrage-direct').completer.choix;
     const cabler = async i => { await p.waitForSelector('.choix-btn:not([disabled])'); await p.locator('.choix-btn', { hasText: net(choix[i].libelle) }).click(); await p.click('#suivant'); };
     await cabler(1); await cabler(0); await p.waitForSelector('.bilan'); bandeaux.logique = await bandeau();
     t.ok(Object.keys(bandeaux).length === 5 && Object.values(bandeaux).every(b => net(b) === SANS_BRAVO) && net(bandeauPropre) === AVEC_BRAVO,

@@ -273,7 +273,7 @@ Une proposition par module, avec une autre forme possible. Contenu « en relectu
 
 P21 A et P20 A codées (règles : `docs/decisions.md`, D13 et D15).
 
-### P24 · « Mes erreurs » et les étapes « Prédire » et « Comprendre » (statut : proposée)
+### P24 · « Mes erreurs » et les étapes « Prédire » et « Comprendre » (statut : après la V1, décidé par le porteur le 2026-12-24)
 
 - **Problème constaté** (avocat-debutant, exercice de l'automate, vrai aussi pour toute la logique câblée) : seule l'étape
   « Compléter » va dans « Mes erreurs ». Se tromper à « Prédire » ou à « Comprendre » n'y laisse rien, et « Erreur corrigée »

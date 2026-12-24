@@ -324,11 +324,12 @@ function essais(def) {
  * (commande sur le neutre, PE actif, court-circuit, récepteur éteint resté sous tension…), « juste » s'il fait la même
  * chose dans toutes les manœuvres, sinon « faux » (un battement est un défaut de fonctionnement, pas un danger).
  * raisons : codes des dangers et anomalies relevés.
- * @param {Schema} juste @param {Schema} propose
  * exemple : le premier état où un danger se voit (à montrer), sinon l'état de repos.
+ * commandeProtegee : commande 24 V protégée, installation consignée ; un court-circuit seul y est une erreur ordinaire (D15).
+ * @param {Schema} juste @param {Schema} propose @param {{ commandeProtegee?: boolean }} [options]
  * @returns {{ verdict: 'juste' | 'faux' | 'danger', raisons: string[], exemple: ReturnType<typeof simuler> }}
  */
-export function evaluer(juste, propose) {
+export function evaluer(juste, propose, { commandeProtegee = false } = {}) {
   const [a, b] = [essais(juste), essais(propose)];
   const raisons = new Set(dangers(propose));
   let exemple = null;
@@ -352,7 +353,7 @@ export function evaluer(juste, propose) {
     if (!exemple && (raisons.size > avant || propres.length || Object.entries(r.recepteurs).some(([k, e]) => !r.moteurs[k] && !e.allume && e.sousTension))) exemple = r;
   });
   exemple ??= b[0];
-  if ([...raisons].some(x => x !== 'battement')) return { verdict: 'danger', raisons: [...raisons], exemple };
+  if ([...raisons].some(x => x !== 'battement' && !(commandeProtegee && x === 'court-circuit'))) return { verdict: 'danger', raisons: [...raisons], exemple };
   const vu = l => JSON.stringify(l.map(r => [...Object.entries(r.recepteurs).map(([k, e]) => `${k}:${e.allume}`),
     ...Object.entries(r.moteurs).map(([k, m]) => `${k}:${m.sens}:${m.couplage}`)].sort()));
   return { verdict: !raisons.size && a.length === b.length && vu(a) === vu(b) ? 'juste' : 'faux', raisons: [...raisons], exemple };

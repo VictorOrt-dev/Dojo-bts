@@ -1588,7 +1588,8 @@
     "Temporisée au repos, KA2 ferme son contact aussitôt et le garde fermé pendant la durée réglée après la coupure : H2 s'éteint en retard."
    ],
    "completer": {
-    "question": "Il manque un fil : la borne 68 du contact de KA1 (point 1) se raccorde où ?",
+    "commandeProtegee": true,
+    "question": "Commande 24 V protégée, installation consignée par une personne habilitée. Il manque un fil : la borne 68 du contact de KA1 (point 1) se raccorde où ?",
     "base": {
      "conducteurs": [
       [
@@ -1751,7 +1752,8 @@
         ]
        ]
       },
-      "pourquoi": "La durée écoulée, le contact relie le 24 V au 0 V : court-circuit de l'alimentation de commande. C'est un danger."
+      "pourquoi": "Une fois la tension remise et S1 fermé, la durée réglée passe, puis le contact relie le 24 V au 0 V : court-circuit de l'alimentation de commande. Ici, la protection (fusible ou disjoncteur) coupe le 24 V : toute la commande s'arrête.",
+      "risque": "En 230 V ou en 400 V, un court-circuit est toujours une erreur de sécurité. En 24 V aussi, s'il met quelqu'un en danger : machine qui démarre seule ou qui ne s'arrête plus. Ici, l'installation est consignée et la commande protégée. Sans cette protection, les fils chauffent, jusqu'à l'incendie."
      },
      {
       "libelle": "À la borne A1 de KA1.",
@@ -1777,7 +1779,7 @@
         ]
        ]
       },
-      "pourquoi": "Le contact alimente la bobine de KA1 elle-même : H1 ne reçoit jamais rien et reste éteint. Et le contact se maintient seul : en ouvrant S1, tu ne coupes plus ni KA1 ni KA2."
+      "pourquoi": "Le contact alimente la bobine de KA1 elle-même : H1 ne reçoit jamais rien et reste éteint. La durée écoulée, KA1 se maintient par son propre contact : ouvrir S1 ne coupe plus ni KA1 ni KA2, et H2 reste allumé. Ici, ce ne sont que des voyants ; sur une machine, un arrêt sans effet est une erreur de sécurité."
      }
     ]
    }

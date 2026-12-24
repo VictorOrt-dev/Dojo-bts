@@ -23,6 +23,8 @@ Rien n'est codé. Ce qui change ce que voit l'apprenant passe par `docs/proposit
 - Un guide du banc sur le tableau d'un logement (il se joue sur le départ moteur).
 - Les erreurs de « Schéma électrique » dans « Mes erreurs ».
 - Le compteur « Mes erreurs » du Carnet sans les « À découvrir ».
+- P24 (`docs/propositions-ux.md`), mise ici par le porteur : en logique câblée, seules les erreurs de « Compléter » vont dans
+  « Mes erreurs ». Le dire au bilan, ou noter aussi « Prédire » et « Comprendre ».
 
 ### Pas encore joué
 - S05, S06, S07, H02 et H03 du premier au dernier écran ; hors ligne pendant tout un parcours.
