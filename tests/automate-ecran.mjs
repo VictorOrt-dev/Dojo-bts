@@ -103,10 +103,14 @@ export default async function ({ t, url: U, navigateur }) {
   await jusquaCompleter(); await choisir(PNP); await suite('.absent'); await choisir(A_ENTREE); await suite('.bilan');
   const e2 = await lu();
   t.ok(e2.xp === 10 && e2.stats.schema.elements[ID].reussites === 1 && (await texte('#vue')).includes('Erreur corrigée') && !/Seul ton premier essai/.test(await texte('#vue')) && /04\/04/.test(await texte('#vue')), 'refait sans faute : erreur corrigée, sans XP (D12)');
+  await p.click('#rejouer'); await p.waitForSelector('.auto-plan'); await choisir(ex.predire.options[1].libelle); await suite('#piece'); await p.click('#pourquoi'); await p.waitForSelector('.auto-chemin');
+  await choisir(ENTREE); await suite('.absent'); await choisir(PNP); await suite('.absent'); await choisir(A_ENTREE); await suite('.bilan');
+  const b3 = await texte('#vue');
+  t.ok(/03\/04/.test(b3) && /Seul ton premier essai compte\./.test(b3) && !/Tu as fini par trouver|t'attend dans/.test(b3), 'erreur à « Prédire » seulement : le bilan ne prétend pas que le câblage était raté');
   await p.click('#rejouer'); await p.waitForSelector('.auto-plan'); await jusquaCompleter(); await choisir(PNP);
-  t.ok((await suivi()).essais === 2, 'premier choix juste : rien n\'est noté avant le dernier');
+  t.ok((await suivi()).essais === 3, 'premier choix juste : rien n\'est noté avant le dernier');
   await suite('.absent'); await choisir(A_ENTREE); await suite('.bilan');
-  t.ok((await suivi()).reussites === 2 && (await lu()).xp === 50, '« Refaire cet exercice » : une partie neuve, 4 bonnes réponses, 40 XP');
+  t.ok((await suivi()).reussites === 3 && (await lu()).xp === 80, '« Refaire cet exercice » : une partie neuve, 4 bonnes réponses, 40 XP');
 
   t.section('P20 · lisible, sans débordement');
   t.ok(!vus.some(h => /Erreur de sécurité<|est-danger/.test(h)) && vus.length === 6, 'sur tous les écrans de l\'exercice, aucun verdict « Erreur de sécurité »');

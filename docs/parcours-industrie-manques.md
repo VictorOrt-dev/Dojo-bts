@@ -41,7 +41,7 @@ Demandé par le porteur le 2026-12-23 (objectif « V1 présentable », point 3).
 
 ## Statuts
 
-Sur les 100 contenus rattachés à I01 à I04 : 82 « à vérifier », 18 « en relecture », aucun validé.
+Sur les 101 contenus rattachés à I01 à I04 : 82 « à vérifier », 19 « en relecture », aucun validé.
 C'est le chantier de « présentable à un formateur », en attente faute de formateur.
 
 ## Suite (ordre du porteur, 2026-12-24)

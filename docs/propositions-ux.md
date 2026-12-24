@@ -289,6 +289,8 @@ P21 A et P20 A codées (règles : `docs/decisions.md`, D13 et D14).
   Vaut pour tous les exercices pratiques (`js/celebration.js`).
 - **Appliqué** : le bandeau perd aussi son de réussite ; l'objectif reste compté. Une mesure d'isolement juste, mais avec
   une alerte de sécurité, dit « Bonne conclusion, mais pas en sécurité. » au lieu de « Bonne conclusion. ».
+- **Non concernés** : les séances de questions, de calculs et l'examen blanc, où une question de sécurité ratée garde « Bien joué. »
+  (la décision porte sur les interventions). À étendre si le porteur le souhaite.
 - **Effort** : petit.
 
 ## Séances de questions et de calculs (lot 2 · 2.4, 2026-12-24)

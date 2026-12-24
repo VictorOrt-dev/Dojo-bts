@@ -62,7 +62,7 @@ function schema(m, e, manque = null) {
     ${fil('M64 26V84', v(e?.entree ? 'i' : e?.cc ? 'c' : 'u'))}${noeud(64, 26)}<text x="69" y="58" class="p">brun</text>
     ${fil('M64 160V262')}${noeud(64, 262)}<text x="69" y="212" class="p">bleu</text><text x="136" y="${m.noir === '24v' ? 138 : 111}" class="p">noir</text>
     <rect x="36" y="84" width="96" height="76" fill="none" stroke="${ENCRE}" stroke-width="1.8"/><text x="8" y="126">B1</text>
-    <path d="M52 114l9 9-9 9-9-9z" fill="none" stroke="${ENCRE}" stroke-width="1.5"/>${manque === 'detecteur' ? '' : `<text x="72" y="176" class="p">${m.sortie.toUpperCase()}, ${m.contact.toUpperCase()}</text>`}${detecteur}${led(120, 96, e?.b1)}${borne(64, 84)}${borne(64, 160)}${borne(132, 122)}
+    <path d="M52 114l9 9-9 9-9-9z" fill="none" stroke="${ENCRE}" stroke-width="1.5"/>${manque === 'detecteur' ? '' : `<text x="72" y="176" class="p">${esc(`${m.sortie}, ${m.contact}`.toUpperCase())}</text>`}${detecteur}${led(120, 96, e?.b1)}${borne(64, 84)}${borne(64, 160)}${borne(132, 122)}
     ${noir}
     <rect x="172" y="66" width="140" height="112" fill="none" stroke="${ENCRE}" stroke-width="1.5" stroke-dasharray="6 4"/><text x="214" y="82">Automate</text>
     <rect x="184" y="104" width="50" height="36" fill="#fff" stroke="${ENCRE}" stroke-width="1.8"/><text x="190" y="127">I0.3</text>${led(225, 122, e?.entree)}${borne(184, 122)}
@@ -86,7 +86,7 @@ const phrase = (m, piece, e) => (m.coupe && piece ? '<strong>Le convoyeur ne s\'
 /** @param {{ vue: HTMLElement, ex: any, bandeau: (n: number) => string, rejouer: () => void }} options */
 export function jouerAutomate({ vue, ex, bandeau, rejouer }) {
   const refait = estARefaire('schema', ex.id);
-  const s = { score: 0, xp: 0, note: false };
+  const s = { score: 0, xp: 0, note: false, rate: false };
   const gain = libelleGain(refait ? 0 : XP_BONNE, { raison: '' });
   const gagner = () => { s.score++; if (!refait) { s.xp += XP_BONNE; gagnerXP(XP_BONNE); } };
   const titre = `<p class="niveau-seance"><span class="pastille-module">${esc(ex.module)} · ${t(ex.titre)}</span></p>`;
@@ -181,6 +181,7 @@ export function jouerAutomate({ vue, ex, bandeau, rejouer }) {
       suite: (o, bon) => {
         const m = monte(o), e = etat(m, true);
         // Réussi : tout juste du premier coup. Une erreur est notée au moment du choix : quitter ne l'efface pas.
+        if (!bon) s.rate = true;
         if (!s.note && (!bon || derniere)) { s.note = true; noterReponse('schema', ex.id, bon, { geste: o.libelle }); }
         vue.querySelector('#vivant').innerHTML = `<p class="discret petit">À l'essai, remis en service, pièce devant B1</p>${convoyeur(e, true)}${voyants(e)}${schema(m, e)}`;
         return { texte: `<p>${t(o.pourquoi)}</p>${bon && c.plus ? `<p>${t(c.plus)}</p>` : ''}${essai(m)}${bon ? '' : blocRisque(o.risque ?? ex.risque)}`,
@@ -192,7 +193,7 @@ export function jouerAutomate({ vue, ex, bandeau, rejouer }) {
     noterSession('schema', 0);   // comme les autres exercices de logique câblée : la séance compte, pas le record du quiz
     const total = 2 + ex.completer.length;
     afficherBilan(vue, { score: s.score, total, xpGagne: s.xp, onRejouer: rejouer, rejouerLibelle: 'Refaire cet exercice', refait, suite: { href: '#/entrainement/logique', libelle: 'Tous les exercices' } });
-    vue.querySelector('.bilan').insertAdjacentHTML('afterend', `<div class="auto-bilan">${s.score < total ? `<p class="discret">${t(`Tu as fini par trouver le bon câblage. Seul ton premier essai compte.${estARefaire('schema', ex.id) ? ' L\'exercice t\'attend dans « Mes erreurs ».' : ''}`)}</p>` : ''}${ex.bilan.map(b => `<div class="lecon"><p class="lecon-titre">${t(b.titre)}</p><p>${t(b.texte)}</p></div>`).join('')}
+    vue.querySelector('.bilan').insertAdjacentHTML('afterend', `<div class="auto-bilan">${s.score < total ? `<p class="discret">${t(s.rate ? 'Tu as fini par trouver le bon câblage. Seul ton premier essai compte. L\'exercice t\'attend dans « Mes erreurs ».' : 'Seul ton premier essai compte.')}</p>` : ''}${ex.bilan.map(b => `<div class="lecon"><p class="lecon-titre">${t(b.titre)}</p><p>${t(b.texte)}</p></div>`).join('')}
       ${alerte({ titre: 'À retenir', texte: ex.retenir })}${ligneNorme(ex.norme)}</div>`);
     signalerCorrection(vue, 'schema', ex.id, refait, s.score === total);
   };

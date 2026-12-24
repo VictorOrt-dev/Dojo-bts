@@ -18,7 +18,7 @@ L'app prête à être testée par 3 ou 4 vrais débutants, en bâtiment ET en in
    touchable et dite en clair, logique câblée à l'accueil, exemple guidé au premier calcul (P19), « Mes erreurs » et confiance (2.4,
    D12), barre cachée en séance et sortie confirmée (P22 ; geste « retour » à essayer sur un vrai iPhone).
 3. Parcours complets, sans module trop mince : fait, en relecture (2026-12-24) : I03 et I04 au seuil V1, exercice du variateur
-   (I02, P21, D13, #63), exercice de l'automate (I01, P20, D14, #65). **Le parcours industrie est prêt à être joué en entier.**
+   (I02, P21, D13, #63), exercice de l'automate (I01, P20, D14, #66). **Le parcours industrie est prêt à être joué en entier.**
 4. À faire, par l'autre session : les deux parcours joués par avocat-debutant, du premier lancement à la fin d'un module ;
    corriger ce qui bloque.
 Après la V1 : schémas du TGBT et du poste HTA/BT, exercice des serrures (`docs/parcours-industrie-manques.md`) ; présentable à un formateur (P3), faute de formateur.
