@@ -153,7 +153,8 @@ async function router() {
   } catch (err) {
     renderErreur(err, ecran);
   }
-  if (jeton === navigation && ecran.hasChildNodes()) {
+  if (jeton === navigation && !ecran.hasChildNodes()) position--;   // écran qui redirige (location.replace) : l'adresse suivante prend sa place
+  else if (jeton === navigation) {
     vue.replaceWith(ecran);
     vue = ecran;
     window.scrollTo(0, 0);
@@ -179,7 +180,6 @@ boutonRetour.addEventListener('click', () => {
 // changé. L'écran, lui, n'a pas bougé : même question, et si c'est non, on revient à l'adresse sans rien redessiner (sans en
 // ajouter une : Chromium saute celles ajoutées sans toucher la page, et le geste suivant quitterait l'app sans demander).
 // history.state.n numérote les adresses déjà ouvertes : un lien touché en arrive une neuve, sans numéro, et n'est pas concerné.
-// shortcut: une redirection (location.replace) compte pour deux, à revoir si l'une d'elles mène un jour à un exercice (ancien lien #/dojo seulement).
 let adresse = location.href;
 let position = history.state?.n ?? 0;
 const marquer = () => { if (!history.state) history.replaceState({ n: position }, ''); };

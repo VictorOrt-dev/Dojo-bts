@@ -47,7 +47,7 @@ export async function renderReco({ vue, definirTitre, params }) {
   const disponibles = seule ? [seule] : revision ? toutes.filter(q => dues.has(q.id)) : mod ? toutes.filter(q => mod.reco.includes(q.id)) : diff ? filtrerParDomaine(toutes, dom).filter(q => q.niveau === niveau) : [];
   // Tout répondu juste, puis quittée avant le rapport : plus rien n'est dû, mais la série se reprend quand même.
   const aFinir = revision && params?.get('reprendre') === '1' && reprise.lire('reco', reprise.cle('reco', params.toString()));
-  if (revision && !disponibles.length && !aFinir) { location.hash = '#/entrainement/revision'; return; }
+  if (revision && !disponibles.length && !aFinir) { location.replace('#/entrainement/revision'); return; }   // replace : « Retour » ne repasse pas par ici
   if (!disponibles.length && !aFinir) {
     renderChoixNiveau(vue, {
       mode: 'reco',

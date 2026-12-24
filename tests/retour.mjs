@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
+import { MODULES } from '../js/modules-donnees.js';
 import { chargerPlaywright, nouvellePage, RACINE } from './outils.mjs';
 
 const donnees = f => JSON.parse(fs.readFileSync(path.join(RACINE, 'data', f), 'utf8'));
@@ -79,6 +80,29 @@ export default async function ({ t, url: U, navigateur }) {
   await aller(`#/entrainement/isolement?s=${iso}`, '#tester'); await p.click('[data-prep="consigne"]'); await p.locator('[data-verdict]').first().click(); await p.waitForSelector('.bilan');
   await p.evaluate(() => { const h = location.hash; location.hash = '#/entrainement'; location.hash = h; });
   t.ok(await p.waitForSelector('#tester', { timeout: 4000 }).then(() => true, () => false), 'rapport, puis accueil et même exercice d\'un trait : l\'exercice est bien rouvert');
+
+  t.section('Écran qui redirige : « Retour » ne tourne pas en rond');
+  // Rien à réviser, module sans calcul, ancien lien : l'adresse demandée mène à une autre.
+  const sansCalcul = MODULES.find(m => !m.calcul.length).id;
+  for (const [nom, hash, arrivee] of [['révision vide, questions', '#/entrainement/reco?revision=1', '#/entrainement/revision'], ['révision vide, calculs', '#/entrainement/calcul?revision=1', '#/entrainement/revision'],
+    [`calculs du module ${sansCalcul}, qui n'en a pas`, `#/entrainement/calcul?m=${sansCalcul}`, `#/entrainement/module?m=${sansCalcul}`]]) {
+    const { contexte: c, page: q } = await nouvellePage(navigateur);
+    const arriver = async () => { await q.waitForFunction(h => location.hash === h, arrivee); await q.waitForTimeout(150); };
+    const sortir = async () => { await q.click('#retour'); return q.waitForSelector('#vue .prochaine', { timeout: 3000 }).then(() => true, () => false); };
+    await q.goto(U + '#/profil'); await q.waitForSelector('.bloc-erreurs'); await q.goto(U + '#/entrainement'); await q.waitForSelector('#vue .prochaine');
+    await q.goto(U + hash); await arriver(); const depuisAccueil = await sortir();
+    const { contexte: c2, page: q2 } = await nouvellePage(navigateur);
+    await q2.goto(U + hash); await q2.waitForFunction(h => location.hash === h, arrivee); await q2.waitForTimeout(150); await q2.click('#retour');
+    const direct = await q2.waitForSelector('#vue .prochaine', { timeout: 3000 }).then(() => true, () => false);
+    t.ok(depuisAccueil && direct, `${nom} : « Retour » ramène à l'accueil (depuis l'accueil : ${depuisAccueil}, ouvert directement : ${direct})`);
+    await c.close(); await c2.close();
+  }
+  // Ancien lien vers un exercice : la redirection ne fausse pas le compte des écrans, le geste refusé remet l'adresse.
+  await p.goto(U + '#/profil'); await p.waitForSelector('.bloc-erreurs'); await p.goto(U + '#/entrainement'); await accueil();
+  await p.goto(U + '#/dojo/schema?seance=1'); await p.waitForSelector('.choix-btn'); await premierChoix(); demandes = 0; accepter = false;
+  await p.goBack(); const remise = await p.waitForFunction(() => location.hash === '#/entrainement/schema?seance=1', null, { timeout: 3000 }).then(() => true, () => false);
+  t.ok(remise && demandes === 1, `ancien lien #/dojo vers un exercice : geste refusé, l'adresse est remise (${remise}, ${demandes} demande)`);
+  demandes = 0;
 
   t.section('Au doigt, depuis l\'accueil');
   // Un lien vers l'adresse déjà ouverte peut lui faire perdre sa marque, selon le navigateur : le geste demande quand même.
