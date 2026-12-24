@@ -146,10 +146,11 @@ export default async function ({ t, url: U, navigateur }) {
   const eb = await lu();
   t.ok(await p.locator('.sur-mais-faux').count() === 1 && eb.journal.at(-1).id === 'fu1-fondu' && eb.journal.at(-1).sur && !eb.journal.at(-1).corrige && eb.stats.banc.elements['fu1-fondu'].reussites === 1,
     'banc réparé, mais « Sûr » d\'une mauvaise pièce : la réparation compte, « Sûr, mais faux » est noté');
+  const xpBanc = await xpDe();
   await aller('#/entrainement/banc?panne=fu1-fondu', '.console-banc');
   await actionBanc('consigner'); await actionBanc('remplacer', 'fu1'); await confiance(p, true); await actionBanc('consigner'); await actionBanc('essai'); await p.waitForSelector('.bilan');
-  t.ok(await p.locator('.sur-mais-faux').count() === 0 && (await texte('.erreur-corrigee')).includes('Erreur corrigée') && !(await texte('.erreur-corrigee')).includes('demain') && (await texte('.bilan-xp')).startsWith('Exercice refait'),
-    'banc refait avec la bonne pièce : corrigé, sans promettre une révision qui n\'est pas prévue');
+  t.ok(await p.locator('.sur-mais-faux').count() === 0 && (await texte('.erreur-corrigee')).includes('Erreur corrigée') && !(await texte('.erreur-corrigee')).includes('demain') && (await texte('.bilan-xp')).startsWith('Exercice refait') && await xpDe() === xpBanc,
+    'banc refait avec la bonne pièce : corrigé, sans XP, sans promettre une révision qui n\'est pas prévue');
   await aller('#/entrainement/banc?panne=fu1-fondu', '.console-banc');
   for (let i = 0; i < 20 && await p.locator('[data-action="remplacer"][data-suggere]').count() === 0; i++) {
     await p.click('.bouton-indice');
@@ -160,12 +161,12 @@ export default async function ({ t, url: U, navigateur }) {
   t.ok(await p.locator('.confiance').count() === 0 && (await texte('.journal ol')).includes('Remplac'), 'banc : la pièce donnée par l\'indice se remplace sans question');
 
   const S = donnees('depannage.json').scenarios?.[0] ?? donnees('depannage.json')[0];
-  const jusquaCause = async (ecartees) => {
+  const jusquaCause = async (ecartees, controles = ['rampe-differentiel']) => {
     await aller(`#/entrainement/depannage?s=${S.id}`, '#dep-suivant'); await p.click('#dep-suivant');
     for (const [i, r] of S.risques.entries()) if (r.reel) await p.click(`[data-choix="${i}"]`);
     await p.click('#dep-valider');
     for (const h of S.hypotheses) if (h.plausible) await p.click(`[data-choix="${h.id}"]`);
-    await p.click('#dep-valider'); await p.click('[data-controle="rampe-differentiel"]'); await p.click('#dep-finir');
+    await p.click('#dep-valider'); for (const c of controles) await p.click(`[data-controle="${c}"]`); await p.click('#dep-finir');
     for (const id of ecartees) await p.click(`[data-choix="${id}"]`);
     await p.click('#dep-valider'); await p.waitForSelector('[data-cause]');
   };
@@ -179,6 +180,11 @@ export default async function ({ t, url: U, navigateur }) {
   await jusquaCause([]);
   await p.click(`[data-cause="${S.cause}"]`);
   t.ok(await p.locator('.confiance').count() === 0 && await p.locator('.bilan').count() === 1, 'dépannage : l\'app vient de corriger la lecture des résultats, la question n\'est pas posée');
+  // Prouvé cette fois (la rampe et les départs débranchés un à un écartent les autres causes) : réussi, corrigé, sans XP.
+  const xpDep = await xpDe();
+  await jusquaCause([...ECARTEES, 'autre-appareil'], ['rampe-differentiel', 'chauffe-eau-ouvert']);
+  await p.click(`[data-cause="${S.cause}"]`); await confiance(p, true); await p.waitForSelector('.bilan');
+  t.ok(await p.locator('.erreur-corrigee').count() === 1 && await xpDe() === xpDep, 'dépannage refait et prouvé : corrigé, sans XP');
 
   t.section('J5. Une question, un calcul refaits seuls ; J6. XP');
   await p.evaluate(() => localStorage.removeItem('elec-learning:v1')); await p.evaluate(() => localStorage.setItem('elec-learning:v1', JSON.stringify({ version: 4, profil: 'formation' }))); await p.reload(); await p.waitForSelector('#vue > *');
