@@ -1681,11 +1681,12 @@ export function renderCalcul({ vue, definirTitre, auNettoyage, params }) {
     }
 
     const pondere = gainPondere('calcul', ex.generateur.id, difficulte(ex.generateur.niveau).xp);   // avant d'enregistrer
-    noterReponse('calcul', ex.generateur.id, juste);
+    noterReponse('calcul', ex.generateur.id, juste, { decouverte });
+    const garde = decouverte && gainPondere('calcul', ex.generateur.id, 1).promis;   // tarif normal gardé (D12)
     if (ex.rappel) session.rappelsReussis = (session.rappelsReussis ?? 0) + (juste ? 1 : 0);
     let gain = 0;
     if (juste) {
-      gain = seul ? 0 : pondere.gain;
+      gain = seul && !pondere.promis ? 0 : pondere.gain;
       session.score++;
       session.xp += gain;
       if (gain) gagnerXP(gain);
@@ -1717,7 +1718,7 @@ export function renderCalcul({ vue, definirTitre, auNettoyage, params }) {
                ${rappel}
              </div>
              ${zoneMemo('calcul', ex.generateur.id, { ouvert: true })}
-             <p class="note-decouverte">Tu as bien fait de le dire : ce calcul reviendra avec d'autres valeurs, dans ta révision puis dans une séance.</p>
+             <p class="note-decouverte">Tu as bien fait de le dire : ${garde ? 'aucun point perdu. Ce' : 'ce'} calcul reviendra avec d'autres valeurs, dans ta révision puis dans une séance.</p>
              ${enSavoirPlus(`${piege}${risqueComplet(ex.generateur.risque)}${norme}`, 'Le piège, le risque, la norme')}`
           : juste
           ? `<p class="verdict"><span class="tampon">Juste.</span>${libelleGain(gain, pondere)}</p>
@@ -1743,7 +1744,7 @@ export function renderCalcul({ vue, definirTitre, auNettoyage, params }) {
     if (session.index < session.exercices.length) return afficherExercice();
 
     if (seul) {
-      afficherBilan(vue, { score: session.score, total: 1, xpGagne: 0, refait: true, onRejouer: () => renderCalcul({ vue, definirTitre, auNettoyage, params }),
+      afficherBilan(vue, { score: session.score, total: 1, xpGagne: session.xp, refait: !session.xp && !gainPondere('calcul', seul.id, 1).promis, onRejouer: () => renderCalcul({ vue, definirTitre, auNettoyage, params }),
         rejouerLibelle: 'Refaire ce calcul', suite: { href: '#/entrainement/erreurs', libelle: 'Retour à « Mes erreurs »' } });
       return signalerCorrection(vue, 'calcul', seul.id, refait);
     }

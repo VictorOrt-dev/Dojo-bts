@@ -38,7 +38,7 @@ export async function renderReco({ vue, definirTitre, params }) {
   const revision = params?.get('revision') === '1';
   // Séance d'un module (?m=S01) : ses questions seulement, la première découverte dans un ordre logique (I → III).
   const mod = revision ? null : moduleParId(params?.get('m'));
-  // « Refaire » depuis « Mes erreurs » (?refaire=id) : cette question seule. Ni XP, ni séance comptée, ni série à reprendre.
+  // « Refaire » depuis « Mes erreurs » (?refaire=id) : cette question seule. Ni XP (sauf tarif gardé, D12), ni séance comptée, ni série à reprendre.
   const seule = toutes.find(q => q.id === params?.get('refaire'));
   const refait = !!seule && estARefaire('reco', seule.id);
   if (mod) definirTitre(`Module ${mod.id}`);
@@ -156,10 +156,10 @@ export async function renderReco({ vue, definirTitre, params }) {
       session.resultats.push(juste);
       if (q.rappel) session.rappelsReussis = (session.rappelsReussis ?? 0) + (juste ? 1 : 0);
       vue.querySelectorAll('.borne')[session.index].className = `borne ${juste ? 'juste' : decouverte ? 'faux decouverte' : 'faux'}`;
-      noterReponse('reco', q.id, juste, { critique: danger, geste: choisi ?? '' });
+      noterReponse('reco', q.id, juste, { critique: danger, geste: choisi ?? '', decouverte });
       if (juste) {
         session.score++;
-        gain = seule ? 0 : pondere.gain;
+        gain = seule && !pondere.promis ? 0 : pondere.gain;
         session.xp += gain;
         if (gain) gagnerXP(gain);
         const score = vue.querySelector('.session-score');
@@ -175,6 +175,7 @@ export async function renderReco({ vue, definirTitre, params }) {
         <dt>Sur le terrain</dt><dd>${esc(typo(q.role))}</dd>
       </dl>
       ${ligneNorme(q.norme)}`;
+    const garde = decouverte && gainPondere('reco', q.id, 1).promis;   // après noterReponse : tarif normal gardé (D12)
     const pourquoiPas = decouverte ? null : q.pourquoiPas?.[choisi];
 
     // Correction en deux temps : l'essentiel d'abord, le reste sous « En savoir plus ».
@@ -192,7 +193,7 @@ export async function renderReco({ vue, definirTitre, params }) {
                ${lecon}
              </div>
              ${zoneMemo('reco', q.id, { ouvert: true })}
-             <p class="note-decouverte">Tu as bien fait de le dire : cette question reviendra dans ta révision, puis dans une séance, pour l'ancrer.</p>
+             <p class="note-decouverte">Tu as bien fait de le dire : ${garde ? 'aucun point perdu. Cette' : 'cette'} question reviendra dans ta révision, puis dans une séance, pour l'ancrer.</p>
              ${enSavoirPlus(`${risqueComplet(q.risque)}${ficheTechnique}`, 'Le risque, en vrai, et la fiche technique')}`
           : juste
           ? `<p class="verdict"><span class="tampon">Bien vu.</span>${essai ? '' : libelleGain(gain, pondere)}</p>
@@ -221,7 +222,7 @@ export async function renderReco({ vue, definirTitre, params }) {
 
     const total = session.questions.length;
     if (seule) {
-      afficherBilan(vue, { score: session.score, total, xpGagne: 0, refait: true, onRejouer: () => renderReco({ vue, definirTitre, params }),
+      afficherBilan(vue, { score: session.score, total, xpGagne: session.xp, refait: !session.xp && !gainPondere('reco', seule.id, 1).promis, onRejouer: () => renderReco({ vue, definirTitre, params }),
         rejouerLibelle: 'Refaire cette question', suite: { href: '#/entrainement/erreurs', libelle: 'Retour à « Mes erreurs »' } });
       return signalerCorrection(vue, 'reco', seule.id, refait);
     }

@@ -728,7 +728,8 @@ la cause, la démarche d'un pro et le piège du cas.
 - **Rangs gagnés par modules maîtrisés** : Apprenti (0), Compagnon (2), Technicien (5), Technicien confirmé (9), Expert (14).
 - **XP pondérée par la maîtrise** : bonne réponse × 1,5 sur une notion découverte, × 0,5 sur une notion déjà acquise
   (3 bonnes réponses de suite) ; +100 XP par module maîtrisé. **Corriger une erreur ne rapporte rien** (D12) : tant
-  qu'elle est en attente, l'exercice réussi l'efface, sans XP, quel que soit le chemin.
+  qu'elle est en attente, l'exercice réussi l'efface, sans XP, quel que soit le chemin. Après « Je ne sais pas encore »,
+  la bonne réponse garde le tarif normal, une seule fois par exercice (champ `nsp`).
 - **Objectif du jour** (2 séances par défaut) et **série protégée** : un joker par semaine couvre un jour manqué.
 - **Célébrations** plein écran (module maîtrisé, nouveau rang) et bandeaux discrets (objectif, joker), jamais deux fois.
 - **Sons** synthétisés (Web Audio, aucun fichier), activés par défaut, coupés d'un geste (bouton de l'en-tête, ou réglage

@@ -200,7 +200,7 @@ export function renderSocle({ vue, definirTitre, params }) {
       s.reponses[s.question] = { choisi, juste: c.juste };
       // Une erreur rejoint la révision espacée. Quiz de découverte : jamais critique ; une bonne réponse juste après la
       // leçon est une réussite avec aide (reussites.js), la révision vérifiera la notion plus tard, sans aide.
-      noterReponse(q.revision[0], q.revision[1], c.juste, { assiste: true });
+      noterReponse(q.revision[0], q.revision[1], c.juste, { assiste: true, decouverte: true });
       afficherQuestion();
       vue.querySelector('.explication')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }));

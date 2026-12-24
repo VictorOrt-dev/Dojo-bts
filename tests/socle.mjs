@@ -67,6 +67,7 @@ export default async function ({ t, url: U, navigateur }) {
     t.ok(await avertSocle.count() === 1 && await avertSocle.isVisible() && net(await avertSocle.textContent()) === 'Elec learning ne remplace ni une formation ni l\'habilitation électrique, obligatoire pour intervenir, délivrée par l\'employeur pour des opérations précises.',
       'fin du socle (audit D1) : « Elec learning ne remplace ni une formation ni l\'habilitation électrique, obligatoire pour intervenir, délivrée par l\'employeur pour des opérations précises. »');
     t.ok(e.stats.reco.elements['reco-decouverte-courant']?.boite === 1, 'la notion ratée rejoint la révision espacée (boîte 1)');
+    t.ok(e.stats.reco.elements['reco-decouverte-courant'].nsp === 'du', '« Aucun point perdu » dit vrai : la bonne réponse d\'après gardera le tarif normal (D12)');
     await p.click('a:has-text("Commencer mon parcours")'); await p.waitForSelector('.prochaine');
     t.ok(!(await p.$('.carte-socle')) && (await p.getAttribute('.prochaine', 'href')) === '#/entrainement/reco?m=S01', 'accueil standard : plus de carte « socle », prochaine séance : module S01');
     await p.goto(U + '#/entrainement/examen'); await p.waitForSelector('.composition-examen');

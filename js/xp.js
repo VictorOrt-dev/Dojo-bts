@@ -62,14 +62,22 @@ function statsVides() {
   return { sessions: 0, meilleurScore: 0, derniereSession: null, elements: {} };
 }
 
+// « Je ne sais pas encore » (D12) : la bonne réponse d'après garde le tarif normal, une seule fois par exercice. 'du' : dit
+// sans erreur en attente, à verser ; 'verse' : déjà versé. Une vraie erreur entre-temps annule ce qui était dû.
+const promesse = (avant, reussi, decouverte, enAttente) => {
+  if (avant?.nsp === 'verse' || (reussi && avant?.nsp)) return 'verse';
+  return !reussi && decouverte && (avant?.nsp === 'du' || !enAttente) ? 'du' : undefined;
+};
+
 // Résultat d'une réponse (id de la question, du générateur de calcul, du cas, de la panne ou de la mesure) :
 // compteurs, 10 dernières réponses (aiguillage de l'accueil) et boîte de révision (leitner.js), jour d'activité (séries).
 // critique : erreur de sécurité (securite.js › estCritique). Sa date reste sur l'élément jusqu'à la prochaine réussite.
 // assiste : réussite obtenue avec une aide (indices au banc, quiz du socle juste après la leçon) ; inedit : faux si la
 // situation a déjà été vue hors statistiques (panne du guide du banc). Qualité de la réussite : reussites.js.
+// decouverte : « Je ne sais pas encore », ou mini-quiz du socle (D12, voir promesse).
 // geste : le choix dangereux, rappelé dans « Mes erreurs » ; surFaux : « Sûr », mais faux (journal.js, 2.4).
-/** @param {string} mode @param {string} id @param {boolean} reussi @param {{ critique?: boolean, assiste?: boolean, inedit?: boolean, geste?: string, surFaux?: boolean }} [options] */
-export function noterReponse(mode, id, reussi, { critique = false, assiste = false, inedit = true, geste, surFaux = false } = {}) {
+/** @param {string} mode @param {string} id @param {boolean} reussi @param {{ critique?: boolean, assiste?: boolean, inedit?: boolean, geste?: string, surFaux?: boolean, decouverte?: boolean }} [options] */
+export function noterReponse(mode, id, reussi, { critique = false, assiste = false, inedit = true, geste, surFaux = false, decouverte = false } = {}) {
   let joker = null;
   /** @type {import('./reussites.js').Qualite | null} */
   let qualite = null;
@@ -77,11 +85,14 @@ export function noterReponse(mode, id, reussi, { critique = false, assiste = fal
     e.stats ??= {};
     const m = (e.stats[mode] ??= statsVides());
     const avant = m.elements[id];
+    const enAttente = aCorriger(e, mode, id);
     const maintenant = Date.now();
     qualite = qualifier(mode, avant, { reussi, assiste, inedit, maintenant });
     m.elements[id] = { ...appliquerResultat(avant, reussi, maintenant), ...champsApres(avant, qualite, maintenant, { mode, assiste }) };   // compteurs, révision (leitner.js), qualité
     const date = critiqueApres(avant?.critique, reussi, critique, maintenant);
     if (date !== undefined) m.elements[id].critique = date;
+    const nsp = promesse(avant, reussi, decouverte, enAttente);
+    if (nsp) m.elements[id].nsp = nsp;
     e.journal = noterAuJournal(e.journal ?? [], { mode, id, reussi, critique, surFaux, geste, maintenant }, avant);
     // Cas de panne et banc : les jours de réussite (règle « sur au moins 2 jours différents », validation.js).
     const jours = avant?.joursReussis ?? [];
@@ -99,12 +110,14 @@ export function noterReponse(mode, id, reussi, { critique = false, assiste = fal
 }
 
 // XP d'une bonne réponse, pondérée par la maîtrise (gamification.js) : à calculer AVANT noterReponse. Corriger une erreur
-// ne rapporte rien (D12) : sinon se tromper exprès paierait plus que réussir.
+// ne rapporte rien (D12) : sinon se tromper exprès paierait plus que réussir. promis : tarif normal dû après « Je ne sais
+// pas encore » (voir promesse).
 export function gainPondere(mode, id, base) {
   stockage.relire();
-  if (aCorriger(stockage.lire(), mode, id)) return { gain: 0, raison: 'Erreur corrigée' };
   const element = stockage.lire().stats?.[mode]?.elements?.[id];
-  return { gain: xpPondere(base, element), raison: facteurXP(element).raison };
+  const promis = element?.nsp === 'du';
+  if (!promis && aCorriger(stockage.lire(), mode, id)) return { gain: 0, raison: 'Erreur corrigée', promis };
+  return { gain: xpPondere(base, element), raison: facteurXP(element).raison, promis };
 }
 
 // niveau (1, 2 ou 3) : garde aussi le meilleur score par niveau de difficulté.
