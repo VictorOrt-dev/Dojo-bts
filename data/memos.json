@@ -340,7 +340,7 @@
         "hta-manoeuvre-serrures"
       ]
     },
-    "texte": "- En 20 kV, l'arc s'amorce **sans contact** : on ne s'approche pas, on ne force rien\n- **Ordre** (personne habilitée) : BT verrouillée ouverte → interrupteur HTA ouvert, condamné, identifié → **VAT** → **sectionneur de terre** fermé → clé de porte. Une serrure ne remplace pas la VAT ; la consignation continue côté BT\n- **DGPT2** : gaz, pression, température. Déclenchement sur gaz = **défaut interne** : pas de réenclenchement\n- Fusible à **percuteur** : ouvre les trois pôles de l'interrupteur\n- Enclenchement d'un transformateur : appel de **8 à 12 In**, d'où les réglages du plan de protection\n\nCourant HTA : `I = S / (√3 × 20 kV)` (630 kVA ≈ 18 A)."
+    "texte": "- En 20 kV, l'arc s'amorce **sans contact** : on ne s'approche pas, on ne force rien\n- **Ordre** (personne habilitée) : BT verrouillée ouverte → interrupteur HTA ouvert, condamné, cellule identifiée → **VAT** → **sectionneur de terre** fermé → clé de porte. Aucune serrure ne remplace la VAT ; la consignation continue côté BT\n- **DGPT2** : gaz, pression, température. Déclenchement sur gaz = **défaut interne** : pas de réenclenchement\n- Fusible à **percuteur** : ouvre les trois pôles de l'interrupteur\n- Enclenchement d'un transformateur : appel de **8 à 12 In**, d'où les réglages du plan de protection\n\nCourant HTA : `I = S / (√3 × 20 kV)` (630 kVA ≈ 18 A)."
   },
   {
     "id": "moteur-asynchrone",
