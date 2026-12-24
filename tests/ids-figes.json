@@ -110,7 +110,18 @@
     "reco-terre-mesureur",
     "reco-terre-tt-100",
     "reco-continuite-200ma",
-    "reco-ddr-temps-300ms"
+    "reco-ddr-temps-300ms",
+    "reco-tension-composee",
+    "reco-cable-5g",
+    "reco-ordre-phases",
+    "reco-puissance-tension",
+    "reco-iz-groupement",
+    "reco-chute-en-charge",
+    "reco-neutre-equilibre",
+    "reco-neutre-harmoniques",
+    "reco-voyants-presence-tension",
+    "reco-cellule-panneau-terre",
+    "reco-plaque-transfo"
   ],
   "calcul": [
     "ohm",
@@ -192,7 +203,8 @@
     "habilitation-prise",
     "sectionneur-courroie",
     "schema-auto-maintien",
-    "va-et-vient-commun-inverse"
+    "va-et-vient-commun-inverse",
+    "desequilibre-phases-atelier"
   ],
   "banc-circuit": [
     "depart-moteur",
@@ -618,6 +630,18 @@
     "logique:logique-demarrage-direct",
     "logique:logique-inversion-sens",
     "logique:logique-etoile-triangle",
-    "logique:logique-temporisations"
+    "logique:logique-temporisations",
+    "reco:reco-tension-composee",
+    "reco:reco-cable-5g",
+    "reco:reco-ordre-phases",
+    "reco:reco-puissance-tension",
+    "reco:reco-iz-groupement",
+    "reco:reco-chute-en-charge",
+    "reco:reco-neutre-equilibre",
+    "reco:reco-neutre-harmoniques",
+    "reco:reco-voyants-presence-tension",
+    "reco:reco-cellule-panneau-terre",
+    "reco:reco-plaque-transfo",
+    "panne:desequilibre-phases-atelier"
   ]
 }

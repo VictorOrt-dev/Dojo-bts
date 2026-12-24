@@ -2,7 +2,7 @@
 // « NF C 18-510 » devient « NF C 18-510:2012+A1:2020 ». L'audit d'intégrité (node outils/audit.mjs) refuse toute
 // norme citée sans édition dans ce tableau.
 //
-// NF C 15-100 : aucune édition n'est figée. Les paragraphes cités (433, 434, 523, 525, 531, 535, 542, 771) suivent la
+// NF C 15-100 : aucune édition n'est figée. Les paragraphes cités (433, 434, 523, 524, 525, 531, 535, 542, 771) suivent la
 // numérotation historique ; une édition restructurée de la norme est parue depuis. Chaque référence porte donc le
 // marqueur « édition à vérifier » et une note : à aligner sur l'édition en vigueur avec le formateur. La protection contre les chocs électriques (schémas TT, TN, IT, différentiel 30 mA) se cite dans
 // l'IEC 60364-4-41:2005 (§ 411.x), dont la numérotation est celle reprise par la NF C 15-100 actuelle.
@@ -53,6 +53,7 @@ export const EDITIONS = [
   { code: 'IEC 61557-4', edition: '2007' },
   { code: 'IEC 61557-5', edition: '2007' },
   { code: 'IEC 61557-6', edition: '2019' },
+  { code: 'IEC 61557-7', edition: '2019' },
   { code: 'IEC 61008-1', edition: '2010' },
   { code: 'IEC 60364-7-722', edition: '2018' },
   { code: 'IEC 60364-7-712', edition: '2017' },
@@ -74,6 +75,8 @@ export const EDITIONS = [
   { code: 'NF EN 61008', edition: '2012' },
   { code: 'NF EN 61009-1', edition: '2012', aVerifier: true,
     note: 'NF EN 61009-1 (disjoncteurs différentiels) : édition à vérifier.' },
+  { code: 'NF EN 62271-206', edition: '2011', aVerifier: true,
+    note: 'NF EN 62271-206 (indicateurs de présence de tension) : l\'IEC 62271-206 a été remplacée en 2021 par l\'IEC 62271-213 ; édition à vérifier.' },
   { code: 'IEEE 43', edition: '2013', aVerifier: true,
     note: 'IEEE 43 : source de la règle « divisé par 2 tous les 10 °C » et édition à vérifier.' },
   { code: 'NF EN 61558', edition: 'série', libre: true },

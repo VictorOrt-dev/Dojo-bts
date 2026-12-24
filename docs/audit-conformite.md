@@ -2,13 +2,13 @@
 
 *Généré par `node outils/audit.mjs` (aussi exécuté par la CI à chaque envoi) : ne pas modifier à la main.*
 
-**271 éléments, 5072 contrôles automatiques, 0 anomalie.**
+**283 éléments, 5279 contrôles automatiques, 0 anomalie.**
 
 | Famille | Éléments | Contrôles | Anomalies |
 |---|---|---|---|
-| Reconnaissance | 110 | 1083 | 0 |
+| Reconnaissance | 121 | 1189 | 0 |
 | Calcul | 37 | 349 | 0 |
-| Cas de panne | 41 | 680 | 0 |
+| Cas de panne | 42 | 699 | 0 |
 | Banc · Départ moteur direct | 5 | 101 | 0 |
 | Banc · Éclairage de couloir par télérupteur | 5 | 101 | 0 |
 | Banc · Démarrage étoile-triangle | 4 | 78 | 0 |
@@ -16,9 +16,9 @@
 | Mesure d'isolement | 8 | 103 | 0 |
 | Dépannage | 2 | 18 | 0 |
 | Couleurs | 7 | 14 | 0 |
-| Lexique | 47 | 1395 | 0 |
-| Modules | 1 | 459 | 0 |
-| Statuts | 1 | 632 | 0 |
+| Lexique | 47 | 1417 | 0 |
+| Modules | 1 | 483 | 0 |
+| Statuts | 1 | 668 | 0 |
 
 ## Ce qui est contrôlé
 
@@ -54,8 +54,8 @@ Seuil (js/seuils.js) : 8 questions rapides (reconnaissance + calculs) par module
 | H03 | Recharge de véhicules et photovoltaïque | 8 | 0 | 8 | 2 | 0 | 0 | 7 |
 | I01 | Commande TBT, capteurs et automates | 9 | 4 | 13 | 5 | 3 | 0 | 0 |
 | I02 | Moteur asynchrone, départ moteur et variateur | 12 | 5 | 17 | 5 | 5 | 0 | 0 |
-| I03 | Réseaux triphasés et dimensionnement | 0 | 10 | 10 | 1 | 0 | 0 | 0 |
-| I04 | Poste HTA/BT et transformateur | 5 | 4 | 9 | 4 | 0 | 0 | 0 |
+| I03 | Réseaux triphasés et dimensionnement | 8 | 10 | 18 | 2 | 0 | 0 | 9 |
+| I04 | Poste HTA/BT et transformateur | 8 | 4 | 12 | 4 | 0 | 0 | 3 |
 
 Aucun signalement.
 
@@ -78,11 +78,11 @@ Par module du socle et de l'habitat : au moins 8 questions de reconnaissance, 2 
 
 ## Statuts de validation (data/statuts.json)
 
-0 validé · 76 en relecture · 212 à vérifier. Aucun contenu n'est présenté comme validé sans une validation humaine nommée et datée.
+0 validé · 88 en relecture · 212 à vérifier. Aucun contenu n'est présenté comme validé sans une validation humaine nommée et datée.
 
 ## Contenu en relecture
 
-56 éléments nouveaux, affichés « En relecture » dans l'app, à valider avec le formateur :
+68 éléments nouveaux, affichés « En relecture » dans l'app, à valider avec le formateur :
 
 - Reconnaissance · reco-tableau-differentiel
 - Reconnaissance · reco-eclairage-15
@@ -124,6 +124,17 @@ Par module du socle et de l'habitat : au moins 8 questions de reconnaissance, 2 
 - Reconnaissance · reco-terre-tt-100
 - Reconnaissance · reco-continuite-200ma
 - Reconnaissance · reco-ddr-temps-300ms
+- Reconnaissance · reco-tension-composee
+- Reconnaissance · reco-cable-5g
+- Reconnaissance · reco-ordre-phases
+- Reconnaissance · reco-puissance-tension
+- Reconnaissance · reco-iz-groupement
+- Reconnaissance · reco-chute-en-charge
+- Reconnaissance · reco-neutre-equilibre
+- Reconnaissance · reco-neutre-harmoniques
+- Reconnaissance · reco-voyants-presence-tension
+- Reconnaissance · reco-cellule-panneau-terre
+- Reconnaissance · reco-plaque-transfo
 - Cas · prises-surcharge-bureau
 - Cas · cuisson-calibre-surdimensionne
 - Cas · irve-prise-rallonge
@@ -135,6 +146,7 @@ Par module du socle et de l'habitat : au moins 8 questions de reconnaissance, 2 
 - Cas · sectionneur-courroie
 - Cas · schema-auto-maintien
 - Cas · va-et-vient-commun-inverse
+- Cas · desequilibre-phases-atelier
 - Banc · tableau-logement · interrupteur-hs
 - Banc · tableau-logement · neutre-prise
 - Banc · tableau-logement · radiateur-isolement
@@ -255,6 +267,17 @@ Par module du socle et de l'habitat : au moins 8 questions de reconnaissance, 2 
 | Reconnaissance | `reco-terre-tt-100` | II | IEC 60364-4-41:2005 (§ 411.5, schéma TT) · NF C 15-100 (édition à vérifier) (§ 542) | 10 | ✔ |
 | Reconnaissance | `reco-continuite-200ma` | II | IEC 60364-6:2016 · IEC 61557-4:2007 | 11 | ✔ |
 | Reconnaissance | `reco-ddr-temps-300ms` | II | IEC 61008-1:2010 · IEC 60364-6:2016 | 10 | ✔ |
+| Reconnaissance | `reco-tension-composee` | I | IEC 60038:2009 | 9 | ✔ |
+| Reconnaissance | `reco-cable-5g` | I | IEC 60445:2021 (repérage vert-jaune) | 10 | ✔ |
+| Reconnaissance | `reco-ordre-phases` | II | IEC 61557-7:2019 (indicateurs d'ordre des phases) | 9 | ✔ |
+| Reconnaissance | `reco-puissance-tension` | II | IEC 60038:2009 | 9 | ✔ |
+| Reconnaissance | `reco-iz-groupement` | II | NF C 15-100 (édition à vérifier) (§ 523) · IEC 60364-5-52:2009 | 11 | ✔ |
+| Reconnaissance | `reco-chute-en-charge` | II | NF C 15-100 (édition à vérifier) (§ 525) | 9 | ✔ |
+| Reconnaissance | `reco-neutre-equilibre` | II | NF C 15-100 (édition à vérifier) (§ 524) | 10 | ✔ |
+| Reconnaissance | `reco-neutre-harmoniques` | III | NF C 15-100 (édition à vérifier) (§ 524) | 10 | ✔ |
+| Reconnaissance | `reco-voyants-presence-tension` | II | NF C 18-510:2012+A1:2020 · NF EN 62271-206:2011 (indicateurs de présence de tension) | 10 | ✔ |
+| Reconnaissance | `reco-cellule-panneau-terre` | II | IEC 62271-200:2021 · NF C 18-510:2012+A1:2020 | 10 | ✔ |
+| Reconnaissance | `reco-plaque-transfo` | II | IEC 60076-1:2011 | 9 | ✔ |
 | Calcul | `ohm` | I | IEC 80000-6:2022 (grandeurs et unités électriques) | 9 | ✔ |
 | Calcul | `puissance` | I | IEC 80000-6:2022 (puissance et énergie) | 9 | ✔ |
 | Calcul | `tension-attendue` | I | NF C 15-100 (édition à vérifier) (§ 525) | 9 | ✔ |
@@ -333,6 +356,7 @@ Par module du socle et de l'habitat : au moins 8 questions de reconnaissance, 2 
 | Cas de panne | `sectionneur-courroie` | II | NF C 18-510:2012+A1:2020 · IEC 60947-3:2020 · NF EN 60204-1:2018 | 17 | ✔ |
 | Cas de panne | `schema-auto-maintien` | II | NF EN 60204-1:2018 · IEC 61082-1:2014 | 16 | ✔ |
 | Cas de panne | `va-et-vient-commun-inverse` | II | NF C 15-100 (édition à vérifier) · NF C 18-510:2012+A1:2020 | 16 | ✔ |
+| Cas de panne | `desequilibre-phases-atelier` | II | NF C 15-100 (édition à vérifier) (§ 433) · NF C 18-510:2012+A1:2020 | 19 | ✔ |
 | Banc · Départ moteur direct | `fu1-fondu` | I | NF EN 60204-1:2018 (§ 7.2.4) | 19 | ✔ |
 | Banc · Départ moteur direct | `contact-95-96` | II | IEC 60947-4-1:2018 | 19 | ✔ |
 | Banc · Départ moteur direct | `bobine-coupee` | I | NF EN 61243-3:2014 (VAT) | 20 | ✔ |
@@ -413,6 +437,6 @@ Par module du socle et de l'habitat : au moins 8 questions de reconnaissance, 2 
 | Lexique | `temporisation` | — |  | 3 | ✔ |
 | Lexique | `coller` | — |  | 3 | ✔ |
 | Lexique | `reperes` | — |  | 3 | ✔ |
-| Lexique | `couverture-niveau-I` | I |  | 1257 | ✔ |
-| Modules | `rattachement-et-structure` |  |  | 459 | ✔ |
-| Statuts | `registre-des-statuts` |  |  | 632 | ✔ |
+| Lexique | `couverture-niveau-I` | I |  | 1279 | ✔ |
+| Modules | `rattachement-et-structure` |  |  | 483 | ✔ |
+| Statuts | `registre-des-statuts` |  |  | 668 | ✔ |
