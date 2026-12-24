@@ -45,7 +45,7 @@ export default async function ({ t }) {
   const enMarche = jouerTout(false, ['separer', 'condamner', 'identifier', 'etiquette', 15, 'ouvrir', ...vat(), 'toucher']);
   t.ok(V.reussi(enMarche) && enMarche.erreurs.length === 1, 'Q1 ouvert moteur en marche : erreur de raisonnement, dite, sans annuler la réussite');
 
-  const enPlus = [['vat-ca', 'tester', 'bus', 'tester'], ['bus'], ['arrivee'], ['stylo', 'arrivee', 'bus']].map(g => jouerTout(false, [...PREPARER, 15, 'ouvrir', ...vat(), ...g, 'toucher']));
+  const enPlus = [['vat-ca', 'tester', 'bus', 'tester'], ['bus'], ['arrivee'], ['stylo', 'arrivee', 'bus'], ['stylo', 'tester', 'arrivee', 'bus', 'tester']].map(g => jouerTout(false, [...PREPARER, 15, 'ouvrir', ...vat(), ...g, 'toucher']));
   t.ok(enPlus.every(e => V.reussi(e) && V.busProuve(e)), 'preuve faite, puis une mesure de plus (VAT ~, stylo, ou même VAT sans nouveau test) : la preuve reste valable');
   const enPlusPanne = jouerTout(true, [...PREPARER, 15, 'ouvrir', ...vat(), 'vat-ca', 'tester', 'bus', 'tester', 'toucher']);
   t.ok(!V.reussi(enPlusPanne) && enPlusPanne.dangers.some(d => d.includes('signalait encore une tension')), 'tension vue, puis un VAT ~ resté muet : toucher reste une erreur de sécurité, et on rappelle la tension vue');
