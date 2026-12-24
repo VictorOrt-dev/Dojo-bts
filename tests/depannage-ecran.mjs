@@ -179,6 +179,16 @@ export default async function ({ t, url: U, navigateur }) {
   const rangs = metas.map(x => (x.match(/niveau (I+)/)?.[1] ?? '').length);
   t.ok(metas.includes('Dépannage · niveau I') && rangs.every(n => n > 0) && rangs.every((n, i) => i === 0 || n >= rangs[i - 1]),
     `fiche du module S05 : mises en pratique par niveau croissant, le dépannage avec son niveau (${metas.join(' ; ')})`);
+  // Renvois (I01, I02) : liens vers les mesures d'isolement de S07, dites comme telles ; S07 ne renvoie pas à lui-même.
+  const renvoisDe = async m => {
+    await p.goto(U + '#/entrainement'); await p.waitForSelector('.modes');   // quitter la fiche précédente avant de lire la suivante
+    await p.goto(U + `#/entrainement/module?m=${m}`); await p.waitForSelector('.module-etat');
+    return p.$$eval('a.ligne[href^="#/entrainement/isolement?s="]', l => l.map(a => [a.getAttribute('href').split('=')[1], a.querySelector('.ligne-meta').textContent.trim(), a.querySelector('.ligne-titre').textContent.trim()]));
+  };
+  const [liens1, liens2, liens7] = [await renvoisDe('I01'), await renvoisDe('I02'), await renvoisDe('S07')];
+  t.ok(liens1.map(x => x[0]).join() === 'iso-commande-24v' && liens2.map(x => x[0]).join() === 'iso-moteur-variateur,iso-alternateur-humide,iso-moteur-vernis'
+    && [...liens1, ...liens2].every(x => x[1] === 'Mesure d\'isolement · module S07' && x[2].length > 10) && liens7.length === 8 && liens7.every(x => !x[1].includes('S07')),
+    `fiches I01 et I02 : renvoi vers les mesures d'isolement de S07 (${[...liens1, ...liens2].map(x => x[2]).join(' ; ')})`);
   await p.goto(U + '#/profil'); await p.waitForSelector('.dimensions-liste');
   t.ok(/Dépannage\s*1 réussi · 5 interv\./.test(await texte('#vue')), 'Carnet : ligne « Dépannage », 1 dépannage réussi, 5 interventions');
   // Révision espacée : le dépannage raté y entre ; une fois dû (date de révision passée), il renvoie à l'intervention.

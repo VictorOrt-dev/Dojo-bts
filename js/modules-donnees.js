@@ -468,6 +468,8 @@ export const MODULES = [
     isolement: [],
     depannage: [],
     logique: ["logique-demarrage-direct", "logique-temporisations"],
+    // Simple renvoi vers des mesures d'isolement de S07 : elles comptent dans S07, pas ici.
+    renvois: ["iso-commande-24v"],
     memos: [
       "commande-24v",
       "capteurs-api",
@@ -529,6 +531,7 @@ export const MODULES = [
       "convoyeur-thermique-roulement"
     ],
     logique: ["logique-inversion-sens", "logique-etoile-triangle"],
+    renvois: ["iso-moteur-variateur", "iso-alternateur-humide", "iso-moteur-vernis"],
     memos: [
       "depart-moteur",
       "moteur-asynchrone",
@@ -549,7 +552,16 @@ export const MODULES = [
       "Je sais expliquer les conséquences d'un déséquilibre ou d'un neutre coupé."
     ],
     competenceReferentiel: "",
-    reco: [],
+    reco: [
+      "reco-tension-composee",
+      "reco-cable-5g",
+      "reco-ordre-phases",
+      "reco-puissance-tension",
+      "reco-iz-groupement",
+      "reco-chute-en-charge",
+      "reco-neutre-equilibre",
+      "reco-neutre-harmoniques"
+    ],
     calcul: [
       "tensions-reseau",
       "tensions-industrie",
@@ -563,7 +575,8 @@ export const MODULES = [
       "icc-aval"
     ],
     panne: [
-      "neutre-tgbt"
+      "neutre-tgbt",
+      "desequilibre-phases-atelier"
     ],
     banc: [],
     isolement: [],
@@ -592,7 +605,10 @@ export const MODULES = [
       "reco-couplage-dyn11",
       "reco-dgpt2",
       "reco-fusible-percuteur",
-      "reco-icc-transfo"
+      "reco-icc-transfo",
+      "reco-voyants-presence-tension",
+      "reco-cellule-panneau-terre",
+      "reco-plaque-transfo"
     ],
     calcul: [
       "rapport-transfo",

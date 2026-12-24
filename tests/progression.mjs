@@ -246,6 +246,16 @@ export default async function ({ t }) {
   t.ok(AVANT.find(x => x.id === 'H03').panne.length === 0 && casH03.length === 2 && casH03.every(id => M('H03').panne.includes(id))
     && converti.modules.H03.acquis === 'anterieur' && h03.statut === 'maitrise' && P.texteManque(h03) === 'Maîtrisé (acquis antérieur). 1 question nouvelle à découvrir.',
     `premiers cas ajoutés à un module sans pratique : H03 reste maîtrisé (${h03.statut}), « ${P.texteManque(h03)} » ; les cas ne sont pas « à découvrir »`);
+  // I03 et I04 au seuil V1 (2026-12-24) : 8 et 3 questions de plus, un module déjà maîtrisé le reste.
+  const [i03, i04] = ['I03', 'I04'].map(id => ajoutAvant.find(x => x.module.id === id));
+  t.ok(i03.statut === 'maitrise' && i03.vus === 10 && i03.total === 18 && P.texteManque(i03) === 'Maîtrisé (acquis antérieur). 8 questions nouvelles à découvrir.'
+    && i04.statut === 'maitrise' && i04.vus === 9 && i04.total === 12 && P.texteManque(i04) === 'Maîtrisé (acquis antérieur). 3 questions nouvelles à découvrir.',
+    `I03 et I04 maîtrisés avant l'ajout le restent : I03 « ${P.texteManque(i03)} » (${i03.vus}/${i03.total}), I04 « ${P.texteManque(i04)} » (${i04.vus}/${i04.total})`);
+  // Renvois (I01, I02) : de simples liens vers des mesures de S07, qui comptent toujours dans S07 et nulle part ailleurs.
+  const renvois = MODULES.flatMap(m => (m.renvois ?? []).map(id => ({ module: m.id, id })));
+  t.ok(isDeepStrictEqual([...new Set(renvois.map(r => r.module))], ['I01', 'I02']) && renvois.length === 4
+    && renvois.every(r => P.moduleDe('isolement', r.id) === 'S07' && !M(r.module).isolement.includes(r.id)),
+    `renvois vers les mesures d'isolement : ${renvois.map(r => `${r.module} → ${r.id}`).join(', ')}, toutes rattachées à S07 seul`);
   const sansS07 = P.carte(ouvrir(surContenuAvant(T0, ['S07', 'I04']))).filter(x => ['S07', 'I04'].includes(x.module.id)).map(x => x.statut);
   t.ok(isDeepStrictEqual(sansS07, ['ouvert', 'ouvert']), `aucun module ne se reverrouille : S07 (après S03 et S05) et I04 (après S03), pas encore commencés, restent ouverts (${sansS07.join(', ')})`);
   const dejaPris = etat({ ...surContenuAvant(T0), ajoutsModules: AJOUTS_MODULES.length });

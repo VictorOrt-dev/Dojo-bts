@@ -2948,5 +2948,307 @@
     "norme": "IEC 61008-1 · IEC 60364-6",
     "risque": "Un différentiel qui déclenche, mais trop lentement : le courant traverse la personne assez longtemps pour déclencher une fibrillation cardiaque.",
     "relecture": true
+  },
+  {
+    "id": "reco-tension-composee",
+    "niveau": 1,
+    "type": "materiel",
+    "image": "img/reco/mat-multimetre.svg",
+    "question": "Réseau 230/400 V en service. Une pointe de ce multimètre sur L1, l'autre sur L2 : que dois-tu lire, environ ?",
+    "nom": "400 V : c'est la tension composée",
+    "faux": [
+      "230 V : c'est la tension simple",
+      "460 V : deux fois la tension simple",
+      "0 V : les deux phases s'annulent"
+    ],
+    "pourquoiPas": {
+      "230 V : c'est la tension simple": "230 V, c'est entre une phase et le neutre : la tension simple. Ici, tes deux pointes sont sur deux phases.",
+      "460 V : deux fois la tension simple": "Les deux tensions ne s'ajoutent pas comme des nombres : elles sont décalées dans le temps. Le rapport est √3 (1,73), pas 2.",
+      "0 V : les deux phases s'annulent": "Entre deux phases différentes en service, il y a 400 V. Si tu lis 0 V, méfie-toi : même phase des deux côtés, mauvais calibre, cordon coupé. Un 0 V au multimètre ne prouve jamais que le réseau est coupé."
+    },
+    "explication": "Entre deux phases : tension composée U = 400 V. Entre une phase et le neutre : tension simple V = 230 V. Les deux sont liées par √3 : U = V × √3, soit 230 × 1,73 ≈ 400 V.",
+    "reperage": "Six mesures décrivent un réseau triphasé avec neutre : L1-L2, L2-L3, L1-L3 (400 V), puis L1-N, L2-N, L3-N (230 V).",
+    "role": "Savoir quelle valeur attendre avant de mesurer : c'est ce qui permet de voir qu'une phase manque ou que le neutre est coupé.",
+    "domaines": [
+      "tri"
+    ],
+    "norme": "IEC 60038",
+    "risque": "Brancher un appareil 230 V entre deux phases lui applique 400 V : il peut être détruit et prendre feu. Et mesurer en service demande une habilitation, des EPI et un appareil de la bonne catégorie : un court-circuit entre deux phases provoque un arc.",
+    "relecture": true
+  },
+  {
+    "id": "reco-cable-5g",
+    "niveau": 1,
+    "type": "materiel",
+    "image": "img/reco/mat-conducteurs.svg",
+    "question": "Un câble d'armoire porte le marquage « 5G10 ». Que contient-il ?",
+    "nom": "5 conducteurs de 10 mm², dont un vert-jaune",
+    "faux": [
+      "5 conducteurs de 10 mm², sans aucun vert-jaune",
+      "10 conducteurs de 5 mm², dont un vert-jaune",
+      "5 mètres de câble de 10 mm², avec la terre"
+    ],
+    "pourquoiPas": {
+      "5 conducteurs de 10 mm², sans aucun vert-jaune": "Sans vert-jaune, la lettre est un X : « 5X10 ». Le G annonce le conducteur vert-jaune.",
+      "10 conducteurs de 5 mm², dont un vert-jaune": "Le premier nombre compte les conducteurs, le dernier donne leur section : c'est l'inverse.",
+      "5 mètres de câble de 10 mm², avec la terre": "La longueur ne figure pas dans cette désignation. Le 5 compte les conducteurs."
+    },
+    "explication": "Nombre de conducteurs, lettre, section en mm² : 5G10 = 5 conducteurs de 10 mm², dont un vert-jaune. G : avec vert-jaune ; X : sans. En triphasé avec neutre : trois phases, le neutre et la terre (PE).",
+    "reperage": "Marquage imprimé sur la gaine, avec le type du câble (par exemple U-1000 R2V).",
+    "role": "Vérifier, avant de le poser, que le câble a bien le nombre de conducteurs, la section et la terre qu'il faut.",
+    "domaines": [
+      "tri"
+    ],
+    "norme": "IEC 60445 (repérage vert-jaune)",
+    "risque": "Un câble « X » posé là où il faut une terre laisse la machine sans conducteur de protection. Au premier défaut, sa carcasse reste sous tension. Et repérer en vert-jaune un fil d'une autre couleur trompe celui qui interviendra après toi : il peut prendre un fil actif pour la terre.",
+    "relecture": true
+  },
+  {
+    "id": "reco-ordre-phases",
+    "niveau": 2,
+    "type": "symbole",
+    "image": "img/reco/sym-moteur.svg",
+    "question": "Le câble d'arrivée d'une armoire vient d'être refait. Tu lis bien 400 V entre toutes les phases. Que contrôles-tu encore avant de relancer ses moteurs ?",
+    "nom": "L'ordre des phases, à l'indicateur",
+    "faux": [
+      "Rien : les trois tensions suffisent",
+      "Le courant, avec la pince, à l'arrêt",
+      "Le couplage de chacun des moteurs"
+    ],
+    "pourquoiPas": {
+      "Rien : les trois tensions suffisent": "Deux phases croisées donnent quand même 400 V partout : le multimètre ne voit pas l'ordre des phases.",
+      "Le courant, avec la pince, à l'arrêt": "Moteurs à l'arrêt, il n'y a aucun courant à lire. Et une fois lancés dans le mauvais sens, c'est trop tard.",
+      "Le couplage de chacun des moteurs": "Personne n'a touché aux moteurs : leur couplage n'a pas changé. Ce qui a changé, c'est l'arrivée."
+    },
+    "explication": "Croiser deux phases à l'arrivée inverse tous les moteurs triphasés branchés en direct, sans changer aucune tension. L'indicateur le montre avant de démarrer : on doit retrouver le même ordre qu'avant les travaux.",
+    "reperage": "Indicateur d'ordre des phases, ou fonction du même nom sur un contrôleur d'installation. On note l'ordre avant de débrancher, on le contrôle après. Mesure sous tension : habilitation, EPI et appareil de la bonne catégorie.",
+    "role": "À faire après tout travail sur une arrivée triphasée : armoire, prise triphasée, groupe électrogène.",
+    "domaines": [
+      "tri"
+    ],
+    "norme": "IEC 61557-7 (indicateurs d'ordre des phases)",
+    "risque": "Tous les moteurs en direct partent à l'envers en même temps : pompe qui débite mal, convoyeur ou vis sans fin qui surprend un opérateur et peut le happer.",
+    "relecture": true
+  },
+  {
+    "id": "reco-puissance-tension",
+    "niveau": 2,
+    "type": "symbole",
+    "image": "img/reco/sym-moteur.svg",
+    "question": "Tu calcules la puissance absorbée par ce moteur : P = √3 × U × I × cos φ. Réseau 230/400 V. Quelle valeur mets-tu pour U ?",
+    "nom": "400 V, entre deux phases",
+    "faux": [
+      "230 V, entre phase et neutre",
+      "690 V, tension du couplage étoile",
+      "630 V, les deux additionnées"
+    ],
+    "pourquoiPas": {
+      "230 V, entre phase et neutre": "Avec 230 V, tu trouves une puissance 1,73 fois trop petite. La tension simple va avec l'autre formule : P = 3 × V × I × cos φ.",
+      "690 V, tension du couplage étoile": "690 V se lit sur la plaque des moteurs 400/690 V : c'est leur tension en étoile. Le calcul prend la tension du réseau qui alimente le moteur, ici 400 V.",
+      "630 V, les deux additionnées": "Tension simple et tension composée ne s'additionnent pas : ce sont deux façons de mesurer le même réseau."
+    },
+    "explication": "Dans la formule avec √3, U est la tension entre phases : 400 V. Exemple : 10 A, cos φ 0,8 → 1,73 × 400 × 10 × 0,8 ≈ 5,5 kW. Avec la tension simple : 3 × 230 × 10 × 0,8 ≈ 5,5 kW aussi. C'est l'un ou l'autre, jamais un mélange.",
+    "reperage": "I est le courant dans un fil de ligne, lu à la pince autour d'une seule phase.",
+    "role": "Retrouver la puissance ou le courant d'une machine pour choisir son câble et sa protection.",
+    "domaines": [
+      "tri"
+    ],
+    "norme": "IEC 60038",
+    "risque": "Une puissance ou un courant faux de 1,73 fait choisir un câble trop petit, qui chauffe, ou une protection mal réglée, qui déclenche sans raison ou qui ne protège plus.",
+    "relecture": true
+  },
+  {
+    "id": "reco-iz-groupement",
+    "niveau": 2,
+    "type": "materiel",
+    "image": "img/reco/mat-conducteurs.svg",
+    "question": "Un câble était seul sur son chemin de câbles. On en pose cinq autres contre lui, tous chargés. Que devient son courant admissible (Iz) ?",
+    "nom": "Il baisse : les câbles se chauffent",
+    "faux": [
+      "Il ne change pas : la section est la même",
+      "Il monte : la charge est mieux répartie",
+      "Il suit le calibre de son disjoncteur"
+    ],
+    "pourquoiPas": {
+      "Il ne change pas : la section est la même": "La section ne fait pas tout : le courant admissible dépend aussi de la façon dont le câble évacue sa chaleur.",
+      "Il monte : la charge est mieux répartie": "Chaque câble garde sa propre charge. Les nouveaux n'en prennent rien, ils apportent leur chaleur.",
+      "Il suit le calibre de son disjoncteur": "C'est l'inverse : le calibre se choisit d'après le courant admissible du câble, jamais le contraire."
+    },
+    "explication": "Un câble serré contre d'autres évacue moins bien sa chaleur : on multiplie son courant admissible par un facteur de groupement, inférieur à 1. Il faut ensuite revérifier Ib ≤ In ≤ Iz, avec le Iz corrigé.",
+    "reperage": "Le facteur se lit dans les tableaux de la norme, selon le nombre de circuits qui se touchent et le mode de pose.",
+    "role": "Se poser la question à chaque ajout de câbles : elle concerne les circuits déjà en place, pas seulement le nouveau.",
+    "domaines": [
+      "tri",
+      "mono-bt"
+    ],
+    "norme": "NF C 15-100 (§ 523) · IEC 60364-5-52",
+    "risque": "Le câble dépasse sa température admissible sans que son disjoncteur le voie : l'isolant vieillit, durcit, puis cède. Court-circuit et départ de feu dans le chemin de câbles.",
+    "relecture": true
+  },
+  {
+    "id": "reco-chute-en-charge",
+    "niveau": 2,
+    "type": "materiel",
+    "image": "img/reco/mat-multimetre.svg",
+    "question": "Une machine en bout de ligne semble manquer de tension. Comment mesures-tu la chute de tension de son câble ?",
+    "nom": "En charge, au départ puis en bout de câble",
+    "faux": [
+      "À vide, au départ puis en bout de câble",
+      "Câble débranché, à l'ohmmètre, sur une âme",
+      "En charge, mais au bout du câble seulement"
+    ],
+    "pourquoiPas": {
+      "À vide, au départ puis en bout de câble": "À vide, presque aucun courant ne circule : la chute est presque nulle, et la tension semble bonne partout.",
+      "Câble débranché, à l'ohmmètre, sur une âme": "La résistance d'une âme est trop faible pour un ohmmètre ordinaire. Et ce qu'on cherche, c'est ce qui se passe au courant réel.",
+      "En charge, mais au bout du câble seulement": "Sans la valeur au départ, tu ne sais pas si la tension est perdue dans le câble ou si elle arrive déjà basse."
+    },
+    "explication": "La chute de tension vient du courant qui traverse le câble : pas de courant, pas de chute. Machine en marche, on lit la tension au départ, puis au bout, entre les mêmes phases : l'écart est la chute.",
+    "reperage": "Exemple : 400 V au départ, 384 V au bout, en charge : 16 V d'écart, soit 4 %. Mesure sous tension : habilitation, EPI et appareil de la bonne catégorie.",
+    "role": "Savoir si le câble est trop long ou trop petit, ou si le problème est ailleurs (connexion qui chauffe, tension d'arrivée basse).",
+    "domaines": [
+      "tri",
+      "mono-bt"
+    ],
+    "norme": "NF C 15-100 (§ 525)",
+    "risque": "Conclure « tension correcte » après une mesure à vide : le moteur continue de tourner sous-alimenté, prend plus de courant, chauffe et finit par griller.",
+    "relecture": true
+  },
+  {
+    "id": "reco-neutre-equilibre",
+    "niveau": 2,
+    "type": "materiel",
+    "image": "img/reco/mat-conducteurs.svg",
+    "question": "Un coffret en triphasé avec neutre alimente trois radiateurs identiques, un par phase, chacun avec son propre neutre. Les trois chauffent. Quel courant circule dans le neutre du câble qui alimente le coffret ?",
+    "nom": "Presque rien : les trois se compensent",
+    "faux": [
+      "Trois fois le courant d'un seul radiateur",
+      "Le même courant que dans une phase",
+      "√3 fois le courant d'une phase"
+    ],
+    "pourquoiPas": {
+      "Trois fois le courant d'un seul radiateur": "Les trois courants ne sont pas à leur maximum en même temps : ils ne s'ajoutent pas comme des nombres.",
+      "Le même courant que dans une phase": "Ce serait vrai avec un seul radiateur allumé, ou deux. Avec les trois, les courants se compensent.",
+      "√3 fois le courant d'une phase": "√3 relie la tension simple et la tension composée. Il ne donne pas le courant du neutre."
+    },
+    "explication": "Les trois courants sont égaux et décalés d'un tiers de période : à chaque instant, leur somme est nulle. Éteins un radiateur, et le neutre porte aussitôt le courant d'un radiateur. Plus les phases sont déséquilibrées, plus le neutre est chargé.",
+    "reperage": "À la pince : un relevé par phase, puis un sur le neutre. Un neutre très chargé signale des phases mal réparties, ou des harmoniques.",
+    "role": "Répartir les circuits monophasés entre les trois phases d'un tableau.",
+    "domaines": [
+      "tri"
+    ],
+    "norme": "NF C 15-100 (§ 524)",
+    "risque": "Croire qu'un neutre à 0 A ne sert à rien et l'ouvrir : dès que les charges deviennent inégales, certains appareils reçoivent bien plus de 230 V et grillent.",
+    "relecture": true
+  },
+  {
+    "id": "reco-neutre-harmoniques",
+    "niveau": 3,
+    "type": "materiel",
+    "image": "img/reco/mat-conducteurs.svg",
+    "question": "Plateau de bureaux : éclairage LED et ordinateurs, trois phases chargées pareil. Le neutre est pourtant très chargé et chauffe. Pourquoi ?",
+    "nom": "Les harmoniques de rang 3 s'y ajoutent",
+    "faux": [
+      "Les courants à 50 Hz des trois phases s'y ajoutent",
+      "Un défaut d'isolement y envoie du courant",
+      "Le neutre est relié à la terre au transformateur"
+    ],
+    "pourquoiPas": {
+      "Les courants à 50 Hz des trois phases s'y ajoutent": "À 50 Hz et à charges égales, les trois courants se compensent dans le neutre. Ce sont d'autres courants qui le chargent.",
+      "Un défaut d'isolement y envoie du courant": "Un défaut d'isolement fait circuler un courant vers la terre : c'est le différentiel qui le verrait.",
+      "Le neutre est relié à la terre au transformateur": "C'est normal dans la plupart des installations, et cela ne charge pas le neutre."
+    },
+    "explication": "Les alimentations électroniques absorbent un courant déformé, qui contient du 150 Hz (rang 3). Dans les trois phases, ces courants-là battent ensemble : ils ne se compensent pas, ils s'additionnent dans le neutre. Il peut alors porter plus de courant qu'une phase.",
+    "reperage": "Pince à valeur efficace vraie (TRMS) sur le neutre : une pince ordinaire se trompe sur un courant déformé.",
+    "role": "En tenir compte pour choisir la section du neutre : jamais réduite dans ce cas, parfois plus grosse que les phases.",
+    "domaines": [
+      "tri"
+    ],
+    "norme": "NF C 15-100 (§ 524)",
+    "risque": "Un neutre trop petit chauffe sans que rien ne déclenche si son pôle n'est pas protégé : connexions brûlées, départ de feu, ou neutre coupé avec jusqu'à 400 V sur les appareils.",
+    "relecture": true
+  },
+  {
+    "id": "reco-voyants-presence-tension",
+    "niveau": 2,
+    "type": "symbole",
+    "image": "img/reco/sym-voyant.svg",
+    "question": "Sur une cellule HTA, les trois voyants de présence de tension sont éteints. Que peux-tu en conclure ?",
+    "nom": "Rien de sûr : ils ne remplacent pas la VAT",
+    "faux": [
+      "La cellule est hors tension, l'accès est libre",
+      "La cellule est consignée et mise à la terre",
+      "L'interrupteur est ouvert, c'est son voyant"
+    ],
+    "pourquoiPas": {
+      "La cellule est hors tension, l'accès est libre": "Un voyant éteint peut aussi être en panne ou mal raccordé. Se fier à lui, c'est ouvrir une cellule peut-être sous 20 kV.",
+      "La cellule est consignée et mise à la terre": "Une consignation est une suite d'opérations faites par des personnes habilitées. Aucun voyant ne la remplace.",
+      "L'interrupteur est ouvert, c'est son voyant": "Ces voyants signalent la tension, pas la position de l'interrupteur. Et une position lue ne remplace pas non plus la VAT."
+    },
+    "explication": "Allumés, ces voyants avertissent : il y a de la tension. Éteints, ils ne prouvent rien. L'absence de tension se vérifie avec le dispositif de VAT prévu pour la cellule, après séparation, condamnation et identification, par une personne habilitée en haute tension.",
+    "reperage": "Trois voyants en face avant, un par phase. Même allumés avant la coupure et éteints après, ils ne prouvent pas l'absence de tension.",
+    "role": "Avertir de la présence de tension. Pour vérifier l'absence de tension, on utilise le dispositif de VAT prévu pour la cellule.",
+    "domaines": [
+      "hta",
+      "securite"
+    ],
+    "norme": "NF C 18-510 · NF EN 62271-206 (indicateurs de présence de tension)",
+    "risque": "Ouvrir une cellule parce que ses voyants sont éteints, alors qu'elle est sous tension : en 20 kV, l'arc s'amorce sans contact. Brûlures graves, souvent la mort.",
+    "relecture": true
+  },
+  {
+    "id": "reco-cellule-panneau-terre",
+    "niveau": 2,
+    "type": "symbole",
+    "image": "img/reco/sym-sectionneur.svg",
+    "question": "Cellule HTA qui protège le transformateur. Le disjoncteur BT est verrouillé ouvert. L'interrupteur HTA est ouvert et condamné, la cellule identifiée, la VAT faite par la personne habilitée. Le panneau d'accès aux câbles reste verrouillé. Qu'est-ce qui le bloque encore ?",
+    "nom": "Le sectionneur de terre, encore ouvert",
+    "faux": [
+      "Le sectionneur de terre, déjà fermé",
+      "L'interrupteur HTA, resté ouvert",
+      "La serrure du panneau, sûrement grippée"
+    ],
+    "pourquoiPas": {
+      "Le sectionneur de terre, déjà fermé": "C'est l'inverse : c'est la terre fermée qui libère le panneau. Tant qu'elle est ouverte, les câbles n'y sont pas reliés.",
+      "L'interrupteur HTA, resté ouvert": "L'interrupteur doit rester ouvert. Le refermer remettrait les câbles sous tension : tout le contraire de ce qu'il faut pour accéder.",
+      "La serrure du panneau, sûrement grippée": "On ne force jamais un panneau de cellule : derrière, des pièces peuvent être sous 20 kV. On s'arrête et on prévient l'exploitant du poste."
+    },
+    "explication": "Sur les cellules de ce type, le sectionneur de terre ne se ferme que si l'interrupteur est ouvert, et le panneau ne s'ouvre que si la terre est fermée. La VAT se fait avant de fermer la terre : c'est à la personne habilitée de la faire, le verrouillage ne la contrôle pas.",
+    "reperage": "Les verrouillages dépendent du modèle : on se réfère à la notice de la cellule et à l'ordre de manœuvre du poste.",
+    "role": "Empêcher d'ouvrir ce panneau tant que le sectionneur de terre est ouvert. Un panneau ouvert n'autorise pas à toucher : la consignation continue, côté BT compris.",
+    "domaines": [
+      "hta",
+      "securite"
+    ],
+    "norme": "IEC 62271-200 · NF C 18-510",
+    "risque": "Forcer ou contourner un verrouillage, c'est ouvrir sur des pièces nues peut-être sous 20 kV : l'arc s'amorce à distance. Ces manœuvres sont réservées aux personnes habilitées en haute tension.",
+    "relecture": true
+  },
+  {
+    "id": "reco-plaque-transfo",
+    "niveau": 2,
+    "type": "symbole",
+    "image": "img/reco/sym-transfo.svg",
+    "question": "La plaque de ce transformateur de poste indique 20 000 V / 410 V. Que représentent les 410 V ?",
+    "nom": "La tension à vide entre phases, côté BT",
+    "faux": [
+      "La tension en pleine charge entre phases, côté BT",
+      "La tension maximale admise par les appareils",
+      "La tension entre une phase et le neutre, côté BT"
+    ],
+    "pourquoiPas": {
+      "La tension en pleine charge entre phases, côté BT": "En charge, la tension est plus basse que sur la plaque : le transformateur a sa propre chute de tension.",
+      "La tension maximale admise par les appareils": "La plaque décrit le transformateur, pas ce que supportent les appareils branchés dessus.",
+      "La tension entre une phase et le neutre, côté BT": "Entre phase et neutre, on lit 1,73 fois moins : 410 / 1,73 ≈ 237 V."
+    },
+    "explication": "La tension secondaire de la plaque est donnée à vide, primaire alimenté sous sa tension assignée. En charge, elle baisse, de quelques volts à une vingtaine selon la charge : partir de 410 V permet de rester proche de 400 V en service.",
+    "reperage": "Puissance en kVA, tensions, courants, couplage (Dyn11), ucc. Ces valeurs se lisent aussi dans le dossier du poste : on n'ouvre jamais la case du transformateur pour lire sa plaque.",
+    "role": "Calculer le rapport de transformation (20 000 / 410 ≈ 48,8) et savoir quelle tension attendre au tableau, à vide puis en charge.",
+    "domaines": [
+      "hta",
+      "tri"
+    ],
+    "norme": "IEC 60076-1",
+    "risque": "Prendre 410 V à vide pour une anomalie et changer de prise de réglage : en pleine charge, la tension devient trop basse, les moteurs prennent plus de courant et chauffent. On ne touche pas à ce réglage : il relève de l'exploitant du poste et de la notice du transformateur.",
+    "relecture": true
   }
 ]

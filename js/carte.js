@@ -178,6 +178,12 @@ export async function renderModule({ vue, definirTitre, params }) {
       <div class="liste-pratique">${pratique.map(p => `<a class="ligne" href="${p.href}"><div><p class="ligne-meta">${esc(p.type)}${niveau(p.mode, p.id) ? ` · niveau ${'I'.repeat(niveau(p.mode, p.id))}` : ''}</p><h2 class="ligne-titre">${esc(p.titre)}</h2></div><span class="ligne-fin">${etatEl(p.mode, p.id)}</span></a>`).join('')}</div>
     </section>` : ''}
 
+    ${m.renvois?.length ? `<section>
+      <h3 class="surtitre espace">À voir aussi</h3>
+      <p class="discret petit">Mesures d'isolement du module S07 : elles comptent dans S07, pas dans ce module.</p>
+      <div class="liste-pratique">${m.renvois.map(id => `<a class="ligne" href="#/entrainement/isolement?s=${encodeURIComponent(id)}"><div><p class="ligne-meta">Mesure d'isolement · module S07</p><h2 class="ligne-titre">${esc(titreIso(id))}</h2></div><span class="ligne-fin">${etatEl('isolement', id)}</span></a>`).join('')}</div>
+    </section>` : ''}
+
     ${logique.length ? `<section>
       <h3 class="surtitre espace">Logique câblée</h3>
       <div class="puces-liens">${logique.map(x => `<a class="btn petit-btn" href="#/entrainement/logique?e=${encodeURIComponent(x.id)}">${esc(x.titre)}${el('schema', x.id)?.critique ? ' · <span class="etat-critique">Erreur de sécurité</span>' : ''}</a>`).join('')}</div>

@@ -77,10 +77,10 @@ export default async function ({ t, url: U, navigateur }) {
   t.section('Au doigt, depuis l\'accueil');
   // Un lien vers l'adresse déjà ouverte peut lui faire perdre sa marque, selon le navigateur : le geste demande quand même.
   await aller('#/profil', '.bloc-erreurs'); await p.click('[data-onglet="entrainement"]'); await accueil(); await p.click('[data-onglet="entrainement"]');
-  await p.evaluate(() => history.replaceState(null, ''));
-  await p.click('.modes a[href="#/entrainement/schema"]'); await p.click('.schema-intro .btn.principal'); await p.waitForSelector('.choix-btn'); await premierChoix();
+  await p.click('.modes a[href="#/entrainement/schema"]'); await p.waitForSelector('.schema-intro'); await p.evaluate(() => history.replaceState(null, ''));
+  await p.click('.schema-intro .btn.principal'); await p.waitForSelector('.choix-btn'); await premierChoix();
   await p.goBack(); await p.waitForFunction(() => location.hash.includes('seance=1'));
-  t.ok(demandes === 1 && await p.locator('.explication').count() === 1, 'accueil dont l\'adresse a perdu sa marque : une demande, et la correction est toujours à l\'écran');
+  t.ok(demandes === 1 && await p.locator('.explication').count() === 1, 'écran d\'avant dont l\'adresse a perdu sa marque : une demande, et la correction est toujours à l\'écran');
   t.ok(p.erreurs.length === 0, 'retour : aucune erreur dans la console' + (p.erreurs.length ? ` — ${p.erreurs.join(' | ')}` : ''));
   await contexte.close();
 }

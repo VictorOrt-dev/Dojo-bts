@@ -3871,5 +3871,130 @@
       "risque": "Ouvrir un boîtier de va-et-vient en se fiant à la lampe éteinte : une phase peut rester présente dans le boîtier, quelle que soit la position.",
       "norme": "NF C 15-100 · NF C 18-510"
     }
+  },
+  {
+    "id": "desequilibre-phases-atelier",
+    "niveau": 2,
+    "domaines": [
+      "tri",
+      "mono-bt"
+    ],
+    "relecture": true,
+    "titre": "Le disjoncteur de l'atelier saute depuis la pose du chauffage",
+    "contexte": "Atelier alimenté en 400 V + N depuis le TGBT, par un disjoncteur tétrapolaire de 63 A. La semaine dernière, six aérothermes électriques de 2 kW, en 230 V, ont été ajoutés sur un nouveau coffret de l'atelier. Depuis, le disjoncteur de 63 A déclenche les matins froids. Tu es habilité BR.",
+    "etapes": [
+      {
+        "situation": "Le disjoncteur ne saute jamais d'un coup : l'atelier démarre, tout fonctionne, et il déclenche après une bonne demi-heure.",
+        "question": "Que te dit ce délai ?",
+        "choix": [
+          {
+            "texte": "Une surcharge : le thermique a pris son temps",
+            "verdict": "bon",
+            "explication": "Le déclencheur thermique réagit d'autant plus lentement que la surcharge est faible. Une demi-heure : le courant dépasse un peu le calibre, longtemps."
+          },
+          {
+            "texte": "Un court-circuit franc sur un des départs",
+            "verdict": "mauvais",
+            "explication": "Un court-circuit franc fait agir le déclencheur magnétique, en une fraction de seconde. Pas après une demi-heure."
+          },
+          {
+            "texte": "Un défaut d'isolement sur un des aérothermes",
+            "verdict": "mauvais",
+            "explication": "Un défaut à la terre fait plutôt déclencher un différentiel, et sans ce délai régulier. Ici, le temps parle d'échauffement."
+          },
+          {
+            "texte": "Un disjoncteur usé, qu'il faut remplacer",
+            "verdict": "mauvais",
+            "explication": "C'est possible, mais rien ne le montre : le problème date de l'ajout du chauffage. On mesure la charge avant de changer une pièce."
+          }
+        ]
+      },
+      {
+        "situation": "Matin froid, atelier en marche, chauffage allumé. Au TGBT, tu as ta pince ampèremétrique, tes EPI et tes gants isolants.",
+        "question": "Que mesures-tu au départ de l'atelier ?",
+        "choix": [
+          {
+            "texte": "Le courant de chaque phase, puis du neutre",
+            "verdict": "bon",
+            "explication": "Un conducteur à la fois dans la pince : L1, L2, L3, puis N. En triphasé, une seule phase peut être surchargée pendant que les autres sont tranquilles. La mesure se fait sans rien débrancher."
+          },
+          {
+            "texte": "Le courant d'une seule phase, au hasard",
+            "verdict": "mauvais",
+            "explication": "Avec des appareils monophasés, les trois phases n'ont aucune raison d'être égales. Si tu tombes sur une phase peu chargée, tu ne verras rien."
+          },
+          {
+            "texte": "Le courant des quatre fils pris ensemble",
+            "verdict": "mauvais",
+            "explication": "Les quatre conducteurs dans la pince, c'est la mesure du courant de fuite : elle donne presque 0, quelle que soit la charge."
+          },
+          {
+            "texte": "L'isolement du départ, au mégohmmètre",
+            "verdict": "danger",
+            "explication": "Un mégohmmètre ne s'utilise que sur un circuit consigné. Ici, tout est sous tension : appareil détruit, arc possible devant toi."
+          }
+        ]
+      },
+      {
+        "situation": "Tu lis : L1 = 84 A, L2 = 28 A, L3 = 33 A, neutre = 54 A. Dans le coffret du chauffage, un peigne relie les six disjoncteurs à la même phase, L1.",
+        "question": "Ta conclusion ?",
+        "choix": [
+          {
+            "texte": "L1 est surchargée : charges mal réparties",
+            "verdict": "bon",
+            "explication": "Six aérothermes de 2 kW, c'est 6 × 8,7 ≈ 52 A, tous sur L1. Au total, l'atelier demande 145 A sur trois phases, soit 48 A par phase s'ils étaient répartis : le 63 A suffit."
+          },
+          {
+            "texte": "L'atelier dépasse la puissance du départ",
+            "verdict": "mauvais",
+            "explication": "Fais la somme : 84 + 28 + 33 = 145 A, soit 48 A par phase en moyenne. Le départ de 63 A suffit, si la charge est répartie."
+          },
+          {
+            "texte": "Le neutre est en défaut : il devrait être à 0",
+            "verdict": "mauvais",
+            "explication": "Le neutre n'est proche de 0 que si les trois phases sont chargées pareil. Ici, ses 54 A sont la conséquence du déséquilibre."
+          },
+          {
+            "texte": "Le câble de l'atelier perd du courant à la terre",
+            "verdict": "mauvais",
+            "explication": "Le déséquilibre des trois phases explique à lui seul les 54 A du neutre. Une fuite à la terre se cherche autrement : la pince autour des quatre conducteurs ensemble."
+          }
+        ]
+      },
+      {
+        "situation": "Chaque aérotherme a son propre disjoncteur, sa phase et son neutre. Le coffret du chauffage reçoit les trois phases et le neutre. Au tableau de l'atelier, un interrupteur-sectionneur tétrapolaire cadenassable coupe le câble qui l'alimente.",
+        "question": "Ta correction ?",
+        "choix": [
+          {
+            "texte": "Consigner, puis brancher deux aérothermes par phase",
+            "verdict": "bon",
+            "explication": "On sépare en amont, au tableau de l'atelier : l'interrupteur général du coffret, ouvert, laisserait ses bornes d'arrivée sous tension. Interrupteur-sectionneur ouvert et condamné, coffret identifié, VAT faite dans le coffret, bornes d'arrivée comprises. Un peigne qui répartit les phases alimente deux aérothermes sur L1, deux sur L2, deux sur L3. Chacun reste entre une phase et le neutre. Coffret refermé et remis en service, on refait le relevé : environ 49, 45 et 50 A, neutre à quelques ampères."
+          },
+          {
+            "texte": "Remplacer le disjoncteur de 63 A par un 100 A",
+            "verdict": "danger",
+            "explication": "Le calibre protège le câble. Avec 100 A, le câble peut chauffer au-delà de ce qu'il supporte sans que rien ne coupe : c'est l'incendie, et L1 reste surchargée."
+          },
+          {
+            "texte": "Déplacer les fils, coffret laissé sous tension",
+            "verdict": "danger",
+            "explication": "Travailler sur des bornes sous tension expose à l'électrocution et à l'arc. L'alimentation du coffret se condamne au tableau de l'atelier : on consigne et on vérifie l'absence de tension."
+          },
+          {
+            "texte": "Laisser trois des six aérothermes éteints",
+            "verdict": "acceptable",
+            "explication": "L1 redescend vers 58 A et le disjoncteur tient : c'est un dépannage pour la matinée. Mais L1 reste la plus chargée, et l'atelier est mal chauffé. Il faut répartir."
+          }
+        ]
+      }
+    ],
+    "conclusion": {
+      "cause": "Six aérothermes monophasés tous alimentés par L1, à cause d'un peigne qui relie les six disjoncteurs du coffret à la même phase : 84 A sur L1 pour un disjoncteur de 63 A.",
+      "remede": "Alimentation du coffret consignée au tableau de l'atelier, VAT dans le coffret ; peigne remplacé par un modèle qui répartit les phases ; deux aérothermes par phase ; coffret refermé, remise en service, nouveau relevé en charge sur L1, L2, L3 et N ; schéma du coffret mis à jour.",
+      "lecon": "En triphasé, le disjoncteur surveille chaque phase : une seule surchargée suffit à tout couper. Des appareils monophasés se répartissent sur les trois phases, et l'équilibre se contrôle à la pince, en charge.",
+      "piege": "Faire la moyenne : 145 A sur trois phases, « ça passe largement ». Le disjoncteur, lui, voit les 84 A de L1.",
+      "risque": "Augmenter le calibre pour « que ça tienne » : le câble chauffe sans protection, son isolant fond et le feu prend dans le chemin de câbles.",
+      "norme": "NF C 15-100 (§ 433) · NF C 18-510"
+    }
   }
 ]

@@ -239,6 +239,40 @@ F, Q, M et les bornes U1, U2 ; l'écran n'est pas relié depuis l'accueil (seule
   discret « Revoir l'exemple » pendant le calcul, qui rouvre les étapes sans perdre la saisie. Montré automatiquement
   une seule fois par type, hors score. Appliqué (README › « Exemple guidé au premier calcul d'un type »).
 
+## Exercices pratiques de l'industrie (demandés par le porteur le 2026-12-24, rien n'est codé)
+
+I01 et I02 n'ont aucune pratique interactive sur l'automate ni sur le variateur (`docs/parcours-industrie-manques.md`).
+Une proposition par module, avec une autre forme possible. Contenu « en relecture », relu par relecteur-technique.
+
+### P20 · Automate (I01) : « Du capteur à la sortie » (statut : proposée)
+
+- **Problème constaté** : l'apprenant lit que « le voyant d'entrée dit si le signal arrive », il ne le voit jamais.
+- **A · Dans « Logique câblée », en 4 étapes** (recommandée) : un détecteur 3 fils PNP, une entrée, une sortie, un relais,
+  un convoyeur. La règle du programme est écrite en une phrase (« pièce détectée : convoyeur arrêté »).
+  1. *Prédire* : une pièce passe devant le détecteur, quels voyants s'allument ?
+  2. *Observer* : on fait passer la pièce ; les voyants du détecteur, de l'entrée et de la sortie changent en direct.
+  3. *Comprendre* : le trajet du +24 V jusqu'à l'entrée, puis de la sortie au relais ; où couper la chaîne en deux
+     pour chercher une panne.
+  4. *Compléter* : choisir où va le fil noir, et quel détecteur (PNP ou NPN) convient à cette entrée.
+- **B · Une panne sur le banc de mesure** : même circuit, une panne cachée (fil noir coupé, détecteur NPN, 0 V des
+  entrées débranché), à trouver aux voyants et au multimètre. Plus proche du terrain, mais plus long à faire.
+- **Effort** : A moyen (trois organes à ajouter à `js/logique.js`, un schéma à dessiner) ; B gros (un cinquième banc).
+
+### P21 · Variateur (I02) : « Coupé n'est pas déchargé » (statut : proposée)
+
+- **Problème constaté** : l'objectif « intervenir en tenant compte de l'énergie résiduelle » ne se pratique nulle part.
+- **A · La consignation d'un variateur, avec le temps qui passe** (recommandée) : le variateur est en service, son capot
+  est fermé. L'apprenant choisit ses gestes dans l'ordre : arrêter, séparer, condamner, identifier, attendre, ouvrir,
+  vérifier l'absence de tension en amont **et** sur le bus continu. Un cadran montre, après coup, la tension du bus qui
+  descend. Ouvrir trop tôt, ou se fier à l'afficheur éteint : erreur de sécurité, expliquée, comptée dans I02.
+  Le temps d'attente est celui de l'étiquette de l'appareil, jamais une valeur à apprendre par cœur.
+- **B · Régler un variateur d'après la plaque du moteur** : recopier courant, fréquence et vitesse, choisir les rampes,
+  puis lancer : le courant et la tension du bus réagissent (rampe trop courte : défaut « surtension »). Plus ludique,
+  moins utile à la sécurité.
+- **Effort** : A moyen (déroulé par gestes, comme le Dépannage en 7 étapes ; horloge simulée, comme le banc) ; B gros.
+
+Ordre conseillé : P21 A d'abord (sécurité, objectif du module sans aucune pratique), puis P20 A.
+
 ## Séances de questions et de calculs (lot 2 · 2.4, 2026-12-24)
 
 ### P22 · Cacher aussi la barre du bas pendant une séance (statut : retenue par le porteur le 2026-12-24, appliquée)

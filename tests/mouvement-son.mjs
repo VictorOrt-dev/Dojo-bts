@@ -104,7 +104,7 @@ export default async function ({ t, url: U, navigateur }) {
       // Trajet de l'étincelle : départ (left, top) et arrivée (départ + translation), à comparer à la zone visible.
       const m = /translate\(calc\((-?[\d.]+)px - 50%\), calc\((-?[\d.]+)px - 50%\)\)/.exec(k?.[1]?.transform ?? '');
       const x = parseFloat(this.style.left), y = parseFloat(this.style.top);
-      const zone = { haut: document.querySelector('.topbar').getBoundingClientRect().bottom, bas: document.querySelector('.tabbar').getBoundingClientRect().top };
+      const zone = { haut: document.querySelector('.topbar').getBoundingClientRect().bottom, bas: document.querySelector('.tabbar').getBoundingClientRect().top || innerHeight };
       window.__animate.push({ cible: this.className, duree: o?.duration, delai: o?.delay ?? 0, pointeur: getComputedStyle(this).pointerEvents, cache: this.getAttribute('aria-hidden'),
         depart: y, arrivee: m ? y + Number(m[2]) : null, zone, monte: m ? Number(m[2]) <= 0 : null, x });
       return orig.call(this, k, o);
