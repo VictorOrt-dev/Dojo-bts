@@ -98,14 +98,14 @@ export default async function ({ t, url: U, navigateur }) {
     const metaOk = c.GENERATEURS.every(g => g.domaines?.length && g.domaines.every(d => domainesValides.includes(d)) && g.risque?.length > 60);
     const parDomaine = Object.fromEntries(domainesValides.map(d => [d, c.GENERATEURS.filter(g => g.domaines.includes(d)).length]));
     const filtreOk = [1, 2, 3].every(n => domainesValides.every(d => { const g = c.generateursDe(n, d); return !g.length || c.creerSession(n, d).exercices.every(e => e.generateur.domaines.includes(d) && e.generateur.niveau === n); }));
-    // Correction en deux temps : essentiel (valeur attendue + pourquoi + risque) ≤ 70 mots, sur 50 tirages par calcul.
+    // Correction en deux temps : valeur attendue + pourquoi (phrases entières), et le risque en entier (D14), sur 50 tirages par calcul.
     const tuteur = await import('/js/tuteur.js');
     const mots = x => String(x ?? '').trim().split(/\s+/).filter(Boolean).length;
     let essentielMax = { n: 0 };
     for (const g of c.GENERATEURS) for (let i = 0; i < 50; i++) {
       const ex = g.creer();
       for (const diag of [null, ...(ex.erreurs ?? []).map(e => e.message)]) {
-        const n = 11 + 5 + mots(tuteur.resume(diag ?? ex.explication, tuteur.MOTS_POURQUOI).court) + 4 + mots(tuteur.resume(g.risque, tuteur.MOTS_RISQUE).court);
+        const n = 11 + 5 + mots(tuteur.resume(diag ?? ex.explication, tuteur.MOTS_POURQUOI).court) + 4 + mots(g.risque);
         if (n > essentielMax.n) essentielMax = { n, id: g.id };
       }
     }
@@ -118,7 +118,7 @@ export default async function ({ t, url: U, navigateur }) {
   t.ok(r.metaOk, 'chaque calcul : domaine(s) valide(s) et risque humain / machine rédigé');
   t.ok(Object.values(r.parDomaine).every(n => n > 0), `calculs dans les 5 domaines : ${Object.entries(r.parDomaine).map(([d, n]) => `${d} ${n}`).join(', ')}`);
   t.ok(r.filtreOk, 'séance filtrée par domaine : uniquement des calculs de ce domaine et de ce niveau');
-  t.ok(r.essentielMax.n <= 70, `calculs : essentiel de la correction le plus long = ${r.essentielMax.n} mots (${r.essentielMax.id}), plafond 70`);
+  t.ok(r.essentielMax.n <= 112, `calculs : essentiel de la correction le plus long = ${r.essentielMax.n} mots (${r.essentielMax.id}), plafond 112, risque entier compris`);
 
   const qs = await p.evaluate(() => fetch('data/reconnaissance.json').then(r => r.json()));
   const DOMAINES = ['tbt-cc', 'mono-bt', 'tri', 'securite', 'hta'];

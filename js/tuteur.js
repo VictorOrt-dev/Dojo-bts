@@ -10,11 +10,11 @@ export const MOTS_POURQUOI = 22;   // au-delà, le pourquoi s'arrête à la fin 
 const compterMots = texte => String(texte ?? '').trim().split(/\s+/).filter(Boolean).length;
 
 // Les premières phrases entières d'un texte, sans dépasser `max` mots.
-// Une fin de phrase = . ! ? suivi d'une espace et d'une majuscule : « § 411.3.3 » ou « 2,4 kΩ » ne coupent rien.
-// La première phrase est toujours entière : coupée, elle perdait sa conclusion (la conséquence, la formule). D13.
+// Une fin de phrase = . ! ? suivi d'une espace et d'une majuscule (ou d'une parenthèse) : « § 411.3.3 » ou « 2,4 kΩ » ne coupent rien.
+// La première phrase est toujours entière : coupée, elle perdait sa conclusion (la conséquence, la formule). D14.
 export function resume(texte, max) {
   const t = String(texte ?? '').trim();
-  const phrases = t.split(/(?<=[.!?])\s+(?=[A-ZÀ-ÖØ-Þ«])/);
+  const phrases = t.split(/(?<=[.!?])\s+(?=[A-ZÀ-ÖØ-Þ«(])/);
   let court = phrases[0];
   for (const phrase of phrases.slice(1)) {
     if (compterMots(court) + compterMots(phrase) > max) break;
@@ -26,13 +26,13 @@ export function resume(texte, max) {
 // Nombre de mots de l'essentiel d'une correction (utilisé par les tests pour tenir la promesse des ~60 mots).
 export const motsEssentiel = (...textes) => textes.reduce((n, t) => n + compterMots(t), 0);
 
-// Le risque, toujours en entier (D13) : sa fin est presque toujours la conséquence pour l'humain.
+// Le risque, toujours en entier (D14) : sa fin est presque toujours la conséquence pour l'humain.
 export function blocRisque(risque) {
   return risque ? `<div class="risque"><p class="lecon-titre">Le risque, en vrai</p><p>${esc(typo(risque))}</p></div>` : '';
 }
 
-// Plus rien à compléter. shortcut: export gardé pour un téléphone qui a encore les anciens écrans en cache (10 min après un
-// déploiement), à retirer au déploiement suivant.
+// Plus rien à compléter. shortcut: export gardé pour js/variateur-ecran.js, et pour un téléphone qui a encore les anciens
+// écrans en cache (10 min après un déploiement) ; à retirer avec son dernier appel, au déploiement suivant.
 export const risqueComplet = () => '';
 
 // Référence normative, avec l'édition de chaque norme citée (js/normes.js).

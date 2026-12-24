@@ -137,7 +137,7 @@ export async function renderModule({ vue, definirTitre, params }) {
       ? { href: '#/entrainement/revision', type: 'Calcul', titre: 'Calcul à reprendre', action: 'Dans ta révision' }
       : { href: '#/entrainement/revision', type: 'Question de reconnaissance', titre: 'Question de sécurité manquée', action: 'Dans ta révision' };
   });
-  // Questions vues, séances faites ou la suivante pas encore comptée (D13) : la pratique est la prochaine étape.
+  // Questions vues, séances faites ou la suivante pas encore comptée (D14) : la pratique est la prochaine étape.
   const seanceFaite = e.vus === e.total && (e.seancesReussies >= e.seancesRequises || e.prochaineLe > Date.now());
   const aPratiquer = seanceFaite && !e.maitrise && e.pratiqueRequise && !e.pratiqueReussie && pratique.find(p => !reussiSeul(el(p.mode, p.id)));
   const s = STATUTS[e.statut];

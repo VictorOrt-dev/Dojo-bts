@@ -171,7 +171,7 @@ export function lienSeance(etat, m) {
 /**
  * Ce qui manque pour maîtriser le module, en clair. `etape` (carte « Ta prochaine séance » de l'accueil, D5) : la mise
  * en pratique n'est annoncée qu'une fois les questions et les séances faites (ou la séance suivante pas encore comptée,
- * D13), quand elle devient la prochaine étape.
+ * D14), quand elle devient la prochaine étape.
  * @param {EtatModule} e @param {{ etape?: boolean }} [options]
  */
 export function texteManque(e, { etape = false } = {}) {
