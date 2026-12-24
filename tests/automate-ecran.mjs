@@ -111,6 +111,7 @@ export default async function ({ t, url: U, navigateur }) {
   t.ok((await suivi()).essais === 3, 'premier choix juste : rien n\'est noté avant le dernier');
   await suite('.absent'); await choisir(A_ENTREE); await suite('.bilan');
   t.ok((await suivi()).reussites === 3 && (await lu()).xp === 80, '« Refaire cet exercice » : une partie neuve, 4 bonnes réponses, 40 XP');
+  t.ok(/04\/04/.test(await texte('#vue')) && !/du premier coup|Tu as fini par trouver/.test(await texte('#vue')), 'sans faute : le bilan ne parle pas d\'erreur');
 
   t.section('P20 · lisible, sans débordement');
   t.ok(!vus.some(h => /Erreur de sécurité<|est-danger/.test(h)) && vus.length === 6, 'sur tous les écrans de l\'exercice, aucun verdict « Erreur de sécurité »');
