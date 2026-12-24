@@ -197,6 +197,13 @@ function controlerMode(m, chemin, anomalies, mode) {
   return propre;
 }
 
+// D15 (2026-12-24) : le court-circuit de cet exercice n'est plus une erreur de sécurité, et aucun autre de ses choix n'en
+// est une. Celle qui attendait devient une erreur ordinaire, toujours à corriger ; une erreur déjà corrigée ne change pas.
+function rendreOrdinaire(etat, mode, id) {
+  delete etat.stats[mode]?.elements[id]?.critique;
+  for (const e of etat.journal ?? []) if (e.mode === mode && e.id === id && !e.corrige) delete e.secu;
+}
+
 // ---------- Point d'entrée ----------
 
 export function controler(donnees) {
@@ -367,6 +374,7 @@ export function controler(donnees) {
     });
   }
   if (donnees.journal !== undefined) etat.journal = controlerJournal(donnees.journal, anomalies);
+  rendreOrdinaire(etat, 'schema', 'logique-temporisations');
 
   return { etat, anomalies };
 }

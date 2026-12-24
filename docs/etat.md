@@ -20,10 +20,10 @@ L'app prête à être testée par 3 ou 4 vrais débutants, en bâtiment ET en in
 3. Parcours complets, sans module trop mince : fait, en relecture (2026-12-24) : I03 et I04 au seuil V1, exercice du variateur
    (I02, P21, D13, #63), exercice de l'automate (I01, P20, D15, #66). **Le parcours industrie est prêt à être joué en entier.**
 4. Joués par avocat-debutant : bâtiment fait et corrigé (D14, #65 ; reste dans `docs/apres-v1.md`). Reste : l'industrie.
-Après la V1 : schémas du TGBT et du poste HTA/BT, exercice des serrures (`docs/parcours-industrie-manques.md`) ; présentable à un formateur (P3), faute de formateur.
+Après la V1 : schémas du TGBT et du poste HTA/BT, exercice des serrures (`docs/parcours-industrie-manques.md`) ; P24 (`docs/apres-v1.md`) ; présentable à un formateur (P3), faute de formateur.
 
 ## En attente de tes décisions (doutes mineurs : `docs/doutes-contenu.md`)
-- D15 : aligner `logique-temporisations` (24 V relié au 0 V, compté « Erreur de sécurité ») ? · Étendre D5 aux distracteurs de reconnaissance ? · Lot 4 : consignation en étapes à chaque intervention ?
+- Étendre D5 aux distracteurs de reconnaissance ? · Lot 4 : consignation en étapes à chaque intervention ?
 - Goût (`docs/propositions-ux.md`) : P15 à P17, logique câblée ; rangs et insignes ; séance qui ne compte pas avant
   24 h ; « Belle séance. » à 6/8 ; « À vérifier » et « Objectifs à relire… » montrés au débutant.
 - Au formateur : arrêt seul ou étiquette = « danger » ? sectionneur ouvert en charge ? seuils proportionnels ? précoupure

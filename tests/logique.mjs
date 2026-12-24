@@ -274,6 +274,16 @@ export default async function ({ t }) {
     JSON.stringify(verdictsI.map(x => x.verdicts[1].raisons)) === JSON.stringify([['marche-intempestive'], ['court-circuit'], ['pe-actif', 'courant-pe'], ['court-circuit']]) &&
     verdictsI[2].verdicts[2].raisons.includes('moteur-bloque'),
     'compléter : un seul câblage juste, aucun défaut de dessin ; dangers : arrêt contourné (marche intempestive), verrouillage contourné (court-circuit au basculement), sortie de l\'étoile au PE, étoile ouverte (moteur bloqué), contact entre 24 V et 0 V');
+  // D15 : court-circuit dans une commande 24 V déclarée protégée et consignée → erreur ordinaire, raison gardée (l'écran l'explique).
+  const proteges = tousExercices.filter(e => e.completer?.commandeProtegee);
+  const protege = e => { const base = variante(si(e.schema), e.completer.base); return e.completer.choix.map(c => evaluer(si(e.schema), variante(base, c.variante), { commandeProtegee: true })); };
+  const potentiels = JSON.stringify(si('temporisations').potentiels.map(x => x.nom));
+  t.ok(proteges.map(e => e.id).join() === 'logique-temporisations' && potentiels === '["24V","0V"]' && /^Commande 24 V protégée, installation consignée par une personne habilitée\./.test(proteges[0].completer.question)
+    && protege(proteges[0]).map(v => v.verdict).join() === 'juste,faux,faux' && protege(proteges[0])[1].raisons.join() === 'court-circuit',
+    `D15 : seul « logique-temporisations » est déclaré protégé, son schéma n'a que ${potentiels}, sa question le dit ; relier le 24 V au 0 V y est une erreur ordinaire, la raison reste donnée`);
+  t.ok(exi.filter(e => !proteges.includes(e)).every((e, i) => protege(e).every((v, j) => v.verdict === verdictsI[i].verdicts[j].verdict || v.raisons.join() === 'court-circuit')) &&
+    protege(exi[0])[1].verdict === 'danger' && protege(exi[2]).slice(1).every(v => v.verdict === 'danger'),
+    'D15 n\'adoucit que le court-circuit seul : arrêt contourné, PE actif et moteur bloqué restent des dangers, même en commande protégée');
   t.ok(verdictsI.every((x, i) => x.verdicts.every((v, j) => v.verdict !== 'danger' || !v.raisons.includes('moteur-bloque') || /chauffe/.test(exi[i].completer.choix[j].risque ?? exi[i].risque))),
     'un choix dangereux par moteur bloqué montre son propre risque (il chauffe), pas celui d\'un autre choix');
   t.ok(verdictsI.every(x => !x.verdicts[0].exemple.anomalies.length && Object.values(x.verdicts[0].exemple.bobines).filter(Boolean).length <= 1),

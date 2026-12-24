@@ -207,6 +207,27 @@ export default async function ({ t, url: U, navigateur }) {
   t.ok(/^M1 tourne, sens direct\. Bobine KM1 alimentée\.$/.test(auto) && await p.locator('.commande[data-rep="Q1"]').count() === 0,
     `démarrage direct : S2 relâché, « ${auto} » (auto-maintien), S1 arrête ; la précoupure Q1 n'est pas une commande`);
   await noter();
+  // D15 : une erreur de sécurité d'avant la règle n'attend plus ; refaite, l'erreur est ordinaire et le court-circuit reste expliqué.
+  await p.evaluate(() => { const e = JSON.parse(localStorage.getItem('elec-learning:v1')); e.stats.schema.elements['logique-temporisations'] = { essais: 1, reussites: 0, recents: '0', boite: 1, revoir: 1790000000000, critique: 1790000000000 };
+    localStorage.setItem('elec-learning:v1', JSON.stringify(e)); });
+  await p.reload(); await p.goto(U + '#/entrainement/module?m=I01'); await p.waitForSelector('.actions-module');
+  const attenteI01 = await p.locator('.securite-attente').count();
+  await ouvrir('logique-temporisations');
+  await choisir('après la durée réglée');
+  await p.click('#suivant'); await p.waitForSelector('.commande');
+  await p.click('#pourquoi'); await p.waitForSelector('#schema-comprendre');
+  await p.click('#suivant'); await p.waitForSelector('#schema-complet');
+  const enonce = await texte('.question');
+  await choisir('Au 0 V de la commande');
+  const cc24 = await texte('.explication'), note24 = (await lu()).stats.schema.elements['logique-temporisations'];
+  t.ok(/^Commande 24 V protégée, installation consignée par une personne habilitée\./.test(enonce) && cc24.startsWith('Pas encore.') && !/Danger|C'est un danger/.test(cc24) && !await p.locator('.explication.est-danger').count()
+    && /relie le 24 V au 0 V : court-circuit/.test(cc24) && /reliés sans récepteur entre eux/.test(cc24) && /En 230 V ou en 400 V, un court-circuit est toujours une erreur de sécurité/.test(cc24) && /NF EN 60204-1/.test(cc24),
+    'temporisations, 24 V relié au 0 V : « Pas encore. », jamais « Erreur de sécurité » ; court-circuit, risque et norme toujours expliqués ; énoncé : commande protégée, installation consignée');
+  await p.goto(U + '#/entrainement/erreurs'); await p.waitForSelector('a[href*="logique-temporisations"]');
+  const ligne24 = await p.locator('a[href*="logique-temporisations"]').first().evaluate(a => (a.closest('li, .carte, section') ?? a).textContent);
+  await p.goto(U + '#/entrainement/module?m=I01'); await p.waitForSelector('.actions-module');
+  t.ok(attenteI01 === 0 && !await p.locator('.securite-attente').count() && note24.essais === 2 && note24.critique === undefined && !/sécurité/i.test(ligne24),
+    'ancienne erreur de sécurité sur cet exercice : la fiche du module I01 ne bloque plus ; elle reste dans « Mes erreurs », en erreur ordinaire');
   await ouvrir('logique-inversion-sens');
   await p.click('[data-partie="puissance"]'); await p.waitForSelector('[data-partie="puissance"][aria-current]');
   await choisir('Rien : il garde son sens');

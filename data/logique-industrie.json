@@ -1588,7 +1588,8 @@
     "Temporisée au repos, KA2 ferme son contact aussitôt et le garde fermé pendant la durée réglée après la coupure : H2 s'éteint en retard."
    ],
    "completer": {
-    "question": "Il manque un fil : la borne 68 du contact de KA1 (point 1) se raccorde où ?",
+    "commandeProtegee": true,
+     "question": "Commande 24 V protégée, installation consignée par une personne habilitée. Il manque un fil : la borne 68 du contact de KA1 (point 1) se raccorde où ?",
     "base": {
      "conducteurs": [
       [
@@ -1751,7 +1752,8 @@
         ]
        ]
       },
-      "pourquoi": "La durée écoulée, le contact relie le 24 V au 0 V : court-circuit de l'alimentation de commande. C'est un danger."
+      "pourquoi": "La durée écoulée, le contact relie le 24 V au 0 V : court-circuit de l'alimentation de commande. Ici, la protection coupe le 24 V : toute la commande s'arrête.",
+       "risque": "En 230 V ou en 400 V, un court-circuit est toujours une erreur de sécurité. En 24 V aussi, s'il met quelqu'un en danger. Mal protégé, il peut faire chauffer les fils."
      },
      {
       "libelle": "À la borne A1 de KA1.",

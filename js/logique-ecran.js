@@ -233,7 +233,7 @@ function jouer(vue, ex, def, exercices) {
     vue.querySelectorAll('.choix-btn').forEach(b => b.addEventListener('click', () => {
       const x = choix[Number(b.dataset.i)];
       const propose = variante(base, x.variante);
-      const avis = evaluer(def, propose);
+      const avis = evaluer(def, propose, c);
       s.essaisCompleter++;
       vue.querySelectorAll('.choix-btn').forEach(y => { y.disabled = true; });
       b.classList.add(avis.verdict === 'juste' ? 'juste' : 'faux');
@@ -248,13 +248,15 @@ function jouer(vue, ex, def, exercices) {
       // Un court-circuit se dit seul ; la coupure du neutre dit déjà que la lampe éteinte reste reliée à la phase.
       const raisons = avis.raisons.includes('court-circuit') ? ['court-circuit']
         : avis.raisons.filter(r => DANGERS[r] && !(r === 'eteint-sous-tension' && avis.raisons.includes('coupure-neutre')));
-      const textes = danger ? raisons.map(r => DANGERS[r]) : [];
+      // Un court-circuit reste expliqué en entier, même en erreur ordinaire (commande 24 V protégée, D15).
+      const explique = danger || raisons.includes('court-circuit');
+      const textes = explique ? raisons.map(r => DANGERS[r]) : [];
       vue.querySelector('#explication').innerHTML = `
         <section class="explication ${danger ? 'est-danger' : avis.verdict === 'juste' ? 'est-juste' : 'est-faux'}">
           <p class="verdict"><span class="tampon">${danger ? 'Erreur de sécurité' : avis.verdict === 'juste' ? 'Juste.' : 'Pas encore.'}</span>${danger ? '<span class="gain">Danger</span>' : avis.verdict === 'juste' && s.essaisCompleter === 1 ? (refait ? '<span class="gain">Erreur corrigée</span>' : gain) : ''}</p>
           <p>${esc(typo(x.pourquoi))}</p>
           ${textes.map(t => `<p><strong>${esc(typo(t))}</strong></p>`).join('')}
-          ${danger ? `${raisons.includes('court-circuit') ? '' : '<p>Même quand il fonctionne, un câblage dangereux compte comme une erreur.</p>'}${blocRisque(x.risque ?? ex.risque)}${ligneNorme(ex.norme)}` : ''}
+          ${explique ? `${raisons.includes('court-circuit') ? '' : '<p>Même quand il fonctionne, un câblage dangereux compte comme une erreur.</p>'}${blocRisque(x.risque ?? ex.risque)}${ligneNorme(ex.norme)}` : ''}
           <div class="action-collee"><button id="suivant" class="btn principal" type="button">${avis.verdict === 'juste' ? 'Terminer' : 'Refaire'}</button></div>
         </section>`;
       vue.querySelector('#suivant').addEventListener('click', () => (avis.verdict === 'juste' ? fin() : completer()));

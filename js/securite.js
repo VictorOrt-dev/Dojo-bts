@@ -9,7 +9,7 @@
 //   - cas de panne : au moins un choix « danger » pendant le cas ;
 //   - banc de mesure et mesure d'isolement : au moins une alerte de sécurité pendant l'exercice ;
 //   - logique câblée : un câblage dangereux choisi au premier essai de l'étape « Compléter » (verdict « danger ») ; jamais
-//     l'exercice de l'automate, dont la commande 24 V est protégée et consignée (docs/decisions.md › D15).
+//     un court-circuit dans une commande 24 V protégée et consignée (docs/decisions.md › D15).
 // Les calculs ne produisent pas d'erreur critique.
 // Effet sur les modules (progression.js) : une erreur critique en attente empêche la maîtrise ; survenue après la
 // maîtrise, elle fait repasser le module « à revoir », sans retirer la maîtrise ni aucune récompense.
