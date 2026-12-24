@@ -67,6 +67,7 @@ export default async function ({ t, url: U, navigateur }) {
     t.ok(await avertSocle.count() === 1 && await avertSocle.isVisible() && net(await avertSocle.textContent()) === 'Elec learning ne remplace ni une formation ni l\'habilitation électrique, obligatoire pour intervenir, délivrée par l\'employeur pour des opérations précises.',
       'fin du socle (audit D1) : « Elec learning ne remplace ni une formation ni l\'habilitation électrique, obligatoire pour intervenir, délivrée par l\'employeur pour des opérations précises. »');
     t.ok(e.stats.reco.elements['reco-decouverte-courant']?.boite === 1, 'la notion ratée rejoint la révision espacée (boîte 1)');
+    t.ok(e.stats.reco.elements['reco-decouverte-courant'].nsp === 'du', '« Aucun point perdu » dit vrai : la bonne réponse d\'après gardera le tarif normal (D12)');
     await p.click('a:has-text("Commencer mon parcours")'); await p.waitForSelector('.prochaine');
     t.ok(!(await p.$('.carte-socle')) && (await p.getAttribute('.prochaine', 'href')) === '#/entrainement/reco?m=S01', 'accueil standard : plus de carte « socle », prochaine séance : module S01');
     await p.goto(U + '#/entrainement/examen'); await p.waitForSelector('.composition-examen');
@@ -74,6 +75,19 @@ export default async function ({ t, url: U, navigateur }) {
     await p.goto(U + '#/profil'); await p.waitForSelector('.section-lexique');
     t.ok(await p.locator('.section-lexique a[href="#/entrainement/socle"]').count() === 1, 'Carnet : « Le socle : 4 piliers » pour le revoir à tout moment');
     t.ok(p.erreurs.length === 0, 'socle : aucune erreur dans la console' + (p.erreurs.length ? ' — ' + p.erreurs.join(' | ') : ''));
+    await contexte.close();
+  }
+
+  // ---------- « Aucun point perdu » : seulement quand c'est vrai (D12) ----------
+  for (const [cas, champs] of [['tarif déjà versé une fois', { reussites: 1, recents: '01', nsp: 'verse' }], ['une vraie erreur attend déjà', { reussites: 0, recents: '0', boite: 1, revoir: Date.now() }]]) {
+    const { contexte, page: p } = await nouvellePage(navigateur);
+    await p.goto(U + '#/entrainement'); await p.waitForSelector('.prochaine');
+    await p.evaluate(x => { const e = JSON.parse(localStorage['elec-learning:v1']); e.stats = { reco: { sessions: 1, meilleurScore: 0, derniereSession: Date.now(), elements: { 'reco-decouverte-courant': { essais: 2, ...x } } } }; localStorage['elec-learning:v1'] = JSON.stringify(e); }, champs);
+    await p.reload(); await p.waitForSelector('.prochaine'); await p.goto(U + '#/entrainement/socle?p=4'); await p.click('#socle-suivant');
+    await p.locator('[data-choix]:not([data-choix="0"])').first().click(); await p.waitForSelector('.explication');
+    const note = net(await p.textContent('.note-decouverte'));
+    const gain = await p.evaluate(async () => (await import('/js/xp.js')).gainPondere('reco', 'reco-decouverte-courant', 10).gain);
+    t.ok(gain === 0 && note === 'Cette notion reviendra dans ta révision. Revoir le pilier', `mini-quiz, ${cas} : la réussite d'après rapportera ${gain} XP, et l'app ne promet rien (« ${note} »)`);
     await contexte.close();
   }
 

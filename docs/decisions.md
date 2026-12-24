@@ -247,6 +247,13 @@ ces modules les voyait repasser « en cours », et les modules qui en dépendent
 - **Étendue le 2026-12-11 (V1 · 4, application de la règle, sans nouveau choix)** : un ajout peut aussi porter des cas
   de panne, des pannes de banc ou des mesures. Le premier cas d'un module qui n'avait aucune mise en pratique (H03) ne la
   rend pas exigible pour la maîtrise d'avant ; seules les questions ajoutées sont « à découvrir ».
+- **Maîtrise écrite dès qu'elle est acquise (correctif demandé par le porteur le 2026-12-24)** : juste après une mise en
+  ligne, un téléphone peut garder 10 min une partie des anciens fichiers. Si la liste d'ajouts arrivait avant le module, l'ajout
+  était compté comme pris en compte et la maîtrise perdue pour de bon ; dans l'ordre inverse, elle disparaissait le temps du
+  mélange. Désormais `acquis` et `depuis` sont écrits à l'annonce de la maîtrise (`fete-module.js`) et à l'ouverture de
+  l'accueil ou de la carte (`contenu.js`) : la maîtrise ne dépend plus des fichiers reçus, ni du journal des séances (60 au
+  plus). L'affichage ne change pas : « Maîtrisé », et « acquis antérieur » seulement une fois du contenu ajouté. Mêmes champs
+  qu'avant : un retour en arrière ne perd rien. Tests : `tests/melange.mjs`.
 - **Hors règle** : un module « à revoir » (erreurs de révision ou erreur critique après la maîtrise) le reste ; un acquis
   antérieur (migration v2 → v3) le reste aussi, sans rien enregistrer de plus.
 
@@ -383,10 +390,18 @@ rien rapporter ». Appliquée dans `js/xp.js`, `js/gamification.js`, `js/journal
 - **Règle** : tant qu'une erreur est en attente sur un exercice, le réussir la corrige et rapporte 0 XP, quel que soit
   le chemin (« Refaire », révision, séance, liste). La réussite d'après reprend le tarif normal (× 1, puis × 0,5 une
   fois acquis). Le × 1,5 reste réservé à une notion découverte. Inchangés : bonus de séance, de module, examen.
-- **Une question ou un calcul refait seul** ne rapporte jamais d'XP et ne compte pas comme séance.
-- **« Je ne sais pas encore »** suit la même règle : la réussite d'après efface l'erreur, sans XP (l'app ne distingue pas
-  les deux). La phrase « Pas de point perdu » devient « Tu as bien fait de le dire ». Autre choix possible : lui laisser
-  des XP, au prix d'un champ de plus dans la sauvegarde.
+- **Une question ou un calcul refait seul** ne rapporte pas d'XP (sauf tarif gardé, ci-dessous) et ne compte pas comme séance.
+- **« Je ne sais pas encore »** (question ou calcul), décidé par le porteur le 2026-12-24 : la bonne réponse d'après
+  rapporte le tarif normal (× 1), quel que soit le chemin, **une seule fois par exercice**. L'app le dit : « Tu as bien
+  fait de le dire : aucun point perdu ».
+  - Une vraie erreur garde la règle ci-dessus : dit alors qu'une erreur attend déjà, ou suivi d'une erreur avant la bonne
+    réponse, « Je ne sais pas encore » ne rapporte rien ; l'app ne promet rien dans ces cas.
+  - Une seule fois, pour qu'il ne paie pas de le toucher en boucle sur une question déjà sue.
+  - Le mini-quiz du socle, qui affichait déjà « Aucun point perdu », suit la même règle, et ne le
+    dit plus que si c'est vrai.
+  - Une question « passée » à l'examen reste une erreur, comme l'écran l'annonce.
+  - Champ de sauvegarde : `nsp` sur l'exercice (« du » : tarif à verser ; « verse » : déjà versé). Une version plus
+    ancienne de l'app l'ignore et l'efface : la réussite d'après rapporterait alors 0 XP, sans autre perte.
 - **Maîtrise, révision, erreurs de sécurité** : rien ne change ; la réussite compte, seul le gain d'XP disparaît.
 - **Confiance** : demandée une fois par intervention (cas, banc, dépannage), avant le verdict. « Sûr, mais faux » est mis
   en avant au bilan et dans « Mes erreurs » ; il ne retire ni score ni XP.

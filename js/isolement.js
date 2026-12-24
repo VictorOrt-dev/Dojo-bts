@@ -151,7 +151,7 @@ function jouer(vue, s, scenarios) {
       <p class="reco-domaines">${pucesDomaines(s.domaines)}</p>
       <div class="bon-intervention"><p class="lecon-titre">Bon d'intervention</p><p>${esc(typo(s.contexte))}</p></div>
 
-      <section class="iso-etape">
+      <section class="iso-etape"${etat.journal.length ? ' data-commence' : ''}>
         <p class="surtitre">1 · Préparer</p>
         <div class="actions-iso">
           <button type="button" class="btn${etat.consigne ? ' fait' : ''}" data-prep="consigne" aria-pressed="${etat.consigne}">${etat.consigne ? '✓ Consigné, absence de tension vérifiée' : 'Consigner et vérifier l\'absence de tension'}</button>

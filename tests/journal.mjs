@@ -76,6 +76,10 @@ export default async function ({ t, url: U, navigateur }) {
     && isDeepStrictEqual(etatParDefaut().journal, []),
     'sauvegarde d\'avant l\'étape 2.4 : acceptée, rien de changé, et ses erreurs sont déjà dans « Mes erreurs »');
 
+  const avecNsp = nsp => controler({ version: 4, stats: { reco: { elements: { q: { essais: 1, reussites: 0, nsp } } } } });
+  t.ok(['du', 'verse'].every(x => avecNsp(x).anomalies.length === 0 && avecNsp(x).etat.stats.reco.elements.q.nsp === x)
+    && ['autre', true, 1, null].every(x => avecNsp(x).anomalies.length === 1 && !('nsp' in avecNsp(x).etat.stats.reco.elements.q)), '« Je ne sais pas encore » : « du » et « verse » gardés, toute autre valeur signalée et retirée');
+
   t.section('J3. Cas de panne : « Sûr », faux, Carnet, « Refaire »');
   const { contexte, page: p } = await nouvellePage(navigateur);
   const texte = async sel => (await p.textContent(sel)).replace(/\s+/g, ' ').trim();
@@ -255,6 +259,39 @@ export default async function ({ t, url: U, navigateur }) {
   const somme = l => l.reduce((a, b) => a + b, 0);
   t.ok(isDeepStrictEqual(regle, [[15, 10, 10, 5, 5], [0, 0, 10, 10, 5], [15, 10, 10, 0, 0]]) && somme(regle[1]) < somme(regle[0]) && somme(regle[2]) < somme(regle[0]),
     `se tromper ne paie jamais : sans erreur ${somme(regle[0])} XP (${regle[0]}), raté au début ${somme(regle[1])} (${regle[1]}), raté exprès une fois acquis ${somme(regle[2])} (${regle[2]})`);
+  // « Je ne sais pas encore » (null) : la bonne réponse d'après garde le tarif normal, une seule fois par exercice.
+  const jnsp = await p.evaluate(async () => {
+    const { gainPondere, noterReponse } = await import('/js/xp.js');
+    return Object.fromEntries(Object.entries({
+      simple: [null, true, true], deux: [null, null, true, true], repete: [null, true, null, true, null, true], fauxApres: [null, false, true, null, true],
+      surErreur: [false, null, true], acquis: [true, true, true, null, true, null, true]
+    }).map(([nom, suite]) => [nom, suite.map(r => {
+      const x = gainPondere('reco', `jnsp-${nom}`, 10).gain;
+      noterReponse('reco', `jnsp-${nom}`, r === true, { decouverte: r === null });
+      return r ? x : 0;
+    })]));
+  });
+  t.ok(isDeepStrictEqual(jnsp, { simple: [0, 10, 10], deux: [0, 0, 10, 10], repete: [0, 10, 0, 0, 0, 0], fauxApres: [0, 0, 0, 0, 10], surErreur: [0, 0, 0], acquis: [15, 10, 10, 0, 10, 0, 0] }),
+    `« Je ne sais pas encore », puis juste : tarif normal, une seule fois ; une vraie erreur entre-temps ou avant : rien (${JSON.stringify(jnsp)})`);
+  // À l'écran : une question, puis un calcul, dits « pas encore », puis refaits depuis « Mes erreurs ».
+  const juste = { reco: () => repondre(true), calcul: async () => {
+    const r = await p.evaluate(async () => (await import('/js/calcul.js')).sessionEnCours().exercices[0].reponse);
+    for (const c of String(Math.round(r * 100) / 100).replace('.', ',')) await p.click(`[data-touche="${c}"]`);
+    await p.click('.clavier .valider'); await p.waitForSelector('#suivant');
+  } };
+  await p.evaluate(async id => (await import('/js/storage.js')).modifier(e => { delete e.stats.reco.elements[id]; delete e.stats.calcul.elements.ohm; e.journal = []; e.exemples = { ohm: 1 }; }), q.id);
+  for (const [mode, id] of [['reco', q.id], ['calcul', 'ohm']]) {
+    const ouvrir = () => aller(`#/entrainement/${mode}?refaire=${id}`, '#je-ne-sais-pas');
+    const pasEncore = async () => { await ouvrir(); await p.click('#je-ne-sais-pas'); await p.waitForSelector('.est-decouverte'); return texte('.note-decouverte'); };
+    const xpJ = await xpDe(), note = await pasEncore();
+    await p.click('#suivant'); await p.waitForSelector('.bilan'); const bilanJ = await texte('.bilan-xp');
+    await ouvrir(); await juste[mode](); const verdict = await texte('.verdict'); await p.click('#suivant'); await p.waitForSelector('.bilan');
+    const bilan = await texte('.bilan-xp'), paye = await xpDe() - xpJ, relu = controler(await lu()).etat.stats[mode].elements[id].nsp;
+    const note2 = await pasEncore(); await ouvrir(); await juste[mode](); const verdict2 = await texte('.verdict');
+    t.ok(note.includes('aucun point perdu') && bilanJ.includes('Pas d\'XP cette fois') && verdict.includes('+10 XP') && bilan === '+10 XP' && paye === 10 && relu === 'verse',
+      `${mode} : « ${note.slice(0, 60)}… », puis juste : ${verdict} (rapport « ${bilan} »)`);
+    t.ok(!note2.includes('point perdu') && !verdict2.includes('XP') && await xpDe() === xpJ + 10, `${mode} : dit une deuxième fois, la phrase ne promet plus rien, et la réussite ne rapporte rien (${verdict2})`);
+  }
   const exo = donnees('logique-batiment.json').exercices[0].id;
   await p.evaluate(async id => (await import('/js/xp.js')).noterReponse('schema', id, false), exo);
   await aller('#/entrainement/erreurs', '.erreur-carte');

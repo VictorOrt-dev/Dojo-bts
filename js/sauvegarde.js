@@ -120,6 +120,11 @@ function controlerElement(valeur, chemin, anomalies, mode) {
     if (estHorodatage(valeur.critique)) base.critique = valeur.critique;
     else anomalies.push(`${chemin} : erreur critique attendue sous forme de date`);
   }
+  // « Je ne sais pas encore » (D12, xp.js) : tarif normal dû à la prochaine réussite, ou déjà versé.
+  if (valeur.nsp !== undefined) {
+    if (['du', 'verse'].includes(valeur.nsp)) base.nsp = valeur.nsp;
+    else anomalies.push(`${chemin} : « Je ne sais pas encore » attendu (« du » ou « verse »)`);
+  }
   // Révision (Leitner) : boîte 1 à 5 et date de prochaine révision, toujours ensemble.
   if (valeur.boite === undefined && valeur.revoir === undefined) return base;
   if (!(Number.isSafeInteger(valeur.boite) && valeur.boite >= 1 && valeur.boite <= 5 && estHorodatage(valeur.revoir))) {

@@ -80,7 +80,7 @@ function recadrer(svg, def, partie) {
 }
 const onglets = (def, partie) => (separation(def) === null ? '' : `<nav class="segments deux onglets-logique" aria-label="Partie du schéma">${PARTIES.map(([id, l]) =>
   `<a href="#" data-partie="${id}"${partie === id ? ' aria-current="true"' : ''}>${l}</a>`).join('')}</nav>`);
-const bandeau = n => `<div class="logique-etapes"><ol aria-hidden="true">${ETAPES.map((e, i) => `<li class="${i + 1 === n ? 'en-cours' : i + 1 < n ? 'fait' : ''}"><span>${i + 1}</span></li>`).join('')}</ol>
+const bandeau = n => `<div class="logique-etapes"${n > 1 ? ' data-commence' : ''}><ol aria-hidden="true">${ETAPES.map((e, i) => `<li class="${i + 1 === n ? 'en-cours' : i + 1 < n ? 'fait' : ''}"><span>${i + 1}</span></li>`).join('')}</ol>
   <p class="logique-etape-nom">Étape ${n} sur 4 · <strong>${ETAPES[n - 1]}</strong></p></div>`;
 const cadre = (svg, legende = true) => `<figure class="logique-cadre">${svg}${legende ? LEGENDE : ''}</figure>`;
 const notes = def => (def.textes?.length ? `<ul class="logique-notes">${def.textes.map(t => `<li>${esc(typo(t.t))}</li>`).join('')}</ul>` : '');
@@ -133,6 +133,7 @@ function jouer(vue, ex, def, exercices) {
         x.disabled = true;
         if (JSON.stringify(options[j].trace) === attendu) x.classList.add('juste'); else if (x === b) x.classList.add('faux');
       });
+      vue.querySelector('.logique-etapes').dataset.commence = '';
       if (juste) gagner();
       const bonne = options.find(o => JSON.stringify(o.trace) === attendu);
       vue.querySelector('#explication').innerHTML = `

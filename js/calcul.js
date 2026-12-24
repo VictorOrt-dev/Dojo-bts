@@ -1482,7 +1482,8 @@ export function renderCalcul({ vue, definirTitre, auNettoyage, params }) {
   if (mod && !duModule.length) { location.hash = `#/entrainement/module?m=${mod.id}`; return; }
   if (mod) definirTitre(`Module ${mod.id}`);
   const dus = revision ? aReviser(stockage.lire(), 'calcul').map(r => r.id).filter(id => GENERATEURS.some(g => g.id === id)) : [];
-  if (revision && !dus.length) { location.hash = '#/entrainement/revision'; return; }
+  const aFinir = revision && params?.get('reprendre') === '1' && reprise.lire('calcul', reprise.cle('calcul', params.toString()));   // voir renderReco
+  if (revision && !dus.length && !aFinir) { location.hash = '#/entrainement/revision'; return; }
   if (!seul && !revision && !mod && (!diff || !generateursDe(niveau, dom).length)) {
     renderChoixNiveau(vue, {
       mode: 'calcul',
@@ -1621,7 +1622,7 @@ export function renderCalcul({ vue, definirTitre, auNettoyage, params }) {
     vue.innerHTML = `
       ${enCours && !session.resultats.length ? reprise.bandeauReprise(enCours) : ''}
       <p class="niveau-seance">${seul ? `<span class="pastille-revision">Mes erreurs</span> ${etiquetteNiveau(seul.niveau)}` : revision ? `<span class="pastille-revision">Révision</span> ${etiquetteNiveau(exerciceCourant().generateur.niveau)}` : ex.rappel ? `<span class="pastille-revision" title="Un calcul raté il y a quelques jours, avec de nouvelles valeurs">Rappel d'erreur</span> ${etiquetteNiveau(ex.generateur.niveau)}` : mod ? `<span class="pastille-module">Module ${mod.id}</span> ${etiquetteNiveau(ex.generateur.niveau)}` : etiquetteNiveau(niveau, { long: true })}${dom ? ` ${pucesDomaines([dom])}` : ''}</p>
-      ${enteteSession(session.index + 1, session.score, session.resultats, session.exercices.length)}
+      ${enteteSession(session.index + 1, session.score, session.resultats, session.exercices.length, 'reprise')}
       <section class="exercice">
         <p class="surtitre">${esc(ex.generateur.titre)}</p>
         <p class="reco-domaines">${pucesDomaines(ex.generateur.domaines)}</p>
@@ -1668,6 +1669,7 @@ export function renderCalcul({ vue, definirTitre, auNettoyage, params }) {
     vue.querySelector('#revoir-exemple')?.remove();
 
     session.resultats.push(juste);
+    if (!seul) vue.querySelector('.session-entete').dataset.commence = 'reprise';
     vue.querySelectorAll('.borne')[session.index].className = `borne ${juste ? 'juste' : decouverte ? 'faux decouverte' : 'faux'}`;
     vue.querySelector('.clavier')?.remove(); // le clavier laisse la place à la correction
     if (!decouverte) vue.querySelector('.nixie')?.classList.add(juste ? 'juste' : 'faux');
@@ -1681,11 +1683,12 @@ export function renderCalcul({ vue, definirTitre, auNettoyage, params }) {
     }
 
     const pondere = gainPondere('calcul', ex.generateur.id, difficulte(ex.generateur.niveau).xp);   // avant d'enregistrer
-    noterReponse('calcul', ex.generateur.id, juste);
+    noterReponse('calcul', ex.generateur.id, juste, { decouverte });
+    const garde = decouverte && gainPondere('calcul', ex.generateur.id, 1).promis;   // tarif normal gardé (D12)
     if (ex.rappel) session.rappelsReussis = (session.rappelsReussis ?? 0) + (juste ? 1 : 0);
     let gain = 0;
     if (juste) {
-      gain = seul ? 0 : pondere.gain;
+      gain = seul && !pondere.promis ? 0 : pondere.gain;
       session.score++;
       session.xp += gain;
       if (gain) gagnerXP(gain);
@@ -1717,7 +1720,7 @@ export function renderCalcul({ vue, definirTitre, auNettoyage, params }) {
                ${rappel}
              </div>
              ${zoneMemo('calcul', ex.generateur.id, { ouvert: true })}
-             <p class="note-decouverte">Tu as bien fait de le dire : ce calcul reviendra avec d'autres valeurs, dans ta révision puis dans une séance.</p>
+             <p class="note-decouverte">Tu as bien fait de le dire : ${garde ? 'aucun point perdu. Ce' : 'ce'} calcul reviendra avec d'autres valeurs, dans ta révision puis dans une séance.</p>
              ${enSavoirPlus(`${piege}${risqueComplet(ex.generateur.risque)}${norme}`, 'Le piège, le risque, la norme')}`
           : juste
           ? `<p class="verdict"><span class="tampon">Juste.</span>${libelleGain(gain, pondere)}</p>
@@ -1743,7 +1746,7 @@ export function renderCalcul({ vue, definirTitre, auNettoyage, params }) {
     if (session.index < session.exercices.length) return afficherExercice();
 
     if (seul) {
-      afficherBilan(vue, { score: session.score, total: 1, xpGagne: 0, refait: true, onRejouer: () => renderCalcul({ vue, definirTitre, auNettoyage, params }),
+      afficherBilan(vue, { score: session.score, total: 1, xpGagne: session.xp, refait: !session.xp && !gainPondere('calcul', seul.id, 1).promis, onRejouer: () => renderCalcul({ vue, definirTitre, auNettoyage, params }),
         rejouerLibelle: 'Refaire ce calcul', suite: { href: '#/entrainement/erreurs', libelle: 'Retour à « Mes erreurs »' } });
       return signalerCorrection(vue, 'calcul', seul.id, refait);
     }

@@ -160,16 +160,40 @@ async function router() {
   }
 }
 
-// Cas de panne, banc, dépannage : la barre du bas est cachée (css), « Retour » est la sortie. Commencé, l'exercice
-// ([data-commence]) serait perdu : on demande d'abord.
+// Séance ou exercice : la barre du bas est cachée (css), « Retour » est la sortie. Commencé ([data-commence]), on demande
+// d'abord ; 'reprise' : une série se reprend là où on l'a laissée, le reste est à refaire depuis le début.
+function peutQuitter() {
+  const commence = vue.querySelector('[data-commence]')?.dataset.commence;
+  return commence === undefined || confirm(commence === 'reprise'
+    ? 'Quitter la séance ? Tes réponses sont gardées : tu pourras la reprendre depuis l\'accueil.'
+    : 'Quitter cet exercice ? Il n\'est pas fini : tu le reprendras au début.');
+}
+let sortieConfirmee = false, refuse = false;
 boutonRetour.addEventListener('click', () => {
-  if (vue.querySelector('[data-commence]') && !confirm('Quitter cet exercice ? Il n\'est pas fini : tu le reprendras au début.')) return;
-  if (navigationInterne) history.back();
+  if (!peutQuitter()) return;
+  if (navigationInterne && position) { sortieConfirmee = true; history.back(); }
   else location.assign(pageParente(lireHash()) ?? '#/entrainement');
 });
 
+// Le geste « retour » du téléphone (ou le bouton du navigateur) ne s'empêche pas : quand on l'apprend, l'adresse a déjà
+// changé. L'écran, lui, n'a pas bougé : même question, et si c'est non, on revient à l'adresse sans rien redessiner (sans en
+// ajouter une : Chromium saute celles ajoutées sans toucher la page, et le geste suivant quitterait l'app sans demander).
+// history.state.n numérote les adresses déjà ouvertes : un lien touché en arrive une neuve, sans numéro, et n'est pas concerné.
+// shortcut: une redirection (location.replace) compte pour deux, à revoir si l'une d'elles mène un jour à un exercice (ancien lien #/dojo seulement).
+let adresse = location.href;
+let position = history.state?.n ?? 0;
+const marquer = () => { if (!history.state) history.replaceState({ n: position }, ''); };
+marquer();
+document.addEventListener('click', marquer, true);   // un lien vers l'adresse déjà ouverte peut effacer le numéro, sans hashchange
 window.addEventListener('hashchange', () => {
+  if (refuse && location.href === adresse) return;   // l'adresse vient d'être remise
+  const n = history.state?.n;
+  if (n !== undefined && !sortieConfirmee && !peutQuitter()) { refuse = true; history.go(position - n || 1); return; }   // 0 rechargerait la page
+  position = n ?? position + 1;
+  sortieConfirmee = refuse = false;
   navigationInterne = true;
+  adresse = location.href;
+  marquer();
   router();
 });
 

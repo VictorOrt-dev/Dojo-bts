@@ -128,6 +128,7 @@ function jouer(vue, definirTitre, R) {
       if (q.choix[j].valeur === q.bonne) b.classList.add('juste'); else if (j === i) b.classList.add('faux');
     });
     s.resultats.push(juste);
+    vue.querySelector('.session-entete').dataset.commence = '';
     if (juste) {
       s.score++; s.xp += XP_BONNE; gagnerXP(XP_BONNE);
       const score = vue.querySelector('.session-score');

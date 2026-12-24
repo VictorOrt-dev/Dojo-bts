@@ -216,7 +216,7 @@ function commencer({ vue, questions, duree, auNettoyage, quotas, reserve = null,
         <p class="niveau-seance"><span class="pastille-examen">Examen</span> ${etiquetteNiveau(q.niveau)} ${pucesDomaines(q.domaines)}</p>
         <p class="chrono" role="timer" aria-label="Temps restant"><span id="chrono">${minutes(restant())}</span></p>
       </div>
-      <div class="session-entete">
+      <div class="session-entete"${examen.reponses.length ? ' data-commence="reprise"' : ''}>
         <div class="session-chiffres"><span>Question ${deuxChiffres(examen.index + 1)}/${deuxChiffres(liste.length)}</span><span>${NOMS_TYPE[q.mode]}</span></div>
         <div class="avancement-examen" aria-hidden="true"><span style="width: ${Math.round(examen.index / liste.length * 100)}%"></span></div>
       </div>
