@@ -14,7 +14,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
-import { RACINE, nouvellePage } from './outils.mjs';
+import { RACINE, nouvellePage, confiance } from './outils.mjs';
 
 const lire = f => JSON.parse(fs.readFileSync(path.join(RACINE, f), 'utf8'));
 const net = x => String(x ?? '').replace(/[\s  ]+/g, ' ').trim();
@@ -227,7 +227,7 @@ export default async function ({ t, url: U, navigateur }) {
       await onglet('actions');
       if (a === 'controlerFusible') await p.selectOption('#fusible', choix);
       if (a === 'remplacer') await p.selectOption('#piece', choix);
-      await p.click(`[data-action="${a}"]`);
+      await p.click(`[data-action="${a}"]`); await confiance(p);
     };
     const ouvrir = async id => { await p.goto(U + '#/entrainement'); await p.goto(U + `#/entrainement/banc?panne=${id}`); await p.waitForSelector('.tableau-bord'); };
     return { contexte, p, action, ouvrir };
@@ -288,7 +288,7 @@ export default async function ({ t, url: U, navigateur }) {
     const cas = pannes.find(c => c.id === 'commande-hs');
     const jouer = async () => {
       await p.goto(U + '#/entrainement'); await p.goto(U + '#/entrainement/panne?c=commande-hs'); await p.waitForSelector('.etape');
-      for (const e of cas.etapes) { await p.waitForSelector('.etape .choix-btn:not([disabled])'); await p.click(`.choix-btn[data-i="${e.choix.findIndex(x => x.verdict === 'bon')}"]`); await p.click('#suite'); }
+      for (const e of cas.etapes) { await p.waitForSelector('.etape .choix-btn:not([disabled])'); await p.click(`.choix-btn[data-i="${e.choix.findIndex(x => x.verdict === 'bon')}"]`); await confiance(p); await p.click('#suite'); }
       await p.waitForSelector('.rapport-panne');
       return (await statsDe(p)).panne.elements['commande-hs'];
     };

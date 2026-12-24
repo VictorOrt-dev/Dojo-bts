@@ -138,8 +138,9 @@ export default async function ({ t, url: U, navigateur }) {
   // ---------- À réviser : une erreur revient, puis s'espace ----------
   const { contexte: c3, page: p3 } = await nouvellePage(navigateur);
   const lireEtat = () => p3.evaluate(() => JSON.parse(localStorage.getItem('elec-learning:v1')));
-  await p3.goto(U + '#/profil'); await p3.waitForSelector('.revision-carnet');
-  t.ok((await p3.textContent('.revision-carnet')).includes('aucune erreur'), 'Carnet : « À réviser » vide au départ');
+  const mesErreurs = async () => { await p3.goto(U + '#/profil'); await p3.waitForSelector('.bloc-erreurs'); await p3.click('.bloc-erreurs .btn'); await p3.waitForSelector('.revision-carnet'); };
+  await mesErreurs();
+  t.ok((await p3.textContent('.revision-carnet')).includes('aucune erreur'), 'Carnet › Mes erreurs : « À réviser » vide au départ');
   await p3.goto(U + '#/entrainement/reco?n=1'); await p3.waitForSelector('.choix-btn');
   const src = await imageQuestion(p3);
   const question = (await p3.textContent('.question')).replace(/\s/g, '');
@@ -158,8 +159,8 @@ export default async function ({ t, url: U, navigateur }) {
   await p3.locator('.choix-btn').nth(textes2.findIndex(x => x === rate.nom.replace(/\s/g, ''))).click();
   const el = (await lireEtat()).stats.reco.elements[rate.id];
   t.ok(el.boite === 2 && el.revoir - Date.now() > 20 * 3600 * 1000, 'réussie en révision : boîte 2, revue dans un jour');
-  await p3.goto(U + '#/profil'); await p3.waitForSelector('.revision-carnet');
-  t.ok((await p3.textContent('.revision-carnet')).includes('rien pour aujourd'), 'Carnet : plus rien à revoir aujourd\'hui, 1 élément en révision');
+  await mesErreurs();
+  t.ok((await p3.textContent('.revision-carnet')).includes('rien pour aujourd'), 'Carnet › Mes erreurs : plus rien à revoir aujourd\'hui, 1 élément en révision');
   t.ok(p3.erreurs.length === 0, 'révision : aucune erreur dans la console' + (p3.erreurs.length ? ' — ' + p3.erreurs.join(' | ') : ''));
   await c3.close();
 }

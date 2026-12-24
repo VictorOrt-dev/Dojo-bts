@@ -129,7 +129,10 @@ js/tutoriel-banc.js     guide « Première intervention » du banc : 4 étapes, 
 js/circuit.js           petit solveur électrique du banc (potentiels en alternatif, transformateur, tensions fantômes, Ω)
 js/atelier.js           plaque signalétique + galvanomètre, bornier de progression, salutation
 js/charte.js            page interne « Charte » (#/charte, hors navigation) : composants Étincelle dans les deux thèmes
-js/xp.js                niveaux, barème, gain d'XP, statistiques par mode
+js/xp.js                niveaux, barème, gain d'XP, statistiques par mode, journal des erreurs (noterReponse)
+js/journal.js           journal des erreurs : noter, corriger, trier, borner (logique pure)
+js/journal-ecran.js     écran « Mes erreurs » (#/entrainement/erreurs) et sa carte dans le Carnet
+js/refaire.js           question de confiance (« Sûr » / « Pas sûr »), « Sûr, mais faux », fin d'un exercice refait
 js/quiz.js              mode Reconnaissance (QCM sur image, par niveau et par domaine)
 js/calcul.js            mode Calculs flash (37 générateurs, 3 niveaux, 5 domaines, diagnostic d'erreur, clavier à l'écran)
 js/difficulte.js        les 3 niveaux de difficulté + écran de choix niveau × domaine
@@ -209,6 +212,7 @@ cohérent compte comme un échec. On peut aussi nommer des suites : `node tests/
 | `tests/socle.mjs` | **O** : premier lancement en deux grands choix, socle joué au doigt (4 manipulations, valeurs affichées), mini-quiz (erreur sans pénalité, révision, score), accueil puis examen calibré, carte « socle » si quitté en route, Confirmé / Pro direct, retour du choix après « Tout effacer », « Entre les deux ». Audit D1 : prise « geste de pro habilité ; d'ici là, aucun fil en 230 V », repère des 30 mA lampe allumée, fin du socle « ne remplace ni une formation ni l'habilitation électrique ». |
 | `tests/statuts.mjs` | **X1** : registre des statuts (284 contenus, deux dimensions, aucun « Validé » sans nom ni date), statut global, contrôle de l'audit. **X2** : statut visible dans les exercices, corrections, révision, examen, fiches, banc, catalogue |
 | `tests/calcul-exemple.mjs` | **P19** : exemple guidé avant le premier calcul d'un type (« Je te montre. », d'autres valeurs que l'exercice, une étape à la fois, « Je connais déjà, passer » sauf à la dernière, « À toi »), exercice caché derrière et clavier physique sans effet, noté comme vu sans score ni XP ni statistiques, « Revoir l'exemple » (mêmes valeurs, saisie et focus rendus, 44 px), lien retiré après la réponse, une seule fois par type, rien pour un type déjà pratiqué ; focus sur l'énoncé après « À toi », double toucher sans saut d'étape, A / B sans effet (couplage), bandeau de reprise visible, sortie vers l'accueil propre, aucun énoncé ni réponse de la série dans l'exemple (`tirerExemple`). `nouvellePage` marque tous les exemples comme vus (`exemplesVus`), sauf demande contraire |
+| `tests/journal.mjs` | Suite `journal` (lot 2 · 2.4). **J1** (Node) : noter, corriger, trier, borner, erreurs d'avant le journal. **J2** (Node) : champ `journal` contrôlé et borné, ancienne sauvegarde sans perte. **J3** : cas de panne « Sûr » et faux, Carnet, « Mes erreurs », « Refaire », « Corrigées ». **J4** : la question de confiance au banc et en dépannage, jamais ailleurs. **J5** : une question ou un calcul refait seul (ni séance, ni série écrasée). **J6** : corriger ne rapporte pas d'XP, se tromper exprès ne paie jamais. **J7** : barre du bas cachée pendant l'exercice, « Retour » confirmé s'il est commencé |
 | `tests/doutes.mjs` | **D4** (audit du 6 décembre 2026). **Y1** : liste des doutes nettoyée (clé, date, doublon, titre borné, 200 au plus), ajout en tête, retrait, texte à copier, attributs échappés, toutes les clés du registre acceptées, mention courte et « Signaler un doute », titre donné par chaque mode. **Y2** : pastille discrète (sans fond ni capitales, 12 px), notice sur la première correction non validée puis plus jamais (correction suivante, rechargement), « Signaler un doute » (44 px, confirmé sur place, gardé sur le téléphone ; stockage plein : rien d'annoncé, bouton gardé pour réessayer), titres des doutes en calcul et en cas de panne, Carnet (liste, date lisible, « Copier la liste », copie à la main si le presse-papiers est refusé, « Retirer », échec de « Retirer » annoncé), « Tout effacer » (doutes gardés si l'effacement n'a pas pu s'enregistrer) |
 | `tests/fiabilite.mjs` | **F1** : maîtrise « provisoire » / « confirmée » (critères inchangés), rangs et insignes provisoires, l'audit n'attribue jamais « Validé », validation humaine traçable seulement, insignes Habitat, Industrie et Semaine de chantier. **F2** : affichage des deux états et évolution « À vérifier » → « Validé » sans perte de récompense. **F3** : passage de rang, 23 XP d'une notion découverte, « Niveau validé », les 9 modes de l'accueil (logique câblée comprise), sigles en clair et lexique de l'accueil débutant, repères de série |
 | `tests/maitrise-pratique.mjs` | Suite `maitrise-pratique` (**P**, navigateur, V1 étape 9). Module achevé par un cas de panne : annonce « Module maîtrisé » et bonus de 100 XP, comme après une séance ; cas rejoué, ni seconde annonce ni second bonus ; banc et mesure d'isolement branchés de la même façon (code source) ; geste dangereux nommé au bilan (« Cas terminé, avec un geste dangereux ») ; fiche d'un module : mises en pratique par niveau croissant |
@@ -724,8 +728,9 @@ la cause, la démarche d'un pro et le piège du cas.
 ## Gamification (`js/gamification.js`, `js/celebration.js`, `js/sons.js`)
 
 - **Rangs gagnés par modules maîtrisés** : Apprenti (0), Compagnon (2), Technicien (5), Technicien confirmé (9), Expert (14).
-- **XP pondérée par la maîtrise** : bonne réponse × 1,5 sur une notion découverte ou une erreur corrigée en révision, × 0,5 sur
-  une notion déjà acquise (3 bonnes réponses de suite) ; +100 XP par module maîtrisé.
+- **XP pondérée par la maîtrise** : bonne réponse × 1,5 sur une notion découverte, × 0,5 sur une notion déjà acquise
+  (3 bonnes réponses de suite) ; +100 XP par module maîtrisé. **Corriger une erreur ne rapporte rien** (D12) : tant
+  qu'elle est en attente, l'exercice réussi l'efface, sans XP, quel que soit le chemin.
 - **Objectif du jour** (2 séances par défaut) et **série protégée** : un joker par semaine couvre un jour manqué.
 - **Célébrations** plein écran (module maîtrisé, nouveau rang) et bandeaux discrets (objectif, joker), jamais deux fois.
 - **Sons** synthétisés (Web Audio, aucun fichier), activés par défaut, coupés d'un geste (bouton de l'en-tête, ou réglage
@@ -1003,6 +1008,23 @@ Un entraînement en conditions d'épreuve, pas un examen du diplôme : ni note s
   pause). Au temps écoulé, les questions jamais vues valent 0 dans la note mais **ne sont pas des erreurs** : ni
   révision, ni statistiques, ni verdict de compétence (« Pas évalué, faute de temps »). Une question **passée**, elle,
   reste une erreur et rejoint la révision.
+
+## Mes erreurs : journal, confiance, « Refaire » (`js/journal.js`, `js/journal-ecran.js`, `js/refaire.js`)
+
+- **Carnet › Mes erreurs** (`#/entrainement/erreurs`) : erreurs de sécurité d'abord, puis « Sûr, mais faux », puis les
+  autres ; chacune avec sa date, le geste choisi quand il était dangereux (jamais la bonne réponse) et « Refaire ».
+  Réussie, elle passe dans « Corrigées ». L'écran porte aussi le lien vers la révision.
+- **Où sont les erreurs** : dans les statistiques d'abord (boîte 1, erreur critique), donc celles d'avant l'étape 2.4 y
+  sont. Le champ `journal` de la sauvegarde y ajoute le geste, « Sûr », la date et la correction. Il garde 60 entrées au
+  plus (`SEUILS.journal.erreursMax`) : les corrigées partent d'abord, une erreur de sécurité en dernier.
+- **Confiance** : « Tu es sûr de toi ? », une seule fois par intervention, avant le verdict : dernière décision d'un cas
+  de panne, première pièce remplacée au banc (hors guide, banc libre et pièce donnée par l'indice), cause d'un dépannage
+  (sauf si l'app vient de corriger la lecture des résultats). Jamais pour une question, un calcul ou un isolement. Seul
+  « Sûr » et faux est gardé ; le score ne change pas.
+- **« Refaire »** : `reco?refaire=<id>` et `calcul?refaire=<id>` ouvrent la question seule, sans compter de séance ni
+  toucher à la série en cours ; les autres exercices s'ouvrent comme d'habitude. Bilan : « Exercice réussi cette fois. ».
+- **Pendant un cas, un banc ou un dépannage** : la barre du bas est cachée (moins de 1024 px de large), et « Retour »
+  demande confirmation si l'exercice est commencé (`[data-commence]`). Le geste « retour » du téléphone n'est pas intercepté.
 
 ## XP et niveaux (`js/xp.js`)
 

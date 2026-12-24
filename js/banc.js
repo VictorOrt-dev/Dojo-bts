@@ -13,6 +13,7 @@ import { parmi } from './hasard.js';
 import { pannesCandidates, progressionNiveau } from './parcours.js';
 import { CIRCUITS, PROFILS } from './banc-profils.js';
 import { etiquetteNiveau } from './difficulte.js';
+import { estARefaire, signalerCorrection, demanderConfiance, blocSurFaux, SANS_XP } from './refaire.js';
 import { esc } from './util.js';
 import { pucesDomaines } from './domaines.js';
 import { blocRisque, risqueComplet, ligneNorme, enSavoirPlus, resume, MOTS_POURQUOI } from './tuteur.js';
@@ -410,7 +411,7 @@ function demarrer(vue, banc, panne, { tuto = false, libre = false, retour = null
         <ol>${etat.journal.map(j => `<li class="${j.type}"><span class="mono">${horloge(j.t)}</span> ${esc(typo(j.texte))}</li>`).join('') || '<li>Rien pour l\'instant.</li>'}</ol>
       </details>
 
-      <section class="console-banc${etat.consoleOuverte ? ' ouverte' : ''}${animerOuverture ? ' s-ouvre' : ''}${etat.tuto && gi > 0 ? ' en-tuto' : ''}" aria-label="Appareil de mesure">
+      <section${etat.journal.length && !etat.libre ? ' data-commence' : ''} class="console-banc${etat.consoleOuverte ? ' ouverte' : ''}${animerOuverture ? ' s-ouvre' : ''}${etat.tuto && gi > 0 ? ' en-tuto' : ''}" aria-label="Appareil de mesure">
         ${tutoHtml}
         <div class="poignee-ligne">
           <button type="button" class="poignee-console" aria-expanded="${etat.consoleOuverte}" aria-controls="corps-console">
@@ -530,7 +531,7 @@ function demarrer(vue, banc, panne, { tuto = false, libre = false, retour = null
       choisirSurSchema(banc, cote, etat.mesure, label, id => { etat.mesure[cote] = id; etat.mesure.lecture = null; afficher(); });
     }));
     vue.querySelector('#fusible')?.addEventListener('change', ev => { etat.selFusible = ev.target.value; });
-    vue.querySelector('#piece')?.addEventListener('change', ev => { etat.selPiece = ev.target.value; });
+    vue.querySelector('#piece')?.addEventListener('change', ev => { etat.selPiece = ev.target.value; vue.querySelector('.confiance')?.remove(); });
     vue.querySelectorAll('[data-onglet-banc]').forEach(a => a.addEventListener('click', ev => { ev.preventDefault(); etat.onglet = a.dataset.ongletBanc; afficher(); }));
     vue.querySelectorAll('[data-fonction]').forEach(b => b.addEventListener('click', () => { etat.mesure.fonction = b.dataset.fonction; etat.mesure.lecture = null; afficher(); }));
     vue.querySelectorAll('[data-pince]').forEach(b => b.addEventListener('click', () => { etat.pince = Number(b.dataset.pince); afficher(); }));
@@ -549,12 +550,19 @@ function demarrer(vue, banc, panne, { tuto = false, libre = false, retour = null
       geste();
       if (a === 'abandonner') { etat.abandon = true; return afficher(); }
       const detail = a === 'controlerFusible' ? vue.querySelector('#fusible').value : a === 'remplacer' ? vue.querySelector('#piece').value : null;
-      if (a === 'controlerFusible') actions.controlerFusible(detail);
-      else if (a === 'remplacer') actions.remplacer(detail);
-      else actions[a]();
-      if (etat.suggestion === a) etat.suggestion = null;
-      constater(a, detail);
-      apres();
+      const agir = sur => {
+        if (a === 'controlerFusible') actions.controlerFusible(detail);
+        else if (a === 'remplacer') actions.remplacer(detail);
+        else actions[a]();
+        if (sur && !utile()) etat.surFaux = true;
+        if (etat.suggestion === a) etat.suggestion = null;
+        constater(a, detail);
+        apres();
+      };
+      // Première pièce remplacée : « Sûr » ou « Pas sûr ». Jamais dans le guide, au banc libre, ni pour la pièce de l'indice.
+      const demander = a === 'remplacer' && etat.consigne && !etat.remplacements.length && !etat.tuto && !etat.libre && etat.suggestion !== 'remplacer';
+      if (demander) demanderConfiance(b.closest('.ligne-action'), agir, { question: 'Tu es sûr que c\'est cette pièce ?', aide: 'Les deux boutons remplacent la pièce.' });
+      else agir(false);
     }));
   };
 
@@ -672,8 +680,9 @@ function demarrer(vue, banc, panne, { tuto = false, libre = false, retour = null
     const inutiles = etat.remplacements.filter(r => !r.utile);
     const rapide = etat.minutes <= Math.round(panne.reference * 1.3);
     const parfait = etat.resolu && !etat.dangers.length && !inutiles.length && !etat.indices && rapide;
+    const refait = estARefaire('banc', panne.id);   // avant noterReponse
     let xp = 0;
-    if (etat.resolu) {
+    if (etat.resolu && !refait) {
       xp = Math.max(10, 50 - 10 * inutiles.length - 15 * etat.dangers.length - 5 * etat.indices) + (parfait ? 20 : 0);
       gagnerXP(xp);
     }
@@ -683,12 +692,13 @@ function demarrer(vue, banc, panne, { tuto = false, libre = false, retour = null
     // Qualité (reussites.js) : avec indices, la réussite est « avec aide » ; la panne du guide n'est jamais une situation
     // nouvelle (transfert), le guide l'a déjà montrée.
     const maitrisesAvant = modulesMaitrises();
-    const qualite = noterReponse('banc', panne.id, reussie, { critique: estCritique('banc', { alertes: etat.dangers.length }), assiste: etat.indices > 0, inedit: panne.id !== T.PANNE_TUTO });
+    const qualite = noterReponse('banc', panne.id, reussie, { critique: estCritique('banc', { alertes: etat.dangers.length }), assiste: etat.indices > 0, inedit: panne.id !== T.PANNE_TUTO, geste: etat.dangers[0], surFaux: etat.surFaux });
     // D4 (docs/decisions.md) : sans indice cette fois, mais ceux de cette panne ont été vus il y a moins de 24 h.
     const aideRecue = reussie && !etat.indices && qualite?.assistee;
     noterSession('banc', etat.resolu ? 1 : 0);
     feterMaitrisesPratique(maitrisesAvant);   // annonce différée : elle s'affiche par-dessus le rapport
     const etapeBanc = progressionNiveau(stockage.lire(), 'banc');
+    const plus20 = etat.surFaux ? '' : ' (+20 XP)';   // « Sûr », mais faux : la prochaine réussite corrige, sans XP (D12)
     const message = !etat.resolu ? 'Intervention abandonnée.' : parfait ? 'Diagnostic de pro.' : etat.dangers.length ? 'Réparé, mais pas en sécurité.' : 'Panne réparée.';
     vue.innerHTML = `
       <section class="bilan">
@@ -696,7 +706,7 @@ function demarrer(vue, banc, panne, { tuto = false, libre = false, retour = null
         ${badgeStatut(`banc:${panne.id}`)}
         <p class="bilan-score horloge-bilan">${horloge(etat.minutes)}</p>
         <p class="bilan-message">${message}</p>
-        <p class="bilan-xp">${etat.resolu ? `+${xp} XP · ` : ''}référence d'un technicien confirmé : ${horloge(panne.reference)}</p>
+        <p class="bilan-xp">${refait ? `${SANS_XP} Référence` : `${etat.resolu ? `+${xp} XP · ` : ''}référence`} d'un technicien confirmé : ${horloge(panne.reference)}</p>
       </section>
       ${mentionSimulation({ detail: true })}
       ${noteCorrection(`banc:${panne.id}`, { titre: `Banc : ${panne.symptome}` })}
@@ -708,12 +718,13 @@ function demarrer(vue, banc, panne, { tuto = false, libre = false, retour = null
       </ul>
       <p class="bilan-progression">${etapeBanc.valide && !etapeBanc.ancien ? 'Étape « Banc » du parcours validée.' : `Étape « Banc » du parcours : ${esc(etapeBanc.texte)}.`}</p>
       ${reussie && !parfait ? `<div class="lecon objectif-suivant"><p class="lecon-titre">Intervention validée</p><p>${etat.indices
-        ? `Réparée sans alerte de sécurité, avec ${etat.indices} indice${etat.indices > 1 ? 's' : ''} : l'étape du parcours compte, mais c'est une réussite avec aide. Pour la maîtrise du module, il faut une panne réparée sans indice. Objectif suivant : la même panne sans indice, pour le bonus « sans faute » (+20 XP).`
-        : 'Réparée sans alerte de sécurité : l\'intervention compte. Pour le « sans faute » (+20 XP) : aucune pièce changée pour rien, dans les temps du technicien confirmé.'}</p></div>` : ''}
+        ? `Réparée sans alerte de sécurité, avec ${etat.indices} indice${etat.indices > 1 ? 's' : ''} : l'étape du parcours compte, mais c'est une réussite avec aide. Pour la maîtrise du module, il faut une panne réparée sans indice. Objectif suivant : la même panne sans indice, pour le bonus « sans faute »${plus20}.`
+        : `Réparée sans alerte de sécurité : l'intervention compte. Pour le « sans faute »${plus20} : aucune pièce changée pour rien, dans les temps du technicien confirmé.`}</p></div>` : ''}
       ${aideRecue ? `<div class="lecon aide-recente"><p class="lecon-titre">Pour la maîtrise du module</p><p>Réparée sans indice, mais tu as vu les indices de cette panne il y a moins de ${SEUILS.module.aideHeures} h : elle compte encore comme une réussite avec aide. Répare une autre panne du module sans indice, ou celle-ci de nouveau ${SEUILS.module.aideHeures} h après les indices.</p></div>` : ''}
       ${etat.resolu && etat.dangers.length ? `<div class="diagnostic"><p class="lecon-titre">Pas encore validée</p><p>La panne est réparée, mais avec une alerte de sécurité : refais une intervention sans geste dangereux pour la valider.</p></div>` : ''}
       ${etat.dangers.length ? `<div class="alerte-securite"><p class="lecon-titre">Gestes dangereux</p><p>${etat.dangers.map(d => esc(d)).join(' · ')}</p></div>` : ''}
       ${inutiles.length ? `<div class="diagnostic"><p class="lecon-titre">Fausses pistes payées en pièces</p><p>${inutiles.map(r => esc(r.libelle)).join(' · ')}</p></div>` : ''}
+      ${etat.surFaux ? blocSurFaux() : ''}
       <p class="reco-domaines">${pucesDomaines(panne.domaines)}</p>
       <div class="essentiel">
         <div class="lecon"><p class="lecon-titre">La panne</p><p>${esc(typo(causeCourte.court))}</p></div>
@@ -733,6 +744,7 @@ function demarrer(vue, banc, panne, { tuto = false, libre = false, retour = null
         <a class="btn" data-guide href="#/entrainement/banc?tuto=1&r=${Date.now()}">? Guide du banc</a>
         <a class="btn" href="#/entrainement">Retour aux exercices</a>
       </div>`;
+    signalerCorrection(vue, 'banc', panne.id, refait);
     vue.querySelector('#autre').addEventListener('click', () => {
       const suivante = parmi(pannesCandidates(stockage.lire(), banc.pannes, derniereCasse));
       derniereCasse = suivante.id;

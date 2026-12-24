@@ -39,15 +39,15 @@ export function rangFiable(maitrises, confirmes) {
   return { ...rang, provisoire: confirme.index < rang.index, rangConfirme: confirme };
 }
 
-export const FACTEURS = { decouverte: 1.5, revision: 1.5, normal: 1, acquis: 0.5 };
+export const FACTEURS = { decouverte: 1.5, normal: 1, acquis: 0.5 };
 
 /**
- * Facteur d'XP d'une bonne réponse, d'après l'élément AVANT la réponse.
+ * Facteur d'XP d'une bonne réponse, d'après l'élément AVANT la réponse. Une erreur en attente ne passe pas ici : la
+ * corriger ne rapporte rien (xp.gainPondere, D12).
  * @param {{ essais?: number, boite?: number, recents?: string } | undefined} element
  */
 export function facteurXP(element) {
   if (!element?.essais) return { facteur: FACTEURS.decouverte, raison: 'découverte' };
-  if (element.boite) return { facteur: FACTEURS.revision, raison: 'erreur corrigée' };
   if (/111$/.test(element.recents ?? '')) return { facteur: FACTEURS.acquis, raison: 'déjà acquis' };
   return { facteur: FACTEURS.normal, raison: '' };
 }

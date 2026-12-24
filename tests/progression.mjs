@@ -139,9 +139,9 @@ export default async function ({ t }) {
 
   t.ok(G.rangPour(0).nom === 'Apprenti' && G.rangPour(2).nom === 'Compagnon' && G.rangPour(4).reste === 1 && G.rangPour(14).nom === 'Expert' && G.rangPour(14).suivant === null,
     'rangs gagnés par modules maîtrisés : Apprenti (0), Compagnon (2), … Expert (14) ; plus achetables avec de l\'XP');
-  t.ok(G.xpPondere(10, undefined) === 15 && G.xpPondere(10, { essais: 3, reussites: 2, boite: 1, revoir: 0 }) === 15
+  t.ok(G.xpPondere(10, undefined) === 15 && G.xpPondere(10, { essais: 3, reussites: 2, boite: 3, revoir: 0 }) === 10
     && G.xpPondere(10, { essais: 5, reussites: 5, recents: '01111' }) === 5 && G.xpPondere(10, { essais: 2, reussites: 1, recents: '10' }) === 10,
-    'XP pondérée : découverte × 1,5 ; erreur corrigée en révision × 1,5 ; notion déjà acquise × 0,5 ; sinon × 1');
+    'XP pondérée : découverte × 1,5 ; notion déjà acquise × 0,5 ; sinon × 1, révision comprise (corriger une erreur : 0 XP, suite journal)');
   t.ok(G.jokerAAppliquer(['2026-12-01'], [], '2026-12-03') === '2026-12-02' && G.jokerAAppliquer(['2026-12-01'], ['2026-11-29'], '2026-12-03') === null
     && G.jokerAAppliquer(['2026-12-02'], [], '2026-12-03') === null && G.jokerAAppliquer(['2026-11-30'], [], '2026-12-03') === null,
     'joker : couvre hier si la série ne casse que d\'un jour, un seul par 7 jours, jamais pour deux jours manqués');

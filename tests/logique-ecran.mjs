@@ -84,6 +84,16 @@ export default async function ({ t, url: U, navigateur }) {
   const apres = await lu();
   t.ok((apres.xp ?? 0) - xp0 === 10 && apres.stats?.schema?.sessions >= 1 && /01\/02/.test(await texte('.bilan')) && (await texte('#vue')).includes('Exercice suivant : Va-et-vient'),
     `fin : +10 XP (la prédiction ; ici +${(apres.xp ?? 0) - xp0}), 1 point sur 2, séance comptée, lien vers l'exercice suivant (Va-et-vient)`);
+  // La logique câblée se note sur 2, le quiz « Schéma électrique » sur 10 : l'un n'écrit jamais dans le record de l'autre.
+  const carteSchema = async () => { await p.goto(U + '#/entrainement'); await p.waitForSelector('.modes .mode-schema', { state: 'attached' }); return texte('.modes .mode-schema'); };
+  const sansQuiz = await carteSchema();
+  t.ok(!sansQuiz.includes('/10') && (apres.stats?.schema?.meilleurScore ?? 0) === 0,
+    `accueil : un exercice de logique câblée ne donne pas de record au quiz « Schéma électrique » (« ${sansQuiz.slice(0, 40)}… »)`);
+  const recordQuiz = async score => { await p.evaluate(s => { const e = JSON.parse(localStorage.getItem('elec-learning:v1')); e.stats.schema.meilleurScore = s; localStorage.setItem('elec-learning:v1', JSON.stringify(e)); }, score); await p.reload(); return carteSchema(); };
+  const pollue = await recordQuiz(2), vrai = await recordQuiz(7);
+  t.ok(!pollue.includes('/10') && vrai.includes('07/10'),
+    'accueil : une sauvegarde qui porte déjà ce faux record (2) ne l\'affiche plus ; le vrai record du quiz (7) reste affiché');
+  await recordQuiz(0);
   const noteSA = apres.stats?.schema?.elements?.['logique-simple-allumage'];
   t.ok(Number.isFinite(noteSA?.critique) && noteSA.essais === 1 && noteSA.reussites === 0,
     'sécurité non compensable : le câblage dangereux du premier essai est noté (erreur de sécurité en attente) ; le nouvel essai juste ne l\'efface pas');

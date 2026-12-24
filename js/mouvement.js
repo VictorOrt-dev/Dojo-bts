@@ -13,7 +13,7 @@ export function etincelleXP(section) {
   // Sur téléphone, la correction défile en vue : le gain peut être encore sous le bord, le score déjà sous la barre du
   // haut. Le trajet reste dans la zone visible, entre la barre du haut et les onglets ; il monte vers le score.
   const haut = (document.querySelector('.topbar')?.getBoundingClientRect().bottom ?? 0) + 8;
-  const bas = (document.querySelector('.tabbar')?.getBoundingClientRect().top ?? innerHeight) - 12;
+  const bas = (document.querySelector('.tabbar')?.getBoundingClientRect().top || innerHeight) - 12;
   const borne = v => Math.min(Math.max(v, haut), bas);
   const x = a.left + 12, y = borne(a.top + a.height / 2);
   const cx = b.left + b.width / 2, cy = borne(b.top + b.height / 2);

@@ -257,7 +257,7 @@ function commencer({ vue, questions, duree, auNettoyage, quotas, reserve = null,
     examen.reponses.forEach((r, i) => {
       if (!r.repondu && !r.passe) return;
       // Erreur de sécurité : une mauvaise réponse (pas une question passée) à une question du domaine sécurité.
-      noterReponse(r.mode, r.id, r.juste, { critique: estCritique(r.mode, { reussi: r.juste, domaines: liste[i]?.domaines, decouverte: r.passe }) });
+      noterReponse(r.mode, r.id, r.juste, { critique: estCritique(r.mode, { reussi: r.juste, domaines: liste[i]?.domaines, decouverte: r.passe }), geste: r.choisi ?? '' });
       if (r.juste) xp += difficulte(r.niveau).xp;
     });
     if (xp) gagnerXP(xp);

@@ -272,3 +272,13 @@ Une proposition par module, avec une autre forme possible. Contenu « en relectu
 - **Effort** : A moyen (déroulé par gestes, comme le Dépannage en 7 étapes ; horloge simulée, comme le banc) ; B gros.
 
 Ordre conseillé : P21 A d'abord (sécurité, objectif du module sans aucune pratique), puis P20 A.
+
+## Séances de questions et de calculs (lot 2 · 2.4, 2026-12-24)
+
+### P22 · Cacher aussi la barre du bas pendant une séance (statut : proposée)
+
+- **Problème constaté** : le porteur la croyait déjà cachée pendant une séance ; elle ne l'est que pour un cas, un banc
+  et un dépannage depuis l'étape 2.4. En séance, un toucher sur un onglet fait sortir (la série se reprend ensuite).
+- **Proposition** : la cacher aussi en reconnaissance, en calcul, en isolement et en logique câblée. « Retour » reste sans
+  confirmation là où la série se reprend.
+- **Effort** : petit (une règle CSS et ses tests).
