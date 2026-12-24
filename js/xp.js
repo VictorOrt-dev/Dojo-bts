@@ -14,6 +14,7 @@ import { jourDe } from './validation.js';
 import { moduleParId, etatModule } from './progression.js';
 import { jokerAAppliquer, compterSeance, xpPondere, facteurXP } from './gamification.js';
 import { jourLocal } from './badges.js';
+import { noterAuJournal, aCorriger } from './journal.js';
 
 export const NIVEAUX = [
   { nom: 'Apprenti', seuil: 0, icone: '🔰' },
@@ -66,8 +67,9 @@ function statsVides() {
 // critique : erreur de sécurité (securite.js › estCritique). Sa date reste sur l'élément jusqu'à la prochaine réussite.
 // assiste : réussite obtenue avec une aide (indices au banc, quiz du socle juste après la leçon) ; inedit : faux si la
 // situation a déjà été vue hors statistiques (panne du guide du banc). Qualité de la réussite : reussites.js.
-/** @param {string} mode @param {string} id @param {boolean} reussi @param {{ critique?: boolean, assiste?: boolean, inedit?: boolean }} [options] */
-export function noterReponse(mode, id, reussi, { critique = false, assiste = false, inedit = true } = {}) {
+// geste : le choix dangereux, rappelé dans « Mes erreurs » ; surFaux : « Sûr », mais faux (journal.js, 2.4).
+/** @param {string} mode @param {string} id @param {boolean} reussi @param {{ critique?: boolean, assiste?: boolean, inedit?: boolean, geste?: string, surFaux?: boolean }} [options] */
+export function noterReponse(mode, id, reussi, { critique = false, assiste = false, inedit = true, geste, surFaux = false } = {}) {
   let joker = null;
   /** @type {import('./reussites.js').Qualite | null} */
   let qualite = null;
@@ -80,6 +82,7 @@ export function noterReponse(mode, id, reussi, { critique = false, assiste = fal
     m.elements[id] = { ...appliquerResultat(avant, reussi, maintenant), ...champsApres(avant, qualite, maintenant, { mode, assiste }) };   // compteurs, révision (leitner.js), qualité
     const date = critiqueApres(avant?.critique, reussi, critique, maintenant);
     if (date !== undefined) m.elements[id].critique = date;
+    e.journal = noterAuJournal(e.journal ?? [], { mode, id, reussi, critique, surFaux, geste, maintenant }, avant);
     // Cas de panne et banc : les jours de réussite (règle « sur au moins 2 jours différents », validation.js).
     const jours = avant?.joursReussis ?? [];
     if (reussi && (mode === 'panne' || mode === 'banc')) {
@@ -95,9 +98,11 @@ export function noterReponse(mode, id, reussi, { critique = false, assiste = fal
   return qualite;   // qualité de la réponse (reussites.js) : le banc l'explique au rapport
 }
 
-// XP d'une bonne réponse, pondérée par la maîtrise (gamification.js) : à calculer AVANT noterReponse.
+// XP d'une bonne réponse, pondérée par la maîtrise (gamification.js) : à calculer AVANT noterReponse. Corriger une erreur
+// ne rapporte rien (D12) : sinon se tromper exprès paierait plus que réussir.
 export function gainPondere(mode, id, base) {
   stockage.relire();
+  if (aCorriger(stockage.lire(), mode, id)) return { gain: 0, raison: 'Erreur corrigée' };
   const element = stockage.lire().stats?.[mode]?.elements?.[id];
   return { gain: xpPondere(base, element), raison: facteurXP(element).raison };
 }

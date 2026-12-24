@@ -9,7 +9,6 @@ import { sonActif, changerSon } from './sons.js';
 import { LEXIQUE } from './lexique.js';
 import { appliquerProfil } from './bienvenue.js';
 import { frontispice, titreSection, ligneEtat, deuxChiffres, typo } from './mise-en-page.js';
-import { enRevision } from './leitner.js';
 import { vitrine } from './insignes.js';
 import { decernerBadges } from './recompenses.js';
 import { mentionSimulation } from './simulation.js';
@@ -22,6 +21,7 @@ import { SEUILS } from './seuils.js';
 import { chargerContenu } from './contenu.js';
 import { chargerScenarios, chargerBanc, chargerDepannages } from './donnees.js';
 import { CIRCUITS } from './banc-profils.js';
+import { carteErreurs } from './journal-ecran.js';
 import { sectionDoutes, brancherSectionDoutes } from './doutes-ecran.js';
 
 const JOUR = 24 * 60 * 60 * 1000;
@@ -149,17 +149,6 @@ function resumePositionnement(p) {
   return `Positionnement : ${p.score}/12 · ${modes.join(', ')}.`;
 }
 
-// « À réviser » : erreurs enregistrées, revues à intervalles croissants (leitner.js).
-function blocRevision(etat) {
-  const tout = enRevision(etat);
-  const dus = tout.filter(r => r.du).length;
-  const texte = !tout.length ? 'À réviser : aucune erreur enregistrée.'
-    : dus ? `À réviser : ${dus} élément${dus > 1 ? 's' : ''} à revoir maintenant (${tout.length} en révision).`
-      : `À réviser : rien pour aujourd'hui (${tout.length} en révision, à revoir plus tard).`;
-  return `<div class="revision-carnet">${ligneEtat(dus ? 'attention' : 'neutre', esc(texte))}
-    ${tout.length ? `<div class="actions"><a class="btn${dus ? ' principal' : ''}" href="#/entrainement/revision">${dus ? 'Réviser mes erreurs' : 'Voir les éléments en révision'}</a></div>` : ''}</div>`;
-}
-
 export async function renderProfil({ vue, definirTitre }) {
   definirTitre('Carnet');
   decernerBadges();   // insignes mérités par un état importé ou ancien
@@ -174,6 +163,8 @@ export async function renderProfil({ vue, definirTitre }) {
     ${stockage.disponible() !== false ? '' : `<p class="note-marge">Le stockage du navigateur est bloqué (navigation privée ?). Rien ne sera enregistré.</p>`}
 
     ${carteNiveau()}
+
+    ${carteErreurs(etat)}
 
     <section>
       ${titreSection('01', 'Progression')}
@@ -192,7 +183,6 @@ export async function renderProfil({ vue, definirTitre }) {
           <p class="dimensions-note">Acquis : réussi au moins une fois, sans erreur à réviser. Classement automatique, à valider avec ton formateur : selon le type d'exercice, et « Sécurité et méthode » en plus pour les contenus du domaine sécurité. Ce suivi ne change pas la validation des modules.</p>
         </div>
         ${blocReussites(etat)}
-        ${blocRevision(etat)}
         ${sectionDoutes()}
       </div>
     </section>

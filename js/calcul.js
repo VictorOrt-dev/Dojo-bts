@@ -5,6 +5,7 @@
 
 import { gagnerXP, noterReponse, noterSession, BAREME, gainPondere } from './xp.js';
 import { TAILLE_SESSION, SEANCE_MIN_BONUS, enteteSession, afficherBilan, bilanModule } from './entrainement.js';
+import { estARefaire, signalerCorrection, libelleGain } from './refaire.js';
 import { DIFFICULTES, difficulte, etiquetteNiveau, renderChoixNiveau, lienSeance } from './difficulte.js';
 import { domaine, filtrerParDomaine, pucesDomaines } from './domaines.js';
 import { blocRisque, risqueComplet, ligneNorme, enSavoirPlus, resume, MOTS_POURQUOI } from './tuteur.js';
@@ -1474,12 +1475,15 @@ export function renderCalcul({ vue, definirTitre, auNettoyage, params }) {
   const diff = difficulte(niveau);
   const revision = params?.get('revision') === '1';
   const mod = revision ? null : moduleParId(params?.get('m'));
+  // « Refaire » depuis « Mes erreurs » (?refaire=id) : ce calcul seul, avec d'autres valeurs (voir renderReco).
+  const seul = GENERATEURS.find(g => g.id === params?.get('refaire'));
+  const refait = !!seul && estARefaire('calcul', seul.id);
   const duModule = mod ? GENERATEURS.filter(g => mod.calcul.includes(g.id)) : null;
   if (mod && !duModule.length) { location.hash = `#/entrainement/module?m=${mod.id}`; return; }
   if (mod) definirTitre(`Module ${mod.id}`);
   const dus = revision ? aReviser(stockage.lire(), 'calcul').map(r => r.id).filter(id => GENERATEURS.some(g => g.id === id)) : [];
   if (revision && !dus.length) { location.hash = '#/entrainement/revision'; return; }
-  if (!revision && !mod && (!diff || !generateursDe(niveau, dom).length)) {
+  if (!seul && !revision && !mod && (!diff || !generateursDe(niveau, dom).length)) {
     renderChoixNiveau(vue, {
       mode: 'calcul',
       base: '#/entrainement/calcul',
@@ -1494,10 +1498,10 @@ export function renderCalcul({ vue, definirTitre, auNettoyage, params }) {
     return;
   }
 
-  let rappels = revision ? [] : rappelsPourSeance(stockage.lire(), 'calcul', {
+  let rappels = revision || seul ? [] : rappelsPourSeance(stockage.lire(), 'calcul', {
     admis: id => mod ? mod.calcul.includes(id) : GENERATEURS.some(g => g.id === id && g.niveau <= niveau && filtrerParDomaine([g], dom).length)
   });
-  const session = sessionCourante = creerSession(niveau, dom, revision ? dus : null, rappels, revision ? null : stockage.lire().stats?.calcul?.elements ?? {}, duModule);
+  const session = sessionCourante = creerSession(niveau, dom, seul ? [seul.id] : revision ? dus : null, rappels, revision || seul ? null : stockage.lire().stats?.calcul?.elements ?? {}, duModule);
   let saisie = '';
   const exerciceCourant = () => session.exercices[session.index];
 
@@ -1505,8 +1509,8 @@ export function renderCalcul({ vue, definirTitre, auNettoyage, params }) {
   const cleSerie = reprise.cle('calcul', params?.toString());
   const enCours = reprise.lire('calcul', cleSerie);
   const lien = (() => { const p = new URLSearchParams(params ?? ''); p.delete('r'); p.set('reprendre', '1'); return `#/entrainement/calcul?${p}`; })();
-  const libelle = revision ? 'Révision · calculs' : mod ? `Module ${mod.id} · calculs` : `Calculs · niveau ${difficulte(niveau).romain}${dom ? ` · ${domaine(dom).nom.toLowerCase()}` : ''}`;
-  const sauverSerie = () => reprise.enregistrer('calcul', {
+  const libelle = seul ? '' : revision ? 'Révision · calculs' : mod ? `Module ${mod.id} · calculs` : `Calculs · niveau ${difficulte(niveau).romain}${dom ? ` · ${domaine(dom).nom.toLowerCase()}` : ''}`;
+  const sauverSerie = () => seul || reprise.enregistrer('calcul', {
     cle: cleSerie, href: lien, libelle, total: session.exercices.length,
     exercices: session.exercices.map(({ generateur, termine: _termine, ...reste }) => ({ gid: generateur.id, ...reste })),
     resultats: session.resultats, score: session.score, xp: session.xp, rappelsReussis: session.rappelsReussis ?? 0, rappels
@@ -1616,7 +1620,7 @@ export function renderCalcul({ vue, definirTitre, auNettoyage, params }) {
     const premier = exemple && !etat.exemples?.[ex.generateur.id] && !etat.stats?.calcul?.elements?.[ex.generateur.id];
     vue.innerHTML = `
       ${enCours && !session.resultats.length ? reprise.bandeauReprise(enCours) : ''}
-      <p class="niveau-seance">${revision ? `<span class="pastille-revision">Révision</span> ${etiquetteNiveau(exerciceCourant().generateur.niveau)}` : ex.rappel ? `<span class="pastille-revision" title="Un calcul raté il y a quelques jours, avec de nouvelles valeurs">Rappel d'erreur</span> ${etiquetteNiveau(ex.generateur.niveau)}` : mod ? `<span class="pastille-module">Module ${mod.id}</span> ${etiquetteNiveau(ex.generateur.niveau)}` : etiquetteNiveau(niveau, { long: true })}${dom ? ` ${pucesDomaines([dom])}` : ''}</p>
+      <p class="niveau-seance">${seul ? `<span class="pastille-revision">Mes erreurs</span> ${etiquetteNiveau(seul.niveau)}` : revision ? `<span class="pastille-revision">Révision</span> ${etiquetteNiveau(exerciceCourant().generateur.niveau)}` : ex.rappel ? `<span class="pastille-revision" title="Un calcul raté il y a quelques jours, avec de nouvelles valeurs">Rappel d'erreur</span> ${etiquetteNiveau(ex.generateur.niveau)}` : mod ? `<span class="pastille-module">Module ${mod.id}</span> ${etiquetteNiveau(ex.generateur.niveau)}` : etiquetteNiveau(niveau, { long: true })}${dom ? ` ${pucesDomaines([dom])}` : ''}</p>
       ${enteteSession(session.index + 1, session.score, session.resultats, session.exercices.length)}
       <section class="exercice">
         <p class="surtitre">${esc(ex.generateur.titre)}</p>
@@ -1681,10 +1685,10 @@ export function renderCalcul({ vue, definirTitre, auNettoyage, params }) {
     if (ex.rappel) session.rappelsReussis = (session.rappelsReussis ?? 0) + (juste ? 1 : 0);
     let gain = 0;
     if (juste) {
-      gain = pondere.gain;
+      gain = seul ? 0 : pondere.gain;
       session.score++;
       session.xp += gain;
-      gagnerXP(gain);
+      if (gain) gagnerXP(gain);
       const score = vue.querySelector('.session-score');
       if (score) score.textContent = `Score ${deuxChiffres(session.score)}`;   // le compteur vers lequel file l'étincelle de l'XP
     }
@@ -1713,10 +1717,10 @@ export function renderCalcul({ vue, definirTitre, auNettoyage, params }) {
                ${rappel}
              </div>
              ${zoneMemo('calcul', ex.generateur.id, { ouvert: true })}
-             <p class="note-decouverte">Pas de point perdu : ce calcul reviendra avec d'autres valeurs, dans ta révision puis dans une séance.</p>
+             <p class="note-decouverte">Tu as bien fait de le dire : ce calcul reviendra avec d'autres valeurs, dans ta révision puis dans une séance.</p>
              ${enSavoirPlus(`${piege}${risqueComplet(ex.generateur.risque)}${norme}`, 'Le piège, le risque, la norme')}`
           : juste
-          ? `<p class="verdict"><span class="tampon">Juste.</span><span class="gain">+${gain} XP${pondere.raison ? ` · ${pondere.raison}` : ''}</span></p>
+          ? `<p class="verdict"><span class="tampon">Juste.</span>${libelleGain(gain, pondere)}</p>
              ${enSavoirPlus(`${calculPose}${rappel}${piege}${blocRisque(ex.generateur.risque)}${norme}`, 'Le calcul posé, la méthode et le risque')}`
           : `<p class="verdict"><span class="tampon">Pas encore.</span></p>
              <div class="essentiel">
@@ -1738,6 +1742,11 @@ export function renderCalcul({ vue, definirTitre, auNettoyage, params }) {
     session.index++;
     if (session.index < session.exercices.length) return afficherExercice();
 
+    if (seul) {
+      afficherBilan(vue, { score: session.score, total: 1, xpGagne: 0, refait: true, onRejouer: () => renderCalcul({ vue, definirTitre, auNettoyage, params }),
+        rejouerLibelle: 'Refaire ce calcul', suite: { href: '#/entrainement/erreurs', libelle: 'Retour à « Mes erreurs »' } });
+      return signalerCorrection(vue, 'calcul', seul.id, refait);
+    }
     reprise.effacer('calcul');   // série terminée : plus rien à reprendre
     if (session.score === TAILLE_SESSION && TAILLE_SESSION >= SEANCE_MIN_BONUS) {
       session.xp += BAREME.sessionParfaite;

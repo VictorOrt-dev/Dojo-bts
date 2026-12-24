@@ -162,6 +162,7 @@
   letter-spacing: 0;
   transition: transform 100ms ease-out, border-bottom-width 100ms ease-out, margin 100ms ease-out;
 }
+.etincelle .dep-etape .choix-btn { grid-template-columns: 1fr auto; }   /* sans lettre A, B, C : le texte prend la largeur, la coche à droite */
 .etincelle .choix-btn:active:not(:disabled) { transform: translateY(2px); border-bottom-width: 1px; margin-bottom: 2px; background: var(--surface); }
 .etincelle .choix-touche { width: 30px; height: 30px; border-radius: var(--rayon-pastille); background: var(--surface-2); box-shadow: none; font: 600 13px/1 var(--police-corps); color: var(--texte-2); }
 .etincelle .choix-btn:disabled { opacity: 1; color: var(--texte-2); }
@@ -218,6 +219,7 @@
 .etincelle .verdict { align-items: center; gap: 10px; margin: 0 0 12px; }
 .etincelle .verdict::before { content: ""; flex: none; width: 26px; height: 26px; --icone: var(--icone-ok); }
 .etincelle .tampon { font: 700 21px/1.2 var(--police-titre); letter-spacing: -0.01em; }
+.etincelle .section-titre, .etincelle .bilan-message { font-family: var(--police-titre); font-weight: 700; }
 .etincelle .est-juste .verdict, .etincelle .est-juste .tampon { color: var(--succes-texte); }
 .etincelle .est-faux .verdict, .etincelle .est-faux .tampon, .etincelle .est-moyen .verdict, .etincelle .est-moyen .tampon { color: var(--erreur); }
 .etincelle .est-faux .verdict::before, .etincelle .est-moyen .verdict::before { --icone: var(--icone-non); }
@@ -516,6 +518,50 @@
   .etincelle .prochaine-etape { margin-top: 2px; }
   .etincelle[class] :is(.prochaine, .carte-revision, .carte-socle) :is(.prochaine-go, .carte-socle-go) { min-height: 50px; margin-top: 4px; }
 }
+
+/* ---------- Lot 2 · 2.4 : « Mes erreurs » (Carnet et écran), confiance, exercice refait ---------- */
+.etincelle .bloc-titre, .etincelle .confiance-question { margin: 0; color: var(--texte); font: 700 18px/1.3 var(--police-titre); }
+.etincelle .bloc-erreurs { margin-top: 16px; padding: 16px; border: 2px solid var(--bordure); border-radius: var(--rayon-carte); background: var(--surface); }
+.etincelle .bloc-erreurs h3 { margin: 0 0 10px; color: var(--texte); font: 700 18px/1.3 var(--police-titre); }
+.etincelle .bloc-erreurs > p { margin: 0 0 14px; color: var(--texte-2); }
+.etincelle .bloc-erreurs ul { display: grid; gap: 8px; margin: 0 0 14px; padding: 0; list-style: none; }
+.etincelle .bloc-erreurs li { display: flex; align-items: center; gap: 10px; color: var(--texte); font: 500 15px/1.4 var(--police-corps); }
+.etincelle .bloc-erreurs li b { min-width: 28px; padding: 3px 0; border-radius: 8px; background: var(--surface-2); color: var(--texte-2); font: 700 14px/1.4 var(--police-corps); text-align: center; }
+.etincelle .bloc-erreurs li.secu b { background: var(--danger-fond); color: var(--danger-texte); }
+.etincelle .bloc-erreurs li.sur b { background: var(--etincelle-fond); color: var(--etincelle-texte); }
+.etincelle .bloc-erreurs li.ok b { background: var(--succes-fond); color: var(--succes-texte); }
+.etincelle .bloc-erreurs .btn { width: 100%; margin: 0; }
+
+.etincelle .journal-groupe { margin-top: 22px; }
+.etincelle .journal-groupe > h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; color: var(--texte); font: 700 18px/1.3 var(--police-titre); --icone: var(--icone-non); }
+.etincelle .journal-groupe > h3::before { content: ""; flex: none; width: 20px; height: 20px; background: currentColor; -webkit-mask: var(--icone) center/contain no-repeat; mask: var(--icone) center/contain no-repeat; }
+.etincelle .journal-groupe.secu > h3 { color: var(--danger-texte); --icone: var(--icone-danger); }
+.etincelle .journal-groupe.sur > h3 { color: var(--etincelle-texte); --icone: var(--icone-eclair); }
+.etincelle .journal-groupe .nb { color: var(--texte-3); font: 600 14px/1 var(--police-corps); }
+.etincelle .journal-groupe > .pourquoi { margin: 0 0 10px; color: var(--texte-2); font-size: 14px; line-height: 1.45; }
+.etincelle .journal-corrigees { margin-top: 22px; }
+.etincelle .journal-liste { display: grid; gap: 9px; margin: 10px 0 0; padding: 0; list-style: none; }
+.etincelle .erreur-carte { display: grid; grid-template-columns: 1fr auto; gap: 10px 12px; align-items: center; padding: 14px; border: 2px solid var(--bordure); border-radius: var(--rayon-carte); background: var(--surface); }
+.etincelle .erreur-carte.avec-visuel { grid-template-columns: 52px 1fr auto; }
+.etincelle .erreur-visuel { box-sizing: border-box; width: 52px; height: 52px; padding: 4px; border: 1px solid var(--bordure); border-radius: 10px; background: #F0F0EC; object-fit: contain; }
+.etincelle .erreur-meta { margin: 0 0 3px; color: var(--texte-3); font: 600 13px/1.3 var(--police-corps); }
+.etincelle .erreur-titre { margin: 0; color: var(--texte); font: 600 15px/1.35 var(--police-corps); }
+.etincelle .erreur-geste { margin: 5px 0 0; color: var(--danger-texte); font: 500 14px/1.4 var(--police-corps); }
+.etincelle .erreur-carte .btn { width: auto; min-height: 48px; margin: 0; padding: 0 14px; font-size: 15px; }
+.etincelle .badge-sur { display: inline-flex; margin-top: 6px; padding: 3px 8px; border-radius: 8px; background: var(--etincelle-fond); color: var(--etincelle-texte); font: 700 13px/1.3 var(--police-corps); }
+.etincelle .corrigee-ok { color: var(--succes-texte); font: 700 14px/1.3 var(--police-corps); white-space: nowrap; }
+
+.etincelle .confiance { margin-top: 14px; padding: 14px; border: 2px solid var(--etincelle); border-radius: var(--rayon-carte); background: var(--surface); scroll-margin-bottom: 20px; }
+.etincelle .confiance:focus { outline: none; }
+.etincelle .confiance-aide { margin: 2px 0 12px; color: var(--texte-2); font-size: 14px; line-height: 1.4; }
+.etincelle .confiance-boutons { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.etincelle .confiance .btn { min-height: 52px; margin: 0; }
+.etincelle .sur-mais-faux, .etincelle .erreur-corrigee { margin: 14px 0 0; padding: 14px 16px; border: 2px solid var(--etincelle); border-radius: var(--rayon-bouton); background: var(--etincelle-fond); }
+.etincelle .sur-mais-faux .bloc-titre { color: var(--etincelle-texte); }
+.etincelle .erreur-corrigee { border-color: var(--succes); background: var(--succes-fond); }
+.etincelle .erreur-corrigee .bloc-titre { color: var(--succes-texte); }
+.etincelle :is(.sur-mais-faux, .erreur-corrigee) > p:not(.bloc-titre) { margin: 4px 0 0; color: var(--texte); font-size: 15px; line-height: 1.45; }
+.etincelle .erreur-corrigee .btn { margin: 12px 0 0; }
 
 /* ---------- Étape 4 : mouvement (charte, section 7). Court, il aide à comprendre ; rien ne bloque un toucher. ---------- */
 /* Changement d'écran : fondu et léger glissement de 8 px, 200 ms (un seul mouvement, plus de décalage bloc par bloc). */

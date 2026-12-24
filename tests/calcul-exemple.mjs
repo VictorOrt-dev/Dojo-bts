@@ -194,6 +194,30 @@ export default async function ({ t, url: U, navigateur }) {
     'type déjà pratiqué avant cette version : l\'exercice directement, « Revoir l\'exemple » à portée');
   await c3.close();
 
+  // « Reprendre » une série : l'exemple se tire de nouveau, contre les calculs de CETTE série. Tirages imposés (le type ne
+  // rend que ces valeurs, dans cet ordre), pour que l'exemple tiré avant la reprise soit justement un calcul de la série.
+  const { contexte: c5, page: p5 } = await nouvellePage(navigateur, { profil: 'formation' });
+  await p5.goto(U + '#/entrainement'); await p5.waitForSelector('.modes', { state: 'attached' });
+  await p5.evaluate(async id => {
+    const g = (await import('/js/calcul.js')).GENERATEURS.find(x => x.id === id), modele = g.creer();
+    const calcul = n => ({ ...modele, choix: undefined, enonce: `Calcul imposé ${n}`, reponse: 1000 * n, solution: `Solution imposée ${n}` });
+    const suite = [1, 2, 2, 3];   // séance neuve, son exemple ; puis, après la reprise, deux essais d'exemple
+    window.__tirages = 0;
+    g.creer = () => calcul(suite[Math.min(window.__tirages++, suite.length - 1)]);
+    (await import('/js/xp.js')).noterReponse('calcul', id, false);
+    (await import('/js/reprise.js')).enregistrer('calcul', { cle: 'calcul?revision=1', href: '#/entrainement/calcul?revision=1&reprendre=1', libelle: 'Révision · calculs', total: 2,
+      exercices: [{ gid: id, ...calcul(9) }, { gid: id, ...calcul(2) }], resultats: [true], score: 1, xp: 0, rappelsReussis: 0, rappels: [] });
+    location.hash = '#/entrainement/calcul?revision=1';
+  }, 'ohm');
+  await p5.waitForSelector('#reprendre-serie');
+  const avantReprise = await p5.textContent('.enonce');
+  await p5.click('#reprendre-serie'); await p5.waitForFunction(() => document.querySelector('.enonce')?.textContent.includes('imposé 2'));
+  await p5.click('#revoir-exemple'); await suivant(p5);
+  const exempleRepris = net(await p5.textContent('.exemple-guide'));
+  t.ok(net(avantReprise) === 'Calcul imposé 1' && exempleRepris.includes('Solution imposée 3') && !exempleRepris.includes('imposée 2'),
+    'série reprise : l\'exemple tiré pour la séance neuve est oublié, celui de la série reprise ne donne jamais un de ses calculs');
+  await c5.close();
+
   t.ok(p.erreurs.length === 0, 'exemple guidé : aucune erreur dans la console' + (p.erreurs.length ? ' — ' + p.erreurs.join(' | ') : ''));
   await contexte.close();
 }

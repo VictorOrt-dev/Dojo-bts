@@ -11,7 +11,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
-import { RACINE, nouvellePage, imageQuestion } from './outils.mjs';
+import { RACINE, nouvellePage, imageQuestion, confiance } from './outils.mjs';
 
 const lire = f => JSON.parse(fs.readFileSync(path.join(RACINE, f), 'utf8'));
 const net = x => String(x ?? '').replace(/[\s\u00a0\u202f]+/g, ' ').trim();
@@ -189,8 +189,8 @@ export default async function ({ t, url: U, navigateur }) {
       for (let etape = 0; etape < casP.etapes.length; etape++) {
         await p.waitForSelector('.etape .choix-btn:not([disabled])');
         const choix = casP.etapes[etape].choix;
-        if (avecDanger && etape === 2) { await p.click(`.choix-btn[data-i="${choix.findIndex(x => x.verdict === 'danger')}"]`); await p.click('#suite'); await p.waitForSelector('.etape .choix-btn:not([disabled])'); }
-        await p.click(`.choix-btn[data-i="${choix.findIndex(x => x.verdict === 'bon')}"]`); await p.click('#suite');
+        if (avecDanger && etape === 2) { await p.click(`.choix-btn[data-i="${choix.findIndex(x => x.verdict === 'danger')}"]`); await confiance(p); await p.click('#suite'); await p.waitForSelector('.etape .choix-btn:not([disabled])'); }
+        await p.click(`.choix-btn[data-i="${choix.findIndex(x => x.verdict === 'bon')}"]`); await confiance(p); await p.click('#suite');
       }
       await p.waitForSelector('.rapport-panne');
       return critiqueDe(await statsDe(p), 'panne', 'commande-hs');
@@ -205,7 +205,7 @@ export default async function ({ t, url: U, navigateur }) {
     const action = async (a, choix) => {
       await deplier(); await p.click('[data-onglet-banc="actions"]');
       if (a === 'remplacer') await p.selectOption('#piece', choix);
-      await p.click(`[data-action="${a}"]`);
+      await p.click(`[data-action="${a}"]`); await confiance(p);
     };
     await p.goto(U + '#/entrainement'); await p.goto(U + '#/entrainement/banc?panne=cable-pupitre'); await p.waitForSelector('.tableau-bord');
     await action('remplacer', 'transfo');

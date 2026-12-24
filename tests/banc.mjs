@@ -1,7 +1,7 @@
 // Banc de mesure : chaque panne résolue comme le ferait un technicien, au doigt, dans l'interface.
 // Vérifie les lectures, les alertes de sécurité, le rapport et la fin d'intervention.
 
-import { nouvellePage as pageNeuve, attendreAnimations } from './outils.mjs';
+import { nouvellePage as pageNeuve, attendreAnimations, confiance } from './outils.mjs';
 
 // Ces tests portent sur le banc lui-même : l'apprenti a déjà fait le guide « Première intervention »
 // (le guide est testé dans tests/ergonomie.mjs).
@@ -32,7 +32,7 @@ export default async function ({ t, url: U, navigateur }) {
     await onglet('actions');
     if (a === 'controlerFusible') await p.selectOption('#fusible', choix);
     if (a === 'remplacer') await p.selectOption('#piece', choix);
-    await p.click(`[data-action="${a}"]`);
+    await p.click(`[data-action="${a}"]`); await confiance(p);
   };
   const ouvrir = async id => { await p.goto(U + '#/entrainement'); await p.goto(U + `#/entrainement/banc?panne=${id}`); await p.waitForSelector('.tableau-bord'); };
   const etat = () => p.evaluate(async () => { const m = await import('/js/banc.js'); const e = m.interventionEnCours(); return { minutes: e.minutes, dangers: e.dangers.length, resolu: e.resolu }; });

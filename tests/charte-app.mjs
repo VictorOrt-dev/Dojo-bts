@@ -227,6 +227,20 @@ export default async function ({ t, url: U, navigateur }) {
       titre: getComputedStyle(document.querySelector('#vue .titre-chapitre')).font }));
     t.ok(a6.retour && a6.marque === 'none' && /700 26px \/ 32px "?Space Grotesk/.test(a6.titre),
       `écran intérieur : « Retour » sans le logo ; titre d'écran ${a6.titre.split(',')[0]}`);
+    // Titres (demande du porteur, 2026-12-24) : titres de section et message d'un bilan en Space Grotesk ; un nom entre
+    // guillemets ne se coupe jamais après « ni avant ».
+    await q.goto(U + '#/profil'); await q.waitForSelector('#vue .carte-rang');
+    const titres = await q.evaluate(async () => {
+      const { afficherBilan } = await import('/js/entrainement.js');
+      const zone = document.createElement('div'); document.getElementById('vue').append(zone);
+      afficherBilan(zone, { score: 1, total: 1, xpGagne: 0, onRejouer: () => {} });
+      const police = s => { const c = getComputedStyle(document.querySelector(s)); return `${c.fontFamily.split(',')[0].replaceAll('"', '')} ${c.fontWeight}`; };
+      const r = { section: police('.section-titre'), bilan: police('.bilan-message'), rang: document.querySelector('.rang-detail').textContent };
+      zone.remove();
+      return r;
+    });
+    t.ok(titres.section === 'Space Grotesk 700' && titres.bilan === 'Space Grotesk 700', `titres de section (« Progression ») et message du bilan : ${titres.section} ; ${titres.bilan}`);
+    t.ok(/«\u202FCompagnon\u202F»/.test(titres.rang), `carte du rang : « Compagnon » avec ses espaces insécables (${JSON.stringify(titres.rang)})`);
     const bleus = [];
     for (const r of ['entrainement/carte', 'entrainement/module?m=S01', 'entrainement/banc', 'profil', 'entrainement/reco', 'entrainement/calcul', 'entrainement/panne',
       'entrainement/isolement', 'entrainement/depannage', 'entrainement/examen', 'entrainement/memos', 'entrainement/socle']) {

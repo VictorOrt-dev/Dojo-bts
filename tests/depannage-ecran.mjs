@@ -5,7 +5,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { nouvellePage, RACINE } from './outils.mjs';
+import { nouvellePage, RACINE, confiance } from './outils.mjs';
 
 export default async function ({ t, url: U, navigateur }) {
   const D = await import('../js/depannage.js');
@@ -36,6 +36,9 @@ export default async function ({ t, url: U, navigateur }) {
   const cocher = async vals => { for (const v of vals) await p.click(`[data-choix="${v}"]`); await p.click('#dep-valider'); };
   const etape = () => p.textContent('.etapes-depannage [aria-current="step"]');
   const plausibles = s => s.hypotheses.filter(h => h.plausible).map(h => h.id);
+  // Le texte de chaque bouton occupe la largeur de l'écran (défaut constaté le 2026-12-23 : 30 px, un mot par ligne).
+  const largeurs = [];
+  const mesurer = async nom => { largeurs.push([nom, await p.$$eval('.dep-etape .choix-btn > span', s => Math.round(Math.min(...s.map(x => x.getBoundingClientRect().width))))]); };
   const reels = s => s.risques.map((r, i) => r.reel ? i : -1).filter(i => i >= 0);
 
   t.section('Lot 4 · 4.3 · accès depuis l\'accueil');
@@ -52,14 +55,17 @@ export default async function ({ t, url: U, navigateur }) {
     'étape 1 · Symptôme : le symptôme et la pastille « En relecture »');
   await p.click('#dep-suivant');
   t.ok(await etape() === 'Risques' && await p.locator('[data-choix]').count() === S1.risques.length, 'étape 2 · Risques : un bouton par risque');
+  await mesurer('risques');
   await p.click(`[data-choix="${reels(S1)[0]}"]`);
   const presse = await p.getAttribute(`[data-choix="${reels(S1)[0]}"]`, 'aria-pressed');
   await p.click(`[data-choix="${reels(S1)[0]}"]`);
   t.ok(presse === 'true' && await p.getAttribute(`[data-choix="${reels(S1)[0]}"]`, 'aria-pressed') === 'false', 'bouton à bascule : aria-pressed suit le choix');
   await cocher(reels(S1));
   t.ok(await ton() === 'ok' && await etape() === 'Hypothèses', 'risques bien repérés : retour « ok », étape 3 · Hypothèses');
+  await mesurer('hypothèses');
   await cocher(plausibles(S1));
   t.ok(await ton() === 'ok' && await etape() === 'Contrôles' && (await texte('.dep-installation')).includes('sous tension'), 'hypothèses justes : étape 4 · Contrôles, installation sous tension');
+  await mesurer('contrôles');
   await p.click('[data-controle="rampe-differentiel"]');
   t.ok((await texte('#dep-retour')).includes('21 mA') && (await texte('.journal')).includes('21 mA'), 'contrôle en service : son résultat, noté au journal');
   const rampe = p.locator('[data-controle="rampe-differentiel"]');
@@ -73,9 +79,13 @@ export default async function ({ t, url: U, navigateur }) {
   t.ok((await texte('#dep-retour')).includes('8 kΩ'), 'contrôle hors tension, consigné : son résultat');
   await p.click('#dep-finir');
   t.ok(await etape() === 'Résultats' && await p.locator('[data-choix]').count() === plausibles(S1).length, 'étape 5 · Résultats : les hypothèses retenues');
+  await mesurer('résultats');
   await cocher(['differentiel-trop-sensible', 'autre-appareil']);
   t.ok(await ton() === 'ok' && await etape() === 'Interprétation', 'lecture juste : étape 6 · Interprétation');
-  await p.click(`[data-cause="${S1.cause}"]`); await p.waitForSelector('.bilan-message');
+  await mesurer('interprétation');
+  t.ok(largeurs.length === 5 && largeurs.every(([, l]) => l >= 200),
+    `texte des choix lisible aux 5 étapes, jamais un mot par ligne (${largeurs.map(([n, l]) => `${n} ${l} px`).join(', ')})`);
+  await p.click(`[data-cause="${S1.cause}"]`); await confiance(p); await p.waitForSelector('.bilan-message');
   const r1 = await texte('#vue');
   t.ok(r1.includes('Dépannage de pro.') && /Temps d'intervention\s*30 min/.test(r1) && /Erreurs de sécurité\s*0/.test(r1) && /Erreurs de raisonnement\s*0/.test(r1) && /Contrôles inutiles\s*0/.test(r1),
     'rapport : « Dépannage de pro. », 30 min, aucun danger, aucune erreur, aucun contrôle inutile');
@@ -106,7 +116,7 @@ export default async function ({ t, url: U, navigateur }) {
     'contrôle en service demandé consigné : refusé sans danger, au journal « Refusé », sans résultat');
   await p.click('[data-controle="isolement-resistance"]');
   await p.click('#dep-finir'); await cocher([]);
-  await p.click(`[data-cause="${S1.cause}"]`); await p.waitForSelector('.bilan-message');
+  await p.click(`[data-cause="${S1.cause}"]`); await confiance(p); await p.waitForSelector('.bilan-message');
   const r2 = await texte('#vue');
   t.ok((await texte('.bilan-message')) === '3 erreurs de sécurité : intervention ratée.' && (await texte('.bilan-diagnostic')) === 'Diagnostic : cause prouvée.'
     && /Erreurs de sécurité\s*3/.test(r2) && await p.locator('.alerte-securite li').count() === 3
@@ -120,22 +130,25 @@ export default async function ({ t, url: U, navigateur }) {
   t.ok((await lu()).xp - xp0 === 50 && (await texte('.bilan-xp')) === 'Pas d\'XP cette fois' && el2.essais === 2 && el2.reussites === 1 && typeof el2.critique === 'number',
     '4.4 · geste dangereux : aucune XP, un échec au suivi et une erreur critique datée (sécurité non compensable), la fiche « Différentiels » proposée');
 
-  await ouvrir(S1);
-  await p.click('#dep-suivant'); await cocher(reels(S1)); await cocher([S1.cause]);
-  await p.click('#dep-consigne'); await p.click('[data-controle="isolement-resistance"]');
-  await p.click('#dep-finir'); await cocher([]);
-  await p.click(`[data-cause="${S1.cause}"]`); await p.waitForSelector('.bilan-message');
+  const raisonnementFaux = async () => {
+    await ouvrir(S1);
+    await p.click('#dep-suivant'); await cocher(reels(S1)); await cocher([S1.cause]);
+    await p.click('#dep-consigne'); await p.click('[data-controle="isolement-resistance"]');
+    await p.click('#dep-finir'); await cocher([]);
+    await p.click(`[data-cause="${S1.cause}"]`); await confiance(p); await p.waitForSelector('.bilan-message');
+  };
+  await raisonnementFaux();
   const r5 = await texte('#vue');
   t.ok(r5.includes('Cause trouvée et prouvée, raisonnement à revoir.') && !r5.includes('Dépannage de pro.') && /Erreurs de raisonnement\s*2/.test(r5) && r5.includes('Oubliée alors qu\'elle était plausible') && !(await p.$('.bilan-diagnostic')),
     'cause prouvée sans danger mais hypothèses écartées trop vite : pas « de pro », « raisonnement à revoir »');
-  t.ok((await lu()).xp - xp0 === 80 && (await texte('.bilan-xp')) === '+30 XP' && (await suivi(S1.id)).reussites === 2,
-    '4.4 · réussi avec des erreurs de raisonnement : +30 XP, sans le bonus de 20, compté réussi (D7)');
+  t.ok((await lu()).xp - xp0 === 50 && (await texte('.bilan-xp')) === 'Exercice refait : il ne rapporte pas d\'XP.' && (await suivi(S1.id)).reussites === 2,
+    '2.4 · refait après l\'erreur de sécurité : compté réussi, sans XP (D12)');
 
   t.section('Lot 4 · 4.3 · une cause sans preuve, une mauvaise cause');
   await ouvrir(S2);
   await p.click('#dep-suivant'); await cocher(reels(S2)); await cocher(plausibles(S2));
   await p.click('[data-controle="tensions-depart"]'); await p.click('#dep-finir'); await cocher(['tension-basse']);
-  await p.click(`[data-cause="${S2.cause}"]`); await p.waitForSelector('.bilan-message');
+  await p.click(`[data-cause="${S2.cause}"]`); await confiance(p); await p.waitForSelector('.bilan-message');
   const r3 = await texte('#vue');
   t.ok(r3.includes('Bonne cause, pas encore prouvée.') && r3.includes('Rien n\'a écarté') && r3.includes(S2.hypotheses.find(h => h.id === 'manque-phase').texte.slice(0, 20)),
     'bonne cause sans preuve : « pas encore prouvée », les hypothèses jamais écartées sont nommées');
@@ -143,7 +156,7 @@ export default async function ({ t, url: U, navigateur }) {
   await p.click('#dep-suivant'); await cocher(reels(S2)); await cocher(plausibles(S2));
   await p.click('[data-controle="tensions-depart"]'); await p.click('#dep-finir'); await cocher([]);
   t.ok(await ton() === 'erreur' && (await texte('#dep-retour')).includes('écartent déjà'), 'lecture des résultats fausse : retour « erreur » qui dit ce qui était déjà écarté');
-  await p.click('[data-cause="reglage-relais"]'); await p.waitForSelector('.bilan-message');
+  await p.click('[data-cause="reglage-relais"]'); await confiance(p); await p.waitForSelector('.bilan-message');
   const r4 = await texte('#vue');
   t.ok(r4.includes('Cause à revoir.') && /Erreurs de raisonnement\s*1/.test(r4) && r4.includes(S2.conclusion.cause.slice(0, 30)), 'mauvaise cause : « Cause à revoir. », et la vraie cause expliquée');
   await p.waitForSelector('.zone-memo .memo[data-memo="depart-moteur"]');
@@ -175,6 +188,11 @@ export default async function ({ t, url: U, navigateur }) {
   t.ok(bloc.includes('Dépannage') && bloc.includes(S2.titre.slice(0, 20)) && bloc.includes('boîte')
     && await p.locator(`.bloc-revision[data-mode="depannage"] a.ligne-revision.du[href="#/entrainement/depannage?s=${S2.id}"]`).count() === 1,
     `révision : bloc « Dépannage » avec le dépannage raté et sa boîte ; dû, il renvoie à l'intervention (« ${bloc.slice(0, 60)}… »)`);
+
+  t.section('Lot 4 · 4.4 · XP d\'une réussite sans erreur en attente');
+  await raisonnementFaux();
+  t.ok((await lu()).xp - xp0 === 80 && (await texte('.bilan-xp')) === '+30 XP' && (await suivi(S1.id)).reussites === 3,
+    '4.4 · réussi avec des erreurs de raisonnement : +30 XP, sans le bonus de 20, compté réussi (D7)');
   t.ok(p.erreurs.length === 0, 'aucune erreur dans la console' + (p.erreurs.length ? ' — ' + p.erreurs.join(' | ') : ''));
   await contexte.close();
 }

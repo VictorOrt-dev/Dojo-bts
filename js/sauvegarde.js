@@ -9,6 +9,7 @@
 
 import { dateValide, joursValides } from './badges.js';
 import { SEUILS } from './seuils.js';
+import { MODES_JOURNAL, GESTE_MAX, elaguer } from './journal.js';
 
 // v2 : validation durcie (journal des séances, jours de réussite, acquis de l'ancienne règle : voir storage.migrer).
 // v3 : modules (journal des séances de module, acquis antérieurs), parcours choisi, objectif quotidien, jokers de série.
@@ -45,7 +46,8 @@ export function etatParDefaut() {
     quotidien: null,          // v3 : { jour: « AAAA-MM-JJ », seances } : les séances du jour
     jokers: [],               // v3 : jours de série couverts par un joker (« AAAA-MM-JJ »), un par semaine au plus
     celebres: {},             // v3 : moments déjà célébrés (module maîtrisé, rang…) : { clé: date }
-    exemples: {}              // P19 : exemples guidés déjà montrés, par type de calcul : { id du générateur: date }
+    exemples: {},             // P19 : exemples guidés déjà montrés, par type de calcul : { id du générateur: date }
+    journal: []               // 2.4 : journal des erreurs (journal.js), 60 au plus : [{ mode, id, t, secu?, sur?, geste?, corrige? }]
   };
 }
 
@@ -141,6 +143,24 @@ function controlerSeances(valeur, chemin, anomalies) {
   if (Array.isArray(valeur) && valeur.length <= 1000 && valeur.every(ok)) return valeur.slice(-SEUILS.journal.seancesMax).map(s => ({ n: s.n, t: s.t, score: s.score, total: s.total }));
   anomalies.push(`${chemin} : journal des séances attendu [{ n 1 à 3, t (date), score ≤ total }]`);
   return undefined;
+}
+
+// Journal des erreurs (lot 2 · 2.4, journal.js) : une entrée mal formée ou en double est écartée, les autres restent.
+function controlerJournal(valeur, anomalies) {
+  if (!Array.isArray(valeur) || valeur.length > 300) { anomalies.push('journal : liste d\'erreurs attendue (300 au plus)'); return []; }
+  const vrai = v => v === undefined || v === true;
+  const garde = new Map();
+  for (const e of valeur) {
+    if (!(estObjet(e) && MODES_JOURNAL.includes(e.mode) && cleValide(e.id) && estHorodatage(e.t) && vrai(e.secu) && vrai(e.sur)
+      && (e.geste === undefined || (typeof e.geste === 'string' && e.geste.length > 0 && e.geste.length <= GESTE_MAX))
+      && (e.corrige === undefined || estHorodatage(e.corrige))) || garde.has(`${e.mode}:${e.id}`)) {
+      anomalies.push('journal : attendu une seule fois { mode, id, t (date), secu, sur (vrai), geste (160 caractères), corrige (date) }');
+      continue;
+    }
+    garde.set(`${e.mode}:${e.id}`, { mode: e.mode, id: e.id, t: e.t, ...(e.secu ? { secu: true } : {}), ...(e.sur ? { sur: true } : {}),
+      ...(e.geste ? { geste: e.geste } : {}), ...(e.corrige !== undefined ? { corrige: e.corrige } : {}) });
+  }
+  return elaguer([...garde.values()]);
 }
 
 function controlerMode(m, chemin, anomalies, mode) {
@@ -341,6 +361,7 @@ export function controler(donnees) {
       return v;
     });
   }
+  if (donnees.journal !== undefined) etat.journal = controlerJournal(donnees.journal, anomalies);
 
   return { etat, anomalies };
 }

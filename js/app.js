@@ -35,6 +35,7 @@ import { brancherAlertesStockage } from './alertes-stockage.js';
 import { brancherFelicitations } from './celebration.js';
 import { brancherAnnoncesInsignes, vibrer } from './insignes.js';
 import { brancherDoutes } from './doutes-ecran.js';
+import { renderErreurs } from './journal-ecran.js';
 
 // Les services (storage.js, xp.js, recompenses.js) n'affichent rien : ils émettent des événements (evenements.js).
 // L'interface s'y abonne ici, avant le premier écran.
@@ -63,6 +64,7 @@ function lireHash() {
 
 // Page vers laquelle revient le bouton "Retour" (null = pas de bouton).
 function pageParente({ page, id }) {
+  if (page === 'entrainement' && id === 'erreurs') return '#/profil';
   if (page === 'entrainement' && id) return '#/entrainement';
   if (page === 'credits') return '#/profil';
   return null;
@@ -104,7 +106,7 @@ async function router() {
 
   const route = lireHash();
   const { page, id, params } = route;
-  const onglet = page === 'entrainement' && id === 'banc' ? 'banc' : page === 'entrainement' && ['carte', 'module'].includes(id) ? 'parcours' : page;
+  const onglet = page === 'entrainement' && id === 'banc' ? 'banc' : page === 'entrainement' && ['carte', 'module'].includes(id) ? 'parcours' : id === 'erreurs' ? 'profil' : page;
   document.querySelectorAll('.tabbar a').forEach(a =>
     a.toggleAttribute('aria-current', a.dataset.onglet === onglet));
   boutonRetour.hidden = !pageParente(route);
@@ -123,6 +125,7 @@ async function router() {
         if (!id) await renderEntrainement(ctx);
         else if (id === 'positionnement') await renderPositionnement(ctx);
         else if (id === 'revision') await renderRevision(ctx);
+        else if (id === 'erreurs') await renderErreurs(ctx);
         else if (id === 'isolement') await renderIsolement(ctx);
         else if (id === 'depannage') await renderDepannage(ctx);
         else if (id === 'examen') await renderExamen(ctx);
@@ -157,7 +160,10 @@ async function router() {
   }
 }
 
+// Cas de panne, banc, dépannage : la barre du bas est cachée (css), « Retour » est la sortie. Commencé, l'exercice
+// ([data-commence]) serait perdu : on demande d'abord.
 boutonRetour.addEventListener('click', () => {
+  if (vue.querySelector('[data-commence]') && !confirm('Quitter cet exercice ? Il n\'est pas fini : tu le reprendras au début.')) return;
   if (navigationInterne) history.back();
   else location.assign(pageParente(lireHash()) ?? '#/entrainement');
 });

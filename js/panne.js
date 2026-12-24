@@ -9,6 +9,7 @@ import { DIFFICULTES, difficulte, etiquetteNiveau } from './difficulte.js';
 import { bornier } from './atelier.js';
 import { frontispice, typo, deuxChiffres } from './mise-en-page.js';
 import { melanger } from './hasard.js';
+import { estARefaire, signalerCorrection, demanderConfiance, blocSurFaux, SANS_XP } from './refaire.js';
 import { esc } from './util.js';
 import { domaine, filtrerParDomaine, pucesDomaines, barreDomaines } from './domaines.js';
 import { blocRisque, risqueComplet, ligneNorme, enSavoirPlus, resume, MOTS_POURQUOI } from './tuteur.js';
@@ -89,6 +90,9 @@ function jouer(vue, c, tousLesCas) {
     consequences: [], // { texte, minutes } : ce que les choix ont coûté
     reussies: 0,      // étapes réussies du premier coup
     alertes: 0,       // choix dangereux
+    geste: '',        // le premier choix dangereux, rappelé dans « Mes erreurs »
+    surFaux: false,   // « Sûr », mais faux
+    confiance: null,  // « Sûr » (vrai) ou « Pas sûr » : demandé une fois, à la dernière décision du cas
     resultats: [],    // état de chaque borne : 'juste' | 'moyen' | 'faux'
     tentes: new Set(),
     ordre: []
@@ -120,7 +124,7 @@ function jouer(vue, c, tousLesCas) {
         ${bornier(partie.numero - 1, partie.resultats, total())}
       </div>
       ${e.branche ? '<p class="etat-machine">Conséquence de ton choix : la situation a changé.</p>' : ''}
-      <section class="etape${e.branche ? ' etape-branche' : ''}">
+      <section class="etape${e.branche ? ' etape-branche' : ''}"${partie.numero > 1 ? ' data-commence' : ''}>
         <p class="situation">${esc(typo(e.situation))}</p>
         <h3 class="question">${esc(typo(e.question))}</h3>
         <div class="choix">
@@ -128,17 +132,28 @@ function jouer(vue, c, tousLesCas) {
         </div>
         <div id="retour-choix"></div>
       </section>`;
-    vue.querySelectorAll('.choix-btn').forEach(b => b.addEventListener('click', () => choisir(Number(b.dataset.i))));
+    vue.querySelectorAll('.choix-btn').forEach(b => b.addEventListener('click', () => toucher(Number(b.dataset.i), b)));
     window.scrollTo(0, 0);
   };
 
-  const choisir = i => {
+  // Dernière décision du cas : « Sûr » ou « Pas sûr » avant le verdict ; toucher un autre choix reste possible.
+  const toucher = (i, bouton) => {
+    const e = c.etapes[partie.etape];
+    vue.querySelector('.etape').dataset.commence = '';   // « Retour » demande désormais confirmation (app.js)
+    if (partie.confiance !== null || suivante(c, partie.etape) !== -1 || e.choix.some(ch => ch.vers)) return choisir(i);
+    vue.querySelectorAll('.choix-btn').forEach(b => b.classList.toggle('choisie', b === bouton));
+    demanderConfiance(vue.querySelector('.etape .choix'), sur => { partie.confiance = sur; bouton.classList.remove('choisie'); choisir(i, sur); });
+  };
+
+  const choisir = (i, sur = false) => {
     const e = c.etapes[partie.etape];
     const ch = e.choix[i];
     const v = VERDICTS[ch.verdict];
     const premierChoix = partie.tentes.size === 0;
     partie.tentes.add(i);
-    if (ch.verdict === 'danger') partie.alertes++;
+    if (ch.verdict === 'danger') { partie.alertes++; partie.geste ||= ch.texte; }
+    const surFaux = sur && !['bon', 'acceptable'].includes(ch.verdict);
+    partie.surFaux ||= surFaux;
     if (premierChoix) {
       partie.resultats.push(v.borne);
       if (ch.verdict === 'bon') partie.reussies++;
@@ -159,6 +174,7 @@ function jouer(vue, c, tousLesCas) {
       <section class="explication ${v.classe}">
         <p class="verdict"><span class="tampon">${v.tampon}</span>${ch.verdict === 'danger' ? '<span class="gain">Alerte sécurité</span>' : ''}</p>
         <div class="${v.bloc}"><p class="lecon-titre">${v.titre}</p><p>${esc(typo(ch.explication))}</p></div>
+        ${surFaux ? blocSurFaux('Ce sera noté dans ton Carnet à la fin du cas.') : ''}
         ${['mauvais', 'danger'].includes(ch.verdict) ? zoneMemo('panne', c.id) : ''}
         ${ch.consequence ? `<div class="consequence"><p class="lecon-titre">Conséquence${ch.consequence.minutes ? ` · +${horaire(ch.consequence.minutes)} d'arrêt` : ''}</p><p>${esc(typo(ch.consequence.texte))}</p></div>` : ''}
         ${noteCorrection(`panne:${c.id}`, { titre: `Cas de panne : ${c.titre}` })}
@@ -188,11 +204,12 @@ function jouer(vue, c, tousLesCas) {
   const finir = () => {
     const parfait = partie.reussies === partie.numero && partie.alertes === 0 && !partie.consequences.length;
     const minutesPerdues = partie.consequences.reduce((t, k) => t + (k.minutes ?? 0), 0);
-    const xp = partie.reussies * diff.xp + (parfait ? BAREME.sessionParfaite : 0);
+    const refait = estARefaire('panne', c.id);   // avant noterReponse
+    const xp = refait ? 0 : partie.reussies * diff.xp + (parfait ? BAREME.sessionParfaite : 0);
     if (xp) gagnerXP(xp);
     const dejaValide = progressionNiveau(stockage.lire(), 'panne', c.niveau, tousLesCas).valide;
     const maitrisesAvant = modulesMaitrises();
-    noterReponse('panne', c.id, parfait, { critique: estCritique('panne', { alertes: partie.alertes }) });
+    noterReponse('panne', c.id, parfait, { critique: estCritique('panne', { alertes: partie.alertes }), geste: partie.geste, surFaux: partie.surFaux });
     noterSession('panne', partie.reussies, c.niveau);
     feterMaitrisesPratique(maitrisesAvant);   // annonce différée : elle s'affiche par-dessus le bilan
     const progression = progressionNiveau(stockage.lire(), 'panne', c.niveau, tousLesCas);
@@ -207,7 +224,7 @@ function jouer(vue, c, tousLesCas) {
         ${badgeStatut(`panne:${c.id}`)}
         <p class="bilan-score">${deuxChiffres(partie.reussies)}<small>/${deuxChiffres(partie.numero)}</small></p>
         <p class="bilan-message">${message}</p>
-        <p class="bilan-xp">+${xp} XP · étapes réussies du premier coup${partie.alertes ? ` · ${partie.alertes} alerte${partie.alertes > 1 ? 's' : ''} sécurité` : ''}</p>
+        <p class="bilan-xp">${refait ? SANS_XP : `+${xp} XP · étapes réussies du premier coup`}${partie.alertes ? ` · ${partie.alertes} alerte${partie.alertes > 1 ? 's' : ''} sécurité` : ''}</p>
         ${progression.valide && !dejaValide ? `<p class="tampon-valide" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Cas de niveau ${difficulte(c.niveau).romain} validés</p>` : ''}
         ${progression.valide ? '' : `<p class="bilan-progression">Pour valider les cas de niveau ${difficulte(c.niveau).romain} : ${esc(progression.texte)}</p>`}
       </section>
@@ -231,6 +248,7 @@ function jouer(vue, c, tousLesCas) {
         <button id="recommencer" class="btn${prochain ? '' : ' principal'}" type="button">Refaire ce cas</button>
         <a class="btn" href="#/entrainement/panne">Tous les cas</a>
       </div>`;
+    signalerCorrection(vue, 'panne', c.id, refait);
     vue.querySelector('#recommencer').addEventListener('click', () => jouer(vue, c, tousLesCas));
     window.scrollTo(0, 0);
   };

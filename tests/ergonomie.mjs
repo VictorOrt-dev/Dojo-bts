@@ -98,7 +98,9 @@ export default async function ({ t, url: U, navigateur }) {
     await q.click('[data-fonction="ohm"]'); await q.selectOption('#rouge', 'x1'); await q.selectOption('#noir', 's11'); await q.click('#mesurer');
     t.ok(await lecture() === 'OL' && await cible('[data-action="remplacer"]') === 1 && (await q.inputValue('#piece')) === 'cable',
       'OL à l\'ohmmètre : diagnostic confirmé, « Remplacer » désigné avec le câble déjà choisi');
-    await q.click('[data-action="remplacer"]'); await q.click('[data-action="consigner"]');
+    await q.click('[data-action="remplacer"]');
+    t.ok(await q.locator('.confiance').count() === 0, 'guide du banc : jamais de question de confiance');
+    await q.click('[data-action="consigner"]');
     t.ok((await carte()).includes('Valide par un essai') && await cible('[data-action="essai"]') === 1, 'pièce changée, départ rendu : dernier geste, l\'essai');
     await q.click('[data-action="essai"]'); await q.waitForSelector('.bilan-tuto');
     const fin = (await q.textContent('main')).replace(/\s+/g, ' ');

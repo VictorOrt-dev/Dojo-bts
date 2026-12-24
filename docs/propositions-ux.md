@@ -238,3 +238,13 @@ F, Q, M et les bornes U1, U2 ; l'écran n'est pas relié depuis l'accueil (seule
 - **Choix du porteur (2026-12-23)** : forme B, avec « Je connais déjà, passer » sur l'écran « Je te montre » et un lien
   discret « Revoir l'exemple » pendant le calcul, qui rouvre les étapes sans perdre la saisie. Montré automatiquement
   une seule fois par type, hors score. Appliqué (README › « Exemple guidé au premier calcul d'un type »).
+
+## Séances de questions et de calculs (lot 2 · 2.4, 2026-12-24)
+
+### P22 · Cacher aussi la barre du bas pendant une séance (statut : proposée)
+
+- **Problème constaté** : le porteur la croyait déjà cachée pendant une séance ; elle ne l'est que pour un cas, un banc
+  et un dépannage depuis l'étape 2.4. En séance, un toucher sur un onglet fait sortir (la série se reprend ensuite).
+- **Proposition** : la cacher aussi en reconnaissance, en calcul, en isolement et en logique câblée. « Retour » reste sans
+  confirmation là où la série se reprend.
+- **Effort** : petit (une règle CSS et ses tests).

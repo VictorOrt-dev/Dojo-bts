@@ -7,6 +7,7 @@ import { carte as carteModules } from './progression.js';
 import { rangPour, BONUS_MODULE } from './gamification.js';
 import { etoiles } from './carte.js';
 import { celebrer } from './celebration.js';
+import { typo } from './mise-en-page.js';
 import * as stockage from './storage.js';
 
 // Module maîtrisé : bonus d'XP, et rang supérieur si ce module fait franchir un palier.
@@ -20,7 +21,7 @@ export function feterModule(mod, apres) {
     cle: `module-${mod.id}`,
     surtitre: `${monte ? 'Nouveau rang' : 'Module maîtrisé'} · ${fiabilite}`,
     titre: monte ? rang.nom : `${mod.id} · ${mod.titre}`,
-    texte: monte ? `Module ${mod.id} maîtrisé : tu passes « ${rang.nom} ». +${BONUS_MODULE} XP.${apres.confirme ? '' : ' Provisoire : le contenu du module n\'est pas encore validé par un formateur.'}` : `Tout vu, deux séances réussies à 24 h d'écart${apres.pratiqueRequise ? ', une mise en pratique' : ''}. +${BONUS_MODULE} XP.${apres.confirme ? '' : ' Provisoire : le contenu du module n\'est pas encore validé par un formateur.'}`,
+    texte: monte ? typo(`Module ${mod.id} maîtrisé : tu passes « ${rang.nom} ». +${BONUS_MODULE} XP.${apres.confirme ? '' : ' Provisoire : le contenu du module n\'est pas encore validé par un formateur.'}`) : `Tout vu, deux séances réussies à 24 h d'écart${apres.pratiqueRequise ? ', une mise en pratique' : ''}. +${BONUS_MODULE} XP.${apres.confirme ? '' : ' Provisoire : le contenu du module n\'est pas encore validé par un formateur.'}`,
     visuel: `<span class="celebration-etoiles">${etoiles(3)}</span>`,
     action: { href: '#/entrainement/carte', libelle: 'Voir la carte' }
   }), 450);

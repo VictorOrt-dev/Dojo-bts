@@ -371,3 +371,28 @@ dans `data/schemas-batiment.json` (`tableau-logement`) et les fiches des symbole
 - Validé par : — (nom du formateur)
 - Le : — (AAAA-MM-JJ)
 - Décision et remarques : —
+
+## D12 · Refaire une erreur la corrige, sans rapporter d'XP ; confiance demandée sur la pratique (lot 2 · 2.4)
+
+**Statut : demandée par le porteur le 2026-12-24 ; non validée par un formateur.** Origine : « se tromper exprès ne doit
+rien rapporter ». Appliquée dans `js/xp.js`, `js/gamification.js`, `js/journal.js` et `js/refaire.js` ; tests :
+`tests/journal.mjs`.
+
+- **Avant** : une erreur corrigée rapportait × 1,5, plus qu'une réussite ordinaire ; un cas, un banc, un dépannage ou
+  une mesure refaits juste après un échec rapportaient leur plein tarif, bonus « sans faute » compris.
+- **Règle** : tant qu'une erreur est en attente sur un exercice, le réussir la corrige et rapporte 0 XP, quel que soit
+  le chemin (« Refaire », révision, séance, liste). La réussite d'après reprend le tarif normal (× 1, puis × 0,5 une
+  fois acquis). Le × 1,5 reste réservé à une notion découverte. Inchangés : bonus de séance, de module, examen.
+- **Une question ou un calcul refait seul** ne rapporte jamais d'XP et ne compte pas comme séance.
+- **« Je ne sais pas encore »** suit la même règle : la réussite d'après efface l'erreur, sans XP (l'app ne distingue pas
+  les deux). La phrase « Pas de point perdu » devient « Tu as bien fait de le dire ». Autre choix possible : lui laisser
+  des XP, au prix d'un champ de plus dans la sauvegarde.
+- **Maîtrise, révision, erreurs de sécurité** : rien ne change ; la réussite compte, seul le gain d'XP disparaît.
+- **Confiance** : demandée une fois par intervention (cas, banc, dépannage), avant le verdict. « Sûr, mais faux » est mis
+  en avant au bilan et dans « Mes erreurs » ; il ne retire ni score ni XP.
+
+### Validation
+
+- Validé par : — (nom du formateur)
+- Le : — (AAAA-MM-JJ)
+- Décision et remarques : —

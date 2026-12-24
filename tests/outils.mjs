@@ -114,6 +114,13 @@ export function attendreAnimations(page, max = 3000) {
   ]).then(() => undefined), max);
 }
 
+// Confiance (lot 2 · 2.4) : la question posée une fois par cas de panne, banc et dépannage, avant le verdict. Répond si elle
+// est affichée ; qu'elle le soit au bon moment, et seulement là, est vérifié par la suite journal.
+export async function confiance(page, sur = false) {
+  const bouton = page.locator(`.confiance [data-sur="${sur ? 1 : 0}"]`);
+  if (await bouton.count()) await bouton.click();
+}
+
 // Image de la question affichée, sous son chemin de data/ : une photo de js/photos.js remplace le dessin à l'écran.
 export async function imageQuestion(page, selecteur = '.reco-visuel img') {
   const src = await page.getAttribute(selecteur, 'src');
