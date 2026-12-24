@@ -79,7 +79,8 @@ export default async function ({ t, url: U, navigateur }) {
   // Deux adresses à la suite avant que l'app l'apprenne : rapport, accueil, même exercice.
   await aller(`#/entrainement/isolement?s=${iso}`, '#tester'); await p.click('[data-prep="consigne"]'); await p.locator('[data-verdict]').first().click(); await p.waitForSelector('.bilan');
   await p.evaluate(() => { const h = location.hash; location.hash = '#/entrainement'; location.hash = h; });
-  t.ok(await p.waitForSelector('#tester', { timeout: 4000 }).then(() => true, () => false), 'rapport, puis accueil et même exercice d\'un trait : l\'exercice est bien rouvert');
+  const rouvert = await p.waitForSelector('#tester', { timeout: 4000 }).then(() => true, () => false); await p.waitForTimeout(500);
+  t.ok(rouvert && await p.locator('#tester').count() === 1 && p.url().endsWith(`isolement?s=${iso}`), 'rapport, puis accueil et même exercice d\'un trait : l\'exercice est bien rouvert');
 
   t.section('Écran qui redirige : « Retour » ne tourne pas en rond');
   // Rien à réviser, module sans calcul, ancien lien : l'adresse demandée mène à une autre.
