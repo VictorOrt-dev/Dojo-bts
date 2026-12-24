@@ -3,7 +3,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { nouvellePage, RACINE, guetterObjectif, AVEC_BRAVO } from './outils.mjs';
+import { nouvellePage, RACINE, guetterObjectif, AVEC_BRAVO, attendreAnimations } from './outils.mjs';
 
 const ID = 'logique-automate-capteur';
 
@@ -60,9 +60,12 @@ export default async function ({ t, url: U, navigateur }) {
   await p.click('#pourquoi'); await p.waitForSelector('.auto-chemin');
   t.ok(await p.evaluate(() => document.activeElement?.className === 'logique-etape-nom' && scrollY === 0), 'nouvelle étape : en haut de l\'écran, le nom de l\'étape reçoit le focus');
   const ordre = await choisir(ENTREE);
-  t.ok(ordre.startsWith('Juste.') && ordre.includes('+10 XP') && /L'arrêt d'urgence ne remplace pas la consignation/.test(ordre) && /Éteint : le signal se perd avant/.test(ordre) && /réservée à une personne habilitée/.test(ordre),
+  t.ok(ordre.startsWith('Juste.') && ordre.includes('+10 XP') && /L'arrêt d'urgence ne remplace pas la consignation/.test(ordre) && /Éteint : le signal se perd avant, ou l'entrée ne le lit pas/.test(ordre) && /Mesure réservée à une personne habilitée/.test(ordre),
     'le voyant de l\'entrée vient ensuite ; l\'arrêt par B1 n\'est pas une sécurité ; mesure réservée à une personne habilitée');
   t.ok(await p.evaluate(() => document.activeElement?.className === 'verdict'), 'comprendre : le verdict de la question reçoit le focus lui aussi');
+  await p.click('#explication summary'); await attendreAnimations(p);
+  await p.waitForFunction(() => { const d = document.querySelector('#explication details'), b = document.querySelector('#suivant'); return d.open && d.querySelector('p').getBoundingClientRect().top + 40 < b.getBoundingClientRect().top; }, null, { timeout: 3000 }).then(() => true, () => false)
+    .then(ok => t.ok(ok, 'le volet « Confirmer au multimètre » s\'ouvre au-dessus du bouton collé, pas derrière'));
   await noter(); await suite('.absent');
 
   t.section('P20 · étape 4, compléter : jamais une erreur de sécurité');
@@ -76,7 +79,7 @@ export default async function ({ t, url: U, navigateur }) {
   await suite('.absent');
   t.ok(/toujours consigné, commande 24 V protégée/.test(await texte('.question')), 'fil noir : installation dite consignée et commande protégée');
   const cc = await choisir(AU_0);
-  t.ok(cc.startsWith('Pas encore.') && !/Danger/.test(cc) && !await p.locator('.est-danger').count() && await p.locator('.explication.est-faux').count() === 1 && /Court-circuit/.test(cc) && /protection coupe le 24 V/.test(cc) && /chauffer les fils/.test(cc)
+  t.ok(cc.startsWith('Pas encore.') && !/Danger/.test(cc) && !await p.locator('.est-danger').count() && await p.locator('.explication.est-faux').count() === 1 && /Court-circuit/.test(cc) && /protection coupe le 24 V/.test(cc) && /chauffer les fils/.test(cc) && /ConvoyeurTourneArrêté \(24 V coupé\)/.test(cc.replace(/Convoyeur ?Tourne ?/, 'ConvoyeurTourne'))
     && /court-circuit/.test(await texte('.auto-legende')) && await allumes() === '000' && /Court-circuit/.test(await p.getAttribute('.auto-plan svg', 'aria-label')),
     'fil noir au 0 V : erreur ordinaire, jamais « Erreur de sécurité » ; court-circuit et conséquences expliqués, montrés sur le schéma, tout éteint');
   await noter(); await suite('.absent');
@@ -87,7 +90,8 @@ export default async function ({ t, url: U, navigateur }) {
   const e1 = await lu(), el1 = e1.stats.schema.elements[ID], b1 = await texte('#vue');
   t.ok(el1.essais === 1 && el1.critique === undefined && e1.stats.schema.sessions === 1 && !JSON.stringify(e1.journal ?? []).includes('"critique":true') && /01\/04/.test(b1) && e1.xp === 10,
     'bilan : 1 sur 4, 10 XP, un seul essai noté, aucune erreur critique');
-  t.ok(/Et si le fil casse/.test(b1) && /ce n'est pas une sécurité/.test(b1) && /On consigne avant de dégager/.test(b1) && /IEC 60947-5-2/.test(b1), 'bilan : la leçon, le fil cassé, la consignation, la norme');
+  t.ok(/Et si le fil casse/.test(b1) && /ce n'est pas une sécurité/.test(b1) && /Avant de dégager, une personne habilitée consigne/.test(b1) && /IEC 60947-5-2/.test(b1), 'bilan : la leçon, le fil cassé, la consignation, la norme');
+  t.ok(/Seul ton premier essai compte\. L'exercice t'attend dans « Mes erreurs »/.test(b1), 'bilan imparfait : ce qui compte et où l\'exercice se refait');
   t.ok(fin === AVEC_BRAVO, `objectif du jour : une erreur ordinaire garde les félicitations (« ${fin} »)`);
   await p.goto(U + '#/entrainement/module?m=I01'); await p.waitForSelector('.actions-module');
   t.ok(!await p.locator('.securite-attente').count(), 'fiche du module I01 : aucune erreur de sécurité en attente');
@@ -98,7 +102,7 @@ export default async function ({ t, url: U, navigateur }) {
   await p.click(`a[href*="${ID}"]`); await p.waitForSelector('.auto-plan');
   await jusquaCompleter(); await choisir(PNP); await suite('.absent'); await choisir(A_ENTREE); await suite('.bilan');
   const e2 = await lu();
-  t.ok(e2.xp === 10 && e2.stats.schema.elements[ID].reussites === 1 && (await texte('#vue')).includes('Erreur corrigée') && /04\/04/.test(await texte('#vue')), 'refait sans faute : erreur corrigée, sans XP (D12)');
+  t.ok(e2.xp === 10 && e2.stats.schema.elements[ID].reussites === 1 && (await texte('#vue')).includes('Erreur corrigée') && !/Seul ton premier essai/.test(await texte('#vue')) && /04\/04/.test(await texte('#vue')), 'refait sans faute : erreur corrigée, sans XP (D12)');
   await p.click('#rejouer'); await p.waitForSelector('.auto-plan'); await jusquaCompleter(); await choisir(PNP);
   t.ok((await suivi()).essais === 2, 'premier choix juste : rien n\'est noté avant le dernier');
   await suite('.absent'); await choisir(A_ENTREE); await suite('.bilan');

@@ -273,6 +273,14 @@ Une proposition par module, avec une autre forme possible. Contenu « en relectu
 
 P21 A et P20 A codées (règles : `docs/decisions.md`, D13 et D14).
 
+### P24 · « Mes erreurs » et les étapes « Prédire » et « Comprendre » (statut : proposée)
+
+- **Problème constaté** (avocat-debutant, exercice de l'automate, vrai aussi pour toute la logique câblée) : seule l'étape
+  « Compléter » va dans « Mes erreurs ». Se tromper à « Prédire » ou à « Comprendre » n'y laisse rien, et « Erreur corrigée »
+  peut s'afficher à 3 sur 4.
+- **Proposition** : A · le dire au bilan (« Seul le câblage va dans Mes erreurs ») ; B · noter aussi ces deux étapes.
+- **Effort** : A petit ; B moyen (règle à inscrire dans `docs/decisions.md`).
+
 ### P23 · « Objectif du jour atteint. Bien joué. » après une intervention ratée (statut : retenue par le porteur le 2026-12-24, appliquée)
 
 - **Problème constaté** (avocat-debutant, exercice du variateur) : la deuxième séance du jour déclenche ce bandeau même

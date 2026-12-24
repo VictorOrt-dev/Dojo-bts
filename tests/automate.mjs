@@ -44,12 +44,12 @@ export default async function ({ t }) {
   const contredits = ex.completer.flatMap(c => c.choix).filter(x => { const e = A.etat({ ...A.JUSTE, ...x.montage }, true); return /ne s'arrête plus/.test(x.pourquoi) && !e.cc && !e.marche; });
   t.ok(!contredits.length && ex.completer.flatMap(c => c.choix).every(x => x.pourquoi.length > 40), 'chaque choix a son explication ; « ne s\'arrête plus » n\'est dit que d\'un convoyeur qui tourne devant la pièce');
   const cc = ex.completer[1].choix.find(x => x.montage.noir === '0v');
-  t.ok(/^Court-circuit/.test(cc.pourquoi) && /protection coupe le 24 V/.test(cc.pourquoi) && /ne s'arrête plus/.test(cc.pourquoi) && /chauffer/.test(cc.risque) && /230 V ou en 400 V.*erreur de sécurité/.test(cc.risque)
+  t.ok(/^Court-circuit/.test(cc.pourquoi) && /protection coupe le 24 V/.test(cc.pourquoi) && /ne s'arrête plus/.test(cc.pourquoi) && /chauffer/.test(cc.risque) && /^En 230 V ou en 400 V, .*erreur de sécurité\. En 24 V aussi, s'il met quelqu'un en danger/.test(cc.risque)
     && /consigné/.test(ex.completer[1].question) && /24 V protégée/.test(ex.completer[1].question),
     'fil noir au 0 V : le court-circuit et ses conséquences expliqués, commande dite protégée et consignée, limite de la règle (230 V, 400 V) rappelée');
   const tout = JSON.stringify(ex);
-  t.ok(/repart aussitôt/.test(ex.observer.texte) && /On consigne d'abord/.test(ex.observer.texte) && /L'arrêt d'urgence ne remplace pas la consignation/.test(ex.comprendre.securite.texte)
-    && /personne habilitée/.test(ex.comprendre.multimetre) && /pas une sécurité/.test(ex.bilan[1].texte) && !/valid/i.test(tout),
+  t.ok(/repart aussitôt/.test(ex.observer.texte) && /une personne habilitée consigne/.test(ex.observer.texte) && /L'arrêt d'urgence ne remplace pas la consignation/.test(ex.comprendre.securite.texte)
+    && /^Mesure réservée à une personne habilitée/.test(ex.comprendre.multimetre) && /cadenasser, identifier, vérifier l'absence de tension.*personne habilitée/.test(JSON.stringify(ex.mots)) && /personne habilitée consigne/.test(ex.retenir) && /pas une sécurité/.test(ex.bilan[1].texte) && !/valid/i.test(tout),
     'sécurité : redémarrage seul, consignation, arrêt d\'urgence insuffisant, mesure réservée à une personne habilitée');
 
   t.section('P20 · branchement');

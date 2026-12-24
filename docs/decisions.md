@@ -447,9 +447,10 @@ rien rapporter ». Appliquée dans `js/xp.js`, `js/gamification.js`, `js/journal
 - **Règle** : relier le 24 V au 0 V dans une commande 24 V **protégée**, installation **consignée**, est une erreur ordinaire
   (« Pas encore. »). Le court-circuit et ses conséquences restent expliqués.
 - **Reste une erreur de sécurité** : un court-circuit en 230 V ou en 400 V, ou, quelle que soit la tension, un câblage qui
-  expose quelqu'un (démarrage intempestif, arrêt sans effet…).
+  expose quelqu'un (démarrage intempestif, bouton d'arrêt ou arrêt d'urgence sans effet…).
+  L'arrêt automatique par un détecteur de production n'en fait pas partie : il ne protège personne, et l'exercice le dit.
 - **L'exercice le dit** : la question annonce l'installation consignée et la commande protégée ; l'explication rappelle qu'en
-  230 V ou en 400 V, c'est toujours une erreur de sécurité.
+  230 V ou en 400 V, c'est toujours une erreur de sécurité, et en 24 V aussi si quelqu'un est en danger.
 - **Exercices déjà en ligne** : inchangés, à la demande du porteur. Un seul est touché, `logique-temporisations` (choix « Au 0 V
   de la commande », compté comme erreur de sécurité). Il ne dit ni « consigné » ni « protégée » : l'aligner demande aussi de
   l'écrire dans sa question. En attente de sa décision.

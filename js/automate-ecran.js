@@ -71,13 +71,13 @@ function schema(m, e, manque = null) {
     ${fil('M277 26V104', e?.q ? 'i' : alim)}${noeud(277, 26)}${borne(302, 122)}
     ${fil('M302 122H335V194', e?.q ? 'i' : '')}<rect x="318" y="194" width="34" height="20" fill="#fff" stroke="${ENCRE}" stroke-width="1.8"/><text x="288" y="209">KA1</text>
     <text x="341" y="189" class="p">A1</text><text x="341" y="228" class="p">A2</text>${fil('M335 214V262', e?.q ? 'i' : '')}${noeud(335, 262)}</svg>
-    ${e ? `<p class="auto-legende">${cle('i', 'courant')}${cle('u', 'sous tension')}${e.cc ? cle('c', 'court-circuit') : ''}${cle('', '0 V, ou fil sans tension')}</p>` : ''}</figure>`;
+    ${e ? `<p class="auto-legende">${cle('i', 'courant du signal')}${cle('u', 'sous tension')}${e.cc ? cle('c', 'court-circuit') : ''}${cle('', '0 V, ou fil sans tension')}</p>` : ''}</figure>`;
 }
 
 const voyants = e => `<ul class="auto-voyants">${CHAINE.map(k => `<li class="${e[k] ? 'on' : ''}">${t(NOMS[k][0])}<b>${NOMS[k][e[k] ? 1 : 2]}</b></li>`).join('')}</ul>`;
 /** Ce que donne un câblage, avec et sans pièce : lisible sous le verdict, sans remonter au schéma. */
 const essai = m => `<table class="auto-essai"><thead><tr><th scope="col">À l'essai</th><th scope="col">Sans pièce</th><th scope="col">Avec pièce</th></tr></thead><tbody>${Object.entries(NOMS).map(([k, [nom, oui, non]]) =>
-  `<tr><th scope="row">${t(nom)}</th>${[false, true].map(piece => `<td>${etat(m, piece)[k] ? oui : non}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  `<tr><th scope="row">${t(nom)}</th>${[false, true].map(piece => `<td>${etat(m, piece)[k] ? oui : k === 'marche' && etat(m, piece).cc ? 'Arrêté (24 V coupé)' : non}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 /** Phrase d'état de l'étape « Observer ». Le court-circuit n'y arrive jamais : le câblage y est juste. */
 const phrase = (m, piece, e) => (m.coupe && piece ? '<strong>Le convoyeur ne s\'arrête plus.</strong> B1 voit la pièce, mais l\'entrée ne reçoit rien.'
   : m.coupe ? 'Le convoyeur tourne. Rien n\'annonce que le fil est cassé, tant qu\'aucune pièce ne passe.'
@@ -123,6 +123,8 @@ export function jouerAutomate({ vue, ex, bandeau, rejouer }) {
       zone.querySelector('#suivant').addEventListener('click', aller);
       // Le focus et l'annonce du verdict viennent de l'app (util.js › suivreVerdicts), qui suit le premier « .verdict » de l'écran.
       zone.querySelector('#explication').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      // Un volet ouvert sous le bouton collé resterait caché : on le remonte.
+      zone.querySelector('details')?.addEventListener('toggle', ev => ev.currentTarget.open && ev.currentTarget.scrollIntoView({ behavior: 'smooth', block: 'start' }));
     }));
   };
 
@@ -180,7 +182,7 @@ export function jouerAutomate({ vue, ex, bandeau, rejouer }) {
         const m = monte(o), e = etat(m, true);
         // Réussi : tout juste du premier coup. Une erreur est notée au moment du choix : quitter ne l'efface pas.
         if (!s.note && (!bon || derniere)) { s.note = true; noterReponse('schema', ex.id, bon, { geste: o.libelle }); }
-        vue.querySelector('#vivant').innerHTML = convoyeur(e, true) + voyants(e) + schema(m, e);
+        vue.querySelector('#vivant').innerHTML = `<p class="discret petit">À l'essai, remis en service, pièce devant B1</p>${convoyeur(e, true)}${voyants(e)}${schema(m, e)}`;
         return { texte: `<p>${t(o.pourquoi)}</p>${bon && c.plus ? `<p>${t(c.plus)}</p>` : ''}${essai(m)}${bon ? '' : blocRisque(o.risque ?? ex.risque)}`,
           bouton: bon ? c.suite : 'Refaire', aller: () => (!bon ? completer(n, false) : derniere ? fin() : completer(n + 1, true)) };
       } });
@@ -190,7 +192,7 @@ export function jouerAutomate({ vue, ex, bandeau, rejouer }) {
     noterSession('schema', 0);   // comme les autres exercices de logique câblée : la séance compte, pas le record du quiz
     const total = 2 + ex.completer.length;
     afficherBilan(vue, { score: s.score, total, xpGagne: s.xp, onRejouer: rejouer, rejouerLibelle: 'Refaire cet exercice', refait, suite: { href: '#/entrainement/logique', libelle: 'Tous les exercices' } });
-    vue.querySelector('.bilan').insertAdjacentHTML('afterend', `<div class="auto-bilan">${ex.bilan.map(b => `<div class="lecon"><p class="lecon-titre">${t(b.titre)}</p><p>${t(b.texte)}</p></div>`).join('')}
+    vue.querySelector('.bilan').insertAdjacentHTML('afterend', `<div class="auto-bilan">${s.score < total ? `<p class="discret">${t(`Tu as fini par trouver le bon câblage. Seul ton premier essai compte.${estARefaire('schema', ex.id) ? ' L\'exercice t\'attend dans « Mes erreurs ».' : ''}`)}</p>` : ''}${ex.bilan.map(b => `<div class="lecon"><p class="lecon-titre">${t(b.titre)}</p><p>${t(b.texte)}</p></div>`).join('')}
       ${alerte({ titre: 'À retenir', texte: ex.retenir })}${ligneNorme(ex.norme)}</div>`);
     signalerCorrection(vue, 'schema', ex.id, refait, s.score === total);
   };
