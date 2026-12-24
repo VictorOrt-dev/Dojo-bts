@@ -233,9 +233,9 @@ function jouer(vue, s, scenarios) {
     const maitrisesAvant = modulesMaitrises();
     noterReponse('isolement', s.id, juste && !etat.dangers.length, { critique: estCritique('isolement', { alertes: etat.dangers.length }), geste: etat.dangers[0] });
     if (juste && !etat.degats.length) noterIsolementPropre(s.id);
-    noterSession('isolement', juste ? 1 : 0);
+    noterSession('isolement', juste ? 1 : 0, undefined, undefined, etat.dangers.length > 0);
     feterMaitrisesPratique(maitrisesAvant);   // annonce différée : elle s'affiche par-dessus le rapport
-    const message = parfait ? 'Mesure de pro.' : juste ? 'Bonne conclusion.' : v.bon ? 'Bonne intuition, mesures incomplètes.' : 'Conclusion à revoir.';
+    const message = parfait ? 'Mesure de pro.' : juste ? (etat.dangers.length ? 'Bonne conclusion, mais pas en sécurité.' : 'Bonne conclusion.') : v.bon ? 'Bonne intuition, mesures incomplètes.' : 'Conclusion à revoir.';
     const autre = scenarios[scenarios.indexOf(s) + 1];
     vue.innerHTML = `
       <section class="bilan">

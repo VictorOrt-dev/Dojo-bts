@@ -1,7 +1,7 @@
 // Bus d'événements, sans DOM : les services (gains, insignes, stockage) annoncent ce qui s'est passé, l'interface
 // s'abonne pour l'afficher. Un service n'importe donc jamais un module d'affichage.
 //   'joker'            { jour }               un joker de la semaine couvre le jour manqué (xp.js)
-//   'objectif-atteint' { jour, seances }      objectif du jour atteint (xp.js)
+//   'objectif-atteint' { jour, seances, danger }  objectif du jour atteint ; danger : sur une erreur de sécurité (xp.js)
 //   'insignes'         { ids }                insignes tout juste décernés (recompenses.js)
 //   'stockage:echec'   { plein }              première écriture refusée de cette ouverture (storage.js)
 //   'stockage:plus-recente' {}                une version plus récente de l'app a écrit dans un autre onglet (storage.js)

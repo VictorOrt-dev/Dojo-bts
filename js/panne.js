@@ -210,7 +210,7 @@ function jouer(vue, c, tousLesCas) {
     const dejaValide = progressionNiveau(stockage.lire(), 'panne', c.niveau, tousLesCas).valide;
     const maitrisesAvant = modulesMaitrises();
     noterReponse('panne', c.id, parfait, { critique: estCritique('panne', { alertes: partie.alertes }), geste: partie.geste, surFaux: partie.surFaux });
-    noterSession('panne', partie.reussies, c.niveau);
+    noterSession('panne', partie.reussies, c.niveau, undefined, partie.alertes > 0);
     feterMaitrisesPratique(maitrisesAvant);   // annonce différée : elle s'affiche par-dessus le bilan
     const progression = progressionNiveau(stockage.lire(), 'panne', c.niveau, tousLesCas);
 

@@ -192,7 +192,7 @@ export function renderVariateur({ vue, s, auNettoyage }) {
     if (!doute) {
       const maitrisesAvant = modulesMaitrises();
       if (!note) enregistrer(ok);
-      noterSession('depannage', ok ? 1 : 0);
+      noterSession('depannage', ok ? 1 : 0, undefined, undefined, n > 0);
       feterMaitrisesPratique(maitrisesAvant);
     }
     const message = n ? `${n > 1 ? `${n} erreurs` : 'Une erreur'} de sécurité : intervention ratée.`

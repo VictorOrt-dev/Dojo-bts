@@ -123,7 +123,8 @@ export function gainPondere(mode, id, base) {
 // niveau (1, 2 ou 3) : garde aussi le meilleur score par niveau de difficulté.
 // total : séance complète d'un niveau (tous domaines, hors révision) en reconnaissance ou en calculs → elle entre
 // dans le journal des séances, qui sert à la règle « 80 % sur 2 séances espacées d'au moins 24 h » (validation.js).
-export function noterSession(mode, score, niveau, total) {
+// danger : l'intervention finit avec une erreur de sécurité ; l'objectif du jour compte, sans félicitations (P23).
+export function noterSession(mode, score, niveau, total, danger = false) {
   let atteint = null;
   stockage.modifier(e => {
     e.stats ??= {};
@@ -136,7 +137,7 @@ export function noterSession(mode, score, niveau, total) {
     e.quotidien = quotidien;
     if (vientDAtteindre) {
       e.objectif = { ...(e.objectif ?? { quotidien: 2 }), atteints: [...new Set([...(e.objectif?.atteints ?? []), quotidien.jour])].slice(-400) };
-      atteint = { jour: quotidien.jour, seances: quotidien.seances };
+      atteint = { jour: quotidien.jour, seances: quotidien.seances, danger };
     }
     if (niveau) {
       m.niveaux ??= {};
