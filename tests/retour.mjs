@@ -75,6 +75,11 @@ export default async function ({ t, url: U, navigateur }) {
   await p.evaluate(() => { location.hash = '#/profil'; }); await p.waitForSelector('.bloc-erreurs');
   t.ok(demandes === 0, 'un lien de l\'app touché pendant l\'exercice (navigation d\'ordinateur) : comme avant, sans demande');
 
+  // Deux adresses à la suite avant que l'app l'apprenne : rapport, accueil, même exercice.
+  await aller(`#/entrainement/isolement?s=${iso}`, '#tester'); await p.click('[data-prep="consigne"]'); await p.locator('[data-verdict]').first().click(); await p.waitForSelector('.bilan');
+  await p.evaluate(() => { const h = location.hash; location.hash = '#/entrainement'; location.hash = h; });
+  t.ok(await p.waitForSelector('#tester', { timeout: 4000 }).then(() => true, () => false), 'rapport, puis accueil et même exercice d\'un trait : l\'exercice est bien rouvert');
+
   t.section('Au doigt, depuis l\'accueil');
   // Un lien vers l'adresse déjà ouverte peut lui faire perdre sa marque, selon le navigateur : le geste demande quand même.
   await aller('#/profil', '.bloc-erreurs'); await p.click('[data-onglet="entrainement"]'); await accueil(); await p.click('[data-onglet="entrainement"]');
@@ -83,7 +88,8 @@ export default async function ({ t, url: U, navigateur }) {
   await p.goBack(); await p.waitForFunction(() => location.hash.includes('seance=1'));
   t.ok(demandes === 1 && await p.locator('.explication').count() === 1, 'écran d\'avant dont l\'adresse a perdu sa marque : une demande, et la correction est toujours à l\'écran');
   // Historique : accueil, accueil du schéma, séance.
-  await p.evaluate(() => { document.querySelector('#vue').temoin = 'saut'; history.go(-2); }); await p.waitForTimeout(500);
+  await p.evaluate(() => { document.querySelector('#vue').temoin = 'saut'; history.go(-2); }); for (let k = 0; k < 100 && demandes < 2; k++) await p.waitForTimeout(100);
+  await p.waitForFunction(() => location.hash.includes('seance=1'), null, { timeout: 5000 }).catch(() => {});
   t.ok(demandes === 2 && await p.evaluate(() => location.hash.includes('seance=1') && document.querySelector('#vue').temoin === 'saut'), 'saut de deux écrans d\'un coup (appui long), refusé : l\'adresse et l\'écran reviennent');
   accepter = true; await p.click('#retour');
   t.ok(await p.waitForSelector('.schema-intro', { timeout: 4000 }).then(() => true, () => false), '« Retour » accepté : l\'écran d\'où l\'on vient, pas l\'accueil');
@@ -116,8 +122,9 @@ export default async function ({ t, url: U, navigateur }) {
     await q.goto(U); await q.waitForSelector('#vue .prochaine');
     await q.click('.modes a[href="#/entrainement/isolement"]'); await q.click('.ligne-isolement a, a.ligne-isolement'); await q.click('[data-prep="consigne"]'); await attendre(300);
     const url = q.url(), suite = [];
-    for (let i = 1; i <= 3; i++) { await fond.evaluate(() => self.reculer()).catch(() => {}); await attendre(600); suite.push(`${n} demande(s), ${q.url() === url ? 'resté' : q.url()}`); }
-    oui = true; await fond.evaluate(() => self.reculer()).catch(() => {}); await attendre(600);
+    const quand = async f => { for (let k = 0; k < 100 && !f(); k++) await attendre(100); await attendre(200); };   // 10 s au plus, sans toucher la page
+    for (let i = 1; i <= 3; i++) { await fond.evaluate(() => self.reculer()).catch(() => {}); await quand(() => n >= i && q.url() === url); suite.push(`${n} demande(s), ${q.url() === url ? 'resté' : q.url()}`); }
+    oui = true; await fond.evaluate(() => self.reculer()).catch(() => {}); await quand(() => q.url() !== url);
     t.ok(isDeepStrictEqual(suite, ['1 demande(s), resté', '2 demande(s), resté', '3 demande(s), resté']) && n === 4 && q.url().endsWith('#/entrainement/isolement'), `trois refus de suite : ${suite.join(' ; ')} ; puis oui : la liste des mesures (${q.url().split('#')[1] ?? q.url()})`);
   } finally { await vrai.close(); fs.rmSync(dossier, { recursive: true, force: true }); }
 }

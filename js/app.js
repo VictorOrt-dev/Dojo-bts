@@ -168,7 +168,7 @@ function peutQuitter() {
     ? 'Quitter la séance ? Tes réponses sont gardées : tu pourras la reprendre depuis l\'accueil.'
     : 'Quitter cet exercice ? Il n\'est pas fini : tu le reprendras au début.');
 }
-let sortieConfirmee = false;
+let sortieConfirmee = false, refuse = false;
 boutonRetour.addEventListener('click', () => {
   if (!peutQuitter()) return;
   if (navigationInterne && position) { sortieConfirmee = true; history.back(); }
@@ -179,17 +179,18 @@ boutonRetour.addEventListener('click', () => {
 // changé. L'écran, lui, n'a pas bougé : même question, et si c'est non, on revient à l'adresse sans rien redessiner (sans en
 // ajouter une : Chromium saute celles ajoutées sans toucher la page, et le geste suivant quitterait l'app sans demander).
 // history.state.n numérote les adresses déjà ouvertes : un lien touché en arrive une neuve, sans numéro, et n'est pas concerné.
+// shortcut: une redirection (location.replace) compte pour deux, à revoir si l'une d'elles mène un jour à un exercice (ancien lien #/dojo seulement).
 let adresse = location.href;
 let position = history.state?.n ?? 0;
 const marquer = () => { if (!history.state) history.replaceState({ n: position }, ''); };
 marquer();
 document.addEventListener('click', marquer, true);   // un lien vers l'adresse déjà ouverte peut effacer le numéro, sans hashchange
 window.addEventListener('hashchange', () => {
-  if (location.href === adresse) return;   // l'adresse vient d'être remise
+  if (refuse && location.href === adresse) return;   // l'adresse vient d'être remise
   const n = history.state?.n;
-  if (n !== undefined && !sortieConfirmee && !peutQuitter()) { history.go(position - n || 1); return; }   // 0 rechargerait la page
+  if (n !== undefined && !sortieConfirmee && !peutQuitter()) { refuse = true; history.go(position - n || 1); return; }   // 0 rechargerait la page
   position = n ?? position + 1;
-  sortieConfirmee = false;
+  sortieConfirmee = refuse = false;
   navigationInterne = true;
   adresse = location.href;
   marquer();
