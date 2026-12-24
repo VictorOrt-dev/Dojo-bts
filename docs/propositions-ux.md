@@ -258,7 +258,7 @@ Une proposition par module, avec une autre forme possible. Contenu « en relectu
   entrées débranché), à trouver aux voyants et au multimètre. Plus proche du terrain, mais plus long à faire.
 - **Effort** : A moyen (trois organes à ajouter à `js/logique.js`, un schéma à dessiner) ; B gros (un cinquième banc).
 
-### P21 · Variateur (I02) : « Coupé n'est pas déchargé » (statut : proposée)
+### P21 · Variateur (I02) : « Coupé n'est pas déchargé » (statut : A retenue par le porteur, maquette approuvée, codée le 2026-12-24)
 
 - **Problème constaté** : l'objectif « intervenir en tenant compte de l'énergie résiduelle » ne se pratique nulle part.
 - **A · La consignation d'un variateur, avec le temps qui passe** (recommandée) : le variateur est en service, son capot
@@ -271,7 +271,15 @@ Une proposition par module, avec une autre forme possible. Contenu « en relectu
   moins utile à la sécurité.
 - **Effort** : A moyen (déroulé par gestes, comme le Dépannage en 7 étapes ; horloge simulée, comme le banc) ; B gros.
 
-Ordre conseillé : P21 A d'abord (sécurité, objectif du module sans aucune pratique), puis P20 A.
+Ordre : P21 A codée (règles : `docs/decisions.md`, D13) ; P20 A ensuite, maquette d'abord.
+
+### P23 · « Objectif du jour atteint. Bien joué. » après une intervention ratée (statut : proposée)
+
+- **Problème constaté** (avocat-debutant, exercice du variateur) : la deuxième séance du jour déclenche ce bandeau même
+  quand elle finit sur une erreur de sécurité. « Bien joué » s'affiche alors par-dessus « intervention ratée ».
+- **Proposition** : après une erreur de sécurité, garder le bandeau sans « Bien joué » : « Objectif du jour atteint : 2 séances. »
+  Vaut pour tous les exercices pratiques (`js/celebration.js`).
+- **Effort** : petit.
 
 ## Séances de questions et de calculs (lot 2 · 2.4, 2026-12-24)
 

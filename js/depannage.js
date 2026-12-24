@@ -27,6 +27,14 @@ export function verifierScenario(s) {
   // contenu, comme pour tout fichier de data/, quand un scénario sera publié.
   if (!Array.isArray(s.domaines) || !s.domaines.length || !s.domaines.every(estId)) dire('domaines attendus (au moins un identifiant)');
   if (!estTexte(s.titre) || !estTexte(s.symptome)) dire('titre et symptôme attendus');
+  const c = s.conclusion;
+  if (!c || !['cause', 'remede', 'lecon', 'piege', 'risque', 'norme'].every(k => estTexte(c[k]))) dire('conclusion complète attendue (cause, remede, lecon, piege, risque, norme)');
+  // Exercice du variateur (js/variateur.js) : ses gestes et ses règles sont dans le code, pas de démarche en 7 étapes.
+  if (s.type === 'variateur') {
+    if (!estTexte(c?.causeDefaillante) || !Array.isArray(c.savoirPlus) || !c.savoirPlus.length || !c.savoirPlus.every(estTexte)) dire('variateur : causeDefaillante et savoirPlus (liste) attendus dans la conclusion');
+    return a;
+  }
+  if (s.type !== undefined) dire(`type inconnu : ${s.type}`);
   const risques = Array.isArray(s.risques) ? s.risques : [];
   if (risques.length < 2 || !risques.some(r => r?.reel === true) || !risques.some(r => r?.reel === false)) dire('au moins un risque réel et un faux risque attendus');
   if (risques.some(r => typeof r?.reel !== 'boolean' || !estTexte(r.texte) || !estTexte(r.pourquoi))) dire('chaque risque : texte, reel (vrai ou faux), pourquoi');
@@ -58,8 +66,6 @@ export function verifierScenario(s) {
   for (const h of hyp.filter(x => x?.plausible && x.id !== s.cause)) {
     if (!confirmable && !ctl.some(c => !c?.danger && Array.isArray(c?.elimine) && c.elimine.includes(h.id))) dire(`hypothèse ${h.id} : aucun contrôle sans danger ne l'écarte, et rien ne confirme la cause`);
   }
-  const c = s.conclusion;
-  if (!c || !['cause', 'remede', 'lecon', 'piege', 'risque', 'norme'].every(k => estTexte(c[k]))) dire('conclusion complète attendue (cause, remede, lecon, piege, risque, norme)');
   return a;
 }
 

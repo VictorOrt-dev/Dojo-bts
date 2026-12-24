@@ -226,5 +226,33 @@
       "risque": "Un convoyeur qu'on débloque sans le consigner peut redémarrer : main happée entre le tapis et le rouleau. Et un relais déréglé laisse chauffer le moteur jusqu'à l'incendie.",
       "norme": "IEC 60947-4-1 (relais thermique, classe de déclenchement) ; IEC 60204-1 (§ 7.3, protection des moteurs contre l'échauffement ; § 5.4, prévention des démarrages inattendus) ; NF C 18-510 (consignation)"
     }
+  },
+  {
+    "id": "variateur-ventilateur",
+    "type": "variateur",
+    "niveau": 2,
+    "domaines": [
+      "securite",
+      "tri"
+    ],
+    "relecture": true,
+    "titre": "Le ventilateur du variateur est bloqué",
+    "symptome": "Le ventilateur interne du variateur de la pompe est bloqué. Tu es habilité pour ce travail. Remplace-le, en sécurité. À toi de choisir les gestes et leur ordre.",
+    "conclusion": {
+      "cause": "Un variateur sain : les condensateurs se vident seuls, en un temps propre à chaque appareil. Mais l'écran et le voyant s'éteignent bien avant.",
+      "causeDefaillante": "La décharge interne est en panne : le temps de l'étiquette écoulé, le bus garde encore des centaines de volts. Seul un VAT prévu pour le continu peut te le dire. On ne touche à rien : on referme, on laisse condamné, on prévient. Une décharge par une résistance isolée existe, mais seulement si la notice et ton responsable la prévoient.",
+      "remede": "Une fois le travail fini : outils retirés, capot refermé, déconsignation par la personne qui a consigné, puis essai.",
+      "lecon": "Coupé n'est pas déchargé. On attend le temps de l'étiquette, puis on le prouve avec un VAT prévu pour le continu, testé avant et après. Deux vérifications, deux questions : l'arrivée est-elle coupée ? Les condensateurs sont-ils vides ?",
+      "piege": "L'écran et le voyant éteints ne prouvent rien : ils s'éteignent bien avant que les condensateurs soient vides. Et attendre plus longtemps ne répare pas une décharge en panne.",
+      "risque": "Plusieurs centaines de volts continus derrière de gros condensateurs : électrocution, ou arc avec projection de métal fondu.",
+      "norme": "NF C 18-510 (énergies résiduelles) · IEC 61800-5-1 (variateurs) · NF EN 61243-3 (VAT)",
+      "savoirPlus": [
+        "Un moteur encore entraîné par sa charge (eau qui redescend dans la pompe, convoyeur en pente) peut réalimenter le variateur, même Q1 ouvert, surtout un moteur à aimants permanents. On attend l'arrêt complet. Si la charge peut repartir, on la bloque d'abord (vanne fermée, frein ou calage, selon la notice), puis on attend le temps de l'étiquette et on fait la VAT.",
+        "Le nom des bornes du bus change selon la marque : la notice dit où mesurer. Une mauvaise paire de bornes peut rester muette, bus chargé.",
+        "Beaucoup de VAT voient l'alternatif et le continu, pas tous : lis le marquage. Muet veut dire « sous le seuil du VAT », pas forcément zéro. Et le temps écoulé, il peut rester quelques dizaines de volts : si le VAT s'allume, on ne touche pas.",
+        "D'autres variateurs ont une commande alimentée à part : on sépare toutes les sources.",
+        "Jamais de court-circuit improvisé entre DC+ et DC− : arc et métal fondu."
+      ]
+    }
   }
 ]
