@@ -438,3 +438,24 @@ rien rapporter ». Appliquée dans `js/xp.js`, `js/gamification.js`, `js/journal
 - Validé par : — (nom du formateur)
 - Le : — (AAAA-MM-JJ)
 - Décision et remarques : —
+
+## D14 · Un court-circuit dans une commande 24 V protégée et consignée est une erreur ordinaire
+
+**Statut : décidée par le porteur le 2026-12-24 ; non validée par un formateur.** Appliquée dans `js/automate-ecran.js`
+(exercice « Du capteur à la sortie », P20) ; tests : `tests/automate.mjs`, `tests/automate-ecran.mjs`.
+
+- **Règle** : relier le 24 V au 0 V dans une commande 24 V **protégée**, installation **consignée**, est une erreur ordinaire
+  (« Pas encore. »). Le court-circuit et ses conséquences restent expliqués.
+- **Reste une erreur de sécurité** : un court-circuit en 230 V ou en 400 V, ou, quelle que soit la tension, un câblage qui
+  expose quelqu'un (démarrage intempestif, arrêt sans effet…).
+- **L'exercice le dit** : la question annonce l'installation consignée et la commande protégée ; l'explication rappelle qu'en
+  230 V ou en 400 V, c'est toujours une erreur de sécurité.
+- **Exercices déjà en ligne** : inchangés, à la demande du porteur. Un seul est touché, `logique-temporisations` (choix « Au 0 V
+  de la commande », compté comme erreur de sécurité). Il ne dit ni « consigné » ni « protégée » : l'aligner demande aussi de
+  l'écrire dans sa question. En attente de sa décision.
+
+### Validation
+
+- Validé par : — (nom du formateur)
+- Le : — (AAAA-MM-JJ)
+- Décision et remarques : —

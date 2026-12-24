@@ -8,7 +8,7 @@ Demandé par le porteur le 2026-12-23 (objectif « V1 présentable », point 3).
 
 | Module | Reconnaissance | Dépannage (cas + banc) | Mémos | Logique câblée | Au seuil V1 ? |
 |---|---|---|---|---|---|
-| I01 · Commande TBT, capteurs et automates | 9 | 5 + 3 (dont 4 de niveau I) | 3 | 2 (direct, temporisations) | oui |
+| I01 · Commande TBT, capteurs et automates | 9 | 5 + 3 (dont 4 de niveau I) | 3 | 3 (direct, temporisations, automate) | oui |
 | I02 · Moteur asynchrone, départ moteur et variateur | 12 | 5 + 5 (dont 1 de niveau I), + 2 scénarios (dont le variateur) | 3 | 2 (inversion, étoile-triangle) | oui |
 | I03 · Réseaux triphasés et dimensionnement | 8 | 2 (dont 1 de niveau II) | 2 | 0 | oui (2026-12-24) |
 | I04 · Poste HTA/BT et transformateur | 8 | 4 (dont 1 de niveau I) | 2 | 0 | oui (2026-12-24) |
@@ -29,8 +29,7 @@ Demandé par le porteur le 2026-12-23 (objectif « V1 présentable », point 3).
   Il faudrait un nouveau type d'organe (serrure), donc toucher à `js/logique.js`. Pas de schéma unifilaire du poste.
 - **I02** : le variateur a sa pratique interactive depuis le 2026-12-24 (« Coupé n'est pas déchargé », P21). Pas de
   schéma de raccordement du variateur, pas de banc.
-- **I01 : l'automate n'a pas de pratique interactive** (questions, calculs, cas, fiche). Pas d'exercice de câblage
-  d'un capteur sur une entrée d'automate.
+- **I01** : l'automate a sa pratique interactive depuis le 2026-12-24 (« Du capteur à la sortie », P20).
 - **Mesures d'isolement de l'industrie** : tranché par le porteur le 2026-12-24, elles restent dans S07. I01 et I02 y
   renvoient (« À voir aussi »), sans les compter.
 
@@ -47,6 +46,6 @@ C'est le chantier de « présentable à un formateur », en attente faute de for
 
 ## Suite (ordre du porteur, 2026-12-24)
 
-1. Un exercice pratique pour l'automate (I01) : maquette avant de coder (`docs/propositions-ux.md`, P20). Celui du
-   variateur (I02, P21) est fait.
+1. Exercices pratiques du variateur (I02, P21) et de l'automate (I01, P20) : faits. Le parcours est prêt à être joué en
+   entier par avocat-debutant.
 2. Après la V1 : schémas unifilaires du TGBT (I03) et du poste HTA/BT (I04), puis l'exercice des serrures (I04).

@@ -244,7 +244,7 @@ F, Q, M et les bornes U1, U2 ; l'écran n'est pas relié depuis l'accueil (seule
 I01 et I02 n'ont aucune pratique interactive sur l'automate ni sur le variateur (`docs/parcours-industrie-manques.md`).
 Une proposition par module, avec une autre forme possible. Contenu « en relecture », relu par relecteur-technique.
 
-### P20 · Automate (I01) : « Du capteur à la sortie » (statut : proposée)
+### P20 · Automate (I01) : « Du capteur à la sortie » (statut : A retenue par le porteur, maquette approuvée, codée le 2026-12-24)
 
 - **Problème constaté** : l'apprenant lit que « le voyant d'entrée dit si le signal arrive », il ne le voit jamais.
 - **A · Dans « Logique câblée », en 4 étapes** (recommandée) : un détecteur 3 fils PNP, une entrée, une sortie, un relais,
@@ -271,14 +271,16 @@ Une proposition par module, avec une autre forme possible. Contenu « en relectu
   moins utile à la sécurité.
 - **Effort** : A moyen (déroulé par gestes, comme le Dépannage en 7 étapes ; horloge simulée, comme le banc) ; B gros.
 
-Ordre : P21 A codée (règles : `docs/decisions.md`, D13) ; P20 A ensuite, maquette d'abord.
+P21 A et P20 A codées (règles : `docs/decisions.md`, D13 et D14).
 
-### P23 · « Objectif du jour atteint. Bien joué. » après une intervention ratée (statut : proposée)
+### P23 · « Objectif du jour atteint. Bien joué. » après une intervention ratée (statut : retenue par le porteur le 2026-12-24, appliquée)
 
 - **Problème constaté** (avocat-debutant, exercice du variateur) : la deuxième séance du jour déclenche ce bandeau même
   quand elle finit sur une erreur de sécurité. « Bien joué » s'affiche alors par-dessus « intervention ratée ».
 - **Proposition** : après une erreur de sécurité, garder le bandeau sans « Bien joué » : « Objectif du jour atteint : 2 séances. »
   Vaut pour tous les exercices pratiques (`js/celebration.js`).
+- **Appliqué** : le bandeau perd aussi son de réussite ; l'objectif reste compté. Une mesure d'isolement juste, mais avec
+  une alerte de sécurité, dit « Bonne conclusion, mais pas en sécurité. » au lieu de « Bonne conclusion. ».
 - **Effort** : petit.
 
 ## Séances de questions et de calculs (lot 2 · 2.4, 2026-12-24)
