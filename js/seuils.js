@@ -17,5 +17,5 @@ export const SEUILS = {
   // Audit (phase 4) : au moins 8 questions rapides (reconnaissance + calculs) par module ; signalé, sans bloquer.
   audit: { questionsRapides: 8 },
   // Taille des journaux gardés dans la sauvegarde.
-  journal: { seancesMax: 60, joursReussisMax: 10 }
+  journal: { seancesMax: 60, joursReussisMax: 10, erreursMax: 60 }
 };
