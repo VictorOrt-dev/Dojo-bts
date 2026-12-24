@@ -18,7 +18,7 @@
 
 import { MODULES } from './modules-donnees.js';
 import { SEUILS } from './seuils.js';
-import { seancesEspacees, etatNiveau, etatCas, etatBanc } from './validation.js';
+import { seancesEspacees, etatNiveau, etatCas, etatBanc, quand } from './validation.js';
 import { statutDe } from './statuts.js';
 import { reussiSeul } from './reussites.js';
 import { AJOUTS_MODULES } from './ajouts-modules.js';
@@ -170,7 +170,8 @@ export function lienSeance(etat, m) {
 
 /**
  * Ce qui manque pour maîtriser le module, en clair. `etape` (carte « Ta prochaine séance » de l'accueil, D5) : la mise
- * en pratique n'est annoncée qu'une fois les questions et les séances faites, quand elle devient la prochaine étape.
+ * en pratique n'est annoncée qu'une fois les questions et les séances faites (ou la séance suivante pas encore comptée,
+ * D14), quand elle devient la prochaine étape.
  * @param {EtatModule} e @param {{ etape?: boolean }} [options]
  */
 export function texteManque(e, { etape = false } = {}) {
@@ -185,12 +186,14 @@ export function texteManque(e, { etape = false } = {}) {
   if (n) parts.push(`${texteCritiques(n)} à corriger (exercice à réussir de nouveau, sans erreur)`);
   if (e.total) parts.push(`${e.vus}/${e.total} questions vues`);
   if (e.total) parts.push(`${e.seancesReussies}/${e.seancesRequises} séances réussies`);
-  const questionsAFaire = e.total > 0 && (e.vus < e.total || e.seancesReussies < e.seancesRequises);
-  if (e.pratiqueRequise && !(etape && questionsAFaire)) parts.push(e.pratiqueReussie ? 'mise en pratique réussie' : e.pratiqueAssistee ? 'une mise en pratique à réussir sans aide (réussie avec indices)' : 'une mise en pratique à réussir (cas, banc, mesure ou dépannage)');
+  if (e.pratiqueRequise && !(etape && questionsAFaire(e))) parts.push(e.pratiqueReussie ? 'mise en pratique réussie' : e.pratiqueAssistee ? 'une mise en pratique à réussir sans aide (réussie avec indices)' : 'une mise en pratique à réussir (cas, banc, mesure ou dépannage)');
   let t = parts.join(' · ');
-  if (e.prochaineLe && e.prochaineLe > Date.now()) t += ' · la prochaine séance compte dans 24 h';
+  if (e.prochaineLe && e.prochaineLe > Date.now()) t += ` · la prochaine séance compte à partir ${`de ${quand(e.prochaineLe)}`.replace('de auj', "d'auj")}`;
   return t;
 }
+
+/** Des questions à voir, ou une séance qui compterait dès maintenant. @param {EtatModule} e */
+const questionsAFaire = (e, maintenant = Date.now()) => e.total > 0 && (e.vus < e.total || (e.seancesReussies < e.seancesRequises && !(e.prochaineLe && e.prochaineLe > maintenant)));
 
 /** « 1 erreur de sécurité », « 2 erreurs de sécurité ». */
 export const texteCritiques = n => `${n} erreur${n > 1 ? 's' : ''} de sécurité`;
@@ -218,8 +221,8 @@ export function prochaineSeance(etat, { revisionDue = 0, maintenant = Date.now()
   const pret = enCours.find(e => !e.prochaineLe || e.prochaineLe <= maintenant) ?? enCours[0];
   if (pret?.bloqueSecurite) return { type: 'en-cours', titre: pret.module.titre, desc: 'Il ne manque qu\'une chose : corriger l\'erreur de sécurité, en refaisant l\'exercice concerné sans erreur.', ...base(pret), href: lienModule(pret.module) };
   if (pret) {
-    const pratique = pret.vus === pret.total && pret.seancesReussies >= pret.seancesRequises && pret.pratiqueRequise && !pret.pratiqueReussie;
-    const descPratique = pret.pratiqueAssistee ? 'Il reste une mise en pratique à réussir sans aide : un cas, une panne, une mesure ou un dépannage du module, sans indice.' : 'Il reste une mise en pratique : un cas, une panne, une mesure ou un dépannage du module.';
+    const pratique = !questionsAFaire(pret, maintenant) && pret.pratiqueRequise && !pret.pratiqueReussie;
+    const descPratique = pret.seancesReussies < pret.seancesRequises ? 'Ta séance est réussie. En attendant que la suivante compte, passe à la pratique : un cas, une panne ou une mesure du module.' : pret.pratiqueAssistee ? 'Il reste une mise en pratique à réussir sans aide : un cas, une panne, une mesure ou un dépannage du module, sans indice.' : 'Il reste une mise en pratique : un cas, une panne, une mesure ou un dépannage du module.';
     return { type: 'en-cours', titre: pret.module.titre, desc: pratique ? descPratique : pret.module.objectifs[0], ...base(pret), href: pratique ? `#/entrainement/module?m=${pret.module.id}` : lienSeance(etat, pret.module) };
   }
   const nouveau = dans.find(e => e.statut === 'ouvert');

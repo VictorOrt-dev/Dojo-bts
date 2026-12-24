@@ -58,6 +58,7 @@ const FICHIERS = [
   'js/examen.js',
   'js/lexique.js',
   'js/rappel-sauvegarde.js',
+  'js/conseil-install.js',
   'js/couleurs.js',
   'js/socle.js',
   'js/reprise.js',

@@ -119,6 +119,7 @@ function jouer(vue, definirTitre, R) {
       </div>
       <div id="explication" aria-live="polite"></div>`;
     vue.querySelectorAll('.choix-btn').forEach(b => b.addEventListener('click', () => repondre(Number(b.dataset.i))));
+    window.scrollTo(0, 0);   // l'image d'abord : c'est elle, la question
   };
   const repondre = i => {
     const q = questions[s.index];

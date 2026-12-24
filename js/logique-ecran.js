@@ -269,6 +269,8 @@ function jouer(vue, ex, def, exercices) {
       score: s.score, total: s.total, xpGagne: s.xp, onRejouer: () => jouer(vue, ex, def, exercices), rejouerLibelle: 'Refaire cet exercice', refait,
       suite: suivant ? { href: `#/entrainement/logique?e=${encodeURIComponent(suivant.id)}`, libelle: `Exercice suivant : ${suivant.titre}` } : { href: '#/entrainement/logique', libelle: 'Tous les exercices' }
     });
+    // L'exercice se termine toujours juste (on refait jusqu'au bout) : le score dit seulement ce qui l'a été du premier coup.
+    if (s.score < s.total) vue.querySelector('.bilan-message').textContent = `Exercice terminé${s.danger ? ', avec un geste dangereux à revoir' : ''}. Le score compte les réponses justes du premier coup : refais-le pour le gagner.`;
     signalerCorrection(vue, 'schema', ex.id, refait, s.score === s.total);
   };
 

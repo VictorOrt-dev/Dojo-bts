@@ -7,7 +7,7 @@ import { RACINE } from './outils.mjs';
 import { tension, resistance } from '../js/circuit.js';
 import { controler, etatParDefaut, XP_MAX } from '../js/sauvegarde.js';
 import * as P from '../js/parcours.js';
-import { resume, MOTS_POURQUOI, MOTS_RISQUE } from '../js/tuteur.js';
+import { resume, blocRisque, MOTS_POURQUOI } from '../js/tuteur.js';
 import * as L from '../js/leitner.js';
 import { auditer } from '../outils/audit.mjs';
 import * as G from '../js/guidage.js';
@@ -290,26 +290,31 @@ async function parcoursGuide(t) {
 // ---------- Correction en deux temps : l'essentiel tient en une soixantaine de mots, partout ----------
 
 function correctionEnDeuxTemps(t) {
-  t.section('U4. Correction en deux temps (tuteur.js) : essentiel ≤ 70 mots sur tout le contenu');
+  t.section('U4. Correction en deux temps (tuteur.js) : phrases entières, risque en entier (D14), longueur bornée sur tout le contenu');
   const mots = x => String(x ?? '').trim().split(/\s+/).filter(Boolean).length;
   const lire = f => JSON.parse(fs.readFileSync(path.join(RACINE, f), 'utf8'));
-  const PLAFOND = 70;
+  const PLAFOND = 50, PLAFOND_RISQUE = 53, PLAFOND_TOTAL = 95;
   const r = resume('Voir la NF C 15-100, § 411.3.3, et la tension 2,4 kΩ. Deuxième phrase ici.', 12);
   t.ok(r.court === 'Voir la NF C 15-100, § 411.3.3, et la tension 2,4 kΩ.' && !r.complet, 'phrases entières : « § 411.3.3 » et « 2,4 kΩ » ne coupent pas une phrase');
-  const long = resume('Une phrase très longue, avec une articulation au milieu : puis encore beaucoup de mots qui dépassent largement la limite fixée pour le résumé court.', 12);
-  t.ok(long.court.endsWith('…') && mots(long.court) <= 12 && !long.complet, `première phrase trop longue : coupée à une articulation, avec « … » (« ${long.court} »)`);
+  const longue = 'Une phrase très longue, avec une articulation au milieu : puis encore beaucoup de mots qui dépassent largement la limite fixée pour le résumé court.';
+  const long = resume(longue, 12), suivie = resume(`${longue} Deuxième phrase.`, 12), courtes = resume('Première phrase. Deuxième phrase, plus longue que la limite fixée ici.', 6);
+  t.ok(long.court === longue && long.complet && suivie.court === longue && !suivie.complet && courtes.court === 'Première phrase.', 'première phrase trop longue : gardée entière, jamais coupée ; au-delà de la limite, on s\'arrête entre deux phrases');
 
   const pires = [];
+  const risque = r2 => mots(blocRisque(r2).replace(/<[^>]+>/g, ' ').replace(/[\u00a0\u202f]/g, ' ')) - 4;   // ce qui est affiché, sans son titre
   for (const q of lire('data/reconnaissance.json')) {
     for (const pp of Object.values(q.pourquoiPas)) {
-      // « Pas encore. » + « Il fallait reconnaître : <nom>. » + « Pourquoi pas ce choix » + pourquoi + « Le risque, en vrai » + risque
-      pires.push({ id: q.id, n: 2 + 3 + mots(q.nom) + 4 + mots(resume(pp, MOTS_POURQUOI).court) + 4 + mots(resume(q.risque, MOTS_RISQUE).court) });
+      // « Pas encore. » + « Il fallait reconnaître : <nom>. » + « Pourquoi pas ce choix » + pourquoi ; à part, le risque
+      pires.push({ id: q.id, n: 2 + 3 + mots(q.nom) + 4 + mots(resume(pp, MOTS_POURQUOI).court), r: risque(q.risque), entier: mots(q.risque) });
     }
   }
-  for (const c of lire('data/pannes.json')) pires.push({ id: c.id, n: 2 + mots(resume(c.conclusion.cause, MOTS_POURQUOI).court) + 4 + mots(resume(c.conclusion.risque, MOTS_RISQUE).court) });
-  for (const b of lire('data/banc-depart-moteur.json').pannes) pires.push({ id: b.id, n: 2 + mots(resume(b.cause, MOTS_POURQUOI).court) + 4 + mots(resume(b.risque, MOTS_RISQUE).court) });
+  for (const c of lire('data/pannes.json')) pires.push({ id: c.id, n: 2 + mots(resume(c.conclusion.cause, MOTS_POURQUOI).court), r: risque(c.conclusion.risque), entier: mots(c.conclusion.risque) });
+  for (const b of lire('data/banc-depart-moteur.json').pannes) pires.push({ id: b.id, n: 2 + mots(resume(b.cause, MOTS_POURQUOI).court), r: risque(b.risque), entier: mots(b.risque) });
   pires.sort((a, b) => b.n - a.n);
-  t.ok(pires[0].n <= PLAFOND, `reconnaissance, cas de panne, banc : essentiel le plus long = ${pires[0].n} mots (${pires[0].id}), plafond ${PLAFOND}`);
+  const maxi = f => pires.reduce((m, x) => (f(x) > f(m) ? x : m));
+  const [mr, mt] = [maxi(x => x.r), maxi(x => x.n + 4 + x.r)];
+  t.ok(pires[0].n <= PLAFOND && mr.r <= PLAFOND_RISQUE && mt.n + 4 + mt.r <= PLAFOND_TOTAL && pires.every(x => x.r >= x.entier),
+    `reconnaissance, cas de panne, banc : réponse et pourquoi, ${pires[0].n} mots au plus (${pires[0].id}, plafond ${PLAFOND}) ; risque entier partout, ${mr.r} au plus (${mr.id}, plafond ${PLAFOND_RISQUE}) ; ensemble ${mt.n + 4 + mt.r} (plafond ${PLAFOND_TOTAL})`);
 }
 
 // ---------- Révision des erreurs : 5 boîtes de Leitner (leitner.js) ----------
@@ -881,7 +886,7 @@ async function validationDurcie(t) {
   t.ok(V.etatNiveau(calc, 'calcul', 1).valide && P.niveauValide(calc, 'calcul', 1) && !P.niveauValide(calc, 'calcul', 2),
     `calculs : les ${c1.length} types du niveau I vus et 2 séances espacées → niveau I validé, pas le II`);
   e = V.etatNiveau(reco(N, [{ n: 1, t: Date.now() - HEURE, score: 9, total: 10 }]), 'reco', 1);
-  t.ok(/la prochaine compte à partir de (aujourd'hui|demain) à \d+ h \d\d\)$/.test(V.texteManque(e)), `séance réussie il y a une heure : « ${V.texteManque(e)} »`);
+  t.ok(/la prochaine compte à partir (d'aujourd'hui|de demain) à \d+ h \d\d\)$/.test(V.texteManque(e)), `séance réussie il y a une heure : « ${V.texteManque(e)} »`);
 
   // Séances : jamais vu d'abord, puis les erreurs à réviser
   const liste = Array.from({ length: 8 }, (_, i) => ({ id: `q${i}` }));

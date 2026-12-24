@@ -7,6 +7,8 @@ import { esc } from './util.js';
 import { typo, frontispice } from './mise-en-page.js';
 import { badgeStatut } from './statuts.js';
 import { DOMAINES, puceDomaine } from './domaines.js';
+import { moduleParId, lienSeance } from './progression.js';
+import * as stockage from './storage.js';
 
 let promesse = null;
 export function chargerMemos() {
@@ -80,6 +82,15 @@ export async function renderMemos({ vue, definirTitre, params }) {
   definirTitre('Fiches mémo');
   const memos = await chargerMemos();
   const choisi = params?.get('m');
+  const mod = moduleParId(params?.get('module'));
+  if (mod?.memos.length) {   // avant une première séance, ou après une séance ratée
+    vue.innerHTML = `
+      ${frontispice({ surtitre: `Module ${mod.id}`, titre: 'Les fiches', italique: 'du module', chapo: typo(`${esc(mod.titre)} : l'essentiel à lire avant la séance.`) })}
+      <section class="bloc-memos">${mod.memos.map(id => blocMemo(memos.find(m => m.id === id), { ouvert: true, etiquette: 'Fiche mémo · 30 s' })).join('')}</section>
+      <div class="actions pousse-bas"><a class="btn principal" href="${lienSeance(stockage.lire(), mod)}">Commencer la séance</a></div>`;
+    vue.querySelectorAll('.memo-lien').forEach(p => p.remove());
+    return;
+  }
   vue.innerHTML = `
     ${frontispice({ surtitre: 'Carnet', titre: 'Fiches', italique: 'mémo', chapo: `${memos.length} fiches de 30 secondes : la formule, le schéma ou la règle à avoir en tête. Elles s'ouvrent aussi d'elles-mêmes sous une correction quand tu te trompes.` })}
     ${DOMAINES.filter(d => memos.some(m => m.domaine === d.id)).map(d => `

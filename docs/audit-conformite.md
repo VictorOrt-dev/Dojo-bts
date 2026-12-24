@@ -2,7 +2,7 @@
 
 *Généré par `node outils/audit.mjs` (aussi exécuté par la CI à chaque envoi) : ne pas modifier à la main.*
 
-**284 éléments, 5295 contrôles automatiques, 0 anomalie.**
+**285 éléments, 5300 contrôles automatiques, 0 anomalie.**
 
 | Famille | Éléments | Contrôles | Anomalies |
 |---|---|---|---|
@@ -16,7 +16,7 @@
 | Mesure d'isolement | 8 | 103 | 0 |
 | Dépannage | 3 | 27 | 0 |
 | Couleurs | 7 | 14 | 0 |
-| Lexique | 47 | 1417 | 0 |
+| Lexique | 48 | 1422 | 0 |
 | Modules | 1 | 485 | 0 |
 | Statuts | 1 | 673 | 0 |
 
@@ -418,6 +418,7 @@ Par module du socle et de l'habitat : au moins 8 questions de reconnaissance, 2 
 | Lexique | `no` | — |  | 3 | ✔ |
 | Lexique | `nf` | — |  | 3 | ✔ |
 | Lexique | `com` | — |  | 3 | ✔ |
+| Lexique | `volumes` | — |  | 3 | ✔ |
 | Lexique | `ol` | — |  | 3 | ✔ |
 | Lexique | `slt` | — |  | 3 | ✔ |
 | Lexique | `selectivite` | — |  | 3 | ✔ |
@@ -439,6 +440,6 @@ Par module du socle et de l'habitat : au moins 8 questions de reconnaissance, 2 
 | Lexique | `temporisation` | — |  | 3 | ✔ |
 | Lexique | `coller` | — |  | 3 | ✔ |
 | Lexique | `reperes` | — |  | 3 | ✔ |
-| Lexique | `couverture-niveau-I` | I |  | 1279 | ✔ |
+| Lexique | `couverture-niveau-I` | I |  | 1281 | ✔ |
 | Modules | `rattachement-et-structure` |  |  | 485 | ✔ |
 | Statuts | `registre-des-statuts` |  |  | 673 | ✔ |

@@ -1310,7 +1310,7 @@
     },
     "explication": "Repérage normalisé : vert-jaune pour la protection (PE), bleu clair pour le neutre, les autres couleurs pour les phases. Un conducteur bleu clair utilisé comme phase est une erreur dangereuse.",
     "reperage": "Câble 3G2,5 : marron (phase), bleu clair (neutre), vert-jaune (PE).",
-    "role": "Identifier sans mesure ce qu'on a sous les doigts : la couleur est la première information, la VAT la confirme.",
+    "role": "Identifier sans mesure ce qu'on a sous les doigts : la couleur est la première information, mais elle ne prouve rien. Avant de toucher : consignation et VAT, par une personne habilitée.",
     "domaines": [
       "mono-bt"
     ],
@@ -1322,7 +1322,7 @@
     "niveau": 1,
     "type": "materiel",
     "image": "img/reco/mat-multimetre.svg",
-    "question": "Tu veux savoir si une prise est bien alimentée. Quelle grandeur mesures-tu au multimètre ?",
+    "question": "Un électricien habilité vérifie qu'une prise est bien alimentée. Quelle grandeur mesure-t-il au multimètre ?",
     "nom": "La tension, en volts (V~)",
     "faux": [
       "Le courant, en ampères (A)",
@@ -1335,7 +1335,7 @@
       "La puissance, en watts (W)": "Un multimètre ne mesure pas la puissance : elle se calcule (P = U × I) ou se lit au compteur."
     },
     "explication": "La tension est la « pression » électrique entre deux points : elle existe même quand rien ne fonctionne. Entre phase et neutre d'une prise, on doit lire environ 230 V en V~ (alternatif).",
-    "reperage": "Sélecteur sur V~ vérifié avant de toucher, pointe rouge dans la borne V, noire dans COM ; appareil CAT II au moins, cordons intacts, doigts derrière les gardes ; une pointe dans chaque alvéole de la prise.",
+    "reperage": "Geste de pro habilité : ne l'essaie pas chez toi. Sélecteur sur V~ vérifié avant de toucher, cordon rouge dans la borne V, noir dans COM ; appareil CAT II au moins, cordons intacts, doigts derrière les gardes ; une pointe dans chaque alvéole de la prise.",
     "role": "Premier réflexe de dépannage : savoir si la tension arrive, avant de chercher plus loin. Sur le secteur, c'est un geste de pro habilité.",
     "domaines": [
       "mono-bt"
@@ -1382,13 +1382,13 @@
       "Aucun, tant que la gaine tient"
     ],
     "pourquoiPas": {
-      "Le neutre, toujours bleu clair": "Le neutre est proche de 0 V en temps normal, mais un neutre coupé peut monter à 230 V : on ne le touche jamais sans VAT.",
+      "Le neutre, toujours bleu clair": "Le neutre est proche de 0 V en temps normal, mais un neutre coupé peut monter à 230 V : on ne le touche jamais sans consignation et VAT.",
       "La terre, toujours vert-jaune": "Le conducteur de protection est relié à la terre : il ne porte pas de tension en temps normal.",
       "Aucun, tant que la gaine tient": "La gaine protège tant qu'elle est intacte. Dès qu'on dénude ou qu'on démonte, la phase est à nu."
     },
-    "explication": "La phase porte la tension par rapport à la terre : 230 V sur une installation domestique. Le neutre ramène le courant, le vert-jaune protège. On repère à la couleur, on confirme toujours par une VAT.",
+    "explication": "La phase porte la tension par rapport à la terre : 230 V sur une installation domestique. Le neutre ramène le courant, le vert-jaune protège. La couleur aide à repérer, elle ne prouve rien : avant de toucher, consignation et VAT, par une personne habilitée.",
     "reperage": "Marron, noir ou gris : phase. Bleu clair : neutre. Vert-jaune : terre de protection (PE).",
-    "role": "Savoir quoi isoler en premier et où poser la pointe rouge du multimètre.",
+    "role": "Savoir quel conducteur porte la tension, et s'en méfier : un fil peut avoir été posé dans la mauvaise couleur.",
     "domaines": [
       "mono-bt"
     ],

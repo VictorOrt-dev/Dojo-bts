@@ -98,14 +98,14 @@ export default async function ({ t, url: U, navigateur }) {
     const metaOk = c.GENERATEURS.every(g => g.domaines?.length && g.domaines.every(d => domainesValides.includes(d)) && g.risque?.length > 60);
     const parDomaine = Object.fromEntries(domainesValides.map(d => [d, c.GENERATEURS.filter(g => g.domaines.includes(d)).length]));
     const filtreOk = [1, 2, 3].every(n => domainesValides.every(d => { const g = c.generateursDe(n, d); return !g.length || c.creerSession(n, d).exercices.every(e => e.generateur.domaines.includes(d) && e.generateur.niveau === n); }));
-    // Correction en deux temps : essentiel (valeur attendue + pourquoi + risque) ≤ 70 mots, sur 50 tirages par calcul.
+    // Correction en deux temps : valeur attendue + pourquoi (phrases entières), et le risque en entier (D14), sur 50 tirages par calcul.
     const tuteur = await import('/js/tuteur.js');
     const mots = x => String(x ?? '').trim().split(/\s+/).filter(Boolean).length;
     let essentielMax = { n: 0 };
     for (const g of c.GENERATEURS) for (let i = 0; i < 50; i++) {
       const ex = g.creer();
       for (const diag of [null, ...(ex.erreurs ?? []).map(e => e.message)]) {
-        const n = 11 + 5 + mots(tuteur.resume(diag ?? ex.explication, tuteur.MOTS_POURQUOI).court) + 4 + mots(tuteur.resume(g.risque, tuteur.MOTS_RISQUE).court);
+        const n = 11 + 5 + mots(tuteur.resume(diag ?? ex.explication, tuteur.MOTS_POURQUOI).court) + 4 + mots(g.risque);
         if (n > essentielMax.n) essentielMax = { n, id: g.id };
       }
     }
@@ -118,7 +118,7 @@ export default async function ({ t, url: U, navigateur }) {
   t.ok(r.metaOk, 'chaque calcul : domaine(s) valide(s) et risque humain / machine rédigé');
   t.ok(Object.values(r.parDomaine).every(n => n > 0), `calculs dans les 5 domaines : ${Object.entries(r.parDomaine).map(([d, n]) => `${d} ${n}`).join(', ')}`);
   t.ok(r.filtreOk, 'séance filtrée par domaine : uniquement des calculs de ce domaine et de ce niveau');
-  t.ok(r.essentielMax.n <= 70, `calculs : essentiel de la correction le plus long = ${r.essentielMax.n} mots (${r.essentielMax.id}), plafond 70`);
+  t.ok(r.essentielMax.n <= 112, `calculs : essentiel de la correction le plus long = ${r.essentielMax.n} mots (${r.essentielMax.id}), plafond 112, risque entier compris`);
 
   const qs = await p.evaluate(() => fetch('data/reconnaissance.json').then(r => r.json()));
   const DOMAINES = ['tbt-cc', 'mono-bt', 'tri', 'securite', 'hta'];
@@ -170,10 +170,10 @@ export default async function ({ t, url: U, navigateur }) {
   t.ok(await p.locator('.modes .mode').count() === 3, 'écran de choix : 3 niveaux proposés');
   await p.click('a[href="#/entrainement/reco?n=1"]');
   t.ok((await p.textContent('.niveau-seance')).includes('Fondations'), 'le niveau de la séance est affiché');
-  await jouer(false, async _q => {
+  await jouer(false, async q => {
     t.ok(await p.isVisible('.diagnostic') && (await p.textContent('.diagnostic')).includes('Pourquoi pas'), 'erreur : « pourquoi pas » la réponse choisie');
     const mots = (await p.textContent('.essentiel')).trim().split(/\s+/).length;
-    t.ok(await p.isVisible('.essentiel .risque') && !(await p.isVisible('.lecon')) && mots <= 70, `erreur : l'essentiel d'emblée (${mots} mots : réponse, pourquoi, risque), l'explication repliée`);
+    t.ok(await p.isVisible('.essentiel .risque') && !(await p.isVisible('.lecon')) && mots <= 95 && (await p.textContent('.essentiel .risque')).replace(/\s+/g, ' ').trim().endsWith(q.risque.replace(/\s+/g, ' ').trim()), `erreur : l'essentiel d'emblée (${mots} mots : réponse, pourquoi, risque entier), l'explication repliée`);
     await p.click('.en-savoir-plus summary');
     t.ok(await p.isVisible('.lecon') && (await p.textContent('.lecon')).length > 60 && await p.isVisible('.fiche-technique'), 'erreur : « En savoir plus » déplie l\'explication détaillée, le repérage et le rôle');
   });
@@ -213,7 +213,7 @@ export default async function ({ t, url: U, navigateur }) {
       if (!diagVu) {
         t.ok((await p.textContent('.diagnostic')).replace(/\s+/g, ' ').includes(e.erreurs[0].message.slice(0, 25).replace(/\s+/g, ' ').split(' ').slice(0, 3).join(' ')), 'erreur type reconnue : « ' + e.erreurs[0].message.slice(0, 60) + '… »');
         const motsC = (await p.textContent('.essentiel')).trim().split(/\s+/).length;
-        t.ok(await p.isVisible('.essentiel .risque') && !(await p.isVisible('.solution')) && motsC <= 70, `erreur de calcul : l'essentiel d'emblée (${motsC} mots), calcul posé replié`);
+        t.ok(await p.isVisible('.essentiel .risque') && !(await p.isVisible('.solution')) && motsC <= 112 && !(await p.textContent('.essentiel')).includes('…'), `erreur de calcul : l'essentiel d'emblée (${motsC} mots), calcul posé replié`);
         await p.click('.en-savoir-plus summary');
         t.ok(await p.isVisible('.piege-terrain') && await p.isVisible('.solution'), 'erreur : « En savoir plus » déplie le calcul posé, la méthode et le piège');
         diagVu = true;

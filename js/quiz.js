@@ -6,7 +6,7 @@ import { estCritique } from './securite.js';
 import { TAILLE_SESSION, SEANCE_MIN_BONUS, enteteSession, afficherBilan, bilanModule } from './entrainement.js';
 import { DIFFICULTES, difficulte, etiquetteNiveau, renderChoixNiveau, lienSeance } from './difficulte.js';
 import { domaine, filtrerParDomaine, pucesDomaines } from './domaines.js';
-import { blocRisque, risqueComplet, ligneNorme, enSavoirPlus, resume, MOTS_POURQUOI } from './tuteur.js';
+import { blocRisque, ligneNorme, enSavoirPlus, resume, MOTS_POURQUOI } from './tuteur.js';
 import { conseilNiveau, niveauValide, progressionNiveau } from './parcours.js';
 import { chargerQuestions } from './donnees.js';
 import { tirerPriorites } from './validation.js';
@@ -47,7 +47,7 @@ export async function renderReco({ vue, definirTitre, params }) {
   const disponibles = seule ? [seule] : revision ? toutes.filter(q => dues.has(q.id)) : mod ? toutes.filter(q => mod.reco.includes(q.id)) : diff ? filtrerParDomaine(toutes, dom).filter(q => q.niveau === niveau) : [];
   // Tout répondu juste, puis quittée avant le rapport : plus rien n'est dû, mais la série se reprend quand même.
   const aFinir = revision && params?.get('reprendre') === '1' && reprise.lire('reco', reprise.cle('reco', params.toString()));
-  if (revision && !disponibles.length && !aFinir) { location.hash = '#/entrainement/revision'; return; }
+  if (revision && !disponibles.length && !aFinir) { location.replace('#/entrainement/revision'); return; }   // replace : « Retour » ne repasse pas par ici
   if (!disponibles.length && !aFinir) {
     renderChoixNiveau(vue, {
       mode: 'reco',
@@ -116,6 +116,7 @@ export async function renderReco({ vue, definirTitre, params }) {
         <p class="reco-domaines">${pucesDomaines(q.domaines)}</p>
       </figure>
       ${badgeStatut(`reco:${q.id}`)}
+      ${mod?.memos.length && !session.resultats.length && !mod.reco.some(id => stockage.lire().stats?.reco?.elements?.[id]) ? `<a class="lien-fort" href="#/entrainement/memos?module=${mod.id}">Tu découvres ? Lis d'abord les fiches →</a>` : ''}
       <h2 class="question">${esc(typo(q.question))}</h2>
       <div class="choix">
         ${choix.map((c, i) => `<button class="choix-btn" type="button"><span class="choix-touche">${TOUCHES[i]}</span><span>${esc(typo(c))}</span></button>`).join('')}
@@ -197,7 +198,7 @@ export async function renderReco({ vue, definirTitre, params }) {
              </div>
              ${zoneMemo('reco', q.id, { ouvert: true })}
              <p class="note-decouverte">Tu as bien fait de le dire : ${garde ? 'aucun point perdu. Cette' : 'cette'} question reviendra dans ta révision, puis dans une séance, pour l'ancrer.</p>
-             ${enSavoirPlus(`${risqueComplet(q.risque)}${ficheTechnique}`, 'Le risque, en vrai, et la fiche technique')}`
+             ${enSavoirPlus(`${blocRisque(q.risque)}${ficheTechnique}`, 'Le risque, en vrai, et la fiche technique')}`
           : juste
           ? `<p class="verdict"><span class="tampon">Bien vu.</span>${essai ? '' : libelleGain(gain, pondere)}</p>
              ${enSavoirPlus(`${lecon}${blocRisque(q.risque)}${ficheTechnique}`, 'Pourquoi c\'est ça, et le risque')}`
@@ -205,10 +206,10 @@ export async function renderReco({ vue, definirTitre, params }) {
              <div class="essentiel">
                <p class="attendu">La bonne réponse : <strong>${esc(typo(q.nom))}</strong>.</p>
                ${blocPourquoi(pourquoi.court)}
-               ${blocRisque(q.risque, { court: true })}
+               ${blocRisque(q.risque)}
              </div>
              ${zoneMemo('reco', q.id)}
-             ${enSavoirPlus(`${pourquoi.complet || !pourquoiPas ? '' : blocPourquoi(pourquoiPas)}${lecon}${risqueComplet(q.risque)}${ficheTechnique}`)}`}
+             ${enSavoirPlus(`${pourquoi.complet || !pourquoiPas ? '' : blocPourquoi(pourquoiPas)}${lecon}${ficheTechnique}`)}`}
         ${noteCorrection(`reco:${q.id}`, { titre: `Reconnaissance : ${q.nom}` })}
         <div class="action-collee">${danger ? '<button id="refaire" class="btn principal" type="button">Refaire</button>' : ''}<button id="suivant" class="btn${danger ? '' : ' principal'}" type="button">${derniere ? 'Voir le rapport' : 'Question suivante'}</button></div>
       </section>`;

@@ -153,7 +153,8 @@ async function router() {
   } catch (err) {
     renderErreur(err, ecran);
   }
-  if (jeton === navigation && ecran.hasChildNodes()) {
+  if (jeton === navigation && !ecran.hasChildNodes()) position--;   // écran qui redirige (location.replace) : l'adresse suivante prend sa place
+  else if (jeton === navigation) {
     vue.replaceWith(ecran);
     vue = ecran;
     window.scrollTo(0, 0);
@@ -179,11 +180,19 @@ boutonRetour.addEventListener('click', () => {
 // changé. L'écran, lui, n'a pas bougé : même question, et si c'est non, on revient à l'adresse sans rien redessiner (sans en
 // ajouter une : Chromium saute celles ajoutées sans toucher la page, et le geste suivant quitterait l'app sans demander).
 // history.state.n numérote les adresses déjà ouvertes : un lien touché en arrive une neuve, sans numéro, et n'est pas concerné.
-// shortcut: une redirection (location.replace) compte pour deux, à revoir si l'une d'elles mène un jour à un exercice (ancien lien #/dojo seulement).
 let adresse = location.href;
 let position = history.state?.n ?? 0;
 const marquer = () => { if (!history.state) history.replaceState({ n: position }, ''); };
 marquer();
+// Un rapport affiché : l'exercice est fini, le lien touché prend sa place dans l'historique. « Retour » ne repasse donc pas
+// par des exercices finis, montrés comme neufs. Lien vers l'adresse déjà ouverte (« Séance suivante du module ») : on la rejoue.
+document.addEventListener('click', ev => {
+  const lien = ev.target.closest?.('a[href^="#/"]');
+  if (!lien || !vue.querySelector('.bilan') || ev.defaultPrevented || ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
+  ev.preventDefault();
+  if (lien.href === location.href) router();
+  else { position--; location.replace(lien.href); }
+});
 document.addEventListener('click', marquer, true);   // un lien vers l'adresse déjà ouverte peut effacer le numéro, sans hashchange
 window.addEventListener('hashchange', () => {
   if (refuse && location.href === adresse) return;   // l'adresse vient d'être remise
@@ -195,6 +204,15 @@ window.addEventListener('hashchange', () => {
   adresse = location.href;
   marquer();
   router();
+});
+// Une adresse remplacée par celle d'avant (lien d'un rapport, écran qui redirige) est deux fois de suite dans l'historique :
+// y revenir ne change rien à l'écran, et n'envoie pas de hashchange. « Retour » continue donc d'un cran.
+window.addEventListener('popstate', () => {
+  const n = history.state?.n;
+  if (n === undefined || n >= position || location.href !== adresse) return;
+  position = n;
+  const parente = pageParente(lireHash());
+  if (n) history.back(); else if (parente) location.assign(parente);
 });
 
 appliquerTheme();

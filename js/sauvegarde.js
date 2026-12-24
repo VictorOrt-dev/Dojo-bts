@@ -237,7 +237,7 @@ export function controler(donnees) {
       if (estHorodatage(rs)) etat.preferences.rappelSauvegarde = rs;
       else anomalies.push('preferences.rappelSauvegarde doit être une date (horodatage)');
     }
-    for (const cle of ['visiteBanc', 'tutoBanc', 'consoleBanc']) {
+    for (const cle of ['visiteBanc', 'tutoBanc', 'consoleBanc', 'conseilInstall']) {
       if (!estObjet(donnees.preferences) || donnees.preferences[cle] === undefined) continue;
       if (typeof donnees.preferences[cle] === 'boolean') etat.preferences[cle] = donnees.preferences[cle];
       else anomalies.push(`preferences.${cle} doit être vrai ou faux`);

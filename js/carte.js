@@ -137,6 +137,9 @@ export async function renderModule({ vue, definirTitre, params }) {
       ? { href: '#/entrainement/revision', type: 'Calcul', titre: 'Calcul à reprendre', action: 'Dans ta révision' }
       : { href: '#/entrainement/revision', type: 'Question de reconnaissance', titre: 'Question de sécurité manquée', action: 'Dans ta révision' };
   });
+  // Questions vues, séances faites ou la suivante pas encore comptée (D14) : la pratique est la prochaine étape.
+  const seanceFaite = e.vus === e.total && (e.seancesReussies >= e.seancesRequises || e.prochaineLe > Date.now());
+  const aPratiquer = seanceFaite && !e.maitrise && e.pratiqueRequise && !e.pratiqueReussie && pratique.find(p => !reussiSeul(el(p.mode, p.id)));
   const s = STATUTS[e.statut];
   vue.innerHTML = `
     <header class="module-tete module-${m.parcours}">
@@ -160,7 +163,8 @@ export async function renderModule({ vue, definirTitre, params }) {
         <div class="liste-pratique">${aRefaire.map(p => `<a class="ligne" href="${p.href}"><div><p class="ligne-meta">${esc(p.type)}</p><h2 class="ligne-titre">${esc(p.titre)}</h2></div><span class="ligne-fin">${esc(p.action)}</span></a>`).join('')}</div>
       </section>` : ''}
       <div class="actions-module">
-        ${e.total ? `<a class="btn principal" href="${lienSeance(etat, m)}">Séance du module</a>` : ''}
+        ${aPratiquer ? `<a class="btn principal" href="${aPratiquer.href}">Mise en pratique : ${esc(aPratiquer.type.toLowerCase())}</a>` : ''}
+        ${e.total ? `<a class="btn${aPratiquer ? '' : ' principal'}" href="${lienSeance(etat, m)}">Séance du module</a>` : ''}
         ${m.reco.length && m.calcul.length ? `<a class="btn" href="#/entrainement/reco?m=${m.id}">Questions</a><a class="btn" href="#/entrainement/calcul?m=${m.id}">Calculs</a>` : ''}
       </div>
     </section>

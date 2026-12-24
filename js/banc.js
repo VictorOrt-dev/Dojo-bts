@@ -16,8 +16,9 @@ import { etiquetteNiveau } from './difficulte.js';
 import { estARefaire, signalerCorrection, demanderConfiance, blocSurFaux, SANS_XP } from './refaire.js';
 import { esc } from './util.js';
 import { pucesDomaines } from './domaines.js';
-import { blocRisque, risqueComplet, ligneNorme, enSavoirPlus, resume, MOTS_POURQUOI } from './tuteur.js';
+import { blocRisque, ligneNorme, enSavoirPlus, resume, MOTS_POURQUOI } from './tuteur.js';
 import * as stockage from './storage.js';
+import { prochaineSeance } from './progression.js';
 import { modulesMaitrises, feterMaitrisesPratique } from './fete-module.js';
 import * as T from './tutoriel-banc.js';
 import { badgeStatut, noteCorrection } from './statuts.js';
@@ -111,7 +112,11 @@ export const interventionEnCours = () => interventionCourante;
 
 export async function renderBanc({ vue, definirTitre, params }) {
   definirTitre('Banc de mesure');
-  // ?circuit=<id> choisit le circuit (départ moteur par défaut) ; ?panne=<id> force une panne précise (tests).
+  // ?circuit=<id> choisit le circuit ; sans lui, celui du parcours en cours : le tableau d'un logement pour l'habitat, sinon
+  // le départ moteur. ?panne=<id> force une panne précise (tests).
+  const sauvegarde = stockage.lire();
+  const parDefaut = sauvegarde.parcoursChoisi === 'habitat' || prochaineSeance(sauvegarde).module?.parcours === 'habitat' ? 'tableau-logement' : 'depart-moteur';
+  const circuit = params?.get('circuit') ?? parDefaut;
   const voulu = params?.get('panne');
   // Tutoriel « Première intervention » : au tout premier passage au banc, quel que soit le point d'entrée (onglet,
   // accueil, bloc, circuit choisi), sauf lien direct vers une panne précise et banc libre ; ou à tout moment par un
@@ -119,16 +124,16 @@ export async function renderBanc({ vue, definirTitre, params }) {
   const prefs = stockage.lire().preferences ?? {};
   // Banc libre (?libre=1) : le circuit sain, sans panne ni chrono, pour manipuler l'appareil sans rien risquer.
   if (params?.get('libre') === '1') {
-    const b = await chargerBanc(params?.get('circuit') ?? 'depart-moteur');
+    const b = await chargerBanc(circuit);
     return demarrer(vue, b, panneSaine(b), { libre: true });
   }
   if (params?.get('tuto') === '1' || (!voulu && !prefs.tutoBanc && !prefs.visiteBanc)) {
     const b = await chargerBanc(T.CIRCUIT_TUTO);
-    // Après le guide, retour au circuit que l'apprenti avait choisi (sinon le départ moteur).
-    const retour = CIRCUITS.some(c => c.id === params?.get('circuit')) ? params.get('circuit') : T.CIRCUIT_TUTO;
+    // Après le guide, retour au circuit que l'apprenti avait choisi (sinon celui de son parcours).
+    const retour = CIRCUITS.some(c => c.id === circuit) ? circuit : parDefaut;
     return demarrer(vue, b, b.pannes.find(p => p.id === T.PANNE_TUTO), { tuto: true, retour });
   }
-  let banc = await chargerBanc(params?.get('circuit') ?? 'depart-moteur');
+  let banc = await chargerBanc(circuit);
   if (voulu && !banc.pannes.some(p => p.id === voulu)) {
     for (const c of CIRCUITS) { const b = await chargerBanc(c.id); if (b.pannes.some(p => p.id === voulu)) banc = b; }
   }
@@ -728,13 +733,12 @@ function demarrer(vue, banc, panne, { tuto = false, libre = false, retour = null
       <p class="reco-domaines">${pucesDomaines(panne.domaines)}</p>
       <div class="essentiel">
         <div class="lecon"><p class="lecon-titre">La panne</p><p>${esc(typo(causeCourte.court))}</p></div>
-        ${blocRisque(panne.risque, { court: true })}
+        ${blocRisque(panne.risque)}
       </div>
       ${enSavoirPlus(`
         ${causeCourte.complet ? '' : `<div class="lecon"><p class="lecon-titre">La panne, en détail</p><p>${esc(typo(panne.cause))}</p></div>`}
         <div class="lecon"><p class="lecon-titre">La démarche d'un pro</p><p>${esc(typo(panne.methode))}</p></div>
         <div class="piege-terrain"><p class="lecon-titre">Le piège de ce cas</p><p>${esc(typo(panne.piege))}</p></div>
-        ${risqueComplet(panne.risque)}
         ${ligneNorme(panne.norme)}`, 'En savoir plus : la démarche d\'un pro, le piège, la norme')}
       <details class="approfondir journal"><summary>Ton journal d'intervention (${etat.journal.length})</summary>
         <ol>${etat.journal.map(j => `<li class="${j.type}"><span class="mono">${horloge(j.t)}</span> ${esc(typo(j.texte))}</li>`).join('')}</ol>

@@ -1342,8 +1342,8 @@ code { font-size: .85em; padding: 1px 6px; border-radius: 6px; background: var(-
 .point-schema.est-com { background: #1A120D; border-color: #1A120D; }
 
 /* ---------- Rappel de sauvegarde mensuel ---------- */
-.rappel-sauvegarde { margin: 0 0 14px; padding: 12px 14px; border-radius: 14px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--filet-fort); font-size: 14px; line-height: 1.4; color: var(--texte-2); }
-.rappel-sauvegarde p { margin: 0 0 8px; }
+.rappel-sauvegarde, .conseil-install { margin: 0 0 14px; padding: 12px 14px; border-radius: 14px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--filet-fort); font-size: 14px; line-height: 1.4; color: var(--texte-2); }
+.rappel-sauvegarde p, .conseil-install p { margin: 0 0 8px; }
 .rappel-sauvegarde-titre { color: var(--texte-1); font-weight: 800; font-size: 15px; }
 .rappel-sauvegarde-actions { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
 .rappel-sauvegarde-actions .btn { min-height: 44px; font-size: 15px; }

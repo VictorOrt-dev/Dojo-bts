@@ -12,7 +12,7 @@ import { melanger } from './hasard.js';
 import { estARefaire, signalerCorrection, demanderConfiance, blocSurFaux, SANS_XP } from './refaire.js';
 import { esc } from './util.js';
 import { domaine, filtrerParDomaine, pucesDomaines, barreDomaines } from './domaines.js';
-import { blocRisque, risqueComplet, ligneNorme, enSavoirPlus, resume, MOTS_POURQUOI } from './tuteur.js';
+import { blocRisque, ligneNorme, enSavoirPlus, resume, MOTS_POURQUOI } from './tuteur.js';
 import { zoneMemo, remplirMemo } from './memos.js';
 import { conseilCas, progressionNiveau } from './parcours.js';
 import { chargerPannes } from './donnees.js';
@@ -233,14 +233,13 @@ function jouer(vue, c, tousLesCas) {
         ${partie.consequences.length ? `<div class="consequence bilan-degats"><p class="lecon-titre">Ce que tes choix ont coûté${minutesPerdues ? ` · ${horaire(minutesPerdues)} d'arrêt en plus` : ''}</p><ul>${partie.consequences.map(k => `<li>${esc(typo(k.texte))}</li>`).join('')}</ul></div>` : ''}
         <div class="essentiel">
           <div class="lecon"><p class="lecon-titre">La cause</p><p>${esc(typo(cause.court))}</p></div>
-          ${blocRisque(c.conclusion.risque, { court: true })}
+          ${blocRisque(c.conclusion.risque)}
         </div>
         ${enSavoirPlus(`
           ${cause.complet ? '' : `<div class="lecon"><p class="lecon-titre">La cause, en détail</p><p>${esc(typo(c.conclusion.cause))}</p></div>`}
           <div class="lecon"><p class="lecon-titre">Le remède</p><p>${esc(typo(c.conclusion.remede))}</p></div>
           ${c.conclusion.piege ? `<div class="piege-terrain"><p class="lecon-titre">Le piège en armoire</p><p>${esc(typo(c.conclusion.piege))}</p></div>` : ''}
           <div class="${c.conclusion.piege ? 'lecon' : 'piege-terrain'}"><p class="lecon-titre">À retenir</p><p>${esc(typo(c.conclusion.lecon))}</p></div>
-          ${risqueComplet(c.conclusion.risque)}
           ${ligneNorme(c.conclusion.norme)}`, 'En savoir plus : remède, piège, à retenir, norme')}
       </section>
       <div class="actions pousse-bas">

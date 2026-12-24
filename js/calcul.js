@@ -8,7 +8,7 @@ import { TAILLE_SESSION, SEANCE_MIN_BONUS, enteteSession, afficherBilan, bilanMo
 import { estARefaire, signalerCorrection, libelleGain } from './refaire.js';
 import { DIFFICULTES, difficulte, etiquetteNiveau, renderChoixNiveau, lienSeance } from './difficulte.js';
 import { domaine, filtrerParDomaine, pucesDomaines } from './domaines.js';
-import { blocRisque, risqueComplet, ligneNorme, enSavoirPlus, resume, MOTS_POURQUOI } from './tuteur.js';
+import { blocRisque, ligneNorme, enSavoirPlus, resume, MOTS_POURQUOI } from './tuteur.js';
 import { conseilNiveau, niveauValide, progressionNiveau } from './parcours.js';
 import { definirCatalogue } from './catalogue.js';
 import { tirerPriorites } from './validation.js';
@@ -166,7 +166,7 @@ export const GENERATEURS = [
           const chute = parmi([4.6, 6.9, 9.2, 11.5, 13.8]);
           const arrivee = depart - chute;
           return {
-            enonce: `Charge en marche, tu mesures ${nb(depart)} V au tableau et ${nb(arrivee)} V aux bornes du récepteur. Chute de tension en % (par rapport à 230 V) ?`,
+            enonce: `Charge en marche, un électricien habilité mesure ${nb(depart)} V au tableau et ${nb(arrivee)} V aux bornes du récepteur. Chute de tension en % (par rapport à 230 V) ?`,
             unite: '%', reponse: chute / 230 * 100, donnees: { type: 'mesure', depart, arrivee },
             solution: `ΔU = ${nb(depart)} − ${nb(arrivee)} = ${nb(chute)} V ; ΔU % = ${nb(chute)} / 230 × 100 = ${nb(chute / 230 * 100)} %`,
             explication: 'Deux mesures en charge, au départ et à l\'arrivée, donnent directement la chute de tension réelle de la ligne : ΔU = U départ − U arrivée, rapportée à la tension nominale (230 V). Repère NF C 15-100 (réseau public BT) : 3 % pour l\'éclairage, 5 % pour les autres usages.',
@@ -183,7 +183,7 @@ export const GENERATEURS = [
           const depart = parmi([230, 232, 234]);
           const du = 2 * RHO_CUIVRE * L * I / S;
           return {
-            enonce: `Tu mesures ${depart} V au départ d'un circuit monophasé : câble cuivre ${nb(S)} mm², ${L} m, récepteur de ${I} A en marche. Quelle tension dois-tu lire aux bornes du récepteur ?`,
+            enonce: `Un électricien habilité mesure ${depart} V au départ d'un circuit monophasé : câble cuivre ${nb(S)} mm², ${L} m, récepteur de ${I} A en marche. Quelle tension doit-il lire aux bornes du récepteur ?`,
             aide: 'ρ cuivre = 0,0225 Ω·mm²/m · cos φ = 1 · réponse au volt près',
             unite: 'V', reponse: depart - du, tolerance: 0.004, donnees: { type: 'estimation', S, I, L, depart },
             solution: `ΔU = 2 × ρ × L × I / S = 2 × 0,0225 × ${L} × ${I} / ${nb(S)} = ${nb(du)} V ; U attendue = ${depart} − ${nb(du)} = ${nb(depart - du)} V`,
@@ -1404,15 +1404,26 @@ export function valeursEn(texte, unite) {
     .flatMap(m => m[1].split('/')).map(n => Number(n.replace(/[ \u00a0\u202f]/g, '').replace(',', '.')));
 }
 
+const LETTRES_CHUTE = 'ρ (« rhô ») : résistivité, la résistance d\'un fil de 1 m et 1 mm² · L : longueur du câble en m, aller simple · S : section en mm² · I : courant en A';
+
 // P19 : exemple guidé d'un type de calcul pour une série. Jamais un énoncé de la série, ni la réponse d'un de ses calculs
 // de ce type, ni un énoncé qui écrit cette réponse (question inverse : « 400 V… entre phase et neutre ? » pour un calcul
 // qui attend 400) : l'exemple ne donne aucune réponse. null quand le type a trop peu de valeurs pour cela (pas d'exemple).
-export function tirerExemple(g, exercices) {
+// Un type pose parfois plusieurs questions (« U ? », « I ? ») : l'exemple pose celle de `ex`, sinon une autre du même type.
+// Réponse à choix : seule l'unité compte, car la forme du calcul donnerait la réponse.
+export const formeCalcul = e => `${e.unite ?? ''} ${e.choix ? '' : e.solution.replace(new RegExp(NOMBRE, 'g'), '#')}`;
+export function tirerExemple(g, exercices, ex) {
   const memes = exercices.filter(x => x.generateur.id === g.id);
   const donne = e => memes.some(x => x.enonce === e.enonce
     || (!x.choix && [e.reponse, ...valeursEn(e.enonce, x.unite)].some(v => estJuste(v, x.reponse, x.tolerance))));
-  for (let i = 0; i < 60; i++) { const e = g.creer(); if (!donne(e)) return e; }
-  return null;
+  let autre = null;
+  for (let i = 0; i < 200; i++) {
+    const e = g.creer();
+    if (donne(e)) continue;
+    if (!ex || formeCalcul(e) === formeCalcul(ex)) return e;
+    autre ??= e;
+  }
+  return autre;
 }
 
 export function estJuste(valeur, attendu, tolerance = TOLERANCE) {
@@ -1479,11 +1490,11 @@ export function renderCalcul({ vue, definirTitre, auNettoyage, params }) {
   const seul = GENERATEURS.find(g => g.id === params?.get('refaire'));
   const refait = !!seul && estARefaire('calcul', seul.id);
   const duModule = mod ? GENERATEURS.filter(g => mod.calcul.includes(g.id)) : null;
-  if (mod && !duModule.length) { location.hash = `#/entrainement/module?m=${mod.id}`; return; }
+  if (mod && !duModule.length) { location.replace(`#/entrainement/module?m=${mod.id}`); return; }
   if (mod) definirTitre(`Module ${mod.id}`);
   const dus = revision ? aReviser(stockage.lire(), 'calcul').map(r => r.id).filter(id => GENERATEURS.some(g => g.id === id)) : [];
   const aFinir = revision && params?.get('reprendre') === '1' && reprise.lire('calcul', reprise.cle('calcul', params.toString()));   // voir renderReco
-  if (revision && !dus.length && !aFinir) { location.hash = '#/entrainement/revision'; return; }
+  if (revision && !dus.length && !aFinir) { location.replace('#/entrainement/revision'); return; }
   if (!seul && !revision && !mod && (!diff || !generateursDe(niveau, dom).length)) {
     renderChoixNiveau(vue, {
       mode: 'calcul',
@@ -1562,18 +1573,18 @@ export function renderCalcul({ vue, definirTitre, auNettoyage, params }) {
 
   // P19 : un exemple résolu, avec d'autres valeurs, en trois étapes (règle, calcul posé, piège). Montré seul avant le
   // premier calcul de chaque type, puis à la demande (« Revoir l'exemple ») ; il ne compte ni dans le score ni en XP.
-  const exemples = new Map();   // générateur → exemple tiré (le même quand on le revoit), ou null s'il n'y en a pas
+  const exemples = new Map();   // type et question → exemple tiré (le même quand on le revoit), ou null s'il n'y en a pas
   const exempleDe = ex => {
-    const g = ex.generateur;
-    if (!exemples.has(g.id)) exemples.set(g.id, tirerExemple(g, session.exercices));
-    return exemples.get(g.id);
+    const cle = `${ex.generateur.id} ${formeCalcul(ex)}`;
+    if (!exemples.has(cle)) exemples.set(cle, tirerExemple(ex.generateur, session.exercices, ex));
+    return exemples.get(cle);
   };
   const montrerExemple = (ex, premier) => {
     const e = exempleDe(ex);
     if (premier) stockage.modifier(s => { s.exemples = { ...(s.exemples ?? {}), [ex.generateur.id]: Date.now() }; });
     const etapes = [
       `<div class="lecon"><p class="lecon-titre">1 · La règle</p><p>${esc(typo(e.explication.split(/(?<=\.) /)[0]))}</p></div>`,
-      `<div><p class="surtitre">2 · Le calcul posé</p><p class="solution">${esc(typo(e.solution))}</p></div>`,
+      `<div><p class="surtitre">2 · Le calcul posé</p><p class="solution">${esc(typo(e.solution))}</p>${/ρ × L × I/.test(e.solution) ? `<p class="aide">${typo(LETTRES_CHUTE)}</p>` : ''}</div>`,
       `<div class="piege-terrain"><p class="lecon-titre">3 · Le piège</p><p>${esc(typo(e.piege))}</p></div>`];
     vue.classList.add('avec-exemple');   // l'exercice reste en place, caché : la saisie en cours ne se perd pas
     const bandeau = vue.querySelector(':scope > .bandeau-reprise');   // reste visible : la série en cours se reprend d'ici
@@ -1721,7 +1732,7 @@ export function renderCalcul({ vue, definirTitre, auNettoyage, params }) {
              </div>
              ${zoneMemo('calcul', ex.generateur.id, { ouvert: true })}
              <p class="note-decouverte">Tu as bien fait de le dire : ${garde ? 'aucun point perdu. Ce' : 'ce'} calcul reviendra avec d'autres valeurs, dans ta révision puis dans une séance.</p>
-             ${enSavoirPlus(`${piege}${risqueComplet(ex.generateur.risque)}${norme}`, 'Le piège, le risque, la norme')}`
+             ${enSavoirPlus(`${piege}${blocRisque(ex.generateur.risque)}${norme}`, 'Le piège, le risque, la norme')}`
           : juste
           ? `<p class="verdict"><span class="tampon">Juste.</span>${libelleGain(gain, pondere)}</p>
              ${enSavoirPlus(`${calculPose}${rappel}${piege}${blocRisque(ex.generateur.risque)}${norme}`, 'Le calcul posé, la méthode et le risque')}`
@@ -1729,10 +1740,10 @@ export function renderCalcul({ vue, definirTitre, auNettoyage, params }) {
              <div class="essentiel">
                <p class="attendu">Ta réponse : <strong class="mono">${esc(typo(ex.choix ? valeur : `${nb(valeur)} ${ex.unite}`))}</strong> — il fallait <strong class="mono">${esc(typo(attendu))}</strong>.</p>
                ${blocPourquoi(pourquoi.court)}
-               ${blocRisque(ex.generateur.risque, { court: true })}
+               ${blocRisque(ex.generateur.risque)}
              </div>
              ${zoneMemo('calcul', ex.generateur.id)}
-             ${enSavoirPlus(`${pourquoi.complet ? '' : blocPourquoi(diagnostic ?? ex.explication)}${calculPose}${diagnostic ? rappel : ''}${piege}${risqueComplet(ex.generateur.risque)}${norme}`, 'En savoir plus : calcul posé, méthode, norme')}`}
+             ${enSavoirPlus(`${pourquoi.complet ? '' : blocPourquoi(diagnostic ?? ex.explication)}${calculPose}${diagnostic ? rappel : ''}${piege}${norme}`, 'En savoir plus : calcul posé, méthode, norme')}`}
         ${noteCorrection(`calcul:${ex.generateur.id}`, { titre: `Calcul : ${ex.generateur.titre}` })}
         <div class="action-collee"><button id="suivant" class="btn principal" type="button">${derniere ? 'Voir le rapport' : 'Calcul suivant'}</button></div>
       </section>`;

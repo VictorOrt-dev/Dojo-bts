@@ -38,7 +38,8 @@ norme, le dire au porteur plutôt que d'inventer.
 - Cas de panne :
   - une seule réponse `bon` par étape, `danger` pour un geste dangereux ;
   - conclusion complète : `cause`, `remede`, `lecon`, `piege`, `risque`, `norme`.
-- Correction en deux temps : l'essentiel tient en 70 mots au plus. Ton de tuteur de terrain, tutoiement, virgule décimale.
+- Correction en deux temps : première phrase du `pourquoiPas` courte (22 mots visés, jamais coupée), `risque` de 53 mots au plus,
+  affiché en entier (D14). Ton de tuteur de terrain, tutoiement, virgule décimale.
 - Calcul :
   - `creer()` renvoie les valeurs attendues, avec ses `erreurs` types ;
   - ajouter la valeur attendue recalculée indépendamment dans le test A (`tests/non-regression.mjs`).
