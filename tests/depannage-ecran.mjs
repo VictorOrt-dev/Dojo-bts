@@ -16,7 +16,7 @@ export default async function ({ t, url: U, navigateur }) {
 
   t.section('Lot 4 · 4.3 · scénarios publiés');
   const anomalies = scenarios.flatMap(s => D.verifierScenario(s));
-  t.ok(scenarios.length === 2 && anomalies.length === 0, `${scenarios.length} scénarios jouables par le moteur${anomalies.length ? ` — ${anomalies.join(' ; ')}` : ''}`);
+  t.ok(scenarios.length === 3 && anomalies.length === 0, `${scenarios.length} scénarios jouables par le moteur${anomalies.length ? ` — ${anomalies.join(' ; ')}` : ''}`);
   t.ok([1, 2].every(n => scenarios.some(s => s.niveau === n)) && scenarios.every(s => s.domaines.every(d => DOMAINES.some(x => x.id === d))),
     'niveaux I et II, domaines connus (js/domaines.js)');
   t.ok(scenarios.every(s => s.relecture === true && ['pedagogique', 'technique'].every(d => registre[`depannage:${s.id}`]?.[d]?.statut === 'en-relecture')),

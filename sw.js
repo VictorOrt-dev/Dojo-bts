@@ -72,6 +72,8 @@ const FICHIERS = [
   'js/statuts.js',
   'js/doutes.js',
   'js/depannage.js',
+  'js/variateur.js',
+  'js/variateur-ecran.js',
   'js/symboles.js',
   'js/schemas.js',
   'js/logique.js',

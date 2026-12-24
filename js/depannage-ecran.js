@@ -4,6 +4,7 @@
 // Le rapport est enregistré (lot 4 · 4.4) : XP, suivi, révision espacée, mise en pratique du module (D8), mémo.
 
 import { ETAPES, demarrer, jouer, rapport } from './depannage.js';
+import { renderVariateur } from './variateur-ecran.js';
 import { chargerDepannages } from './donnees.js';
 import { badgeStatut, noteCorrection } from './statuts.js';
 import { mentionSimulation } from './simulation.js';
@@ -22,10 +23,11 @@ import { modulesMaitrises, feterMaitrisesPratique } from './fete-module.js';
 const NOMS_ETAPES = { symptome: 'Symptôme', risques: 'Risques', hypotheses: 'Hypothèses', controles: 'Contrôles', resultats: 'Résultats', interpretation: 'Interprétation', conclusion: 'Conclusion' };
 const t = texte => esc(typo(texte));
 
-export async function renderDepannage({ vue, definirTitre, params }) {
+export async function renderDepannage({ vue, definirTitre, params, auNettoyage }) {
   definirTitre('Dépannage');
   const scenarios = await chargerDepannages();
   const s = scenarios.find(x => x.id === params?.get('s'));
+  if (s?.type === 'variateur') return renderVariateur({ vue, s, auNettoyage });
   if (s) return intervenir(vue, s, scenarios);
   const suivi = statsMode('depannage').elements;
   const statut = id => suivi[id]?.reussites ? '<span class="etat-lu">Réussi</span>' : suivi[id]?.essais ? 'Fait' : 'À faire';

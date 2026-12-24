@@ -1847,8 +1847,8 @@ nav.modes[aria-label="Modes d'entraînement"] .mode-titre { font-size: 18px; }
 .logique-etapes li { flex: 1; display: flex; justify-content: center; padding: 6px 0; border: 2px solid var(--bordure); border-radius: 999px; }
 .logique-etapes li span { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--surface-2); color: var(--texte-2); font: 700 12px/1 var(--mono); }
 .logique-etapes li.en-cours { border-color: var(--etincelle); }
-.logique-etapes li.en-cours span { background: var(--etincelle); color: var(--etincelle-texte); }
-.logique-etapes li.fait span { background: var(--succes); color: var(--sur-principal); }
+.logique-etapes li.en-cours span { background: var(--etincelle); }
+.logique-etapes li.fait span { background: var(--succes-texte); color: var(--sur-principal); }
 .logique-etape-nom { margin: 6px 0 0; font-size: 14px; color: var(--texte-2); }
 .logique-etape-nom strong { color: var(--texte-1); }
 .logique-cadre { margin: 0 0 12px; padding: 6px; background: #fff; border: 2px solid var(--bordure); border-radius: var(--rayon-carte); overflow: hidden; }

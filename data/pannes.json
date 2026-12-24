@@ -1934,7 +1934,7 @@
       "tbt-cc"
     ],
     "titre": "Détecteur remplacé : le convoyeur ne s'arrête plus",
-    "contexte": "Ligne de conditionnement : un détecteur inductif de présence carton a été remplacé hier par un modèle « équivalent » du magasin. Depuis, le convoyeur ne s'arrête plus au poste d'étiquetage.",
+    "contexte": "Ligne de conditionnement : un détecteur photoélectrique de présence carton a été remplacé hier par un modèle « équivalent » du magasin. Depuis, le convoyeur ne s'arrête plus au poste d'étiquetage.",
     "etapes": [
       {
         "situation": "La LED du détecteur s'allume quand un carton passe. Le voyant de l'entrée automate reste éteint.",
@@ -2218,12 +2218,12 @@
           {
             "texte": "Vérifier l'absence de tension entre les phases d'entrée",
             "verdict": "danger",
-            "explication": "L'entrée est consignée : elle est à zéro. L'énergie résiduelle est sur le bus continu, pas sur l'entrée."
+            "explication": "Cette VAT est nécessaire : elle prouve que le réseau est coupé. Mais elle ne dit rien du bus continu, où est l'énergie résiduelle : s'y fier seule peut tuer."
           },
           {
             "texte": "Court-circuiter DC+ et DC− au tournevis pour finir la décharge",
             "verdict": "danger",
-            "explication": "Court-circuiter un bus chargé crée un arc et projette du métal fondu : on décharge avec un outil prévu pour."
+            "explication": "Court-circuiter un bus chargé crée un arc et projette du métal fondu : on ne décharge qu'avec un outil prévu pour, si la notice et ton responsable le prévoient."
           }
         ]
       },
@@ -2234,12 +2234,12 @@
           {
             "texte": "Trop lente : ne rien toucher, décharger avec l'outil prévu",
             "verdict": "bon",
-            "explication": "Les résistances de décharge ne font plus leur travail. On ne touche à rien : on décharge le bus par une résistance isolée prévue à cet effet, puis on refait la VAT. Sans cet outil, on attend de nouveau le temps de décharge indiqué sur le variateur, puis on refait la VAT, jusqu'à l'absence de tension."
+            "explication": "Les résistances de décharge ne font plus leur travail. On ne touche à rien : on décharge le bus par une résistance isolée prévue à cet effet, seulement si la notice et ton responsable le prévoient, puis on refait la VAT. Sinon, on attend de nouveau le temps de décharge indiqué sur le variateur, puis on refait la VAT, jusqu'à l'absence de tension. Dans tous les cas, la décharge est en panne : on referme le capot, on laisse condamné et on prévient le responsable."
           },
           {
             "texte": "Le VAT a dû mal lire : refaire la mesure dans cinq minutes",
             "verdict": "mauvais",
-            "explication": "Un VAT testé avant et après ne se trompe pas : 380 V, c'est le bus qui se décharge trop lentement. Attendre encore ne remplace pas la décharge par l'outil prévu, et on ne touche à rien."
+            "explication": "Une tension signalée se croit toujours : 380 V, c'est le bus qui se décharge trop lentement. Attendre encore ne remplace pas la décharge par l'outil prévu, et on ne touche à rien."
           },
           {
             "texte": "Normal pour un 30 kW : on peut travailler avec des gants",
@@ -2251,7 +2251,7 @@
     ],
     "conclusion": {
       "cause": "Les résistances de décharge du bus continu sont défaillantes, sans doute en lien avec le défaut de surtension : après 15 minutes, les condensateurs gardent 380 V.",
-      "remede": "Attendre le temps de décharge indiqué sur le variateur, puis refaire la VAT entre DC+ et DC−. Si la tension reste (décharge trop lente), décharger le bus avec une résistance isolée prévue à cet effet, refaire la VAT, puis intervenir. Signaler la défaillance au constructeur ou remplacer le variateur.",
+      "remede": "Attendre le temps de décharge indiqué sur le variateur, puis refaire la VAT entre DC+ et DC−. Si la tension reste (décharge trop lente), refermer, laisser condamné et prévenir le responsable. Décharger le bus avec une résistance isolée prévue à cet effet, seulement si la notice et ton responsable le prévoient, puis refaire la VAT avant d'intervenir. Signaler la défaillance au constructeur ou remplacer le variateur.",
       "lecon": "Après consignation, une énergie peut rester stockée : on attend le temps indiqué, puis on le vérifie par une mesure entre DC+ et DC−.",
       "piege": "L'afficheur éteint ne prouve rien : il s'éteint bien avant que le bus continu soit déchargé.",
       "risque": "Un bus continu de plusieurs centaines de volts derrière des condensateurs de plusieurs milliers de µF : le contact peut tuer, et un court-circuit au tournevis projette du métal fondu.",
