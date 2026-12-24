@@ -63,6 +63,8 @@ export default async function ({ t, url: U, navigateur }) {
   t.ok(r.v === '400', 'neutre à la terre : phase-terre à 400 MΩ (le piège)');
   await p.click('.choix-btn:has-text("chercher le point")'); await p.waitForSelector('.bilan');
   t.ok((await p.textContent('main')).includes('Mesures qui manquaient'), 'conclusion sans avoir mesuré N-PE : non validée, « Mesures qui manquaient »');
+  const xpDe = () => p.evaluate(() => JSON.parse(localStorage.getItem('elec-learning:v1')).xp);
+  const xpAvant = await xpDe();
   await ouvrir('iso-neutre-terre');
   await p.click('[data-prep="consigne"]');
   r = await mesurer('N', 'PE');
@@ -70,7 +72,7 @@ export default async function ({ t, url: U, navigateur }) {
   // (20 kΩ, qui ne laissent pas passer de quoi faire déclencher un 30 mA). Même vérification, autre valeur attendue.
   t.ok(r.v === '0,00', 'N-PE : contact franc, 0,00 MΩ');
   await p.click('.choix-btn:has-text("chercher le point")'); await p.waitForSelector('.bilan');
-  t.ok((await p.textContent('.bilan')).includes('Exercice réussi cette fois.') && !(await p.textContent('.bilan')).includes('+50 XP') && await p.locator('.erreur-corrigee').count() === 1,
+  t.ok((await p.textContent('.bilan')).includes('Exercice réussi cette fois.') && !(await p.textContent('.bilan')).includes('+50 XP') && await xpDe() === xpAvant && await p.locator('.erreur-corrigee').count() === 1,
     'mesure refaite après une erreur : corrigée, sans XP (D12)');
   await ouvrir('iso-neutre-terre');
   await p.click('[data-prep="consigne"]'); await mesurer('N', 'PE');
