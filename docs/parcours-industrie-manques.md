@@ -9,7 +9,7 @@ Demandé par le porteur le 2026-12-23 (objectif « V1 présentable », point 3).
 | Module | Reconnaissance | Dépannage (cas + banc) | Mémos | Logique câblée | Au seuil V1 ? |
 |---|---|---|---|---|---|
 | I01 · Commande TBT, capteurs et automates | 9 | 5 + 3 (dont 4 de niveau I) | 3 | 2 (direct, temporisations) | oui |
-| I02 · Moteur asynchrone, départ moteur et variateur | 12 | 5 + 5 (dont 1 de niveau I), + 1 scénario | 3 | 2 (inversion, étoile-triangle) | oui |
+| I02 · Moteur asynchrone, départ moteur et variateur | 12 | 5 + 5 (dont 1 de niveau I), + 2 scénarios (dont le variateur) | 3 | 2 (inversion, étoile-triangle) | oui |
 | I03 · Réseaux triphasés et dimensionnement | 8 | 2 (dont 1 de niveau II) | 2 | 0 | oui (2026-12-24) |
 | I04 · Poste HTA/BT et transformateur | 8 | 4 (dont 1 de niveau I) | 2 | 0 | oui (2026-12-24) |
 
@@ -27,8 +27,8 @@ Demandé par le porteur le 2026-12-23 (objectif « V1 présentable », point 3).
 - **I04 n'a aucune pratique interactive.** L'ordre des manœuvres d'un poste et ses serrures, objectif du module,
   se prêteraient à un exercice en 4 étapes (prédire, observer, comprendre, compléter) sur une séquence de clés.
   Il faudrait un nouveau type d'organe (serrure), donc toucher à `js/logique.js`. Pas de schéma unifilaire du poste.
-- **I02 : le variateur n'a pas de pratique interactive** (il est vu en question, cas, calcul et fiche). Pas de schéma
-  de raccordement du variateur, pas de banc.
+- **I02** : le variateur a sa pratique interactive depuis le 2026-12-24 (« Coupé n'est pas déchargé », P21). Pas de
+  schéma de raccordement du variateur, pas de banc.
 - **I01 : l'automate n'a pas de pratique interactive** (questions, calculs, cas, fiche). Pas d'exercice de câblage
   d'un capteur sur une entrée d'automate.
 - **Mesures d'isolement de l'industrie** : tranché par le porteur le 2026-12-24, elles restent dans S07. I01 et I02 y
@@ -42,11 +42,11 @@ Demandé par le porteur le 2026-12-23 (objectif « V1 présentable », point 3).
 
 ## Statuts
 
-Sur les 99 contenus rattachés à I01 à I04 : 82 « à vérifier », 17 « en relecture », aucun validé.
+Sur les 100 contenus rattachés à I01 à I04 : 82 « à vérifier », 18 « en relecture », aucun validé.
 C'est le chantier de « présentable à un formateur », en attente faute de formateur.
 
 ## Suite (ordre du porteur, 2026-12-24)
 
-1. Un exercice pratique pour l'automate (I01) et un pour le variateur (I02) : proposés avant de coder
-   (`docs/propositions-ux.md`, P20 et P21).
+1. Un exercice pratique pour l'automate (I01) : maquette avant de coder (`docs/propositions-ux.md`, P20). Celui du
+   variateur (I02, P21) est fait.
 2. Après la V1 : schémas unifilaires du TGBT (I03) et du poste HTA/BT (I04), puis l'exercice des serrures (I04).

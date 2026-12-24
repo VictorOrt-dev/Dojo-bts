@@ -155,9 +155,11 @@ export default async function ({ t, url: U, navigateur }) {
   t.section('P21 · quitter, lire, toucher');
   await ouvrir(SAIN); await faire('arreter');
   await lieu('variateur'); await p.click('[data-geste="attendre"]');
+  const montre = await p.$('.var-attente .heure');   // l'élément survit à l'écran quitté : sa montre doit s'être arrêtée
   let question = ''; p.once('dialog', d => { question = d.message(); d.accept(); });
-  await p.click('#retour'); await p.waitForSelector('.modes'); await p.clock.runFor(3000);
-  t.ok(question.includes('Quitter cet exercice ?') && p.erreurs.length === 0, `« Retour » demande confirmation, et la montre s'arrête avec l'écran${p.erreurs.length ? ` — ${p.erreurs.join(' | ')}` : ''}`);
+  await p.click('#retour'); await p.waitForSelector('.modes');
+  const quittee = await montre.textContent(); await p.clock.runFor(3000);
+  t.ok(question.includes('Quitter cet exercice ?') && await montre.textContent() === quittee && p.erreurs.length === 0, `« Retour » demande confirmation, et la montre s'arrête avec l'écran${p.erreurs.length ? ` — ${p.erreurs.join(' | ')}` : ''}`);
   await ouvrir(SAIN); await faire(...PREPARER, 10, 'ouvrir', 'vat-cc');
   const mesures = await p.evaluate(() => ({ large: document.documentElement.scrollWidth <= innerWidth, bas: Math.round(document.querySelector('.var-gestes').getBoundingClientRect().bottom), h: innerHeight,
     petits: [...document.querySelectorAll('.var-gestes button, .var-lieux button')].filter(b => b.getBoundingClientRect().height < 44).length }));
