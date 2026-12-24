@@ -19,7 +19,7 @@ chaque étape. Celles du 2026-12-16 (charte, étape 3) :
 
 ## Sécurité d'abord
 
-### P1 · Après une erreur de sécurité, le risque en entier (statut : proposée le 2026-12-16)
+### P1 · Après une erreur de sécurité, le risque en entier (statut : appliquée par délégation le 2026-12-24, D14, sur toutes les corrections)
 
 - **Problème constaté** : la correction coupe le risque à 26 mots (correction en deux temps, essentiel ≤ 70 mots). Sur
   l'écran « Erreur de sécurité », la coupe tombe souvent juste avant la conséquence humaine :
@@ -159,7 +159,7 @@ barre d'onglets sur iPhone 13 après une séance quittée) ; « Socle commun 0/7
   52 px) ; « Objectif : » devant la description. Ces trois libellés touchent la maquette : à toi de choisir.
 - **Effort** : petit.
 
-### P13 · « Séances réussies » sans l'écart de 24 h (statut : proposée)
+### P13 · « Séances réussies » sans l'écart de 24 h (statut : en partie appliquée par délégation le 2026-12-24 : l'heure exacte est dite après la première séance réussie)
 
 - **Problème constaté** : l'objectif du jour pousse à faire 2 séances aujourd'hui, mais la maîtrise demande 2 séances
   réussies à 24 h d'écart, ce que seule la fiche du module dit. Il fera ses deux séances et verra 1/2.
@@ -206,7 +206,7 @@ Puissance ; les notes du schéma passent après les propositions.
   zoom) plutôt que des caractères plus gros, qui casseraient la mise en page IEC.
 - **Effort** : moyen.
 
-### P18 · Bilan « 00/02 » après une réussite corrigée (statut : proposée)
+### P18 · Bilan « 00/02 » après une réussite corrigée (statut : appliquée par délégation le 2026-12-24)
 
 - **Problème constaté** : un exercice terminé juste après un « Refaire » finit sur « 00/02 · Reprends les explications ».
 - **Proposition** : « Réussi après correction : refais-le du premier coup pour qu'il compte. » (vaut pour tout le

@@ -438,3 +438,24 @@ rien rapporter ». Appliquée dans `js/xp.js`, `js/gamification.js`, `js/journal
 - Validé par : — (nom du formateur)
 - Le : — (AAAA-MM-JJ)
 - Décision et remarques : —
+
+## D14 · Correction : le risque en entier ; la pratique proposée pendant l'attente des 24 h
+
+**Statut : appliquée par délégation le 2026-12-24 (parcours bâtiment d'`avocat-debutant`) ; non validée par un formateur.**
+Appliquée dans `js/tuteur.js`, `js/progression.js` et `js/carte.js` ; tests : `tests/debutant-batiment.mjs`,
+`tests/unitaires.mjs` (U4), `tests/non-regression.mjs`.
+
+- **Le risque s'affiche toujours en entier**, dans l'essentiel. Il était résumé à 26 mots : sur 78 contenus sur 163, la coupe
+  tombait juste avant la conséquence pour l'humain (« Tu le touches, tu es électrisé »).
+- **Aucune phrase coupée** : le pourquoi vise toujours 22 mots, mais sa première phrase est gardée entière (plus de « … »).
+- **L'essentiel n'est plus plafonné à 70 mots.** Plafonds tenus par les tests : 50 mots pour la réponse et le pourquoi, 53 pour
+  le risque, 95 pour l'ensemble ; 112 pour les calculs (`boucle-4-20`).
+- **Pratique pendant l'attente** : quand tout le module est vu et que la séance suivante ne compte pas encore, l'accueil et la
+  fiche du module proposent la mise en pratique. Les seuils (2 séances à 24 h d'écart, pratique) ne changent pas.
+- **Heure exacte** : « la prochaine séance compte à partir de demain à 18 h 05 », au lieu de « dans 24 h » quelle que soit l'heure.
+
+### Validation
+
+- Validé par : — (nom du formateur)
+- Le : — (AAAA-MM-JJ)
+- Décision et remarques : —
