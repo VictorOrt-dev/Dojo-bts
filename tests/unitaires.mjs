@@ -120,7 +120,8 @@ function controleDesSauvegardes(t) {
     modules: { S01: { seances: [{ t: 1761900000000, score: 9, total: 10, mode: 'reco' }] }, S02: { seances: [], acquis: 'anterieur', depuis: 1761900000000 } },
     migrationModules: false, ajoutsModules: 2, parcoursChoisi: 'habitat', objectif: { quotidien: 3, atteints: ['2026-10-31'] },
     quotidien: { jour: '2026-11-01', seances: 1 }, jokers: ['2026-10-29'], celebres: { 'module-S02': 1761900000000 },
-    exemples: { ohm: 1761900000000 }
+    exemples: { ohm: 1761900000000 },
+    journal: [{ mode: 'panne', id: 'commande-hs', t: 1761900000000, secu: true, sur: true, geste: 'Mettre un fusible plus gros' }, { mode: 'calcul', id: 'ohm', t: 1761900000000, corrige: 1761990000000 }]
   };
   const r = controler(valide);
   t.ok(r.anomalies.length === 0 && isDeepStrictEqual(r.etat, valide), 'sauvegarde conforme : acceptée telle quelle');

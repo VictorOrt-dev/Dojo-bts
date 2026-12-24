@@ -4,7 +4,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { RACINE, nouvellePage } from './outils.mjs';
+import { RACINE, nouvellePage, confiance } from './outils.mjs';
 
 const H = 3_600_000;
 const net = x => String(x ?? '').replace(/[\s  ]+/g, ' ').trim();
@@ -38,8 +38,8 @@ export default async function ({ t, url: U, navigateur }) {
     for (const e of c.etapes) {
       await p.waitForSelector('.etape .choix-btn:not([disabled])');
       const i = e.choix.findIndex(x => x.verdict === 'danger');
-      if (danger && !joue && i >= 0) { await p.click(`.choix-btn[data-i="${i}"]`); await p.click('#suite'); await p.waitForSelector('.etape .choix-btn:not([disabled])'); joue = true; }
-      await p.click(`.choix-btn[data-i="${e.choix.findIndex(x => x.verdict === 'bon')}"]`); await p.click('#suite');
+      if (danger && !joue && i >= 0) { await p.click(`.choix-btn[data-i="${i}"]`); await confiance(p); await p.click('#suite'); await p.waitForSelector('.etape .choix-btn:not([disabled])'); joue = true; }
+      await p.click(`.choix-btn[data-i="${e.choix.findIndex(x => x.verdict === 'bon')}"]`); await confiance(p); await p.click('#suite');
     }
     await p.waitForSelector('.rapport-panne');
     return joue;
@@ -105,7 +105,7 @@ export default async function ({ t, url: U, navigateur }) {
   await q.click('[data-controle="rampe-differentiel"]'); await q.click('[data-controle="chauffe-eau-ouvert"]');
   await q.click('#dep-consigne'); await q.click('[data-controle="isolement-resistance"]');
   await q.click('#dep-finir'); await cocher(['differentiel-trop-sensible', 'autre-appareil']);
-  await q.click(`[data-cause="${dep.cause}"]`); await q.waitForSelector('.bilan-message');
+  await q.click(`[data-cause="${dep.cause}"]`); await confiance(q); await q.waitForSelector('.bilan-message');
   const carte05 = await q.waitForSelector('.celebration', { timeout: 3000 }).then(() => q.textContent('.celebration'), () => '');
   await q.waitForTimeout(300);
   const gain05 = (await xpQ()) - xp05;

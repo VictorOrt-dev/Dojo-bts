@@ -5,7 +5,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { RACINE, nouvellePage, imageQuestion } from './outils.mjs';
+import { RACINE, nouvellePage, imageQuestion, confiance } from './outils.mjs';
 
 // Fichiers que l'app doit mettre en cache pour marcher hors connexion (comparés à la liste FICHIERS de sw.js).
 function fichiersDeLApp() {
@@ -182,12 +182,12 @@ export default async function ({ t, url: U, navigateur }) {
   await jouer(true, async () => {
     t.ok(!(await p.isVisible('.lecon')) && await p.isVisible('.approfondir'), 'bonne réponse : explication repliée (« Pourquoi c\'est ça »)');
   });
-  t.ok(await xpDe() === 170, `niveau I parfait après une séance ratée : XP = ${await xpDe()} (attendu 10 × 15 + 20 : chaque erreur corrigée vaut × 1,5)`);
+  t.ok(await xpDe() === 20, `niveau I parfait après une séance ratée : XP = ${await xpDe()} (attendu 20 : corriger une erreur ne rapporte rien, il reste le bonus de séance ; D12)`);
   await p.click('.bilan ~ .actions a[href="#/entrainement/reco?n=2"], a[href="#/entrainement/reco?n=2"]');
   await p.waitForSelector('.choix-btn');
   t.ok((await p.textContent('.niveau-seance')).includes('Pratique courante'), 'après 10/10, « Passer au niveau II » ouvre le niveau II');
   await jouer(true);
-  t.ok(await xpDe() === 170 + 250, `niveau II parfait, notions découvertes : XP = ${await xpDe()} (attendu +23 × 10 + 20 : 15 × 1,5 arrondi)`);
+  t.ok(await xpDe() === 20 + 250, `niveau II parfait, notions découvertes : XP = ${await xpDe()} (attendu +23 × 10 + 20 : 15 × 1,5 arrondi)`);
   t.ok(!(await p.evaluate(() => window.__toasts ?? [])).some(t => t.includes('Compagnon')), 'plus de rang « acheté » avec de l\'XP : les rangs se gagnent en maîtrisant des modules');
   const st = await etat();
   t.ok(st.stats.reco.niveaux[1] === 10 && st.stats.reco.niveaux[2] === 10, 'meilleur score enregistré par niveau');
@@ -291,12 +291,12 @@ export default async function ({ t, url: U, navigateur }) {
     const e = cas.etapes[etape];
     const iBon = e.choix.findIndex(x => x.verdict === 'bon');
     if (etape === 2) {
-      await p.click(`.choix-btn[data-i="${iDanger}"]`); await p.waitForSelector('#suite');
+      await p.click(`.choix-btn[data-i="${iDanger}"]`); await confiance(p); await p.waitForSelector('#suite');
       t.ok(await p.isVisible('.explication.est-danger .alerte-securite') && (await p.textContent('.verdict')).includes('Alerte sécurité'), 'démarche dangereuse : alerte sécurité expliquée');
       await p.click('#suite'); await p.waitForTimeout(100);
       t.ok(await p.locator(`.choix-btn[data-i="${iDanger}"]`).isDisabled() && !(await p.locator(`.choix-btn[data-i="${iBon}"]`).isDisabled()), 'on peut choisir une autre démarche ; le choix dangereux reste barré');
     }
-    await p.click(`.choix-btn[data-i="${iBon}"]`); await p.waitForSelector('#suite');
+    await p.click(`.choix-btn[data-i="${iBon}"]`); await confiance(p); await p.waitForSelector('#suite');
     if (etape === 0) t.ok(await p.isVisible('.explication.est-juste .lecon'), 'bonne démarche : explication affichée');
     await p.click('#suite');
   }
@@ -304,9 +304,13 @@ export default async function ({ t, url: U, navigateur }) {
   t.ok((await p.textContent('.rapport-panne')).includes(cas.conclusion.cause.slice(0, 20)), 'diagnostic final : cause, remède, leçon');
   t.ok(await xpDe() - xpAvantPanne === 20, `2 étapes réussies du premier coup sur 3 : +${await xpDe() - xpAvantPanne} XP (attendu 2 × 10, sans bonus)`);
   await p.click('#recommencer'); await p.waitForSelector('.etape');
-  for (const e of cas.etapes) { await p.waitForSelector('.etape .choix-btn:not([disabled])'); await p.click(`.choix-btn[data-i="${e.choix.findIndex(x => x.verdict === 'bon')}"]`); await p.click('#suite'); }
+  for (const e of cas.etapes) { await p.waitForSelector('.etape .choix-btn:not([disabled])'); await p.click(`.choix-btn[data-i="${e.choix.findIndex(x => x.verdict === 'bon')}"]`); await confiance(p); await p.click('#suite'); }
   await p.waitForSelector('.rapport-panne');
-  t.ok(await xpDe() - xpAvantPanne === 20 + 50, 'intervention sans faute : +3 × 10 + 20 XP');
+  t.ok(await xpDe() - xpAvantPanne === 20 && (await p.textContent('.bilan-xp')).includes('ne rapporte pas d\'XP'), 'cas refait sans faute après une erreur : corrigé, sans XP (D12)');
+  await p.click('#recommencer'); await p.waitForSelector('.etape');
+  for (const e of cas.etapes) { await p.waitForSelector('.etape .choix-btn:not([disabled])'); await p.click(`.choix-btn[data-i="${e.choix.findIndex(x => x.verdict === 'bon')}"]`); await confiance(p); await p.click('#suite'); }
+  await p.waitForSelector('.rapport-panne');
+  t.ok(await xpDe() - xpAvantPanne === 20 + 50, 'intervention sans faute, sans erreur en attente : +3 × 10 + 20 XP');
   await p.goto(U + '#/entrainement/panne'); await p.waitForSelector('.ligne-panne');
   t.ok((await p.locator('a[href="#/entrainement/panne?c=commande-hs"] .ligne-fin').textContent()).includes('Sans faute'), 'cas marqué « Sans faute » dans la liste');
   let ordresDifferents = false;
@@ -318,7 +322,7 @@ export default async function ({ t, url: U, navigateur }) {
     await p.goto(U + '#/entrainement'); await p.goto(U + `#/entrainement/panne?c=${c.id}`); await p.waitForSelector('.etape');
     for (const e of c.etapes.filter(x => !x.branche)) {
       await p.waitForSelector('.etape .choix-btn:not([disabled])');
-      await p.click(`.choix-btn[data-i="${e.choix.findIndex(x => x.verdict === 'bon')}"]`); await p.click('#suite');
+      await p.click(`.choix-btn[data-i="${e.choix.findIndex(x => x.verdict === 'bon')}"]`); await confiance(p); await p.click('#suite');
     }
     await p.waitForSelector('.rapport-panne');
     const visible = await p.isVisible('.rapport-panne .essentiel .risque');
@@ -333,7 +337,7 @@ export default async function ({ t, url: U, navigateur }) {
   {
     const c = pannes.find(x => x.id === 'pompe-thermique-rearme');
     await p.goto(U + '#/entrainement'); await p.goto(U + '#/entrainement/panne?c=pompe-thermique-rearme'); await p.waitForSelector('.etape');
-    const clic = async texte => { await p.waitForSelector('.etape .choix-btn:not([disabled])'); await p.click(`.choix-btn:has-text("${texte}")`); await p.click('#suite'); };
+    const clic = async texte => { await p.waitForSelector('.etape .choix-btn:not([disabled])'); await p.click(`.choix-btn:has-text("${texte}")`); await confiance(p); await p.click('#suite'); };
     await clic('Réarmer et relancer');
     t.ok(await p.isVisible('.etat-machine') && (await p.textContent('.situation')).includes('brûlant'), 'réarmer sans chercher : la machine change d\'état (le relais redéclenche, carter brûlant)');
     await clic('Réarmer une troisième fois');

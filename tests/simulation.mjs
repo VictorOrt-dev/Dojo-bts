@@ -6,7 +6,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { RACINE, nouvellePage, attendreAnimations } from './outils.mjs';
+import { RACINE, nouvellePage, attendreAnimations, confiance } from './outils.mjs';
 
 const net = x => String(x ?? '').replace(/[\s  ]+/g, ' ').trim();
 const TEXTE = 'Simulation pédagogique — ne vaut pas autorisation d\'intervenir';
@@ -73,7 +73,7 @@ export default async function ({ t, url: U, navigateur }) {
   t.ok(await une() && await p.locator('.frontispice-panne .mention-simulation').count() === 1, 'cas de panne : la mention en tête du cas');
   for (const e of cas.etapes.filter(x => !x.branche)) {
     await p.waitForSelector('.etape .choix-btn:not([disabled])');
-    await p.click(`.choix-btn[data-i="${e.choix.findIndex(x => x.verdict === 'bon')}"]`);
+    await p.click(`.choix-btn[data-i="${e.choix.findIndex(x => x.verdict === 'bon')}"]`); await confiance(p);
     if (e === cas.etapes[0]) t.ok(await une(), 'cas de panne : toujours une seule mention après une correction (pas de répétition)');
     await p.click('#suite');
   }
