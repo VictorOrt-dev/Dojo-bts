@@ -100,7 +100,7 @@ export function texteManque(e) {
   else {
     const s = e.seancesReussies;
     t = `${e.vues}/${e.total} ${e.mode === 'calcul' ? 'types de calcul vus' : 'questions vues'} · ${s} séance${s > 1 ? 's' : ''} réussie${s > 1 ? 's' : ''} sur ${e.seancesRequises}`;
-    if (e.prochaineLe && e.prochaineLe > Date.now()) t += ` (la prochaine compte à partir de ${quand(e.prochaineLe)})`;
+    if (e.prochaineLe && e.prochaineLe > Date.now()) t += ` (la prochaine compte à partir ${`de ${quand(e.prochaineLe)}`.replace('de auj', "d'auj")})`;
   }
   if (e.valide && e.ancien) return `Validé (ancienne règle) · pour la nouvelle : ${t}`;
   return e.valide ? 'Validé' : t;

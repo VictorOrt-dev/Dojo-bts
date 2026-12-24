@@ -65,6 +65,7 @@ export default async function ({ t, url: U, navigateur }) {
     const ids = M('S01').reco.slice(0, 3);
     const rate = sauvegarde({ vus: ['S01'] });
     for (const id of ids) rate.stats.reco.elements[id] = { essais: 1, reussites: 0, boite: 1, revoir: Date.now() + 20 * H };
+    const etatRevision = () => { const e = structuredClone(rate); for (const id of ids) e.stats.reco.elements[id].revoir = Date.now() - H; return e; };
     const { contexte: c3, page: r } = await ouvrir(rate);
     await aller(r, '#/profil', '.bloc-erreurs'); await r.click('.bloc-erreurs .btn'); await r.waitForSelector('.erreur-carte');
     const noms = Object.fromEntries(lire('reconnaissance.json').map(q2 => [q2.id, q2.nom]));
@@ -78,7 +79,24 @@ export default async function ({ t, url: U, navigateur }) {
     await r.click('.bilan ~ .actions a[href="#/entrainement/erreurs"], .erreur-corrigee a[href="#/entrainement/erreurs"]'); await r.waitForSelector('.vide-revision');
     await r.click('#retour');
     t.ok(await arrive(r, '.bloc-erreurs'), 'retour à la liste depuis le rapport, puis « Retour » : le Carnet, du premier coup (la liste n\'est pas deux fois dans l\'historique)');
-    t.ok(!p.erreurs.length && !q.erreurs.length && !r.erreurs.length, `aucune erreur dans la console${[...p.erreurs, ...q.erreurs, ...r.erreurs].join(' | ')}`);
+
+    // Rechargement au milieu d'un exercice : la page a oublié les adresses déjà ouvertes, l'historique non.
+    const { contexte: c4, page: s } = await ouvrir(etatRevision());
+    const iso = lire('isolement.json')[0];
+    await aller(s, '#/entrainement/isolement', `a[href$="${iso.id}"]`); await s.click(`a[href$="${iso.id}"]`); await s.waitForFunction(id => location.hash.endsWith(id), iso.id);
+    await s.reload(); await s.waitForSelector('#vue *');
+    // Le rapport de la mesure demande un exercice entier : son lien de retour suffit ici, posé dans un « .bilan ».
+    await s.evaluate(() => { document.querySelector('#vue').insertAdjacentHTML('beforeend', '<div class="bilan"><a id="vers-liste" href="#/entrainement/isolement">Toutes les mesures</a></div>'); document.querySelectorAll('[data-commence]').forEach(e => e.removeAttribute('data-commence')); });
+    await s.evaluate(() => document.querySelector('#vers-liste').click()); await s.waitForFunction(() => location.hash === '#/entrainement/isolement'); await s.waitForSelector(`a[href$="${iso.id}"]`); await s.waitForTimeout(200);
+    await s.click('#retour');
+    t.ok(await arrive(s, '#vue .salut'), 'mesure rechargée en cours, rapport, « Toutes les mesures », puis un seul « Retour » : l\'accueil (pas de bouton mort)');
+    await aller(s, '#/entrainement/revision', '.actions a, .btn'); await s.evaluate(() => { location.hash = '#/entrainement/reco?revision=1'; }); await s.waitForSelector('.choix-btn');
+    await s.evaluate(() => { const e = JSON.parse(localStorage['elec-learning:v1']); for (const x of Object.values(e.stats.reco.elements)) delete x.revoir; delete e.reprise; localStorage['elec-learning:v1'] = JSON.stringify(e); });
+    await s.reload(); await s.waitForFunction(() => location.hash === '#/entrainement/revision'); await s.waitForSelector('#vue h1, #vue h2'); await s.waitForTimeout(200);
+    await s.click('#retour');
+    t.ok(await arrive(s, '#vue .salut'), 'révision finie puis rechargée : « À réviser », puis un seul « Retour » : l\'accueil');
+    await c4.close();
+    t.ok(!p.erreurs.length && !q.erreurs.length && !r.erreurs.length && !s.erreurs.length, `aucune erreur dans la console${[...p.erreurs, ...q.erreurs, ...r.erreurs, ...s.erreurs].join(' | ')}`);
     await c3.close();
   }
 
@@ -88,8 +106,10 @@ export default async function ({ t, url: U, navigateur }) {
     const attente = (heures, o = {}) => P.carte(sauvegarde({ vus: ['S01'], seances: { S01: [heures] }, ...o })).find(e => e.module.id === 'S01');
     const [juste, tard, passe] = [attente(1), attente(20), attente(25)].map(e => net(P.texteManque(e, { etape: true })));
     const h = heures => { const d = new Date(Date.now() - heures * H + 24 * H); return `${d.getHours()} h ${String(d.getMinutes()).padStart(2, '0')}`; };
-    t.ok(new RegExp(`la prochaine séance compte à partir de (aujourd'hui|demain) à ${h(1)}$`).test(juste) && new RegExp(`à ${h(20)}$`).test(tard) && !/24 h/.test(juste + tard) && !/compte/.test(passe),
+    t.ok(new RegExp(`la prochaine séance compte à partir (d'aujourd'hui|de demain) à ${h(1)}$`).test(juste) && new RegExp(`à ${h(20)}$`).test(tard) && !/24 h/.test(juste + tard) && !/compte/.test(passe),
       `une heure après : « ${juste} » ; 20 h après : « ${tard} » ; 25 h après, plus d'attente`);
+    const jour = net(P.texteManque(attente(23.995), { etape: true }));
+    t.ok(/compte à partir (d'aujourd'hui|de demain) à \d+ h \d\d$/.test(jour) && (jour.includes("d'aujourd'hui") || new Date().getHours() === 23), `presque 24 h après : « ${jour.split(' · ').at(-1)} »`);
     const p1 = P.prochaineSeance(sauvegarde({ vus: ['S01'], seances: { S01: [1] } }));
     t.ok(p1.module.id === 'S01' && p1.href === '#/entrainement/module?m=S01' && /pratique/.test(p1.desc) && /une mise en pratique à réussir/.test(p1.manque),
       `séance réussie il y a une heure, tout vu : la pratique est proposée (« ${p1.desc} »)`);
@@ -225,6 +245,7 @@ export default async function ({ t, url: U, navigateur }) {
     t.ok(/Sur l'écran d'accueil.*7 jours/.test(safari.texte) && !/exporte/.test(safari.texte) && !installee.texte && !ailleurs.texte && /exporte d'abord ta sauvegarde/.test(avance.texte),
       `dans Safari : « ${safari.texte} » ; avec de l'XP, l'export d'abord ; app installée ou autre téléphone : rien`);
     const dessous = await safari.p.evaluate(() => { const c = document.querySelector('#conseil-install').getBoundingClientRect(), v = document.querySelector('.carte-socle, .prochaine').getBoundingClientRect(); return c.top >= v.bottom; });
+    t.ok(!(await safari.p.locator('.rappel-sauvegarde').count()), 'sa classe n\'est pas celle du rappel de sauvegarde : une ancienne version en cache le prendrait pour lui, et l\'accueil planterait');
     await safari.p.click('#conseil-compris'); const parti = !(await safari.p.locator('#conseil-install').count());
     await safari.p.reload(); await safari.p.waitForSelector('#vue .salut');
     t.ok(dessous && parti && !(await safari.p.locator('#conseil-install').count()), 'sous la carte à suivre ; « Compris » : il ne revient plus, même après un nouveau lancement');

@@ -53,7 +53,7 @@ export function bandeauSauvegarde(etat) {
 }
 
 export function brancherBandeau(vue) {
-  const b = vue.querySelector('.rappel-sauvegarde:not(#conseil-install)');
+  const b = vue.querySelector('.rappel-sauvegarde');
   if (!b) return;
   const fermer = texte => {
     affiche = false;

@@ -886,7 +886,7 @@ async function validationDurcie(t) {
   t.ok(V.etatNiveau(calc, 'calcul', 1).valide && P.niveauValide(calc, 'calcul', 1) && !P.niveauValide(calc, 'calcul', 2),
     `calculs : les ${c1.length} types du niveau I vus et 2 séances espacées → niveau I validé, pas le II`);
   e = V.etatNiveau(reco(N, [{ n: 1, t: Date.now() - HEURE, score: 9, total: 10 }]), 'reco', 1);
-  t.ok(/la prochaine compte à partir de (aujourd'hui|demain) à \d+ h \d\d\)$/.test(V.texteManque(e)), `séance réussie il y a une heure : « ${V.texteManque(e)} »`);
+  t.ok(/la prochaine compte à partir (d'aujourd'hui|de demain) à \d+ h \d\d\)$/.test(V.texteManque(e)), `séance réussie il y a une heure : « ${V.texteManque(e)} »`);
 
   // Séances : jamais vu d'abord, puis les erreurs à réviser
   const liste = Array.from({ length: 8 }, (_, i) => ({ id: `q${i}` }));

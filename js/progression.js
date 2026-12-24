@@ -188,7 +188,7 @@ export function texteManque(e, { etape = false } = {}) {
   if (e.total) parts.push(`${e.seancesReussies}/${e.seancesRequises} séances réussies`);
   if (e.pratiqueRequise && !(etape && questionsAFaire(e))) parts.push(e.pratiqueReussie ? 'mise en pratique réussie' : e.pratiqueAssistee ? 'une mise en pratique à réussir sans aide (réussie avec indices)' : 'une mise en pratique à réussir (cas, banc, mesure ou dépannage)');
   let t = parts.join(' · ');
-  if (e.prochaineLe && e.prochaineLe > Date.now()) t += ` · la prochaine séance compte à partir de ${quand(e.prochaineLe)}`;
+  if (e.prochaineLe && e.prochaineLe > Date.now()) t += ` · la prochaine séance compte à partir ${`de ${quand(e.prochaineLe)}`.replace('de auj', "d'auj")}`;
   return t;
 }
 

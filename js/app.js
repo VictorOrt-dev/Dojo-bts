@@ -182,8 +182,9 @@ boutonRetour.addEventListener('click', () => {
 // history.state.n numérote les adresses déjà ouvertes : un lien touché en arrive une neuve, sans numéro, et n'est pas concerné.
 let adresse = location.href;
 let position = history.state?.n ?? 0;
-const adresses = { [position]: adresse };   // par numéro
-const marquer = () => { if (!history.state) history.replaceState({ n: position }, ''); };
+const adresses = { [position]: adresse, [position - 1]: history.state?.avant };   // par numéro
+// `avant` : l'adresse d'où l'on vient, gardée avec le numéro, car un rechargement vide `adresses`.
+const marquer = () => { if (!history.state) history.replaceState({ n: position, avant: adresses[position - 1] }, ''); };
 marquer();
 // Un rapport affiché : l'exercice est fini, le lien touché prend sa place dans l'historique. « Retour » ne repasse donc pas
 // par des exercices finis, montrés comme neufs. Lien vers l'adresse déjà ouverte (« Séance suivante du module ») : on la rejoue.
@@ -192,7 +193,6 @@ document.addEventListener('click', ev => {
   if (!lien || !vue.querySelector('.bilan') || ev.defaultPrevented || ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
   ev.preventDefault();
   if (lien.href === location.href) router();
-  else if (lien.href === adresses[position - 1]) { sortieConfirmee = true; history.back(); }   // sinon deux fois la même adresse de suite
   else { position--; location.replace(lien.href); }
 });
 document.addEventListener('click', marquer, true);   // un lien vers l'adresse déjà ouverte peut effacer le numéro, sans hashchange
@@ -204,7 +204,11 @@ window.addEventListener('hashchange', () => {
   sortieConfirmee = refuse = false;
   navigationInterne = true;
   adresse = adresses[position] = location.href;
+  adresses[position - 1] ??= history.state?.avant;
   marquer();
+  // Une adresse remplacée par celle d'avant (lien d'un rapport, écran qui redirige) : la même deux fois de suite, et « Retour »
+  // ne ferait rien. On recule d'une ; l'adresse ne change pas, donc sans hashchange.
+  if (n === undefined && adresse === adresses[position - 1]) { position--; history.back(); }
   router();
 });
 
