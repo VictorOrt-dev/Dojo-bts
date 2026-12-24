@@ -1934,7 +1934,7 @@
       "tbt-cc"
     ],
     "titre": "Détecteur remplacé : le convoyeur ne s'arrête plus",
-    "contexte": "Ligne de conditionnement : un détecteur inductif de présence carton a été remplacé hier par un modèle « équivalent » du magasin. Depuis, le convoyeur ne s'arrête plus au poste d'étiquetage.",
+    "contexte": "Ligne de conditionnement : un détecteur photoélectrique de présence carton a été remplacé hier par un modèle « équivalent » du magasin. Depuis, le convoyeur ne s'arrête plus au poste d'étiquetage.",
     "etapes": [
       {
         "situation": "La LED du détecteur s'allume quand un carton passe. Le voyant de l'entrée automate reste éteint.",

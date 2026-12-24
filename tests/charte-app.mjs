@@ -61,6 +61,14 @@ export default async function ({ t, url: U, navigateur }) {
       const petits = textes.filter(x => x.taille < 12);
       t.ok(!petits.length, `${ecran} (${nom}) : aucun texte sous 12 px${petits.length ? ` (${petits.slice(0, 3).map(x => `« ${x.texte} » ${x.taille} px`).join(', ')})` : ''}`);
     }
+    // Bandeau des étapes de « Logique câblée », à l'étape 2 : une étape faite, une en cours, deux à venir.
+    await p.goto(U + '#/entrainement/logique?e=logique-temporisations');
+    await p.waitForSelector('.logique-etapes'); await p.click('.choix-btn'); await p.click('#suivant'); await p.waitForSelector('#etat-circuit');
+    await attendreAnimations(p);
+    const etapes = await p.evaluate(mesurerTextes, '.logique-etapes');
+    const flous = etapes.filter(x => x.ratio < x.seuil && !/^\s*$/.test(x.texte));
+    t.ok(etapes.filter(x => /^[1-4]$/.test(x.texte.trim())).length === 4 && !flous.length,
+      `logique câblée (${nom}) : numéros des quatre étapes lisibles${flous.length ? ` ; trop faibles : ${flous.map(x => `« ${x.texte} » ${x.ratio.toFixed(2)}`).join(', ')}` : ''}`);
     t.ok(!p.erreurs.length, `${nom} : aucune erreur dans la console`);
     await contexte.close();
   }
