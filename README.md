@@ -118,7 +118,7 @@ js/positionnement.js    test de positionnement (12 questions : reconnaissance, c
 js/examen.js            Bilan · examen d'entraînement (15 questions et calculs chronométrés, calibrés sur le niveau, sans aide, bilan par compétence)
 js/couleurs.js          couleurs en toutes lettres (daltonisme) : légende BN / BU / GNYE… sous les images colorées
 js/rappel-sauvegarde.js rappel mensuel d'export de la sauvegarde (bandeau de l'accueil)
-js/lexique.js           lexique tactile : 46 termes définis en 20 mots au plus, mots touchables sur tous les écrans, page Lexique
+js/lexique.js           lexique tactile : 47 termes définis en 20 mots au plus, mots touchables sur tous les écrans, page Lexique
 js/normes.js            éditions des normes citées, ajoutées d'elles-mêmes à la ligne « Réf. »
 js/mise-a-jour.js       enregistrement du service worker, bandeau « Nouvelle version prête »
 js/domaines.js          les 5 domaines techniques, repères couleur, filtre (barreDomaines), puces
@@ -890,7 +890,7 @@ Un entraînement en conditions d'épreuve, pas un examen du diplôme : ni note s
 
 ## Grands débutants (audit débutant, `docs/audit-debutant-2026-11.md`)
 
-- **Lexique tactile** (`js/lexique.js`) : 46 termes fondamentaux (tension, courant, phase, neutre, PE, LoZ, VAT,
+- **Lexique tactile** (`js/lexique.js`) : 47 termes fondamentaux (tension, courant, phase, neutre, PE, LoZ, VAT,
   consignation, TBT, BT, HTA, contacteur, relais thermique, sélectivité, schémas TT / TN / IT, et depuis la V1
   présentable : erreur de sécurité, couplage, auto-maintien, verrouillage, temporisation, repères KM / KA…), chacun défini en
   20 mots au plus. À chaque rendu de l'écran (`MutationObserver`), la **première occurrence visible** de chaque terme

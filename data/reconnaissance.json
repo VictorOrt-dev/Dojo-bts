@@ -1322,7 +1322,7 @@
     "niveau": 1,
     "type": "materiel",
     "image": "img/reco/mat-multimetre.svg",
-    "question": "Tu veux savoir si une prise est bien alimentée. Quelle grandeur mesures-tu au multimètre ?",
+    "question": "Un électricien habilité vérifie qu'une prise est bien alimentée. Quelle grandeur mesure-t-il au multimètre ?",
     "nom": "La tension, en volts (V~)",
     "faux": [
       "Le courant, en ampères (A)",
@@ -1335,7 +1335,7 @@
       "La puissance, en watts (W)": "Un multimètre ne mesure pas la puissance : elle se calcule (P = U × I) ou se lit au compteur."
     },
     "explication": "La tension est la « pression » électrique entre deux points : elle existe même quand rien ne fonctionne. Entre phase et neutre d'une prise, on doit lire environ 230 V en V~ (alternatif).",
-    "reperage": "Sélecteur sur V~ vérifié avant de toucher, pointe rouge dans la borne V, noire dans COM ; appareil CAT II au moins, cordons intacts, doigts derrière les gardes ; une pointe dans chaque alvéole de la prise.",
+    "reperage": "Geste de pro habilité : ne l'essaie pas chez toi. Sélecteur sur V~ vérifié avant de toucher, cordon rouge dans la borne V, noir dans COM ; appareil CAT II au moins, cordons intacts, doigts derrière les gardes ; une pointe dans chaque alvéole de la prise.",
     "role": "Premier réflexe de dépannage : savoir si la tension arrive, avant de chercher plus loin. Sur le secteur, c'est un geste de pro habilité.",
     "domaines": [
       "mono-bt"

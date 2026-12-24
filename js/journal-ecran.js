@@ -67,6 +67,9 @@ export async function renderErreurs({ vue, definirTitre }) {
   const etat = stockage.lire();
   const tri = mesErreurs(etat);
   const [secu, sur, autres, corrigees] = [tri.secu, tri.sur, tri.autres, tri.corrigees].map(l => l.filter(fiche));   // contenu inconnu : ignoré
+  // « Je ne sais pas encore », sans vraie erreur depuis (xp.js › promesse) : à part, ce n'est pas une erreur.
+  const inconnue = e => etat.stats?.[e.mode]?.elements?.[e.id]?.nsp === 'du';
+  const [aDecouvrir, vraies] = [autres.filter(inconnue), autres.filter(e => !inconnue(e))];
   let premier = true;
 
   const carte = e => {
@@ -90,11 +93,12 @@ export async function renderErreurs({ vue, definirTitre }) {
   vue.innerHTML = `
     ${frontispice({ surtitre: 'Carnet', titre: 'Mes', italique: 'erreurs', chapo: reste
       ? typo('Refais l\'exercice. Réussi, l\'erreur passe dans « Corrigées ».')
-      : 'Quand tu te trompes, l\'erreur vient ici. Tu refais l\'exercice quand tu veux.' })}
+      : 'Quand tu te trompes, l\'erreur vient ici (sauf dans les séances « Schéma électrique »). Tu refais l\'exercice quand tu veux.' })}
     ${reste ? '' : '<p class="vide-revision">Aucune erreur à corriger pour l\'instant.</p>'}
     ${groupe('secu', 'Erreurs de sécurité', secu, 'Dans ces exercices, tu as choisi un geste ou une réponse qui peut blesser ou tuer. Commence par là.')}
     ${groupe('sur', 'Sûr, mais faux', sur, 'Tu étais sûr de toi, et c\'était faux. Même sûr, vérifie toujours.')}
-    ${groupe('autres', secu.length || sur.length ? 'Autres erreurs' : 'Erreurs', autres)}
+    ${groupe('autres', secu.length || sur.length ? 'Autres erreurs' : 'Erreurs', vraies)}
+    ${groupe('a-decouvrir', 'À découvrir', aDecouvrir, 'Tu ne savais pas encore, et tu l\'as dit : ce ne sont pas des erreurs. Refais-les quand tu te sens prêt.')}
     ${corrigees.length ? `<details class="approfondir journal-corrigees"><summary>Corrigées (${corrigees.length})</summary><ul class="journal-liste">${corrigees.map(carte).join('')}</ul></details>` : ''}
     ${blocRevision(etat)}
     <div class="actions pousse-bas">${reste ? '' : '<a class="btn principal" href="#/entrainement">Faire une séance</a>'}<a class="btn" href="#/profil">Retour au Carnet</a></div>`;

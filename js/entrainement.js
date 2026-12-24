@@ -24,6 +24,7 @@ import { vibrer } from './insignes.js';
 import { decernerBadges } from './recompenses.js';
 import { chargerPannes } from './donnees.js';
 import { bandeauSauvegarde, brancherBandeau } from './rappel-sauvegarde.js';
+import { conseilInstallation, brancherConseil } from './conseil-install.js';
 import { cartesReprise, seriesEnCours } from './reprise.js';
 import { BLOCS } from './blocs.js';
 import { MODULES } from './modules-donnees.js';
@@ -139,7 +140,7 @@ function carteProchaine(p, lacune) {
       <span class="prochaine-desc">${esc(p.desc)}</span>
       ${e && e.total ? `<span class="prochaine-etape"><span class="prochaine-jauge">${circuitQuestions(e)}</span></span>` : ''}
       ${p.manque ? `<span class="prochaine-manque">${e?.maitrise ? '' : 'Pour maîtriser : '}${esc(p.manque)}</span>` : ''}
-      <span class="prochaine-go" aria-hidden="true">${LECTURE}${p.type === 'positionnement' ? 'Commencer le test' : 'Commencer la séance'}</span>
+      <span class="prochaine-go" aria-hidden="true">${LECTURE}${p.type === 'positionnement' ? 'Commencer le test' : p.href.includes('/module?') ? 'Ouvrir le module' : 'Commencer la séance'}</span>
     </a>
     ${carteLacune(lacune)}`;
 }
@@ -264,6 +265,7 @@ export async function renderEntrainement({ vue, definirTitre }) {
 
     ${bandeauSauvegarde(etat)}
     ${carteEnTete}
+    ${conseilInstallation(etat)}
     <details class="tout-voir">
       <summary><span class="tout-voir-titre">Tout voir</span><span class="tout-voir-detail">${esc(resume[0].toUpperCase() + resume.slice(1))}</span></summary>
       ${replie.map(([html]) => html).join('')}
@@ -282,6 +284,7 @@ export async function renderEntrainement({ vue, definirTitre }) {
     <div class="accueil-grille">
       <div class="accueil-principal">
         ${carteProchaine(prochaine, lacune)}
+        ${conseilInstallation(etat)}
         ${cartesReprise()}
         ${rappel}
         ${tonParcours(etat, courant)}
@@ -337,6 +340,7 @@ export async function renderEntrainement({ vue, definirTitre }) {
     </details>${debutant ? `
     </details>` : ''}`;
   brancherBandeau(vue);
+  brancherConseil(vue);
 }
 
 const ICONES_MODES = {
@@ -404,6 +408,7 @@ export function bilanModule({ vue, mod, mode, score, total, xp, rappels, rejouer
   afficherBilan(vue, { score, total, xpGagne: xp, onRejouer: rejouer, suite, valide: nouveau, rappels, tampon: 'Module maîtrisé',
     progression: r && !r.apres.maitrise ? texteManqueModule(r.apres) : null, progressionLibelle: `Pour maîtriser ${mod.id}`, rejouerLibelle: 'Refaire une séance de ce module' });
   vue.querySelector('.bilan')?.insertAdjacentHTML('afterbegin', `<p class="bilan-module"><span class="pastille-module">Module ${esc(mod.id)}</span> <span>${esc(mod.titre)}</span></p>`);
+  if (score / total < 0.7) vue.querySelector('.bilan-message').insertAdjacentHTML('afterend', `<a class="lien-fort" href="#/entrainement/memos?module=${mod.id}">Lire les fiches du module →</a>`);
   if (nouveau) vue.querySelector('.tampon-valide')?.insertAdjacentHTML('afterend', r.apres.confirme
     ? '<p class="qualif-maitrise confirme" data-maitrise="confirme">Confirmé : tout le contenu du module est validé.</p>'
     : `<p class="qualif-maitrise provisoire" data-maitrise="provisoire">Provisoire : ${r.apres.aValider} contenu${r.apres.aValider > 1 ? 's' : ''} du module à valider par un formateur.</p>`);

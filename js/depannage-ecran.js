@@ -10,7 +10,7 @@ import { mentionSimulation } from './simulation.js';
 import { frontispice, typo } from './mise-en-page.js';
 import { DIFFICULTES, etiquetteNiveau } from './difficulte.js';
 import { pucesDomaines } from './domaines.js';
-import { blocRisque, risqueComplet, ligneNorme, enSavoirPlus } from './tuteur.js';
+import { blocRisque, ligneNorme, enSavoirPlus } from './tuteur.js';
 import { melanger } from './hasard.js';
 import { estARefaire, signalerCorrection, demanderConfiance, blocSurFaux, SANS_XP } from './refaire.js';
 import { esc } from './util.js';
@@ -187,13 +187,12 @@ function intervenir(vue, s, scenarios) {
       <div class="essentiel">
         <div class="lecon"><p class="lecon-titre">Ce qu'il y avait</p><p>${t(c.cause)}</p></div>
         <div class="lecon"><p class="lecon-titre">La leçon</p><p>${t(c.lecon)}</p></div>
-        ${blocRisque(c.risque, { court: true })}
+        ${blocRisque(c.risque)}
       </div>
       ${r.reussi ? '' : zoneMemo('depannage', s.id)}
       ${enSavoirPlus(`
         <div class="lecon"><p class="lecon-titre">Le remède</p><p>${t(c.remede)}</p></div>
         <div class="piege-terrain"><p class="lecon-titre">Le piège</p><p>${t(c.piege)}</p></div>
-        ${risqueComplet(c.risque)}
         ${ligneNorme(c.norme)}`, 'En savoir plus : remède, piège, norme')}
       ${journal.length ? `<details class="approfondir journal"><summary>Ton journal (${journal.length})</summary><ol>${journal.map(j => `<li>${t(j)}</li>`).join('')}</ol></details>` : ''}
       <div class="actions pousse-bas">

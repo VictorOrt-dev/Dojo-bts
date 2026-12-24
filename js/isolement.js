@@ -17,7 +17,7 @@ import { mentionSimulation } from './simulation.js';
 import { frontispice, typo } from './mise-en-page.js';
 import { DIFFICULTES, etiquetteNiveau } from './difficulte.js';
 import { pucesDomaines } from './domaines.js';
-import { blocRisque, risqueComplet, ligneNorme, enSavoirPlus } from './tuteur.js';
+import { blocRisque, ligneNorme, enSavoirPlus } from './tuteur.js';
 import { melanger } from './hasard.js';
 import { estARefaire, signalerCorrection, SANS_XP } from './refaire.js';
 import { esc } from './util.js';
@@ -260,14 +260,13 @@ function jouer(vue, s, scenarios) {
       <div class="essentiel">
         <div class="${v.bon ? 'lecon' : 'diagnostic'}"><p class="lecon-titre">${v.bon ? 'Ta conclusion' : 'Pourquoi ce n\'est pas ça'}</p><p>${esc(typo(v.explication))}</p></div>
         <div class="lecon"><p class="lecon-titre">Ce qu'il y avait</p><p>${esc(typo(s.conclusion.cause))}</p></div>
-        ${blocRisque(s.conclusion.risque, { court: true })}
+        ${blocRisque(s.conclusion.risque)}
       </div>
       ${juste ? '' : zoneMemo('isolement', s.id)}
       ${enSavoirPlus(`
         <div class="lecon"><p class="lecon-titre">Le remède</p><p>${esc(typo(s.conclusion.remede))}</p></div>
         <div class="piege-terrain"><p class="lecon-titre">Le piège en armoire</p><p>${esc(typo(s.conclusion.piege))}</p></div>
         <div class="lecon"><p class="lecon-titre">Les bons réglages</p><p>${esc(typo(`Tension d'essai ${s.essaiConseille} V DC pour un circuit ${s.tensionReseau} V ; seuil ${formater(s.seuil)}, lu à 1 minute.${s.absorption ? ' Essai de 10 minutes sur l\'enroulement : IP ≥ 2 attendu (DAR ≥ 1,25).' : ''}${s.electronique ? ` Débrancher ${NOMS_ELECTRONIQUE[s.electronique]} avant l'essai.` : ''} Après l'essai, laisser l'appareil décharger le circuit avant de retirer les pointes.`))}</p></div>
-        ${risqueComplet(s.conclusion.risque)}
         ${ligneNorme(s.conclusion.norme)}`, 'En savoir plus : remède, piège, réglages, norme')}
       <details class="approfondir journal"><summary>Ton journal (${etat.journal.length})</summary><ol>${etat.journal.map(j => `<li>${esc(j)}</li>`).join('')}</ol></details>
       <div class="actions pousse-bas">

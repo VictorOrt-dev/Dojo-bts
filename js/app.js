@@ -182,8 +182,19 @@ boutonRetour.addEventListener('click', () => {
 // history.state.n numérote les adresses déjà ouvertes : un lien touché en arrive une neuve, sans numéro, et n'est pas concerné.
 let adresse = location.href;
 let position = history.state?.n ?? 0;
+const adresses = { [position]: adresse };   // par numéro
 const marquer = () => { if (!history.state) history.replaceState({ n: position }, ''); };
 marquer();
+// Un rapport affiché : l'exercice est fini, le lien touché prend sa place dans l'historique. « Retour » ne repasse donc pas
+// par des exercices finis, montrés comme neufs. Lien vers l'adresse déjà ouverte (« Séance suivante du module ») : on la rejoue.
+document.addEventListener('click', ev => {
+  const lien = ev.target.closest?.('a[href^="#/"]');
+  if (!lien || !vue.querySelector('.bilan') || ev.defaultPrevented || ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
+  ev.preventDefault();
+  if (lien.href === location.href) router();
+  else if (lien.href === adresses[position - 1]) { sortieConfirmee = true; history.back(); }   // sinon deux fois la même adresse de suite
+  else { position--; location.replace(lien.href); }
+});
 document.addEventListener('click', marquer, true);   // un lien vers l'adresse déjà ouverte peut effacer le numéro, sans hashchange
 window.addEventListener('hashchange', () => {
   if (refuse && location.href === adresse) return;   // l'adresse vient d'être remise
@@ -192,7 +203,7 @@ window.addEventListener('hashchange', () => {
   position = n ?? position + 1;
   sortieConfirmee = refuse = false;
   navigationInterne = true;
-  adresse = location.href;
+  adresse = adresses[position] = location.href;
   marquer();
   router();
 });

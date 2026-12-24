@@ -239,6 +239,7 @@ function jouer(vue, ex, def, exercices) {
       montre = () => cadre(dessin(propose, avis.exemple));
       vue.querySelector('#schema-complet').innerHTML = montre();
       const danger = avis.verdict === 'danger';
+      s.danger ||= danger;
       // Un court-circuit se dit seul ; la coupure du neutre dit déjà que la lampe éteinte reste reliée à la phase.
       const raisons = avis.raisons.includes('court-circuit') ? ['court-circuit']
         : avis.raisons.filter(r => DANGERS[r] && !(r === 'eteint-sous-tension' && avis.raisons.includes('coupure-neutre')));
@@ -263,6 +264,8 @@ function jouer(vue, ex, def, exercices) {
       score: s.score, total: s.total, xpGagne: s.xp, onRejouer: () => jouer(vue, ex, def, exercices), rejouerLibelle: 'Refaire cet exercice', refait,
       suite: suivant ? { href: `#/entrainement/logique?e=${encodeURIComponent(suivant.id)}`, libelle: `Exercice suivant : ${suivant.titre}` } : { href: '#/entrainement/logique', libelle: 'Tous les exercices' }
     });
+    // L'exercice se termine toujours juste (on refait jusqu'au bout) : le score dit seulement ce qui l'a été du premier coup.
+    if (s.score < s.total) vue.querySelector('.bilan-message').textContent = `Exercice terminé${s.danger ? ', avec un geste dangereux à revoir' : ''}. Le score compte les réponses justes du premier coup : refais-le pour le gagner.`;
     signalerCorrection(vue, 'schema', ex.id, refait, s.score === s.total);
   };
 
