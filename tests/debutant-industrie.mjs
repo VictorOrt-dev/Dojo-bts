@@ -214,9 +214,17 @@ export default async function ({ t, url: U, navigateur }) {
       const oblique = g => /x2="(-10|10|30)" y2="10"/.test(g);
       t.ok([svg, repos].every(v => !oblique(zone(v, q)) && [0, 20, 40].every(x => zone(v, q).includes(`x1="${x}" y1="32" x2="${x}" y2="8"`)) && lamesFermees(zone(v, pre)) === 1),
         `${id} : Q1 en service est dessiné fermé, ses pôles comme son contact 13-14`);
+      const bleuSansCourant = [['S2'], [], 'temps'].map((_, n, l) => derouler(def, l.slice(0, n + 1)).at(-1)).flatMap(res => {
+        const dessin = dessinerLogique(def, res);
+        return def.appareils.map((a, i) => [a.repere, zone(dessin, i).startsWith('<g class="sym actif"'), res.organes.some(o => o.rang === i && o.etat === 'courant')]).filter(([, bleu, i]) => bleu && !i).map(x => x[0]);
+      });
+      t.ok(!bleuSansCourant.length, `${id} : aucun appareil dessiné en bleu sans courant (${bleuSansCourant.join(', ') || 'aucun'})`);
       const moteur = zone(svg, def.appareils.findIndex(a => a.repere === 'M1'));
       t.ok(/class="sym actif"/.test(moteur) && /<path d="M60 0V\d+H40" class="pe"/.test(moteur) && /<text class="pe"[^>]*>PE</.test(moteur), `${id} : moteur en marche, son conducteur PE est mis à part`);
     }
+    const arc = id => Number(dessiner(id).match(/<path d="M(-?[\d.]+) [\d.]+A5 5/)[1]) < 0 ? 'gauche' : 'droite';
+    t.ok(arc('no-temporise-travail') === 'gauche' && arc('nf-temporise-travail') === 'gauche' && arc('no-temporise-repos') === 'droite' && arc('nf-temporise-repos') === 'droite',
+      'contacts temporisés : au travail, 55-56 et 67-68 ont l\'arc du même côté, derrière le mouvement ; au repos, de l\'autre');
     t.ok(/x2="-10" y2="10"/.test(dessiner('sectionneur-fusible')), 'planche des symboles : le sectionneur reste dessiné ouvert (convention)');
     const { contexte, page: p } = await ouvrir(sauvegarde());
     await aller(p, '#/entrainement/logique?e=logique-etoile-triangle', '#schema-predire svg'); await p.waitForSelector('.terme');
@@ -231,14 +239,14 @@ export default async function ({ t, url: U, navigateur }) {
     t.ok(couleurs.pe === 'rgb(0, 0, 0)' && couleurs.marque === 'rgb(0, 0, 0)' && couleurs.trait && couleurs.cercle === 'rgb(0, 87, 184)', `à l'écran, le PE du moteur n'a jamais la couleur du courant (PE ${couleurs.pe}, moteur ${couleurs.cercle})`);
 
     // Prédire : rien ne souffle la réponse, et l'état du dessin est dit.
-    t.ok(!(await p.$('.logique-notes')) && /au repos/.test(await texte(p, '.schema-au-repos')), 'Prédire : le schéma est dit « au repos », les notes (qui donnent la réponse) attendent');
+    t.ok(!(await p.$('.logique-notes')) && /avant toute manœuvre, déjà sous tension/.test(await texte(p, '.schema-avant')), 'Prédire : le schéma est dit « avant toute manœuvre, déjà sous tension », les notes (qui donnent la réponse) attendent');
     await p.click('.choix-btn');
     t.ok(await p.locator('.logique-notes li').count() === sch('demarrage-direct').textes.length, 'après la réponse : toutes les notes du schéma sont là');
     await p.click('#suivant'); await p.waitForSelector('.commandes');
     const boutons = Object.fromEntries(await p.$$eval('.commande[data-rep]', l => l.map(b => [b.dataset.rep, b.querySelector('.commande-texte').textContent])));
     t.ok(/^Arrêt/.test(boutons.S1) && /^Marche/.test(boutons.S2), `Observer : chaque poussoir dit ce qu'il fait (S1 « ${boutons.S1} », S2 « ${boutons.S2} »)`);
     await aller(p, '#/entrainement/logique?e=logique-automate-capteur', '#question .choix-btn');
-    t.ok(/avant l'arrivée de la pièce/.test(await texte(p, '.schema-au-repos')), 'automate : le dessin est dit « avant l\'arrivée de la pièce »');
+    t.ok(/avant l'arrivée de la pièce/.test(await texte(p, '.schema-avant')), 'automate : le dessin est dit « avant l\'arrivée de la pièce »');
     await contexte.close();
   }
 
@@ -256,18 +264,22 @@ export default async function ({ t, url: U, navigateur }) {
     await action('collegue'); await p.click('.bouton-indice');
     t.ok(/relâcher Marche/.test(await resultat()) && !!(await p.$('[data-action="collegue"][data-suggere]')), 'Marche maintenue, relais déclenché : l\'indice fait d\'abord relâcher Marche');
     await action('rearmer');
-    t.ok(/redémarre aussitôt/.test(await resultat()), 'réarmer pendant que Marche est maintenue : la machine redémarre aussitôt, et l\'app le dit');
+    t.ok(/remise sous tension aussitôt, sans nouvel appui/.test(await resultat()), 'réarmer pendant que Marche est maintenue : tout repart sans nouvel appui, et l\'app le dit');
     await action('collegue'); await action('collegue'); await p.click('.bouton-indice');
     t.ok(/KT reçoit-il la tension/.test(await resultat()), 'relais réarmé, Marche maintenue : l\'indice passe à la mesure de KT');
     await action('collegue'); await p.click('.bouton-indice');
-    t.ok(/maintenir Marche/.test(await resultat()) && !!(await p.$('[data-action="collegue"][data-suggere]')), 'Marche relâchée : l\'indice la fait maintenir avant de mesurer');
+    t.ok(/garder le doigt dessus/.test(await resultat()) && !!(await p.$('[data-action="collegue"][data-suggere]')), 'Marche relâchée : l\'indice la fait maintenir avant de mesurer');
+    // Ailleurs, `relais` est un différentiel : ni relais thermique, ni KM1 dans un logement (relecture technique).
+    await aller(p, '#/entrainement/banc?panne=radiateur-isolement', '.bouton-indice'); await p.waitForFunction(() => /AGCP/.test(document.querySelector('#vue').textContent));
+    await p.click('.bouton-indice');
+    t.ok(/différentiel/.test(await resultat()) && !/thermique|KM1/.test(await resultat()), `tableau de logement : l'indice parle du différentiel, pas d'un relais thermique (« ${(await resultat()).slice(0, 90)}… »)`);
     await contexte.close();
     const svg = fs.readFileSync(path.join(RACINE, 'img/banc/etoile-triangle.svg'), 'utf8');
     const barres = [...svg.matchAll(/M(\d+) (\d+)l(-?9) 17M\1 (\d+)h(-?10)/g)].filter(m => Number(m[4]) === Number(m[2]) + 16 && Math.sign(m[3]) === Math.sign(m[5])).map(m => `${m[1]},${m[2]}`);
     t.ok(barres.join(' ') === '210,92 300,190 300,256 344,256', `schéma du banc : S1, 55-56 et les deux verrouillages portent la barre du contact NF (${barres.join(' ')})`);
     const et = lire('banc-etoile-triangle.json'), dm = lire('banc-depart-moteur.json');
     t.ok(/logique câblée.*KM2 est l'étoile et KM3 le triangle/.test(et.description), 'KM2 et KM3 échangent leurs rôles entre le banc et la logique câblée : le bon d\'intervention le dit');
-    t.ok(/cherche ce qui l'a fait fondre/.test(dm.pannes.find(x => x.id === 'fu1-fondu').methode), 'fusible fondu : la démarche dit de chercher la cause avant d\'en remettre un');
+    t.ok(/avant de remettre en service, on cherche ce qui l'a fait fondre/.test(dm.pannes.find(x => x.id === 'fu1-fondu').methode), 'fusible fondu : la démarche dit de chercher la cause avant de remettre en service');
   }
 
   // ---------------------------------------------------------------------------------------------------------------

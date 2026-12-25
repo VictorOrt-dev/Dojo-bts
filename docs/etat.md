@@ -1,4 +1,4 @@
-# État du projet : mis à jour le 2026-12-24
+# État du projet : mis à jour le 2026-12-25
 
 Mis à jour en fin de session (skill `clore-session`), 40 lignes au plus. Récapitulatif : https://claude.ai/artifact/G6pxZQu2cE2WmCHkvQwVGY
 
@@ -14,17 +14,18 @@ Mis à jour en fin de session (skill `clore-session`), 40 lignes au plus. Récap
 L'app prête à être testée par 3 ou 4 vrais débutants, en bâtiment ET en industrie. Dans l'ordre :
 1. Schémas interactifs de logique câblée : fait (bâtiment #49, industrie #53 : 4 + 4 exercices en relecture ; limites
    dans `docs/doutes-contenu.md` : verrouillage mécanique, inertie, réarmement du thermique).
-2. Finition pour le débutant : fait (#56, #59) : lexique (47 termes, dont 8 de l'industrie), « Erreur de sécurité »
+2. Finition pour le débutant : fait (#56, #59) : lexique (57 termes), « Erreur de sécurité »
    touchable et dite en clair, logique câblée à l'accueil, exemple guidé au premier calcul (P19), « Mes erreurs » et confiance (2.4,
    D12), barre cachée en séance et sortie confirmée (P22 ; geste « retour » à essayer sur un vrai iPhone).
 3. Parcours complets, sans module trop mince : fait, en relecture (2026-12-24) : I03 et I04 au seuil V1, exercice du variateur
-   (I02, P21, D13, #63), exercice de l'automate (I01, P20, D15, #66). **Le parcours industrie est prêt à être joué en entier.**
-4. Joués par avocat-debutant : bâtiment fait et corrigé (D14, #65 ; reste dans `docs/apres-v1.md`). Reste : l'industrie.
+   (I02, P21, D13, #63), exercice de l'automate (I01, P20, D15, #66). Industrie jouée en entier (point 4).
+4. Joués par avocat-debutant : fait et corrigé, bâtiment (D14, #65) et industrie (D16, #68) ; reste dans `docs/apres-v1.md`.
+   **Étape suivante proposée : l'essai par 3 ou 4 vrais débutants.**
 Après la V1 : schémas du TGBT et du poste HTA/BT, exercice des serrures (`docs/parcours-industrie-manques.md`) ; P24 (`docs/apres-v1.md`) ; présentable à un formateur (P3), faute de formateur.
 
 ## En attente de tes décisions (doutes mineurs : `docs/doutes-contenu.md`)
 - Étendre D5 aux distracteurs de reconnaissance ? · Lot 4 : consignation en étapes à chaque intervention ?
-- Goût (`docs/propositions-ux.md`) : P15 à P17, logique câblée ; rangs et insignes ; séance qui ne compte pas avant
+- Goût (`docs/propositions-ux.md`) : P25 et P26 (accueil, industrie) ; P15 à P17, logique câblée ; rangs et insignes ; séance qui ne compte pas avant
   24 h ; « Belle séance. » à 6/8 ; « À vérifier » et « Objectifs à relire… » montrés au débutant.
 - Au formateur : arrêt seul ou étiquette = « danger » ? sectionneur ouvert en charge ? seuils proportionnels ? précoupure
   de Q1, KM2 puis KM1 en étoile-triangle (avec †) ? modéliser le verrouillage mécanique ? Type AC tranché (D11).

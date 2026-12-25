@@ -278,8 +278,8 @@ function demarrer(vue, banc, panne, { tuto = false, libre = false, retour = null
       if (suite) noter(suite, 0, 'alerte');
       if (etait && etat.marche && P.sectionneur) {   // Marche maintenue : la machine repart sans nouvel appui
         const r = essai('collegue');
-        noter('Marche encore maintenue : la machine redémarre au réarmement', 0, 'alerte');
-        return signaler(`${tOk} Marche est encore maintenue : la machine redémarre aussitôt. En vrai, fais toujours relâcher Marche avant de réarmer. ${r.texte}`, 'alerte');
+        noter('Marche encore maintenue : nouveau démarrage dès le réarmement', 0, 'alerte');
+        return signaler(`${tOk} Marche est encore maintenue : la commande est remise sous tension aussitôt, sans nouvel appui. En vrai, fais toujours relâcher Marche avant de réarmer. ${r.texte}`, 'alerte');
       }
       signaler(suite ? `${tOk} ${suite}` : etait ? tOk : tNon, suite ? 'alerte' : 'info');
     },
@@ -626,15 +626,15 @@ function demarrer(vue, banc, panne, { tuto = false, libre = false, retour = null
       etat.onglet = 'actions'; etat.suggestion = 'consigner';
       return signaler('Pour mesurer une tension, le départ doit être en service : déconsigne d\'abord (onglet Actions).', 'indice', 'Indice');
     }
-    // Relais déclenché : la commande est coupée, l'étape suivante lirait 0 V ou ne ferait rien. L'état réel passe d'abord.
+    // Départs moteur (ailleurs, `relais` est un différentiel). Relais déclenché : la commande est coupée, l'étape suivante lirait 0 V ou ne ferait rien. L'état réel passe d'abord.
     const sousMarche = pistesSousMarche.includes(etape);
-    if (etat.relais && !etat.consigne && !etat.ouverts.has('f2-95') && (sousMarche || etape.collegue || etape.appui || etape.pince !== undefined)) {
+    if (P.sectionneur && etat.relais && !etat.consigne && !etat.ouverts.has('f2-95') && (sousMarche || etape.collegue || etape.appui || etape.pince !== undefined)) {
       etat.onglet = 'actions'; etat.suggestion = etat.marche ? 'collegue' : 'rearmer';
-      return signaler(`Le relais thermique est déclenché : il a coupé la commande, KM1 ne peut plus coller. ${etat.marche ? 'Fais d\'abord relâcher Marche, puis réarme-le' : 'Réarme-le'} une fois, juste pour refaire la panne et mesurer. S'il redéclenche, c'est qu'il a raison : cherche la cause.`, 'indice', 'Indice');
+      return signaler(`Le relais thermique est déclenché : il a coupé la commande, KM1 ne peut plus coller. Un relais qui déclenche a une raison. ${etat.marche ? 'Fais d\'abord relâcher Marche. ' : ''}Laisse-le refroidir, vérifie que personne n'est près de la machine, puis réarme-le une seule fois, pour mesurer.`, 'indice', 'Indice');
     }
     if (sousMarche && !etat.marche) {
       etat.onglet = 'actions'; etat.suggestion = 'collegue';
-      return signaler('Cette mesure se fait pendant le démarrage : demande d\'abord à un collègue de maintenir Marche.', 'indice', 'Indice');
+      return signaler('Cette mesure se fait avec Marche maintenue : demande d\'abord à un collègue de garder le doigt dessus.', 'indice', 'Indice');
     }
     if (etape.pince !== undefined && etat.consigne) {
       etat.onglet = 'actions'; etat.suggestion = 'consigner';

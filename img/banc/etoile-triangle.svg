@@ -59,7 +59,7 @@
   <path d="M210 148V378M254 148V378M300 148V190M344 148V190"/>
   <circle cx="254" cy="148" r="2.2" fill="#1A120D"/><circle cx="300" cy="148" r="2.2" fill="#1A120D"/>
   <!-- KT 55-56 (repos, temporisé) et 67-68 (travail, temporisé) -->
-  <path d="M300 190l-9 17M300 206h-10M300 206V256M292 196a6 6 0 0 0 0 8"/>
+  <path d="M300 190l-9 17M300 206h-10M300 206V256M298 196a6 6 0 0 1 0 8"/>
   <path d="M344 190l8 14M344 206V256M352 196a6 6 0 0 1 0 8"/>
   <!-- verrouillages croisés NF -->
   <path d="M300 256l-9 17M300 272h-10M300 272V378M344 256l-9 17M344 272h-10M344 272V378"/>

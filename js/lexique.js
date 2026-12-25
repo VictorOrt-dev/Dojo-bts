@@ -69,7 +69,7 @@ export const LEXIQUE = [
   // Mots de la commande industrielle et du moteur (parcours industrie joué par avocat-debutant, 2026-12-24).
   { id: 'automate', terme: 'Automate', motifs: [{ re: 'automates?(?: programmables?)?', i: true }], def: 'Petit ordinateur industriel : il lit ses entrées (boutons, détecteurs), suit un programme et commande ses sorties.' },
   { id: 'detecteur', terme: 'Détecteur (de pièce)', motifs: [{ re: 'détecteurs? (?:inductifs?|capacitifs?|photoélectriques?|de proximité|de position)', i: true }], def: 'Appareil qui repère un objet et envoie un signal électrique, souvent à l\'automate. L\'inductif ne voit que le métal.' },
-  { id: 'pnp-npn', terme: 'PNP, NPN', motifs: [{ re: 'PNP' }, { re: 'NPN' }], def: 'Sortie d\'un détecteur. PNP : son fil de signal donne du +24 V. NPN : il donne du 0 V.' },
+  { id: 'pnp-npn', terme: 'PNP, NPN', motifs: [{ re: 'PNP' }, { re: 'NPN' }], def: 'Sortie d\'un détecteur. Active, une sortie PNP donne du +24 V, une sortie NPN se relie au 0 V.' },
   { id: 'triphase', terme: 'Triphasé', motifs: [{ re: 'triphasée?s?', i: true }], def: 'Alimenté par trois phases décalées. Réseau courant : 400 V entre deux phases, 230 V entre phase et neutre.' },
   { id: 'asynchrone', terme: 'Asynchrone (moteur)', motifs: [{ re: 'asynchrones?', i: true }], def: 'Moteur le plus courant en industrie : il tourne un peu moins vite que le champ magnétique de ses enroulements.' },
   { id: 'shunter', terme: 'Shunter', motifs: [{ re: 'shunt(?:er|e|ent|é|ée|és|ées)', i: true }], def: 'Relier deux points par un fil pour sauter un contact ou un appareil. Jamais sur une sécurité ou une protection.' },

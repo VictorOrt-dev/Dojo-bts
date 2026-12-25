@@ -126,7 +126,7 @@ function jouer(vue, ex, def, exercices) {
     partie &&= 'commande';
     vue.innerHTML = `${titre}${bandeau(1)}${onglets(def, partie)}
       <div id="schema-predire">${cadre(dessin(def, simuler(def), { halo: p.halo }))}</div>
-      <p class="discret petit schema-au-repos">Schéma dessiné au repos : personne n'a encore appuyé. À toi d'imaginer la suite.</p>
+      <p class="discret petit schema-avant">Schéma dessiné avant toute manœuvre, déjà sous tension. À toi d'imaginer la suite.</p>
       ${badgeStatut(`logique:${ex.id}`)}
       <h2 class="question">${esc(typo(p.question))}</h2>
       <div class="choix">${options.map((o, i) => `<button class="choix-btn" type="button" data-i="${i}"><span class="choix-touche">${TOUCHES[i]}</span><span>${esc(typo(o.libelle))}</span></button>`).join('')}</div>

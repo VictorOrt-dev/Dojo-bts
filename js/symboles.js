@@ -265,15 +265,15 @@ export const SYMBOLES = [
   },
   {
     id: 'nf-temporise-travail', nom: 'Contact NF temporisé à l’ouverture (travail)', famille: 'commande', repere: { fr: 'KA (KT)', iec: 'KF' },
-    bornes: B2('55', '56'), boite: unPole([-1, 0, 18, 40]),
-    trace: () => fixes(0) + lameNF(0) + parachute(MILIEU_NF.x, MILIEU_NF.y, 1),
-    doute: 'Sens du parachute : la lame s’ouvre vers la gauche, l’arc derrière le mouvement (à droite). Marquage 55-56 du bloc temporisé, à vérifier selon l’appareil.'
+    bornes: B2('55', '56'), boite: unPole([-10, 0, 8, 40]),
+    trace: () => fixes(0) + lameNF(0) + parachute(MILIEU_NF.x, MILIEU_NF.y, -1),
+    doute: 'Sens du parachute : la lame s’ouvre vers la droite (LAME_NF_OUVERTE), l’arc derrière le mouvement (à gauche), comme le 67-68 du même bloc. Marquage 55-56 du bloc temporisé, à vérifier selon l’appareil.'
   },
   {
     id: 'nf-temporise-repos', nom: 'Contact NF temporisé à la fermeture (repos)', famille: 'commande', repere: { fr: 'KA (KT)', iec: 'KF' },
-    bornes: B2('55', '56'), boite: unPole([-10, 0, 8, 40]),
-    trace: () => fixes(0) + lameNF(0) + parachute(MILIEU_NF.x, MILIEU_NF.y, -1),
-    doute: 'Sens du parachute : la lame revient vers la droite, l’arc derrière le mouvement (à gauche).'
+    bornes: B2('55', '56'), boite: unPole([-1, 0, 18, 40]),
+    trace: () => fixes(0) + lameNF(0) + parachute(MILIEU_NF.x, MILIEU_NF.y, 1),
+    doute: 'Sens du parachute : la lame revient vers la gauche, l’arc derrière le mouvement (à droite).'
   },
   {
     id: 'bp-marche', nom: 'Bouton-poussoir à fermeture (marche)', famille: 'commande', repere: { fr: 'S', iec: 'SF' },
