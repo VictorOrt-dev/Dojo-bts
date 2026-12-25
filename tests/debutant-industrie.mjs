@@ -281,10 +281,43 @@ export default async function ({ t, url: U, navigateur }) {
     await action('collegue'); await action('collegue'); await p.click('.bouton-indice');
     const eclairage = await resultat(); await p.click('#mesurer'); await p.click('.bouton-indice');
     t.ok(!/Marche/.test(eclairage) && /Pointes placées/.test(eclairage) && await resultat() !== eclairage && !/Marche/.test(await resultat()), `banc d'éclairage : jamais « Marche », et la mesure faite compte (« ${(await resultat()).slice(0, 90)}… »)`);
+    // Relâcher Marche n'arrête pas une machine auto-maintenue (jeu du 2026-12-25) : seul le fil de maintien coupé l'arrête.
+    const banc = async h => { await aller(p, '#/credits', '#vue'); await aller(p, h, '.bouton-indice'); };
+    const moteur = async () => (await texte(p, '.etat-armoire')).match(/Moteur ?(arrêté|tourne|étoile|triangle)/)?.[1];
+    await banc('#/entrainement/banc?circuit=etoile-triangle&libre=1'); await action('collegue');
+    const tenu = await moteur(); await action('collegue');
+    t.ok(tenu === 'triangle' && await moteur() === 'triangle' && /continue de tourner/.test(await resultat()) && /Arrêt/.test(await resultat()),
+      `étoile-triangle sain : Marche relâchée, le moteur continue (auto-maintien), et l'app dit que l'arrêt est le rôle d'Arrêt (${tenu} puis ${await moteur()} : « ${await resultat()} »)`);
+    await action('consigner');
+    t.ok(/Tu appuies d'abord sur Arrêt/.test(await resultat()) && await moteur() === 'arrêté', 'puis consigner : Arrêt d\'abord, le moteur s\'arrête');
+    await banc('#/entrainement/banc?panne=basculement-colle'); await action('collegue');
+    t.ok(!/mesure vite/.test(await resultat()) && /prends ton temps/.test(await resultat()), 'relais proche du déclenchement : l\'app ne dit jamais de mesurer vite sous tension');
+    await banc('#/entrainement/banc?panne=maintien-coupe'); await action('collegue');
+    const avantRelache = await moteur(); await action('collegue');
+    t.ok(avantRelache !== 'arrêté' && await moteur() === 'arrêté' && !/continue de tourner/.test(await resultat()), 'fil de maintien coupé : lui seul fait tomber le moteur quand on relâche Marche');
+    // Réparé, puis réarmé avec Marche maintenue : la machine repart seule. Le rapport garde l'avertissement.
+    await banc('#/entrainement/banc?panne=fusible-l2'); await action('essai');
+    for (let i = 0; i < 20 && !/déconsigne le départ/.test(await resultat()); i++) {
+      await p.click('.bouton-indice'); if (/déconsigne le départ/.test(await resultat())) break;
+      const b = await p.$('[data-suggere="true"]'); if (b) await b.click(); else await p.click('#mesurer');
+    }
+    await action('consigner'); await action('collegue'); await p.click('.bouton-indice');
+    t.ok(/relâcher Marche/.test(await resultat()) && !!(await p.$('[data-action="collegue"][data-suggere]')), `réparé, relais à réarmer, Marche maintenue : l'indice fait d'abord relâcher Marche (« ${(await resultat()).slice(0, 110)}… »)`);
+    await action('rearmer'); await p.waitForSelector('.bilan');
+    t.ok(/Marche était encore maintenue/.test(await texte(p, '#vue')) && /relâcher Marche avant de réarmer/.test(await texte(p, '#vue')), 'réarmé avec Marche maintenue : le rapport dit que la machine est repartie sans nouvel appui');
     // Ailleurs, `relais` est un différentiel : ni relais thermique, ni KM1 dans un logement (relecture technique).
     await aller(p, '#/entrainement/banc?panne=radiateur-isolement', '.bouton-indice'); await p.waitForFunction(() => /AGCP/.test(document.querySelector('#vue').textContent));
     await p.click('.bouton-indice');
     t.ok(/différentiel/.test(await resultat()) && !/thermique|KM1/.test(await resultat()), `tableau de logement : l'indice parle du différentiel, pas d'un relais thermique (« ${(await resultat()).slice(0, 90)}… »)`);
+    // Jeu du 2026-12-25 : 2,3 kΩ entre phase et terre, c'est le défaut lui-même, pas « un récepteur » ; et ce tableau n'a pas de Q1.
+    await action('consigner'); await p.click('[data-onglet-banc="multimetre"]'); await p.click('[data-fonction="ohm"]');
+    const aide = await texte(p, '#aide-fonction');
+    await p.selectOption('#rouge', 'pp'); await p.selectOption('#noir', 'pt'); await p.click('#mesurer');
+    const lu = await texte(p, '.console-banc');
+    t.ok(/kΩ/.test(lu) && /on attend OL/.test(lu) && /défaut d'isolement/.test(lu) && !/Résistance d'un récepteur/.test(lu), 'tableau de logement : quelques kΩ entre phase et terre se lisent comme un défaut d\'isolement');
+    await p.selectOption('#rouge', 'L'); await p.click('#mesurer');
+    const amont = await resultat();
+    t.ok(/en amont de Q0/.test(aide) && /amont de Q0/.test(amont) && !/Q1/.test(aide + amont), `tableau de logement : les consignes de sécurité nomment Q0, pas Q1 (« ${amont.slice(0, 80)}… »)`);
     await contexte.close();
     const svg = fs.readFileSync(path.join(RACINE, 'img/banc/etoile-triangle.svg'), 'utf8');
     const barres = [...svg.matchAll(/M(\d+) (\d+)l(-?9) 17M\1 (\d+)h(-?10)/g)].filter(m => Number(m[4]) === Number(m[2]) + 16 && Math.sign(m[3]) === Math.sign(m[5])).map(m => `${m[1]},${m[2]}`);

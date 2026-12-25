@@ -1139,7 +1139,7 @@ async function paquetSecurite3(t) {
     'banc, mode d\'emploi : la mesure sous tension rappelle habilitation, catégorie de l\'appareil et EPI');
   const lireBanc = f => JSON.parse(fs.readFileSync(path.join(RACINE, 'data', f), 'utf8')).pannes;
   const et = lireBanc('banc-etoile-triangle.json');
-  t.ok(['tempo-hs', 'basculement-colle'].every(id => /^.*Fais relâcher Marche et attends l'arrêt du moteur, puis consigne/.test(et.find(p => p.id === id).pistes.find(x => x.consigner).pourquoi)),
+  t.ok(['tempo-hs', 'basculement-colle'].every(id => /^.*Fais relâcher Marche, puis consigne .*tu appuieras d'abord sur Arrêt, et tu attendras l'arrêt du moteur/.test(et.find(p => p.id === id).pistes.find(x => x.consigner).pourquoi)),
     'étoile-triangle (tempo-hs, basculement-colle) : arrêter le moteur avant de consigner, plus d\'ouverture en charge');
   const rad = lireBanc('banc-tableau-logement.json').find(p => p.id === 'radiateur-isolement');
   t.ok(/ne se prouve qu'au mégohmmètre \(500 V DC, au moins 1 MΩ\)/.test(rad.methode) && /en parallèle : toutes affichent la même valeur/.test(rad.methode) && /débranche les appareils un à un en remesurant/.test(rad.methode)

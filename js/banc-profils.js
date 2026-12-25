@@ -24,6 +24,7 @@ export const PROFILS = {
     mesureDepart: { rouge: 'b', noir: 'bn' },
     amont: ['L', 'N'],
     organe: 'Q0',
+    terreIsolee: ['PE', 'pt'],   // consigné, tout conducteur actif doit y lire OL (ailleurs, la commande est reliée à la terre)
     consigner: 'Consigner l\'installation (AGCP + VAT)',
     deconsigner: 'Déconsigner (refermer l\'AGCP)',
     consigneTexte: 'Installation consignée : AGCP Q0 ouvert et cadenassé, absence de tension vérifiée au VAT. L\'arrivée du distributeur (amont de Q0) reste sous tension.',
@@ -177,7 +178,11 @@ export const PROFILS = {
     pince: [{ id: 0, libelle: 'L1' }, { id: 1, libelle: 'L2' }, { id: 2, libelle: 'L3' }],
     pinceNote: () => '(plaque : 28 A en triangle sur 400 V)',
     pinceVia: 'pince',
-    relacher(etat) { Object.assign(etat, { km1: false, km2: false, km3: false, tempo: false, moteur: 'arrêté' }); },
+    // Marche relâchée : l'auto-maintien (KM1 13-14) garde KM1 collé. Sans lui (fil de maintien coupé), tout retombe.
+    relacher(etat, lire) {
+      const m = lire('x3', 'n0', 'hz', { ...etat, marche: false });
+      if (m.instable || m.valeur <= 150) Object.assign(etat, { km1: false, km2: false, km3: false, tempo: false, moteur: 'arrêté' });
+    },
     // Contacteurs, verrouillages croisés (contacts miroirs) et contacts temporisés de KT.
     commande(c, e) {
       const km3 = e.km3 || e.soudes?.has('km3');
@@ -219,7 +224,7 @@ export const PROFILS = {
       if (!s.km2) {
         if (via === 'collegue') {
           Object.assign(etat, { km1: true, km3: s.km3, km2: false, tempo: s.tempo, moteur: 'étoile' });
-          return { courants: [40.3, 40.9, 40.6], texte: 'Le moteur démarre en étoile, le délai passe… et il ne bascule pas en triangle : un seul claquement. Il peine sous la charge du ventilateur : le relais thermique déclenchera au bout de 40 s environ, mesure vite.' };
+          return { courants: [40.3, 40.9, 40.6], texte: 'Le moteur démarre en étoile, le délai passe… et il ne bascule pas en triangle : un seul claquement. Il peine sous la charge du ventilateur : en vrai, le relais thermique déclencherait au bout de 40 s environ. Ici le temps s\'arrête : prends ton temps pour mesurer.' };
         }
         return arret('Le moteur démarre en étoile mais ne bascule jamais en triangle : un seul claquement. Il peine sous la charge, et au bout de 40 s le relais thermique déclenche.', [40.3, 40.9, 40.6], { relais: true });
       }

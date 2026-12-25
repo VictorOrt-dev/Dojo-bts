@@ -230,7 +230,7 @@ function jouer(vue, s, scenarios) {
         etat.journal.push(`${etat.a} – ${etat.b} sous ${etat.tension} V DC, ${duree} : ${formater(r.valeur)}${r.ip ? ` (DAR ${deuxDec(r.ip.dar)}, IP ${deuxDec(r.ip.ip)})` : ''}${r.degat ? ' (électronique raccordée)' : ''}${r.liaison ? ' (à travers l\'enroulement)' : ''}`);
         if (!r.degat && !r.methode) etat.valides.add(cle(etat.a, etat.b));
         if (r.ip && !r.degat && !r.methode) etat.ip.add(cle(etat.a, etat.b));
-      } else if (r.danger) etat.journal.push(`Essai sous tension refusé par la sécurité : ${r.danger.toLowerCase()}.`);
+      } else if (r.danger) etat.journal.push(`Essai arrêté par l'app, un vrai appareil ne t'arrête pas : ${r.danger.toLowerCase()}.`);
       afficher();
       vue.querySelector('.megohmmetre').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     });
@@ -274,7 +274,8 @@ function jouer(vue, s, scenarios) {
         ${manquantes.length ? `<p>Sans mesure valable entre ${manquantes.map(k => k.replace('|', ' et ')).join(', ')}, la conclusion ne repose sur rien de solide.</p>` : ''}
         ${ipManquant ? '<p>Pas d\'indice de polarisation : sur un enroulement, seul l\'essai de 10 minutes (IP = R10 min / R1 min) montre l\'état du vernis et l\'humidité.</p>' : ''}</div>` : ''}
       <div class="essentiel">
-        <div class="${v.bon ? 'lecon' : 'diagnostic'}"><p class="lecon-titre">${v.bon ? 'Ta conclusion' : 'Pourquoi ce n\'est pas ça'}</p><p>${esc(typo(v.explication))}</p></div>
+        ${v.bon && !juste ? '<div class="diagnostic"><p class="lecon-titre">Trop tôt pour conclure</p><p>Sans toutes les mesures, on ne remet jamais un circuit sous tension, même si on a deviné juste.</p></div>'
+          : `<div class="${v.bon ? 'lecon' : 'diagnostic'}"><p class="lecon-titre">${v.bon ? 'Ta conclusion' : 'Pourquoi ce n\'est pas ça'}</p><p>${esc(typo(v.explication))}</p></div>`}
         <div class="lecon"><p class="lecon-titre">Ce qu'il y avait</p><p>${esc(typo(s.conclusion.cause))}</p></div>
         ${blocRisque(s.conclusion.risque)}
       </div>

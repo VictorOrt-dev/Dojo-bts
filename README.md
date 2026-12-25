@@ -6,7 +6,7 @@
 **Orientation** (validée le 26/11/2026) : devenir un vrai crack de l'électricité en partant de zéro, au **bâtiment** puis à
 l'**industrie**. L'app ne couvre pas l'ensemble du BTS MS (mécanique, hydraulique, organisation de la maintenance) : elle
 se concentre sur l'électricité. Plan pédagogique : [`docs/modules-proposition.md`](docs/modules-proposition.md). Le contenu
-est en cours de relecture par un formateur ; l'app ne prétend pas préparer à une épreuve du diplôme.
+n'est pas encore relu par un formateur ; l'app ne prétend pas préparer à une épreuve du diplôme.
 
 Pas une app de révision : un **simulateur d'entraînement pour électriciens**. Le cœur, c'est la
 pratique : diagnostic au **banc de mesure** (panne cachée, multimètre, LoZ, pince, consignation), **cas de panne** pas à pas,

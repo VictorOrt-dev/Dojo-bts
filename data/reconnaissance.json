@@ -1784,7 +1784,7 @@
     },
     "explication": "Une chaîne de panneaux en série produit plusieurs centaines de volts continus dès qu'il fait jour. Seul le sectionneur côté continu, ouvert, isole les câbles de l'onduleur ; les câbles des panneaux restent sous tension.",
     "reperage": "Étiquettes « Attention : deux sources de tension » et « Ne pas manœuvrer en charge » sur le coffret DC.",
-    "role": "Ouvrir le sectionneur DC, puis travailler comme si les câbles des panneaux étaient toujours sous tension.",
+    "role": "Geste d'un pro habilité et formé au photovoltaïque : même sectionneur DC ouvert, les câbles des panneaux restent sous tension.",
     "domaines": [
       "tbt-cc",
       "securite"
@@ -2080,7 +2080,7 @@
       "Le circuit existant du lave-linge": "Le circuit du lave-linge est prévu pour 20 A et un seul appareil ; une borne appelle 32 A pendant toute la charge.",
       "Une rallonge depuis la maison": "Une rallonge enroulée chauffe : la chaleur des spires serrées ne s'évacue plus et, sur une charge de plusieurs heures, l'isolant fond."
     },
-    "explication": "Une borne de recharge a son circuit dédié depuis le tableau, avec un disjoncteur dimensionné pour sa puissance et une protection différentielle 30 mA adaptée aux fuites en courant continu (type B, ou type A si la borne détecte elle-même le continu).",
+    "explication": "Une borne de recharge a son circuit dédié depuis le tableau, avec un disjoncteur dimensionné pour sa puissance et une protection différentielle 30 mA adaptée aux fuites en courant continu (type B, ou type A si la borne détecte elle-même le continu). Pose réservée à un installateur qualifié IRVE.",
     "reperage": "Circuit étiqueté « IRVE » au tableau ; puissance et protections demandées sur la notice de la borne.",
     "role": "Recharger un véhicule à pleine puissance pendant des heures sans surcharger le reste de l'installation.",
     "domaines": [
@@ -2135,9 +2135,9 @@
       "L'interrupteur différentiel du tableau": "Le différentiel du tableau est côté alternatif : il n'isole pas le câblage continu des panneaux.",
       "Le parafoudre côté alternatif": "Un parafoudre protège contre les surtensions ; il ne sert pas à isoler un circuit."
     },
-    "explication": "Les panneaux produisent dès qu'ils reçoivent de la lumière. Pour intervenir sur l'onduleur ou son câblage, on ouvre l'interrupteur-sectionneur côté continu, en plus de la coupure côté alternatif.",
+    "explication": "Les panneaux produisent dès qu'ils reçoivent de la lumière. Pour intervenir sur l'onduleur ou son câblage, un pro habilité et formé ouvre l'interrupteur-sectionneur côté continu, en plus de la coupure côté alternatif. Les câbles entre les panneaux et ce sectionneur restent sous tension.",
     "reperage": "Coffret côté continu près de l'onduleur, avec l'étiquette d'avertissement des deux sources de tension.",
-    "role": "Séparer les panneaux de l'onduleur avant toute intervention côté continu.",
+    "role": "Séparer les panneaux de l'onduleur avant toute intervention d'un pro, qui consigne et fait la VAT.",
     "domaines": [
       "securite",
       "mono-bt"
@@ -2225,7 +2225,7 @@
       "mono-bt"
     ],
     "norme": "IEC 60364-6",
-    "risque": "Mesurer sous tension ou oublier de débrancher l'électronique : le mégohmmètre injecte 500 V, détruit un variateur ou une box, et fausse la mesure.",
+    "risque": "Mesurer sous tension t'expose au réseau et détruit l'appareil. Oublier de débrancher l'électronique : les 500 V détruisent un variateur ou une box, et la mesure est fausse.",
     "relecture": true
   },
   {
@@ -2770,7 +2770,7 @@
       "N'importe quelle prise du garage": "Le circuit des prises du garage alimente d'autres appareils, et ses prises standard ne sont pas faites pour un courant fort pendant des heures.",
       "Une prise standard sur un circuit 20 A": "Le calibre du circuit protège le câble, pas la prise : un socle standard n'est pas fait pour un courant fort pendant des heures, ses contacts chauffent."
     },
-    "explication": "Sans borne, une recharge occasionnelle se fait sur une prise renforcée, alimentée par son propre circuit depuis le tableau : ses contacts sont faits pour un courant élevé pendant des heures. Jamais de rallonge ni de multiprise.",
+    "explication": "Sans borne, une recharge occasionnelle se fait sur une prise renforcée, alimentée par son propre circuit, créé par un électricien depuis le tableau : ses contacts sont faits pour un courant élevé pendant des heures. Jamais de rallonge ni de multiprise.",
     "reperage": "Prise renforcée : prévue par son fabricant pour la recharge d'un véhicule ; circuit étiqueté au tableau.",
     "role": "Recharger un véhicule de temps en temps, sans borne, sans faire chauffer une prise ordinaire.",
     "domaines": [

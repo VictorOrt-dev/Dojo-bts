@@ -44,7 +44,7 @@ export const LEXIQUE = [
   { id: 'bornier', terme: 'Bornier', motifs: [{ re: 'borniers?', i: true }], def: 'Rangée de bornes repérées (X1 : 1, X1 : 2…) où arrivent les câbles : un point de mesure idéal.' },
   { id: 'variateur', terme: 'Variateur', motifs: [{ re: 'variateurs?', i: true }], def: 'Électronique qui règle la vitesse d\'un moteur. Ses condensateurs restent chargés après la coupure.' },
   { id: 'court-circuit', terme: 'Court-circuit', motifs: [{ re: 'courts?-circuits?', i: true }], def: 'Contact direct entre deux conducteurs : courant énorme, arc, la protection doit couper aussitôt.' },
-  { id: 'irve', terme: 'IRVE (borne de recharge)', motifs: [{ re: 'IRVE' }, { re: 'bornes? de recharge', i: true }], def: 'Infrastructure de recharge de véhicules électriques. Au-delà de 3,7 kW, posée par un installateur qualifié IRVE.' },
+  { id: 'irve', terme: 'IRVE (borne de recharge)', motifs: [{ re: 'IRVE' }, { re: 'bornes? de recharge', i: true }], def: 'Recharge des véhicules électriques. Au-delà de 3,7 kW, posée par un installateur qualifié IRVE ; en dessous, par un électricien.' },
   { id: 'pv', terme: 'Photovoltaïque (PV)', motifs: [{ re: 'PV' }, { re: 'photovoltaïques?', i: true }], def: 'Panneaux qui produisent du courant continu dès qu\'il fait jour, même onduleur coupé.' },
   { id: 'onduleur', terme: 'Onduleur', motifs: [{ re: 'onduleurs?', i: true }], def: 'Transforme le courant continu (panneaux, batterie) en alternatif 230 / 400 V pour le réseau.' },
   { id: 'surcharge', terme: 'Surcharge', motifs: [{ re: 'surcharges?', i: true }], def: 'Courant un peu trop fort mais durable (trop d\'appareils, moteur freiné) : le câble chauffe lentement.' },

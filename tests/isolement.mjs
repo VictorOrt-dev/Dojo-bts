@@ -80,6 +80,12 @@ export default async function ({ t, url: U, navigateur }) {
   t.ok((await p.textContent('.bilan')).includes('Mesure de pro') && (await p.textContent('.bilan')).includes('+50 XP'), 'mesure clé faite, bonne conclusion, sans faute : « Mesure de pro », +50 XP');
 
   // TBTS : 250 V conseillé
+  // Conclure sans mesurer (jeu du 2026-12-25) : le rapport ne dit jamais que le circuit peut être mis sous tension.
+  await ouvrir('iso-prises-neuves');
+  await p.locator('[data-verdict]').filter({ hasText: 'très au-dessus du seuil' }).click(); await p.waitForSelector('.bilan');
+  const sansMesure = await p.textContent('#vue .essentiel');
+  t.ok(!/mise? sous tension/.test(sansMesure) && !/Ta conclusion/.test(sansMesure) && /on ne remet jamais un circuit sous tension/.test(sansMesure),
+    `« Conforme » sans aucune mesure : pas de feu vert dans le rapport (« ${sansMesure.replace(/\s+/g, ' ').trim().slice(0, 130)}… »)`);
   await ouvrir('iso-commande-24v');
   await p.click('[data-prep="consigne"]'); await p.click('[data-prep="debranche"]');
   r = await mesurer('+24 V', 'PE', 1000);

@@ -194,6 +194,20 @@ export default async function ({ t }) {
   t.ok(COULEUR_TENSION === '#C2410C' && contraste >= 4.5 && tensions.length > 0 && tensions.every(p => p.includes(`stroke="${COULEUR_TENSION}"`) && p.includes('stroke-dasharray="3 3"')) &&
     !/class="courant"[^>]*stroke="#C2410C"/.test(vue) && COULEUR_TENSION !== COULEUR_INTERACTION,
     `dessin : tension sans courant en orange foncé ${COULEUR_TENSION}, en tirets (contraste ${contraste.toFixed(2)}:1 sur le blanc) ; le courant reste bleu`);
+  // Tout organe traversé par le courant est en bleu, contacts compris (jeu du 2026-12-25) : la légende dit « non marqué :
+  // pas de tension prévue », un contact noir en charge serait donc un mensonge dangereux.
+  const oublis = [];
+  let nEtats = 0;
+  for (const f of ['schemas-batiment.json', 'schemas-industrie.json']) for (const d of JSON.parse(lire(`data/${f}`)).schemas) {
+    for (const actionnes of [[], ...commandes(d).map(c => [c])]) {
+      const r = simuler(d, { actionnes });
+      const attendu = new Set(r.organes.filter(o => o.etat === 'courant').map(o => o.rang)).size;
+      const dessine = (dessinerLogique(d, r).match(/class="sym actif"/g) ?? []).length;
+      if (attendu) nEtats++;
+      if (attendu !== dessine) oublis.push(`${d.id} ${actionnes.join('+') || 'repos'} : ${dessine}/${attendu}`);
+    }
+  }
+  t.ok(nEtats > 10 && !oublis.length, `dessin : ${nEtats} états, chaque organe traversé par le courant est en bleu` + (oublis.length ? ' — ' + oublis.slice(0, 6).join(' ; ') : ''));
   const piege = dessinerLogique(sa, simuler(sa), { points: [{ t: 'A<B"', x: '10', y: '10' }] });
   t.ok(piege.includes('>A&lt;B&quot;</text>') && !piege.includes('A<B') && piege.includes('y="12.3"') &&
     /^<svg role="img" aria-label="Schéma : Simple allumage" /.test(vueRepos),

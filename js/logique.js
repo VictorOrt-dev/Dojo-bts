@@ -417,9 +417,8 @@ export function dessinerLogique(def, res, { halo = '', points = [] } = {}) {
   // C : sectionneur en service, dessiné fermé, puisque le courant le traverse.
   const travail = [...new Set(organes.filter(o => (o.nature === 'C' || CONTACTS.has(o.nature)) && (o.nature === 'NF' || o.nature === 'NFT' ? !o.ferme : o.ferme) &&
     !(o.symbole === 'inverseur' && o.nature === 'NF')).map(o => o.rang))];
-  // Bleu = courant (légende) : un contact ouvert d'un contacteur collé reste noir.
-  const enService = new Set(organes.filter(o => (o.nature === 'R' || o.nature === 'B') && o.etat === 'courant').map(o => o.repere));
-  const actifs = organes.filter(o => enService.has(o.repere) && o.etat === 'courant').map(o => o.rang);
+  // Bleu = courant (légende) : tout organe traversé, contacts et sectionneur compris ; un contact ouvert reste noir.
+  const actifs = organes.filter(o => o.etat === 'courant').map(o => o.rang);
   const calque = `${cadreHalo}<g class="etat" fill="none" stroke="${COULEUR_INTERACTION}">${blanc.replaceAll('stroke="#fff"', 'stroke="#fff" class="fond"')}${bleu}</g>${points1}${pastilles}`;
   const svg = dessinerSchema({ ...def, textes: [] }, { couleur: true, echelle: 1, cadre: false, travail, actif: actifs, calque });
   // Nom accessible : le lecteur d'écran ne lit pas les repères un à un, l'état est donné en texte à côté.
