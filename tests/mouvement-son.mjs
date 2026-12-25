@@ -159,6 +159,8 @@ export default async function ({ t, url: U, navigateur }) {
     t.ok(fil.trait.nom === 'courant' && fil.trait.duree === '0.4s' && fil.trait.courbe === 'ease-in-out' && /var\(--avance-avant/.test(fil.k?.join() ?? '') && fil.avant === fil.attendu
       && fil.noeud.nom === 'allumer' && fil.noeud.duree === '0.4s',
       `progression : le courant part du nœud précédent (--avance-avant ${fil.avant}, attendu ${fil.attendu}) jusqu'au nœud en cours, qui s'allume (${fil.trait.duree}, ${fil.trait.courbe})`);
+    // La question ratée plus haut est tirée au hasard : si elle est du domaine sécurité, l'accueil met la révision en tête, sans jauge. On la corrige.
+    await p.evaluate(async id => (await import('/js/xp.js')).noterReponse('reco', id, true), q.id);
     await p.goto(U + '#/entrainement'); await p.waitForSelector('#vue .prochaine'); await p.waitForTimeout(300);
     const jauge = await anim(p, '.prochaine-jauge .bornier', '::after');
     t.ok(jauge.nom === 'none', `accueil : la barre de la carte vedette ne rejoue pas le courant (${jauge.nom}) : c'est un état, pas une progression en direct`);

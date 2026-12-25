@@ -166,12 +166,16 @@ export default async function ({ t, navigateur }) {
         await p.addInitScript(() => {
           new MutationObserver(() => { if (document.querySelector('.ecran-secours')) globalThis.vuSecours = true; }).observe(document, { childList: true, subtree: true });
           navigator.storage.persisted = async () => false; navigator.storage.persist = async () => { throw new Error('refusé'); };
-          setTimeout(() => { Promise.reject(new Error('essai : promesse sans gravité')); setTimeout(() => { throw new Error('essai : erreur sans gravité'); }); }, 50);
+          const guet = setInterval(() => {   // dès que le filet est chargé, avant le premier écran
+            if (!globalThis.secours) return;
+            clearInterval(guet); globalThis.ecranAvant = document.querySelector('#vue')?.textContent.trim() ?? '';
+            Promise.reject(new Error('essai : promesse sans gravité')); setTimeout(() => { throw new Error('essai : erreur sans gravité'); });
+          }, 5);
         });
         await c.route('**/data/*.json', async r => { await new Promise(ok => setTimeout(ok, 1500)); await r.continue().catch(() => {}); });
         await p.goto(U + BANC, { waitUntil: 'commit' });
         const ouvert = await attendreVue(p, /Guide du banc/, 9000), l = (await notees(p)).map(e => e.quoi);
-        t.ok(ouvert && chargements === 1 && !await p.evaluate(() => globalThis.vuSecours) && l.length === 2 && l.every(q => /sans gravité/.test(q)), `erreurs sans gravité pendant que le premier écran se charge : notées, ni relance ni message${ouvert && chargements === 1 ? '' : ` — ${chargements} ouvertures, notées : ${l.join(' ; ')}`}`);
+        t.ok(ouvert && chargements === 1 && await p.evaluate(() => globalThis.ecranAvant === '' && !globalThis.vuSecours) && l.length === 2 && l.every(q => /sans gravité/.test(q)), `erreurs sans gravité pendant que le premier écran se charge : notées, ni relance ni message${ouvert && chargements === 1 ? '' : ` — ${chargements} ouvertures, notées : ${l.join(' ; ')}`}`);
       })
     ]);
 
