@@ -58,19 +58,26 @@ export default async function ({ t, url: U, navigateur }) {
     await aller(p, '#/entrainement/isolement?s=iso-moteur-variateur', '#tester');
     await p.click('[data-prep="debranche"]');
     let e = await essai();
-    t.ok(!e.debranche && e.dangers.length === 1 && /sous tension/.test(e.dangers[0]) && await p.getAttribute('[data-prep="debranche"]', 'aria-pressed') === 'false'
-      && /Consigne d'abord/.test(await texte(p, '.note-preparation')), `débrancher le variateur sans consigner : refusé, alerte de sécurité (« ${e.dangers[0]} »)`);
-    await p.click('[data-prep="consigne"]'); await p.click('[data-prep="debranche"]'); e = await essai();
+    t.ok(!e.debranche && e.dangers.length === 1 && /sans consigner/.test(e.dangers[0]) && await p.getAttribute('[data-prep="debranche"]', 'aria-pressed') === 'false'
+      && /sous tension.*Consigne d'abord/.test(await texte(p, '.note-preparation')), `débrancher le variateur sans consigner : refusé, alerte de sécurité (« ${e.dangers[0]} »)`);
+    await p.click('[data-prep="consigne"]');
     const note = await texte(p, '.note-preparation');
-    t.ok(e.debranche && e.dangers.length === 1 && /condensateurs/.test(note) && /notice/.test(note), 'consigné d\'abord : le variateur se débranche, et la décharge de ses condensateurs est rappelée');
+    t.ok(/condensateurs/.test(note) && /notice/.test(note) && /bus continu/.test(note), 'sitôt consigné, avant de débrancher : la décharge des condensateurs du variateur est rappelée');
+    await p.click('[data-prep="debranche"]'); e = await essai();
+    t.ok(e.debranche && e.dangers.length === 1, 'consigné : le variateur se débranche, sans nouvelle alerte');
     for (const a of ['L1', 'L2', 'L3']) { await p.selectOption('#iso-a', a); await p.selectOption('#iso-b', 'PE'); await p.click('#tester'); }
     await p.click('.choix-btn:has-text("sécher")'); await p.waitForSelector('.bilan');
     const rapport = await texte(p, 'main');
     t.ok(!rapport.includes('Mesure de pro') && rapport.includes('Bonne conclusion, mais pas en sécurité') && /Alertes sécurité ?1/.test(rapport) && rapport.includes(e.dangers[0]),
       'rapport : bonne conclusion, « mais pas en sécurité », le geste dangereux cité ; plus de « Mesure de pro. »');
-    await aller(p, '#/entrainement/isolement?s=iso-commande-24v', '#tester');
-    await p.click('[data-prep="debranche"]'); e = await essai();
-    t.ok(!e.debranche && e.dangers.length === 0 && e.methode.length === 1, 'cartes d\'automate en 24 V : refusé aussi, en erreur de méthode (elle abîme les cartes, elle n\'expose personne)');
+    for (const [id, raison] of [['iso-commande-24v', /démarrer et te happer/], ['iso-alternateur-humide', /démarrer seul/]]) {
+      await aller(p, `#/entrainement/isolement?s=${id}`, '#tester');
+      await p.click('[data-prep="debranche"]'); e = await essai();
+      const dit = await texte(p, '.note-preparation');
+      t.ok(!e.debranche && e.dangers.length === 1 && raison.test(dit), `${id} : refusé aussi, avec son vrai danger (« ${dit.slice(0, 110)}… »)`);
+    }
+    await p.click('[data-prep="consigne"]'); await p.click('[data-prep="debranche"]'); await p.click('[data-prep="consigne"]'); await p.click('[data-prep="debranche"]'); e = await essai();
+    t.ok(e.debranche && e.dangers.length === 2, 'déconsigné, puis rebrancher l\'électronique : refusé de la même façon');
     await contexte.close();
   }
 

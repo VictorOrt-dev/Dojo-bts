@@ -1756,7 +1756,7 @@
     ],
     "conclusion": {
       "cause": "Intervention programmée : l'enjeu est l'ordre des manœuvres et le respect des serrures d'interverrouillage.",
-      "remede": "L'ordre suivi dans ce cas : ouvrir la BT ; ouvrir l'interrupteur HTA et le condamner ; identifier la cellule ; vérifier l'absence de tension, puis fermer le sectionneur de terre (il libère la clé de porte) ; aux bornes du transformateur, VAT côté HTA et BT, puis mise à la terre et en court-circuit côté BT ; attestation de consignation. La remise en service suit sa propre procédure, par le personnel habilité HTA.",
+      "remede": "L'ordre suivi dans ce cas : ouvrir le disjoncteur général BT et le condamner ; ouvrir l'interrupteur HTA et le condamner ; identifier la cellule ; vérifier l'absence de tension, puis fermer le sectionneur de terre (il libère la clé de porte) ; aux bornes du transformateur, VAT côté HTA et BT, puis mise à la terre et en court-circuit côté BT ; attestation de consignation. La remise en service suit sa propre procédure, par le personnel habilité HTA.",
       "lecon": "Les serrures imposent l'ordre sûr : une clé qui ne tourne pas signale une manœuvre oubliée, jamais une serrure à forcer.",
       "piege": "La terre fermée par la cellule protège le côté HTA, pas le côté BT : un groupe électrogène ou un retour par la BT peut réalimenter le transformateur, qui remonte alors la tension en HTA.",
       "risque": "En HTA, l'arc s'amorce sans contact : s'approcher suffit, sans rien toucher. Forcer une serrure ou ouvrir une case non mise à la terre, c'est l'arc électrique, des brûlures graves et souvent la mort.",

@@ -1026,7 +1026,7 @@
       "securite"
     ],
     "norme": "NF C 18-510 (domaines de tension)",
-    "risque": "En HTA, l'arc s'amorce sans contact : se croire « en BT » dans un poste et s'approcher d'une cellule ouverte suffit à être électrocuté ou brûlé gravement. Seule une personne habilitée pour la HTA s'en approche."
+    "risque": "En HTA, l'arc s'amorce sans contact : se croire « en BT » dans un poste et s'approcher d'une cellule porte ouverte suffit à être électrocuté ou brûlé gravement. L'habilitation HTA est obligatoire, mais ne suffit pas : il faut aussi un ordre et une procédure."
   },
   {
     "id": "reco-habilitation-b1v",
