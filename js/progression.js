@@ -216,7 +216,7 @@ export function prochaineSeance(etat, { revisionDue = 0, maintenant = Date.now()
   const aRevoir = dans.find(e => e.statut === 'a-revoir');
   if (aRevoir && aRevoir.critiques.length) return { type: 'a-revoir', titre: aRevoir.module.titre, desc: 'Module maîtrisé, mais une erreur de sécurité attend : refais l\'exercice concerné, sans erreur.', ...base(aRevoir), href: lienModule(aRevoir.module) };
   if (aRevoir) return { type: 'a-revoir', titre: aRevoir.module.titre, desc: 'Module maîtrisé, mais des erreurs reviennent : une séance pour le consolider.', ...base(aRevoir) };
-  if (revisionDue >= 8) return { type: 'revision', titre: 'À réviser', desc: `${revisionDue} erreurs passées à revoir aujourd'hui, tous modules mélangés.`, href: '#/entrainement/revision', module: null, etat: null, manque: null };
+  if (revisionDue >= 8) return { type: 'revision', titre: 'Révision du jour', desc: 'Des erreurs passées, tous modules mélangés.', href: '#/entrainement/revision', module: null, etat: null, manque: null };
   const enCours = dans.filter(e => e.statut === 'en-cours');
   const pret = enCours.find(e => !e.prochaineLe || e.prochaineLe <= maintenant) ?? enCours[0];
   if (pret?.bloqueSecurite) return { type: 'en-cours', titre: pret.module.titre, desc: 'Il ne manque qu\'une chose : corriger l\'erreur de sécurité, en refaisant l\'exercice concerné sans erreur.', ...base(pret), href: lienModule(pret.module) };
@@ -235,7 +235,7 @@ export function prochaineSeance(etat, { revisionDue = 0, maintenant = Date.now()
   return { type: 'libre', titre: 'Entraînement libre', desc: 'Tous tes modules sont maîtrisés ou attendent leurs prérequis : banc, examen d\'entraînement, révision.', href: '#/entrainement/banc', module: null, etat: null, manque: null };
 }
 
-const NOMS_FIN = { habitat: 'Habitat', industrie: 'Industrie' };
+const NOMS_FIN = { habitat: 'Bâtiment', industrie: 'Industrie' };
 /** Habitat ou Industrie entièrement maîtrisé : de quoi le dire, sinon null. @param {EtatModule[]} etats @param {string | null | undefined} parcours */
 function parcoursTermine(etats, parcours) {
   const l = etats.filter(e => e.module.parcours === parcours);

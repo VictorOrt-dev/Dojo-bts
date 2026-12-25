@@ -14,7 +14,8 @@ import { definirCatalogue } from './catalogue.js';
 import { tirerPriorites } from './validation.js';
 import { moduleParId } from './progression.js';
 import { badgeStatut, noteCorrection } from './statuts.js';
-import { aReviser, rappelsPourSeance, intercaler } from './leitner.js';
+import { rappelsPourSeance, intercaler } from './leitner.js';
+import { idsARevoir, suiteRevision } from './revision-jour.js';
 import { zoneMemo, remplirMemo } from './memos.js';
 import * as stockage from './storage.js';
 import { entier, parmi, melanger } from './hasard.js';
@@ -1492,7 +1493,7 @@ export function renderCalcul({ vue, definirTitre, auNettoyage, params }) {
   const duModule = mod ? GENERATEURS.filter(g => mod.calcul.includes(g.id)) : null;
   if (mod && !duModule.length) { location.replace(`#/entrainement/module?m=${mod.id}`); return; }
   if (mod) definirTitre(`Module ${mod.id}`);
-  const dus = revision ? aReviser(stockage.lire(), 'calcul').map(r => r.id).filter(id => GENERATEURS.some(g => g.id === id)) : [];
+  const dus = revision ? idsARevoir(stockage.lire(), 'calcul', params).filter(id => GENERATEURS.some(g => g.id === id)) : [];
   const aFinir = revision && params?.get('reprendre') === '1' && reprise.lire('calcul', reprise.cle('calcul', params.toString()));   // voir renderReco
   if (revision && !dus.length && !aFinir) { location.replace('#/entrainement/revision'); return; }
   if (!seul && !revision && !mod && (!diff || !generateursDe(niveau, dom).length)) {
@@ -1783,7 +1784,9 @@ export function renderCalcul({ vue, definirTitre, auNettoyage, params }) {
       rappels: rappels.length ? { total: rappels.length, reussis: session.rappelsReussis ?? 0 } : null,
       valide: !!progression?.valide && !dejaValide,
       progression: progression && !progression.valide ? progression.texte : null,
-      suite: revision ? { href: '#/entrainement/revision', libelle: 'Retour à « À réviser »' } : session.score >= 8 && suivantNiveau ? { href: lienSeance('#/entrainement/calcul', suivantNiveau.n, dom), libelle: `Passer au niveau ${suivantNiveau.romain}` } : null
+      suite: session.score >= 8 && suivantNiveau ? { href: lienSeance('#/entrainement/calcul', suivantNiveau.n, dom), libelle: `Passer au niveau ${suivantNiveau.romain}` } : null,
+      ...(revision ? suiteRevision(stockage.lire(), params) : {}),
+      ...(revision && params.get('jour') === '1' ? { onRejouer: () => { location.hash = '#/entrainement/revision'; } } : {})
     });
   };
 

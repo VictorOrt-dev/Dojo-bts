@@ -19,7 +19,7 @@ export function feterModule(mod, apres) {
   const rang = rangPour(n);
   const monte = rangPour(n - 1).index < rang.index;
   const parcours = mod.parcours !== 'socle' && resumeParcours(stockage.lire()).find(r => r.parcours === mod.parcours && r.maitrises === r.total);
-  const fin = parcours ? `Parcours ${mod.parcours === 'habitat' ? 'Habitat' : 'Industrie'} terminé : ${parcours.total} modules sur ${parcours.total}. ` : '';
+  const fin = parcours ? `Parcours ${mod.parcours === 'habitat' ? 'Bâtiment' : 'Industrie'} terminé : ${parcours.total} modules sur ${parcours.total}. ` : '';
   const fiabilite = apres.confirme ? 'confirmé' : 'provisoire';
   setTimeout(() => celebrer({
     cle: `module-${mod.id}`,

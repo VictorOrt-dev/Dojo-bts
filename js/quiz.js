@@ -18,7 +18,8 @@ import { melanger } from './hasard.js';
 import { legendeCouleurs } from './couleurs.js';
 import { planche } from './photos.js';
 import * as reprise from './reprise.js';
-import { aReviser, rappelsPourSeance, intercaler } from './leitner.js';
+import { rappelsPourSeance, intercaler } from './leitner.js';
+import { idsARevoir, suiteRevision } from './revision-jour.js';
 import { zoneMemo, remplirMemo } from './memos.js';
 import { estARefaire, signalerCorrection, libelleGain } from './refaire.js';
 import { esc } from './util.js';
@@ -42,9 +43,8 @@ export async function renderReco({ vue, definirTitre, params }) {
   const seule = toutes.find(q => q.id === params?.get('refaire'));
   const refait = !!seule && estARefaire('reco', seule.id);
   if (mod) definirTitre(`Module ${mod.id}`);
-  const dues = revision ? new Set(aReviser(stockage.lire(), 'reco').map(r => r.id)) : null;
   const diff = difficulte(niveau);
-  const disponibles = seule ? [seule] : revision ? toutes.filter(q => dues.has(q.id)) : mod ? toutes.filter(q => mod.reco.includes(q.id)) : diff ? filtrerParDomaine(toutes, dom).filter(q => q.niveau === niveau) : [];
+  const disponibles = seule ? [seule] : revision ? idsARevoir(stockage.lire(), 'reco', params).map(id => toutes.find(q => q.id === id)).filter(Boolean) : mod ? toutes.filter(q => mod.reco.includes(q.id)) : diff ? filtrerParDomaine(toutes, dom).filter(q => q.niveau === niveau) : [];
   // Tout répondu juste, puis quittée avant le rapport : plus rien n'est dû, mais la série se reprend quand même.
   const aFinir = revision && params?.get('reprendre') === '1' && reprise.lire('reco', reprise.cle('reco', params.toString()));
   if (revision && !disponibles.length && !aFinir) { location.replace('#/entrainement/revision'); return; }   // replace : « Retour » ne repasse pas par ici
@@ -70,7 +70,7 @@ export async function renderReco({ vue, definirTitre, params }) {
   });
   const session = {
     questions: intercaler(
-      revision ? melanger(disponibles) : tirerPriorites(disponibles.filter(q => !rappels.includes(q.id)), stockage.lire().stats?.reco?.elements, TAILLE_SESSION - Math.min(rappels.length, TAILLE_SESSION), melanger, { logique: !!mod }),
+      revision ? (params.get('jour') === '1' ? disponibles : melanger(disponibles)) : tirerPriorites(disponibles.filter(q => !rappels.includes(q.id)), stockage.lire().stats?.reco?.elements, TAILLE_SESSION - Math.min(rappels.length, TAILLE_SESSION), melanger, { logique: !!mod }),
       rappels.map(id => ({ ...toutes.find(q => q.id === id), rappel: true })),
       TAILLE_SESSION),
     index: 0,
@@ -251,7 +251,9 @@ export async function renderReco({ vue, definirTitre, params }) {
       rappels: rappels.length ? { total: rappels.length, reussis: session.rappelsReussis ?? 0 } : null,
       valide: !!progression?.valide && !dejaValide,
       progression: progression && !progression.valide ? progression.texte : null,
-      suite: revision ? { href: '#/entrainement/revision', libelle: 'Retour à « À réviser »' } : session.score >= Math.ceil(total * 0.8) && suivantNiveau ? { href: lienSeance('#/entrainement/reco', suivantNiveau.n, dom), libelle: `Passer au niveau ${suivantNiveau.romain}` } : null
+      suite: session.score >= Math.ceil(total * 0.8) && suivantNiveau ? { href: lienSeance('#/entrainement/reco', suivantNiveau.n, dom), libelle: `Passer au niveau ${suivantNiveau.romain}` } : null,
+      ...(revision ? suiteRevision(stockage.lire(), params) : {}),
+      ...(revision && params.get('jour') === '1' ? { onRejouer: () => { location.hash = '#/entrainement/revision'; } } : {})
     });
   };
 

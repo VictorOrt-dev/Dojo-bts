@@ -166,10 +166,10 @@ export default async function ({ t, url: U, navigateur }) {
   {
     const tout = [...ids('socle'), ...ids('industrie')];
     const fini = P.prochaineSeance(sauvegarde({ maitrises: tout }));
-    t.ok(fini.type === 'libre' && fini.titre === 'Parcours Industrie terminé' && /4 modules sur 4/.test(fini.desc) && /Habitat/.test(fini.desc) && fini.href === '#/entrainement/carte',
+    t.ok(fini.type === 'libre' && fini.titre === 'Parcours Industrie terminé' && /4 modules sur 4/.test(fini.desc) && /Bâtiment/.test(fini.desc) && fini.href === '#/entrainement/carte',
       `industrie finie : « ${fini.titre} », ${fini.desc}`);
     const complet = P.prochaineSeance(sauvegarde({ maitrises: MODULES.map(m => m.id) }));
-    t.ok(complet.titre === 'Parcours Industrie terminé' && !/Habitat/.test(complet.desc) && complet.href === '#/entrainement/banc', 'tout est fini : l\'habitat n\'est plus proposé, l\'entraînement libre reste');
+    t.ok(complet.titre === 'Parcours Industrie terminé' && !/Bâtiment/.test(complet.desc) && complet.href === '#/entrainement/banc', 'tout est fini : l\'habitat n\'est plus proposé, l\'entraînement libre reste');
     t.ok(P.prochaineSeance(sauvegarde({ maitrises: tout.filter(id => id !== 'I04') })).titre !== 'Parcours Industrie terminé', 'il manque I04 : le parcours n\'est pas dit terminé');
 
     const { contexte, page: p } = await ouvrir(sauvegarde({ maitrises: tout }));

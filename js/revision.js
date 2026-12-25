@@ -16,6 +16,7 @@ import { esc } from './util.js';
 
 import { statutDe, STATUTS } from './statuts.js';
 import { BOITES, MODES_REVISION, enRevision } from './leitner.js';
+import { lienExercice as lien } from './revision-jour.js';
 
 const JOUR = 24 * 60 * 60 * 1000;
 
@@ -44,10 +45,6 @@ export async function renderRevision({ vue, definirTitre }) {
     : r.mode === 'calcul' ? GENERATEURS.find(g => g.id === r.id)?.niveau
       : r.mode === 'panne' ? cas.find(c => c.id === r.id)?.niveau
         : r.mode === 'isolement' ? iso.find(x => x.id === r.id)?.niveau : r.mode === 'depannage' ? dep.find(x => x.id === r.id)?.niveau : banc.pannes.find(p => p.id === r.id)?.niveau;
-  const lien = r => r.mode === 'panne' ? `#/entrainement/panne?c=${encodeURIComponent(r.id)}`
-    : r.mode === 'banc' ? `#/entrainement/banc?panne=${encodeURIComponent(r.id)}`
-      : r.mode === 'isolement' ? `#/entrainement/isolement?s=${encodeURIComponent(r.id)}`
-        : r.mode === 'depannage' ? `#/entrainement/depannage?s=${encodeURIComponent(r.id)}` : null;
   const existants = tout.filter(r => titre(r));
   const dus = existants.filter(r => r.du);
   const lancer = mode => {

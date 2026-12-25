@@ -73,7 +73,7 @@ export default async function ({ t, url: U, navigateur }) {
   // ---------- R4 · Accueil en clair ----------
   await p.goto(U + '#/entrainement'); await p.click('.tout-voir > summary'); await p.waitForSelector('.progression-accueil');
   const accueil = net(await p.textContent('main'));
-  t.ok(['Socle', 'Habitat', 'Industrie', 'Ta prochaine séance', 'Objectif du jour'].every(x => accueil.includes(x)) && await p.locator('.prochaine').count() === 1,
+  t.ok(['Socle', 'Bâtiment', 'Industrie', 'Ta prochaine séance', 'Objectif du jour'].every(x => accueil.includes(x)) && await p.locator('.prochaine').count() === 1,
     'accueil en clair : un seul chemin (« Ta prochaine séance »), la progression par parcours nommés en toutes lettres, l\'objectif du jour');
 
   t.ok(p.erreurs.length === 0, 'débutants : aucune erreur dans la console' + (p.erreurs.length ? ' — ' + p.erreurs.join(' | ') : ''));

@@ -209,7 +209,7 @@ export default async function ({ t, url: U, navigateur }) {
     await p.goto(U + '#/entrainement'); await p.waitForSelector('#vue .carte-reprise', { state: 'attached' }); await attendreAnimations(p);
     const r = await p.evaluate(() => ({
       reprise: [...document.querySelectorAll('#vue .carte-reprise')].map(e => e.textContent.replace(/\s+/g, ' ').trim()),
-      revision: document.querySelectorAll('#vue a[href="#/entrainement/revision"]').length
+      revision: document.querySelectorAll('#vue a[href="#/entrainement/revision"], #vue a[href*="?revision=1"]').length
     }));
     await p.click('#vue .carte-reprise'); await p.waitForSelector('.choix-btn');
     const chiffres = net(await p.textContent('.session-chiffres'));
@@ -246,7 +246,7 @@ export default async function ({ t, url: U, navigateur }) {
         cartes: cartes.map(nom), texte: cartes[0]?.textContent.replace(/\s+/g, ' ').trim() ?? '',
         entiere: !!b && b.top >= 0 && b.bottom <= innerHeight - barre,
         replies: d ? [...d.querySelectorAll('.carte-socle, .prochaine, .carte-revision, .carte-reprise')].map(e => nom(e) + (visible(e) ? ' (visible)' : '')) : [],
-        revisions: document.querySelectorAll('#vue a[href="#/entrainement/revision"]').length,
+        revisions: document.querySelectorAll('#vue a[href="#/entrainement/revision"], #vue a[href*="?revision=1"]').length,
         prochaines: document.querySelectorAll('#vue .prochaine').length,
         lacune: !!d?.querySelector('.lacune'),
         resume: d?.querySelector('.tout-voir-detail')?.textContent.replace(/\s+/g, ' ').trim() ?? ''
@@ -256,11 +256,11 @@ export default async function ({ t, url: U, navigateur }) {
     // 1. Révision due, aucune série en cours : la révision en tête, la séance du module sous « Tout voir ».
     await p.goto(U + '#/entrainement'); await p.waitForSelector('#vue .carte-revision'); await attendreAnimations(p);
     const a = await lireAccueil();
-    t.ok(a.cartes.join() === 'carte-revision' && /À réviser/.test(a.texte) && /8 erreurs passées/.test(a.texte) && a.entiere
+    t.ok(a.cartes.join() === 'carte-revision' && /À réviser/.test(a.texte) && /Révision du jour : 5 questions/.test(a.texte) && !/8/.test(a.texte) && a.entiere
         && a.replies.length === 1 && /^prochaine-(decouverte|en-cours)$/.test(a.replies[0]) && a.revisions === 1 && a.prochaines === 1
         && a.resume === `Ta prochaine séance, ${a.lacune ? 'ton point faible repéré, ' : ''}ta journée, ta progression, le parcours en 3 blocs, l'entraînement libre`,
       `erreurs à revoir, rien à reprendre : une seule carte en tête, la révision (${a.cartes.join(', ')}), entière sans défiler ; la séance du module repliée (${a.replies.join(', ')}), seul « .prochaine » de l'accueil, sans doublon de la révision ; résumé « ${a.resume} »`);
-    await p.click('#vue .carte-revision'); await p.waitForSelector('.bloc-revision');
+    await p.click('#vue .carte-revision'); await p.waitForSelector('.choix-btn');
 
     // 2. Deux séries quittées en route (reconnaissance, puis calculs) : la plus récente en tête, tout le reste replié.
     await p.goto(U + '#/entrainement/reco?n=1');

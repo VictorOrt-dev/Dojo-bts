@@ -149,8 +149,8 @@ export default async function ({ t, url: U, navigateur }) {
   await p3.locator('.choix-btn').nth(textes.findIndex(x => x !== rate.nom.replace(/\s/g, ''))).click();
   t.ok((await lireEtat()).stats.reco.elements[rate.id].boite === 1, `question ratée (${rate.id}) : boîte 1 de révision`);
   await p3.goto(U + '#/entrainement'); await p3.waitForSelector('.prochaine');
-  t.ok((await p3.textContent('.rappel-revision')).includes('1 erreur'), 'accueil : rappel « À réviser : 1 erreur à revoir aujourd\'hui »');
-  await p3.click('.rappel-revision'); await p3.waitForSelector('.bloc-revision');
+  t.ok(/^Révision du jour : 1 question/.test((await p3.textContent('.rappel-revision')).replace(/[\u00a0\u202f]/g, ' ')), 'accueil : rappel « Révision du jour : 1 question »');
+  await p3.click('.rappel-revision'); await p3.waitForSelector('.choix-btn'); await p3.goto(U + '#/entrainement/revision'); await p3.waitForSelector('.bloc-revision');
   t.ok((await p3.textContent('.bloc-revision[data-mode="reco"]')).includes('boîte 1/5'), 'écran « À réviser » : la question, en boîte 1/5, à revoir maintenant');
   await p3.click('.bloc-revision[data-mode="reco"] .btn.principal'); await p3.waitForSelector('.choix-btn');
   t.ok((await p3.textContent('.niveau-seance')).includes('Révision') && (await p3.textContent('.entete-session, .session-entete, main')).includes('/01'),

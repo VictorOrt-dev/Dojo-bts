@@ -74,10 +74,10 @@ export async function renderCarte({ vue, definirTitre }) {
   const choix = etat.parcoursChoisi ?? 'les-deux';
   const ordre = ordreDecouverte(suivis);
   vue.innerHTML = `
-    ${frontispice({ surtitre: 'Parcours', titre: 'Ta carte', italique: 'des modules', chapo: 'Le socle d\'abord, puis l\'habitat et l\'industrie. Trois étoiles : tout vu, deux séances réussies à 24 h d\'écart, une mise en pratique réussie.' })}
+    ${frontispice({ surtitre: 'Parcours', titre: 'Ta carte', italique: 'des modules', chapo: 'Le socle d\'abord, puis le bâtiment et l\'industrie. Trois étoiles : tout vu, deux séances réussies à 24 h d\'écart, une mise en pratique réussie.' })}
     <p class="surtitre" id="question-parcours">Que veux-tu apprendre ?</p>
     <div class="segments choix-parcours" role="group" aria-labelledby="question-parcours">
-      ${[['les-deux', 'Les deux'], ['habitat', 'Habitat'], ['industrie', 'Industrie']].map(([id, l]) => `<button type="button" data-parcours="${id}" aria-pressed="${choix === id}">${l}</button>`).join('')}
+      ${[['les-deux', 'Les deux'], ['habitat', 'Bâtiment'], ['industrie', 'Industrie']].map(([id, l]) => `<button type="button" data-parcours="${id}" aria-pressed="${choix === id}">${l}</button>`).join('')}
     </div>
     <div class="resume-parcours">
       ${resume.filter(r => suivis.includes(r.parcours)).map(r => `
