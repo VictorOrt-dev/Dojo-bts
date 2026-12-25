@@ -7,7 +7,7 @@ Mis à jour en fin de session (skill `clore-session`), 40 lignes au plus. Récap
 - En ligne : lots 1 et 2 (2.1 à 2.3) ; relecture sécurité ; D2, D4, D5, D6 ; délégation ; V1 bâtiment (#26 à #33) ; lot 4
   (#35 à #42) ; charte « Étincelle » (#43 à #45) ; 7 photos de matériel (#46) ; lot 5 · 5.1 à 5.3, symboles et schémas
   du bâtiment (#47) ; logique câblée du bâtiment (#49) et de l'industrie (#53) ; 5.4 : type AC, schémas industrie (#50, #51) ; finition (#56).
-- CI ≈ 4 min ; revue Sourcery, ou code-reviewer s'il est indisponible. main protégée (PR, CI verte, branche à jour).
+- CI ≈ 8 min (les suites « aucun bouton mort » en ajoutent 3) ; revue Sourcery, ou code-reviewer s'il est indisponible. main protégée (PR, CI verte, branche à jour).
   Échec passager de Pages : relancer tout le workflow sur main (`workflow_dispatch`), jamais le seul job.
 
 ## V1 présentable : GELÉE le 2026-12-25 (porteur)
