@@ -10,6 +10,7 @@
 import { dateValide, joursValides } from './badges.js';
 import { SEUILS } from './seuils.js';
 import { MODES_JOURNAL, GESTE_MAX, elaguer } from './journal.js';
+import { estPrudente } from './prudentes.js';
 
 // v2 : validation durcie (journal des séances, jours de réussite, acquis de l'ancienne règle : voir storage.migrer).
 // v3 : modules (journal des séances de module, acquis antérieurs), parcours choisi, objectif quotidien, jokers de série.
@@ -375,6 +376,9 @@ export function controler(donnees) {
   }
   if (donnees.journal !== undefined) etat.journal = controlerJournal(donnees.journal, anomalies);
   rendreOrdinaire(etat, 'schema', 'logique-temporisations');
+  // D18 (2026-12-25) : idem pour une réponse plus prudente que la norme. Le journal garde le choix fait : sans lui, ou si c'était
+  // un autre choix de la question, l'erreur reste de sécurité.
+  for (const e of (etat.journal ?? []).filter(x => x.mode === 'reco' && !x.corrige && estPrudente(x.id, x.geste))) rendreOrdinaire(etat, e.mode, e.id);
 
   return { etat, anomalies };
 }

@@ -3,10 +3,11 @@
 //
 // Une ERREUR CRITIQUE est une erreur de sécurité. Les autres réussites ne la compensent pas : elle reste en attente sur
 // l'exercice concerné (champ `critique` de ses statistiques, date de l'erreur) jusqu'à ce qu'il soit de nouveau réussi
-// (seule exception : D15, sauvegarde.js › rendreOrdinaire).
+// (seules exceptions : D15 et D18, sauvegarde.js › rendreOrdinaire).
 // Sont critiques :
 //   - reconnaissance : une mauvaise réponse à une question du domaine « securite » (pas « Je ne sais pas encore », ni
-//     une question passée à l'examen, ni le mini-quiz de découverte du socle) ;
+//     une question passée à l'examen, ni le mini-quiz de découverte du socle, ni une réponse fausse mais plus prudente que la
+//     norme : prudentes.js, D18) ;
 //   - cas de panne : au moins un choix « danger » pendant le cas ;
 //   - banc de mesure et mesure d'isolement : au moins une alerte de sécurité pendant l'exercice ;
 //   - logique câblée : un câblage dangereux choisi au premier essai de l'étape « Compléter » (verdict « danger ») ; jamais

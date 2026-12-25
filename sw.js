@@ -43,6 +43,7 @@ const FICHIERS = [
   'js/parcours.js',
   'js/positionnement.js',
   'js/profil.js',
+  'js/prudentes.js',
   'js/quiz.js',
   'js/sauvegarde.js',
   'js/storage.js',
