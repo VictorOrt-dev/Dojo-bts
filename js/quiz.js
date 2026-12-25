@@ -3,6 +3,7 @@
 
 import { gagnerXP, noterReponse, noterSession, BAREME, gainPondere } from './xp.js';
 import { estCritique } from './securite.js';
+import { estPrudente } from './prudentes.js';
 import { TAILLE_SESSION, SEANCE_MIN_BONUS, enteteSession, afficherBilan, bilanModule } from './entrainement.js';
 import { DIFFICULTES, difficulte, etiquetteNiveau, renderChoixNiveau, lienSeance } from './difficulte.js';
 import { domaine, filtrerParDomaine, pucesDomaines } from './domaines.js';
@@ -141,7 +142,7 @@ export async function renderReco({ vue, definirTitre, params }) {
     const choisi = decouverte ? null : choix[iChoisi];
     const juste = choisi === q.nom;
     // Erreur de sécurité (D10) : verdict rouge en tête, puis « Refaire ».
-    const danger = estCritique('reco', { reussi: juste, domaines: q.domaines, decouverte });
+    const danger = estCritique('reco', { reussi: juste, domaines: q.domaines, decouverte }) && !estPrudente(q.id, choisi);   // D18
     // Nouvel essai après une erreur de sécurité : l'erreur est déjà comptée, cet essai ne compte pas (ni score, ni XP).
     const essai = session.refaire;
     vue.querySelector('#je-ne-sais-pas')?.remove();

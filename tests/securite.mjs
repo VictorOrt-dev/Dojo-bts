@@ -189,6 +189,30 @@ export default async function ({ t, url: U, navigateur }) {
   const depart = demarrer({ getItem: k => (k === 'elec-learning:v1' ? brut15 : null), setItem: k => ecritures.push(k), removeItem: k => ecritures.push(k) });
   t.ok(P.etatModule(depart.etat, i01).maitrise && depart.etat.stats.schema.elements['logique-temporisations'].critique === undefined && !depart.protection && !depart.instantane && !ecritures.length,
     'D15 au démarrage : l\'erreur est convertie en mémoire, sans rien écrire ni créer d\'instantané');
+  // D18 : une réponse fausse mais plus prudente que la norme est une erreur ordinaire. Liste écrite à la main ici aussi : une réponse
+  // ajoutée ou retirée de prudentes.js doit être voulue.
+  const { PRUDENTES, estPrudente } = await import('../js/prudentes.js');
+  const ATTENDUES = { 'reco-terre-tt-100': ['10 Ω au plus', '1 Ω au plus'], 'reco-ddr-temps-300ms': ['En 40 ms au plus'], 'reco-isolement-seuil': ['Au moins 100 MΩ'],
+    'reco-cat-tgbt': ['Non : il faudrait un appareil CAT IV 1000 V'] };
+  const deSecurite = qs.filter(q => q.domaines.includes('securite'));
+  const adoucies = deSecurite.flatMap(q => q.faux.filter(f => estPrudente(q.id, f)).map(f => `${q.id} ${f}`));
+  t.ok(isDeepStrictEqual(PRUDENTES, ATTENDUES) && adoucies.length === 5 && deSecurite.length > 50 && deSecurite.every(q => !estPrudente(q.id, q.nom) && q.faux.some(f => !estPrudente(q.id, f)))
+    && !estPrudente('reco-continuite-200ma', '10 A, au minimum') && !estPrudente('reco-terre-tt-100', '1 000 Ω au plus') && !estPrudente('reco-ddr-temps-300ms', 'En 1 seconde au plus') && !estPrudente('reco-isolement-seuil', 'Au moins 0,5 MΩ') && !estPrudente('reco-terre-tt-100', null) && !estPrudente('constructor', 'x'),
+    `D18 : ${adoucies.length} réponses plus prudentes que la norme, textes exacts des questions ; toutes les autres mauvaises réponses de sécurité le restent (1 000 Ω, 1 s, 0,5 MΩ…)`);
+  const attente18 = (id, geste, plus = {}, suivi = {}) => controler({ version: 4, stats: { reco: { sessions: 1, meilleurScore: 0, derniereSession: T0, elements: { [id]: { essais: 1, reussites: 0, recents: '0', boite: 1, revoir: T0, critique: T0, ...suivi } } } },
+    journal: [{ mode: 'reco', id, t: T0, secu: true, ...(geste ? { geste } : {}), ...plus }] }).etat;
+  const etatDe = (id, geste, plus, suivi) => { const e = attente18(id, geste, plus, suivi), m = mesErreurs(e); return `${e.stats.reco.elements[id].critique === T0 ? 'critique' : 'ordinaire'} ${m.secu.length}/${m.autres.length}`; };
+  const converties = Object.entries(ATTENDUES).flatMap(([id, l]) => l.map(g => etatDe(id, g)));
+  const relue = controler(attente18('reco-terre-tt-100', '10 Ω au plus')).etat;
+  t.ok(converties.length === 5 && converties.every(x => x === 'ordinaire 0/1') && etatDe('reco-terre-tt-100', '1 000 Ω au plus') === 'critique 1/0' && etatDe('reco-terre-tt-100', '') === 'critique 1/0'
+    && etatDe('reco-ddr-essai', '10 Ω au plus') === 'critique 1/0' && attente18('reco-terre-tt-100', '10 Ω au plus', { corrige: T0 + H }).journal[0].secu === true
+    && isDeepStrictEqual(relue, attente18('reco-terre-tt-100', '10 Ω au plus')),
+    'D18, erreurs déjà en attente : ordinaires si le choix noté était plus prudent, toujours dans « Mes erreurs » ; choix dangereux ou inconnu : reste une erreur de sécurité ; erreur déjà corrigée inchangée ; relire ne change plus rien');
+  // L'ancienne version ne gardait que le DERNIER geste critique : « 1 000 Ω » puis « 10 Ω » n'y laissait que « 10 Ω ». Plusieurs échecs depuis
+  // la dernière réussite (ou un historique inconnu) : on ne sait pas, l'erreur reste de sécurité.
+  const suites18 = [['00', 2, 0, 'critique 1/0'], ['100', 3, 1, 'critique 1/0'], [undefined, 1, 0, 'critique 1/0'], ['10', 2, 1, 'ordinaire 0/1'], ['0010', 4, 1, 'ordinaire 0/1']];
+  const obtenus18 = suites18.map(([recents, essais, reussites]) => etatDe('reco-terre-tt-100', '10 Ω au plus', {}, { recents, essais, reussites }));
+  t.ok(suites18.every(([, , , attendu], i) => obtenus18[i] === attendu), `D18 : un seul échec depuis la dernière réussite, sinon l'erreur reste de sécurité (une réponse dangereuse a pu précéder)${suites18.every((x, i) => x[3] === obtenus18[i]) ? '' : ` — ${obtenus18.join(', ')}`}`);
   const importeurs = fs.readdirSync(path.join(RACINE, 'js')).filter(f => f.endsWith('.js') && /from\s+['"]\.\/securite\.js['"]/.test(fs.readFileSync(path.join(RACINE, 'js', f), 'utf8'))).sort();
   t.ok(importeurs.join() === 'banc.js,depannage-ecran.js,examen.js,isolement.js,logique-ecran.js,panne.js,quiz.js,variateur-ecran.js,xp.js' && MODULES.length === 14,
     `securite.js lu par les écrans qui notent une réponse et par xp.js (${importeurs.join(', ')}) ; validation.js (niveaux), les XP et les insignes n'en dépendent pas`);
@@ -298,7 +322,7 @@ export default async function ({ t, url: U, navigateur }) {
     await p.goto(U + '#/entrainement'); await p.goto(U + '#/entrainement/reco?n=2&d=securite');
     const q1 = await question();
     const textes = (await p.locator('.choix-btn').allTextContents()).map(x => x.replace(/\s/g, '').slice(1));
-    await p.locator('.choix-btn').nth(textes.findIndex(x => x !== q1.nom.replace(/\s/g, ''))).click();
+    await p.locator('.choix-btn').nth(textes.indexOf(q1.faux.find(f => !estPrudente(q1.id, f)).replace(/\s/g, ''))).click();   // un choix dangereux, pas « trop prudent » (D18)
     await p.click('#suivant');
     const q2 = await question();
     await p.click('#je-ne-sais-pas');
@@ -308,6 +332,38 @@ export default async function ({ t, url: U, navigateur }) {
       && critiqueDe(reco, 'reco', q2.id) === undefined && reco.reco.elements[q2.id].boite === 1,
       `questions sécurité : mauvaise réponse (${q1.id}) → erreur critique ; « Je ne sais pas encore » (${q2.id}) → en révision, sans erreur critique`);
 
+    // D18, à l'écran : « 10 Ω » pour une terre admise à 100 Ω est une erreur ordinaire ; « 1 000 Ω », à la même question, reste une erreur de sécurité.
+    const repondre18 = async texte => {
+      await p.goto(U + '#/entrainement'); await p.goto(U + '#/entrainement/reco?refaire=reco-terre-tt-100'); await p.waitForSelector('.choix-btn:not([disabled])');
+      const lus = (await p.locator('.choix-btn').allTextContents()).map(x => x.replace(/\s/g, '').slice(1));
+      await p.locator('.choix-btn').nth(lus.indexOf(texte.replace(/\s/g, ''))).click(); await p.waitForSelector('#explication .verdict');
+      const e = await p.evaluate(() => JSON.parse(localStorage.getItem('elec-learning:v1')));
+      return { verdict: net(await p.textContent('#explication .verdict')), rouge: await p.locator('.est-danger, .etiquette-danger, #refaire').count(), element: e.stats.reco.elements['reco-terre-tt-100'], note: e.journal.find(x => x.id === 'reco-terre-tt-100') };
+    };
+    const prudent = await repondre18('10 Ω au plus'), dangereux = await repondre18('1 000 Ω au plus'), encorePrudent = await repondre18('10 Ω au plus');
+    t.ok(prudent.verdict === 'Pas encore.' && prudent.rouge === 0 && prudent.element.critique === undefined && prudent.element.boite === 1 && !prudent.note.secu
+      && dangereux.verdict === 'Erreur de sécurité' && dangereux.rouge >= 3 && recent(dangereux.element.critique) && dangereux.note.secu && net(dangereux.note.geste) === '1 000 Ω au plus'
+      && encorePrudent.verdict === 'Pas encore.' && encorePrudent.element.critique === dangereux.element.critique && net(encorePrudent.note.geste) === '1 000 Ω au plus',
+      'D18 à l\'écran : « 10 Ω » → « Pas encore. », en révision, rien de rouge ; « 1 000 Ω » → erreur de sécurité, qu\'une réponse prudente ensuite n\'efface pas');
+
+    // D18 à l'examen : le tirage est au hasard, on y place donc la question de la terre (deux fois), avec un choix prudent puis un dangereux.
+    const examen18 = async texte => {
+      await p.evaluate(() => { const e = JSON.parse(localStorage.getItem('elec-learning:v1')); delete e.stats.reco.elements['reco-terre-tt-100']; e.journal = e.journal.filter(x => x.id !== 'reco-terre-tt-100'); localStorage.setItem('elec-learning:v1', JSON.stringify(e)); });
+      await p.goto(U + '#/entrainement'); await p.reload(); await p.goto(U + '#/entrainement/examen'); await p.click('#commencer-examen'); await p.waitForSelector('.chrono');
+      const q = qs.find(x => x.id === 'reco-terre-tt-100');
+      await p.evaluate(async q => { const { liste } = (await import('/js/examen.js')).examenEnCours(); liste[1] = { mode: 'reco', id: q.id, image: q.image, type: q.type, question: q.question, choix: [q.nom, ...q.faux], bonne: q.nom, domaines: q.domaines }; }, q);
+      const n = await p.evaluate(async () => (await import('/js/examen.js')).examenEnCours().liste.length);
+      for (let i = 0; i < n; i++) {
+        await p.waitForFunction(k => document.querySelector('.session-chiffres')?.textContent.includes(`Question ${String(k).padStart(2, '0')}/`), i + 1);
+        if (i === 1) await p.click(`.choix-btn[data-i="${[q.nom, ...q.faux].indexOf(texte)}"]`); else await p.click('#passer');
+      }
+      await p.waitForSelector('.bilan-examen');
+      const e = (await statsDe(p)).reco.elements['reco-terre-tt-100'];
+      return `${e.critique ? 'critique' : 'ordinaire'} boîte ${e.boite}`;
+    };
+    const vus18 = [await examen18('10 Ω au plus'), await examen18('1 000 Ω au plus')];
+    t.ok(vus18.join() === 'ordinaire boîte 1,critique boîte 1', `D18 à l'examen : « 10 Ω » → en révision, sans erreur de sécurité ; « 1 000 Ω » → erreur de sécurité (${vus18.join(' ; ')})`);
+
     // Examen blanc : questions sécurité ratées → critiques ; passées → non ; calculs → jamais.
     // Deux questions sécurité portent déjà une erreur critique (posées plus haut dans ce test) : pour une question passée,
     // on vérifie que l'examen ne change rien à son état d'avant l'examen.
@@ -315,7 +371,7 @@ export default async function ({ t, url: U, navigateur }) {
     let examen = null;
     for (let essai = 0; essai < 6 && !examen; essai++) {
       await p.goto(U + '#/entrainement'); await p.goto(U + '#/entrainement/examen'); await p.click('#commencer-examen'); await p.waitForSelector('.chrono');
-      const liste = await p.evaluate(async () => (await import('/js/examen.js')).examenEnCours().liste.map(q => ({ mode: q.mode, id: q.id, bonne: q.choix.indexOf(q.bonne), n: q.choix.length, secu: (q.domaines ?? []).includes('securite') })));
+      const liste = await p.evaluate(async () => (await import('/js/examen.js')).examenEnCours().liste.map(q => ({ mode: q.mode, id: q.id, choix: q.choix, bonne: q.choix.indexOf(q.bonne), n: q.choix.length, secu: (q.domaines ?? []).includes('securite') })));
       if (liste.filter(q => q.mode === 'reco' && q.secu).length >= 2) examen = liste;
     }
     const plan = (examen ?? []).map((q, i, l) => q.mode === 'reco' && q.secu
@@ -324,7 +380,7 @@ export default async function ({ t, url: U, navigateur }) {
     for (let i = 0; i < plan.length; i++) {
       await p.waitForFunction(n => document.querySelector('.session-chiffres')?.textContent.includes(`Question ${String(n).padStart(2, '0')}/15`), i + 1);
       if (plan[i] === 'passer') await p.click('#passer');
-      else await p.click(`.choix-btn[data-i="${plan[i] === 'juste' ? examen[i].bonne : (examen[i].bonne + 1) % examen[i].n}"]`);
+      else await p.click(`.choix-btn[data-i="${plan[i] === 'juste' ? examen[i].bonne : examen[i].choix.findIndex((c, j) => j !== examen[i].bonne && !estPrudente(examen[i].id, c))}"]`);
     }
     if (examen) await p.waitForSelector('.bilan-examen');
     const ex = await statsDe(p);

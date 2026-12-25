@@ -21,7 +21,7 @@ import { renderMemos } from './memos.js';
 import { premierLancement } from './parcours.js';
 import { appliquerTheme } from './theme.js';
 import * as stockage from './storage.js';
-import { esc, brancherRaccourcisChoix, suivreVerdicts } from './util.js';
+import { brancherRaccourcisChoix, suivreVerdicts } from './util.js';
 import { renderCarte, renderModule } from './carte.js';
 import { renderSchema } from './schema.js';
 import { renderLogique } from './logique-ecran.js';
@@ -64,25 +64,26 @@ function lireHash() {
 
 // Page vers laquelle revient le bouton "Retour" (null = pas de bouton).
 function pageParente({ page, id }) {
-  if (page === 'entrainement' && id === 'erreurs') return '#/profil';
+  if (page === 'entrainement' && ['erreurs', 'bilan-test'].includes(id)) return '#/profil';
   if (page === 'entrainement' && id) return '#/entrainement';
   if (page === 'credits') return '#/profil';
   return null;
 }
 
+// Un écran qui échoue ou qui n'arrive pas : message clair, « Réessayer », « Retour à l'accueil » (secours.js, chargé avant
+// les modules), et l'erreur est notée pour le bilan de test. Rien n'est écrit dans la progression.
+const DELAI_ECRAN = 8000;   // ms
 function renderErreur(err, vue) {
   definirTitre('Oups');
-  const fichierLocal = location.protocol === 'file:';
-  vue.innerHTML = `
-    <header class="frontispice">
-      <p class="surtitre">Erreur</p>
-      <h2 class="titre-chapitre">Page <em>illisible</em></h2>
-    </header>
-    <p class="note-marge">${esc(err.message)}</p>
-    ${fichierLocal ? '<p class="espace">Le fichier a été ouvert directement. Lance un petit serveur : <code>python3 -m http.server</code>, puis ouvre <code>http://localhost:8000</code>.</p>' : ''}
-    <div class="actions"><button id="reessayer" class="btn principal" type="button">Réessayer</button></div>`;
-  vue.querySelector('#reessayer').addEventListener('click', () => location.reload());   // pas de onclick : la CSP l'interdit
+  globalThis.secours?.noter(err);
+  if (globalThis.secours) globalThis.secours.montrer(vue);
+  else vue.textContent = 'Cet écran ne s\'est pas chargé. Ta progression est gardée. Ferme l\'app, puis rouvre-la.';   // ancienne page encore en cache
   console.error(err);
+}
+function montrerEcran(ecran) {
+  vue.replaceWith(ecran);
+  vue = ecran;
+  window.scrollTo(0, 0);
 }
 
 // Aller vers une route, même si c'est déjà celle de la barre d'adresse (le hashchange ne partirait pas).
@@ -91,6 +92,11 @@ function aller(hash) {
 }
 
 async function router() {
+  try { await naviguer(); }
+  catch (err) { const ecran = vue.cloneNode(false); renderErreur(err, ecran); montrerEcran(ecran); }
+}
+
+async function naviguer() {
   // Sas d'entrée : sans profil, aucun écran n'est rendu. Le sas recouvre tout jusqu'au choix.
   if (premierLancement(stockage.lire())) {
     ouvrirSas(profil => {
@@ -100,13 +106,15 @@ async function router() {
     });
     return;
   }
-  await chargerStatuts();   // statuts des contenus (validé, en relecture, à vérifier), avant tout affichage
-  nettoyages.forEach(f => f());
+  // Statuts des contenus (validé, en relecture, à vérifier), avant tout affichage. S'ils n'arrivent pas : tout est « à vérifier ».
+  await Promise.race([chargerStatuts(), new Promise(r => setTimeout(r, 3000))]);
+  const aNettoyer = nettoyages;
   nettoyages = [];
+  for (const f of aNettoyer) try { f(); } catch (err) { globalThis.secours?.noter(err); }   // un écran mal fermé n'empêche pas d'ouvrir le suivant
 
   const route = lireHash();
   const { page, id, params } = route;
-  const onglet = page === 'entrainement' && id === 'banc' ? 'banc' : page === 'entrainement' && ['carte', 'module'].includes(id) ? 'parcours' : id === 'erreurs' ? 'profil' : page;
+  const onglet = page === 'entrainement' && id === 'banc' ? 'banc' : page === 'entrainement' && ['carte', 'module'].includes(id) ? 'parcours' : ['erreurs', 'bilan-test'].includes(id) ? 'profil' : page;
   document.querySelectorAll('.tabbar a').forEach(a =>
     a.toggleAttribute('aria-current', a.dataset.onglet === onglet));
   boutonRetour.hidden = !pageParente(route);
@@ -117,7 +125,16 @@ async function router() {
   const jeton = ++navigation;
   const ecran = vue.cloneNode(false);
   // Un écran lent (données) qui finit après une navigation plus récente ne réécrit pas le titre de l'écran affiché.
-  const ctx = { vue: ecran, definirTitre: texte => { if (jeton === navigation) definirTitre(texte); }, id, params, auNettoyage: f => nettoyages.push(f) };
+  let nom = '', enRetard = false;
+  const ctx = { vue: ecran, definirTitre: texte => { nom = texte; if (jeton === navigation) definirTitre(texte); }, id, params, auNettoyage: f => nettoyages.push(f) };
+  const depart = location.href;
+  const tropLong = setTimeout(() => {
+    if (jeton !== navigation) return;
+    enRetard = true;
+    const attente = vue.cloneNode(false);
+    renderErreur(new Error(`Écran pas prêt en ${DELAI_ECRAN / 1000} s`), attente);
+    montrerEcran(attente);   // l'écran qui finit par arriver prend sa place
+  }, DELAI_ECRAN);
   try {
     switch (page) {
       case 'bienvenue': location.replace('#/entrainement'); break;   // le choix du profil se fait dans le sas
@@ -126,6 +143,7 @@ async function router() {
         else if (id === 'positionnement') await renderPositionnement(ctx);
         else if (id === 'revision') await renderRevision(ctx);
         else if (id === 'erreurs') await renderErreurs(ctx);
+        else if (id === 'bilan-test') await (await import('./bilan-ecran.js')).renderBilanTest(ctx);   // chargé à la demande : jamais une raison de plus de ne pas démarrer
         else if (id === 'isolement') await renderIsolement(ctx);
         else if (id === 'depannage') await renderDepannage(ctx);
         else if (id === 'examen') await renderExamen(ctx);
@@ -150,15 +168,14 @@ async function router() {
       case 'credits': renderCredits(ctx); break;   // crédits des photos, depuis le Carnet
       default: location.replace('#/entrainement');
     }
+    if (!ecran.hasChildNodes() && location.href === depart) throw new Error('Écran vide');
+    if (enRetard && nom && jeton === navigation) definirTitre(nom);
   } catch (err) {
-    renderErreur(err, ecran);
+    if (jeton === navigation) renderErreur(err, ecran); else globalThis.secours?.noter(err);
   }
+  clearTimeout(tropLong);
   if (jeton === navigation && !ecran.hasChildNodes()) position--;   // écran qui redirige (location.replace) : l'adresse suivante prend sa place
-  else if (jeton === navigation) {
-    vue.replaceWith(ecran);
-    vue = ecran;
-    window.scrollTo(0, 0);
-  }
+  else if (jeton === navigation) montrerEcran(ecran);
 }
 
 // Séance ou exercice : la barre du bas est cachée (css), « Retour » est la sortie. Commencé ([data-commence]), on demande
@@ -217,7 +234,7 @@ window.addEventListener('popstate', () => {
 
 appliquerTheme();
 appliquerProfil();
-stockage.demanderPersistance();
+stockage.demanderPersistance().catch(() => {});   // refusée : l'app marche pareil
 brancherLexique();
 brancherRaccourcisChoix();
 suivreVerdicts(section => {
@@ -231,3 +248,4 @@ router();
 
 // Mode hors ligne et mises à jour (voir sw.js et mise-a-jour.js).
 activerHorsConnexion();
+if (globalThis.secours) globalThis.secours.pret = true;   // tout est assemblé : une erreur ne veut plus dire que rien ne démarrera

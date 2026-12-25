@@ -10,6 +10,7 @@ import { GENERATEURS } from './calcul.js';
 import { calculEnQcm } from './positionnement.js';
 import { gagnerXP, noterReponse, noterSession } from './xp.js';
 import { estCritique } from './securite.js';
+import { estPrudente } from './prudentes.js';
 import { DOMAINES, pucesDomaines } from './domaines.js';
 import { DIFFICULTES, difficulte, etiquetteNiveau } from './difficulte.js';
 import { deuxChiffres, frontispice, typo } from './mise-en-page.js';
@@ -256,8 +257,8 @@ function commencer({ vue, questions, duree, auNettoyage, quotas, reserve = null,
     let xp = 0;
     examen.reponses.forEach((r, i) => {
       if (!r.repondu && !r.passe) return;
-      // Erreur de sécurité : une mauvaise réponse (pas une question passée) à une question du domaine sécurité.
-      noterReponse(r.mode, r.id, r.juste, { critique: estCritique(r.mode, { reussi: r.juste, domaines: liste[i]?.domaines, decouverte: r.passe }), geste: r.choisi ?? '' });
+      // Erreur de sécurité : une mauvaise réponse (pas une question passée, ni une réponse plus prudente que la norme : D18) à une question du domaine sécurité.
+      noterReponse(r.mode, r.id, r.juste, { critique: estCritique(r.mode, { reussi: r.juste, domaines: liste[i]?.domaines, decouverte: r.passe }) && !estPrudente(r.id, r.choisi), geste: r.choisi ?? '' });
       if (r.juste) xp += difficulte(r.niveau).xp;
     });
     if (xp) gagnerXP(xp);

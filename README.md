@@ -68,7 +68,8 @@ css/etincelle.css       charte « Étincelle » (docs/charte-style.md) : jetons 
 sw.js                   service worker : cache d'abord en production (version injectée au déploiement), réseau d'abord en dev — liste FICHIERS à tenir à jour
 js/app.js               routeur par hash : #/entrainement (accueil), #/entrainement/banc, /panne, /calcul, /reco, /isolement, /examen, #/profil
                         (anciens liens redirigés : #/dojo… → #/entrainement… ; #/cours et #/fiche/… → accueil)
-js/storage.js           SEUL fichier qui touche localStorage (clé "elec-learning:v1", reprend l'ancienne clé "dojo:v1") ;
+js/secours.js           filet : relance l'app si un fichier manque, message à la place d'un écran vide, erreurs notées (clé à part)
+js/storage.js           SEUL fichier qui touche la sauvegarde dans localStorage (clé "elec-learning:v1", reprend l'ancienne clé "dojo:v1") ;
                         démarrage protégé : copie de sécurité "elec-learning:instantane" avant toute transformation
 js/instantane.js        copie de sécurité, logique pure : empreinte, vérification, résumé, pertes d'une restauration
 js/donnees.js           service de données, sans DOM : chargement (avec cache) des questions, cas de panne, scénarios d'isolement, circuits du banc
@@ -79,6 +80,7 @@ js/parcours.js          parcours guidé, logique pure : profils, prochaine séan
 js/modules-donnees.js   les 14 modules (socle, habitat, industrie) : objectifs, prérequis, contenu rattaché
 js/ajouts-modules.js    contenu ajouté à un module après sa mise en ligne, daté (D6 : la maîtrise déjà acquise reste)
 js/progression.js       progression par modules, logique pure : maîtrise, étoiles, déblocage, prochaine séance, migration v3
+js/prudentes.js         réponses fausses mais plus prudentes que la norme : erreurs ordinaires (D18, logique pure)
 js/securite.js          sécurité non compensable, logique pure : quelles erreurs sont critiques, date enregistrée ou effacée
 js/reussites.js         qualité des réussites, logique pure : avec aide, autonome, différée, transfert ; bilan du Carnet
 js/carte.js             carte des modules et fiche de module
@@ -136,6 +138,7 @@ js/circuit.js           petit solveur électrique du banc (potentiels en alterna
 js/atelier.js           plaque signalétique + galvanomètre, bornier de progression, salutation
 js/charte.js            page interne « Charte » (#/charte, hors navigation) : composants Étincelle dans les deux thèmes
 js/xp.js                niveaux, barème, gain d'XP, statistiques par mode, journal des erreurs (noterReponse)
+js/bilan-test.js        texte de « Mon bilan de test » (logique pure) ; écran : bilan-ecran.js, chargé à la demande
 js/journal.js           journal des erreurs : noter, corriger, trier, borner (logique pure)
 js/journal-ecran.js     écran « Mes erreurs » (#/entrainement/erreurs) et sa carte dans le Carnet
 js/refaire.js           question de confiance (« Sûr » / « Pas sûr »), « Sûr, mais faux », fin d'un exercice refait
@@ -209,6 +212,8 @@ cohérent compte comme un échec. On peut aussi nommer des suites : `node tests/
 | `tests/non-regression.mjs` | Dans le navigateur. **A** : chaque générateur × 300 tirages, valeur recalculée indépendamment, contenus (domaines, risque, norme sur chaque élément, les 5 domaines couverts), équilibre des réponses, images muettes. **B** Reconnaissance. **C** Calculs. **D** domaines (filtres, séances filtrées, niveaux vides grisés) et retrait du module Cours. **E** Cas de panne (chaque cas joué jusqu'au diagnostic final). **F** ancien nom. **G** hors connexion (`sw.js` doit lister exactement les fichiers de l'app). **H** import de sauvegarde par l'écran Carnet (fichiers trafiqués refusés, données intactes, stockage abîmé nettoyé) |
 | `tests/parcours.mjs` | **J** : premier lancement (« Où en es-tu ? »), « Ta prochaine séance », ordre des modes, mentions sans verrou, progression, test de positionnement, profil dans le Carnet |
 | `tests/ergonomie.mjs` | **L** : banc sous le pouce (console, « Mesurer » sans défilement), bon replié au premier geste, aides du multimètre, volets en accordéon, appareil mémorisé, guide « Première intervention » joué au doigt de bout en bout (déclenchement au premier accès, surbrillances, fin, bouton « ? Guide du banc », « Quitter le guide »), « ? Guide du banc » réellement touchable (rien ne le recouvre) dans 13 états du banc et du guide, déclenchement du guide selon le point d'entrée, aucun texte sous 12 px sur 12 écrans (graduations du cadran comprises), thème Auto qui suit le téléphone |
+| `tests/ecran-vide.mjs` | Suite `ecran-vide`. Fichier JS perdu une fois, absent du cache, qui n'arrive jamais, versions mélangées après une mise en ligne, données absentes, réseau muet, première ouverture coupée, écran qui se vide : relance seule ou message clair, progression gardée, erreur notée |
+| `tests/bilan-test.mjs` | Suite `bilan-test`. Texte du bilan (Node), puis l'écran hors connexion : copié mot pour mot, rien d'envoyé ni d'enregistré |
 | `tests/service-worker.mjs` | **K** : service worker en conditions de production (version injectée) : ouverture depuis le cache avec un réseau à 8 s par requête, hors ligne, mise à jour en arrière-plan avec bandeau, ancien cache supprimé |
 | `tests/apprentissage.mjs` | **Q** : une erreur d'il y a 4 jours revient en 6e question d'une séance de niveau II, marquée « Rappel d'erreur » ; une erreur de 12 h n'y revient pas ; calculs rappelés avec de nouvelles valeurs ; filtre de domaine respecté. **R** : examen blanc joué au doigt (chronomètre, ni verdict ni fiche pendant l'épreuve, 10/15 → 67 %, « Solide, à consolider », bilan par compétence, corrigé, erreurs en révision, record à l'accueil, arrêt au bout du temps) |
 | `tests/accueil.mjs` | **D5** (audit du 6 décembre 2026) : accueil du grand débutant après le socle, une seule carte en tête et son bouton visible sans défiler (iPhone 13 et écran de 4 pouces), un seul compteur, « Tout voir » replié à chaque visite (journée, progression, rang, 3 blocs, entraînement libre, notices), bilan « Mini-quiz sans faute. » et socle compté comme une séance, une seule fois même rejoué ; socle à faire sans séance : sa carte seule en tête, la prochaine séance sous « Tout voir » ; socle sauté après des séances hors parcours (D9) : le socle garde la tête, la séance (S01, pas S05) et la révision sous « Tout voir » ; socle fait, une seule carte en tête, la plus urgente : série quittée en route (la plus récente, reprise d'un toucher), sinon révision du jour, sinon prochaine séance (sans doublon de la révision), les autres repliées et annoncées dans le résumé ; la révision en tête seulement après une première séance ; point faible repéré replié et annoncé ; fin du socle qui atteint l'objectif : félicitation et insigne ; profil en formation inchangé |
@@ -276,7 +281,7 @@ modifier `PLAYWRIGHT_VERSION` dans le workflow.
 - **Pas de framework, pas de npm, pas de build.** Modules ES natifs (`import`/`export`), chemins relatifs.
 - **Contenu ≠ code.** Le contenu pédagogique va dans `data/*.json` (et dans `GENERATEURS` pour les calculs). Pas de cours textuel :
   tout contenu est un exercice, avec `domaines`, `risque` et `norme` (les tests refusent un élément sans).
-- **Stockage.** Seul `storage.js` lit/écrit `localStorage`, via `lire()` et `modifier(e => …)`. Nouveau champ = l'ajouter dans `etatParDefaut()` **et** dans `controler()` (tous deux dans `sauvegarde.js`), sinon il sera retiré à l'import et au démarrage. Changement de format = incrémenter `VERSION` et compléter `migrer()` (v4 : suivi du dépannage ; un onglet resté sur une version antérieure passe alors en lecture seule au lieu d'effacer ce qu'il ne connaît pas).
+- **Stockage.** Seul `storage.js` lit/écrit `localStorage` (exception : `secours.js`, les erreurs techniques, sur sa propre clé), via `lire()` et `modifier(e => …)`. Nouveau champ = l'ajouter dans `etatParDefaut()` **et** dans `controler()` (tous deux dans `sauvegarde.js`), sinon il sera retiré à l'import et au démarrage. Changement de format = incrémenter `VERSION` et compléter `migrer()` (v4 : suivi du dépannage ; un onglet resté sur une version antérieure passe alors en lecture seule au lieu d'effacer ce qu'il ne connaît pas).
 - **Données et dépendances.** Les fichiers de `data/` se chargent par `donnees.js` (un seul chargement par fichier pour toute l'app), jamais en important un écran. Les modules de logique (liste de `jsconfig.json`) restent sans DOM ni stockage et n'importent que des modules de logique ; aucun cycle d'imports (suite `architecture`).
 - **Services sans DOM.** `storage.js`, `xp.js`, `recompenses.js`, `contenu.js`, `donnees.js` et `evenements.js` n'affichent rien et n'importent aucun module d'affichage, même indirectement. Ils émettent des événements (`evenements.js` : `joker`, `objectif-atteint`, `insignes`, `stockage:echec`, `stockage:plus-recente`) ; l'interface s'y abonne au démarrage (`app.js` : `brancherAlertesStockage`, `brancherFelicitations`, `brancherAnnoncesInsignes`). L'export (partage, téléchargement) est dans `partage.js`. Seul `storage.js` touche à `localStorage`.
 - **Sécurité d'affichage.** Tout texte injecté dans `innerHTML` passe par `esc()`.
@@ -712,10 +717,12 @@ la cause, la démarche d'un pro et le piège du cas.
   mesure d'isolement ; en logique câblée, un câblage dangereux choisi au premier essai de « Compléter » (décision du
   porteur, 2026-12-22 ; noté dans les statistiques du mode Schéma électrique, l'exercice déclaré dans le champ `logique`
   de son module, hors critères de maîtrise). Un court-circuit seul dans un exercice `commandeProtegee` (24 V protégé,
-  installation consignée) est une erreur ordinaire (D15). Les calculs n'en produisent pas.
+  installation consignée) est une erreur ordinaire (D15), comme une réponse fausse mais plus prudente que la norme (D18,
+  liste dans `js/prudentes.js` ; dans le doute, une réponse n'y entre pas). Les calculs n'en produisent pas.
 - **Enregistrement** : la date de l'erreur, dans le champ facultatif `critique` des statistiques de l'exercice
   (`xp.noterReponse`). Une erreur ordinaire la garde ; seule une réussite de ce même exercice l'efface
-  (exception, D15 : celle de `logique-temporisations`, convertie à la lecture de la sauvegarde). Pas de changement
+  (exceptions, D15 et D18 : celle de `logique-temporisations`, et celles dont le journal montre un choix plus prudent que la
+  norme, converties à la lecture de la sauvegarde). Pas de changement
   de version de la sauvegarde ni de migration : les anciennes sauvegardes n'ont simplement pas ce champ, et une valeur
   invalide est écartée au contrôle (`sauvegarde.js`).
 - **Effet sur les modules** (`progression.js`) : tant qu'une erreur critique attend sur un exercice du module, les autres
@@ -1043,6 +1050,18 @@ Un entraînement en conditions d'épreuve, pas un examen du diplôme : ni note s
   pause). Au temps écoulé, les questions jamais vues valent 0 dans la note mais **ne sont pas des erreurs** : ni
   révision, ni statistiques, ni verdict de compétence (« Pas évalué, faute de temps »). Une question **passée**, elle,
   reste une erreur et rejoint la révision.
+
+## Plus jamais d'écran vide, et bilan de test (`js/secours.js`, `js/bilan-test.js`, `js/bilan-ecran.js`)
+
+- **Cause** : l'app est faite de près de 90 fichiers JS ; un seul qui n'arrive pas, et aucun ne s'exécute. Le navigateur abandonne
+  parfois un fichier au démarrage (`net::ERR_ABORTED`), même en cache, même en ligne.
+- **Filet** : `secours.js`, script classique chargé avant `app.js`, relance l'app une seule fois tant qu'elle ne s'ouvre pas ; ensuite, ou si un
+  écran reste vide, il affiche un message, « Réessayer » et « Retour à l'accueil ». Une erreur sans gravité pendant l'ouverture est
+  seulement notée ; sans aucune erreur, après 10 s : « L'app met du temps à s'ouvrir. » `app.js` l'utilise aussi quand un écran échoue
+  ou dépasse 8 s. Hors de portée : le téléphone a effacé tout le cache et il n'y a pas de réseau (page d'erreur du navigateur).
+- **Erreurs notées** : 10 au plus, sur le téléphone, clé `elec-learning:erreurs`, effacée par « Tout effacer ».
+- **Mon bilan de test** (`#/entrainement/bilan-test`, depuis le Carnet) : l'aperçu est le texte copié, mot pour mot. Rien n'est
+  envoyé ni enregistré ; type d'appareil sans modèle exact, aucun nom.
 
 ## Mes erreurs : journal, confiance, « Refaire » (`js/journal.js`, `js/journal-ecran.js`, `js/refaire.js`)
 
