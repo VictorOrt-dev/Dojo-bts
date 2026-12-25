@@ -215,10 +215,12 @@ export async function renderEntrainement({ vue, definirTitre }) {
   const revisionDue = dose.length ? aReviser(etat).length : 0;
   const revision = dose.length ? { titre: `Révision du jour : ${texteDose(dose)}`, href: lienDose(dose),
     desc: securite ? `${securite > 1 ? `${securite} erreurs` : 'Une erreur'} de sécurité à corriger en premier.` : 'Des erreurs passées, pour ne plus les refaire.' } : null;
-  const calculee = prochaineModule(etat, { revisionDue });   // vers la fiche d'un module : elle montre déjà l'erreur de sécurité à corriger
+  const calculee = prochaineModule(etat, { revisionDue });
+  // La prochaine séance annonce déjà l'erreur de sécurité de son module, et mène à la fiche qui la montre.
+  const dejaDite = calculee.etat?.bloqueSecurite || (calculee.type === 'a-revoir' && calculee.etat.critiques.length > 0);
   const prochaine = etat.profil === 'confirme' && !etat.positionnement
     ? { type: 'positionnement', titre: 'Test de positionnement', desc: '12 questions (reconnaissance, calculs, cas de panne), environ 6 minutes : il place ton point de départ et ouvre les modules que tu maîtrises déjà.', href: '#/entrainement/positionnement', module: null, etat: null, manque: null }
-    : revision && (calculee.type === 'revision' || (securite && !calculee.href.includes('/module?'))) ? { type: 'revision', module: null, etat: null, manque: null, ...revision } : calculee;
+    : revision && (calculee.type === 'revision' || (securite && !dejaDite)) ? { type: 'revision', module: null, etat: null, manque: null, ...revision } : calculee;
   const guide = recommandation(etat, contenu, { code: '', href: prochaine.href, titre: prochaine.titre, desc: prochaine.desc }, cas);
   const lacune = guide.type === 'lacune' ? guide : null;
   const rang = rangPour(carteModules(etat).filter(e => e.maitrise).length);
@@ -231,7 +233,7 @@ export async function renderEntrainement({ vue, definirTitre }) {
       <span class="carte-socle-desc">Tension, courant, résistance, phase / neutre / terre, puis 3 questions sans piège.</span>
       <span class="carte-socle-go" aria-hidden="true">${LECTURE}Commencer le socle</span>
     </a>` : '';
-  const rappel = revision && prochaine.type !== 'revision' ? `<a class="rappel-revision" href="${revision.href}"><strong>${esc(revision.titre)}</strong> →</a>` : '';
+  const rappel = revision && prochaine.type !== 'revision' ? `<a class="rappel-revision" href="${revision.href}"><strong>${esc(revision.titre)}</strong>${securite ? ` · ${esc(revision.desc)}` : ''} →</a>` : '';
   // Grand débutant (audit D5) : en tête, une seule carte, son bouton visible sans défiler (décisions du porteur, 10 et
   // 16 décembre) : le socle tant qu'il n'est pas fait (l'ordre du parcours d'abord, même après une séance faite hors
   // parcours), sinon une erreur de sécurité à revoir (P25), sinon une série quittée en route (la plus récente), sinon la révision du jour, sinon la prochaine séance.
@@ -250,7 +252,7 @@ export async function renderEntrainement({ vue, definirTitre }) {
       <span class="prochaine-desc">${esc(revision.desc)}</span>
       <span class="prochaine-go" aria-hidden="true">${LECTURE}Commencer la révision</span>
     </a>` : '';
-  const enTete = carteSocle ? 'socle' : securite && commence ? 'revision' : reprises.length ? 'reprise' : revision && commence ? 'revision' : 'seance';
+  const enTete = carteSocle ? 'socle' : securite ? 'revision' : reprises.length ? 'reprise' : revision && commence ? 'revision' : 'seance';
   const carteEnTete = { reprise: cartesReprise(reprises.slice(0, 1)), revision: carteRevision + ensuite, socle: carteSocle, seance: carteSeance }[enTete];
   const autres = enTete === 'reprise' ? reprises.slice(1) : reprises;   // socle en tête : toutes les séries restent sous « Tout voir »
   const replie = [

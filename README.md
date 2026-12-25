@@ -868,6 +868,7 @@ La NF C 15-100 n'a plus d'édition figée : chaque référence porte « édition
 - **Révision du jour** (`js/revision-jour.js`, P25, D17) : l'accueil propose 5 éléments au plus par jour, dont un seul exercice
   pratique, jamais le total (il reste dans « Mes erreurs »). Une erreur de sécurité passe toujours en premier, même devant une
   série à reprendre. `#/entrainement/reco?revision=1&jour=1` ne prend que la dose ; sans `jour=1`, tout ce qui est dû.
+  La dose se recalcule seule : elle ne s'enregistre pas comme série à reprendre, et n'efface pas celle qui attend.
   Rien de nouveau dans la sauvegarde.
 
 ## Bilan · examen d'entraînement (`js/examen.js`)

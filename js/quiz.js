@@ -84,7 +84,8 @@ export async function renderReco({ vue, definirTitre, params }) {
   const enCours = reprise.lire('reco', cleSerie);
   const lien = (() => { const p = new URLSearchParams(params ?? ''); p.delete('r'); p.set('reprendre', '1'); return `#/entrainement/reco?${p}`; })();
   const libelle = seule ? '' : revision ? 'Révision · reconnaissance' : mod ? `Module ${mod.id} · questions` : `Reconnaissance · niveau ${difficulte(niveau).romain}${dom ? ` · ${domaine(dom).nom.toLowerCase()}` : ''}`;
-  const sauverSerie = () => seule || reprise.enregistrer('reco', {
+  const dose = revision && params?.get('jour') === '1';   // la dose du jour se recalcule seule : elle laisse en place la série à reprendre
+  const sauverSerie = () => seule || dose || reprise.enregistrer('reco', {
     cle: cleSerie, href: lien, libelle, total: session.questions.length,
     ids: session.questions.map(q => ({ id: q.id, ...(q.rappel ? { rappel: true } : {}) })),
     resultats: session.resultats, score: session.score, xp: session.xp, rappelsReussis: session.rappelsReussis ?? 0, rappels
@@ -230,7 +231,7 @@ export async function renderReco({ vue, definirTitre, params }) {
         rejouerLibelle: 'Refaire cette question', suite: { href: '#/entrainement/erreurs', libelle: 'Retour à « Mes erreurs »' } });
       return signalerCorrection(vue, 'reco', seule.id, refait);
     }
-    reprise.effacer('reco');   // série terminée : plus rien à reprendre
+    if (!dose) reprise.effacer('reco');   // série terminée : plus rien à reprendre
     if (session.score === total && total >= SEANCE_MIN_BONUS) {
       session.xp += BAREME.sessionParfaite;
       gagnerXP(BAREME.sessionParfaite);

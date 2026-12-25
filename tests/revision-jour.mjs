@@ -4,6 +4,7 @@
 import { nouvellePage } from './outils.mjs';
 import { doseDuJour, texteDose, lienDose, idsARevoir, suiteRevision, DOSE } from '../js/revision-jour.js';
 import { prochaineSeance, ordreDecouverte, parcoursSuivis } from '../js/progression.js';
+import { AJOUTS_MODULES } from '../js/ajouts-modules.js';
 import { MODULES } from '../js/modules-donnees.js';
 
 const JOUR = 86_400_000;
@@ -94,6 +95,59 @@ export default async function ({ t, url: U, navigateur }) {
     const x = reco.find(r => r.id === q[12]);
     t.ok(net(await p.textContent('.question')) === net(x.question), 'première question de la dose : l\'erreur de sécurité, la plus récente des 13');
     await contexte.close();
+  }
+  {
+    // Première séance quittée après une erreur de sécurité (aucun rapport encore : 0 séance), dans le même mode que la révision.
+    const s01 = MODULES.find(m => m.id === 'S01').reco, secu = s01[1];
+    const { contexte, p } = await ouvrir('debutant', { socle: graine().socle, stats: { reco: { sessions: 0, meilleurScore: 0, derniereSession: null, elements: { [secu]: vieux(0, { critique: Date.now() - JOUR }), [q.find(id => !s01.includes(id))]: vieux(1) } } } });
+    await p.evaluate(() => { location.hash = '#/entrainement/reco?m=S01'; }); await p.waitForSelector('#je-ne-sais-pas'); await p.click('#je-ne-sais-pas'); await p.click('#suivant');
+    const accueil = async () => { await p.evaluate(() => { location.hash = '#/entrainement'; }); await p.waitForSelector('.salut'); };
+    const serie = () => p.evaluate(() => [...document.querySelectorAll('.carte-reprise')].map(e => e.textContent.replace(/\s+/g, ' ').trim()).join());
+    p.on('dialog', d => d.accept());
+    await accueil();
+    const avant = await serie();
+    t.ok(await visibles(p) === 'carte-revision' && /erreur de sécurité à corriger en premier/.test(await p.textContent('.carte-revision')), 'toute première séance quittée en route : l\'erreur de sécurité est déjà en tête');
+    await p.click('.carte-revision'); await p.waitForSelector('#je-ne-sais-pas'); await p.click('#je-ne-sais-pas'); await p.click('#suivant');
+    await accueil();
+    const pendant = await serie();
+    await p.evaluate(() => { location.hash = '#/entrainement/reco?revision=1&jour=1'; }); await p.waitForSelector('#je-ne-sais-pas');
+    for (let i = 0; i < 5 && !await p.locator('.bilan').count(); i++) { await p.click('#je-ne-sais-pas'); await p.click('#suivant'); }
+    await p.waitForSelector('.bilan'); await accueil();
+    t.ok(/Module S01/.test(avant) && pendant === avant && await serie() === avant, `la révision du jour, quittée puis finie, laisse la série du même mode à reprendre (« ${avant.slice(0, 50)} » ; « ${pendant.slice(0, 50)} » ; « ${(await serie()).slice(0, 50)} »)`);
+    await contexte.close();
+  }
+  {
+    const { contexte, p } = await ouvrir('debutant', graine({ calcul: { sessions: 1, meilleurScore: 5, derniereSession: Date.now() - JOUR, elements: { ohm: vieux(-5) } } }));
+    p.on('dialog', d => d.accept());
+    const serie = () => p.evaluate(() => [...document.querySelectorAll('.carte-reprise')].map(e => e.textContent.replace(/\s+/g, ' ').trim()).join());
+    const accueil = async () => { await p.evaluate(() => { location.hash = '#/entrainement'; }); await p.waitForSelector('.salut'); };
+    await p.evaluate(() => { location.hash = '#/entrainement/calcul?m=S02'; }); await p.waitForSelector('#je-ne-sais-pas'); await p.click('#je-ne-sais-pas'); await p.click('#suivant');
+    await accueil(); const avant = await serie();
+    await p.evaluate(() => { location.hash = '#/entrainement/calcul?revision=1&jour=1'; }); await p.waitForSelector('#je-ne-sais-pas');
+    for (let i = 0; i < 5 && !await p.locator('.bilan').count(); i++) { await p.click('#je-ne-sais-pas'); await p.click('#suivant'); }
+    await p.waitForSelector('.bilan'); await accueil();
+    t.ok(/Module S02 · calculs/.test(avant) && await serie() === avant, `de même pour les calculs (« ${avant.slice(0, 50)} »)`);
+    await contexte.close();
+  }
+  {
+    // S01 attend sa mise en pratique ; l'erreur de sécurité est sur un cas d'un autre module, que la fiche de S01 ne montre pas.
+    const m = MODULES.find(x => x.id === 'S01'), cas = MODULES.find(x => x.id === 'S03').panne[0], h = 3_600_000;
+    const seance = n => ({ t: Date.now() - n * h, score: 8, total: 8, mode: 'reco' });
+    const juste = { essais: 1, reussites: 1, recents: '1' };
+    const g = { stats: { reco: { sessions: 2, meilleurScore: 8, derniereSession: Date.now() - JOUR, elements: Object.fromEntries(m.reco.map(id => [id, juste])) },
+      calcul: { sessions: 1, meilleurScore: 8, derniereSession: Date.now() - JOUR, elements: Object.fromEntries(m.calcul.map(id => [id, juste])) },
+      panne: { sessions: 1, meilleurScore: 0, derniereSession: Date.now() - JOUR, elements: { [cas]: vieux(0, { critique: Date.now() - JOUR }) } } }, modules: { S01: { seances: [seance(60), seance(30)] } }, migrationModules: false, ajoutsModules: AJOUTS_MODULES.length };
+    const sans = structuredClone(g); delete sans.stats.panne;
+    const { contexte, p } = await ouvrir('formation', sans);
+    const avant = net(await p.textContent('.prochaine'));
+    await contexte.close();
+    const { contexte: c2, p: p2 } = await ouvrir('formation', g);
+    const apres = net(await p2.textContent('.prochaine'));
+    t.ok(/mise en pratique/.test(avant) && /erreur de sécurité à corriger en premier/.test(apres), `autre profil : la mise en pratique de S01 (« ${avant.slice(0, 60)}… ») cède la place à l'erreur de sécurité d'un autre module (« ${apres.slice(0, 80)}… »)`);
+    await c2.close();
+    const { contexte: c3, p: p3 } = await ouvrir('confirme', g);
+    t.ok(/positionnement/i.test(await p3.textContent('.prochaine')) && /erreur de sécurité/.test(await p3.textContent('.rappel-revision')), 'confirmé sans test de positionnement : le test en tête, le rappel dit « erreur de sécurité »');
+    await c3.close();
   }
   for (const [profil, secu] of [['formation', false], ['formation', true]]) {
     const g = graine();

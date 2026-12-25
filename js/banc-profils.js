@@ -180,8 +180,8 @@ export const PROFILS = {
     pinceVia: 'pince',
     // Marche relâchée : l'auto-maintien (KM1 13-14) garde KM1 collé. Sans lui (fil de maintien coupé), tout retombe.
     relacher(etat, lire) {
-      const m = lire('x3', 'n0', 'hz', { ...etat, marche: false });
-      if (m.instable || m.valeur <= 150) Object.assign(etat, { km1: false, km2: false, km3: false, tempo: false, moteur: 'arrêté' });
+      const m = lire?.('x3', 'n0', 'hz', { ...etat, marche: false });   // absent : ancien banc.js encore en cache
+      if (!m || m.instable || m.valeur <= 150) Object.assign(etat, { km1: false, km2: false, km3: false, tempo: false, moteur: 'arrêté' });
     },
     // Contacteurs, verrouillages croisés (contacts miroirs) et contacts temporisés de KT.
     commande(c, e) {

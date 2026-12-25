@@ -511,6 +511,7 @@ Appliquée dans `js/isolement.js` ; tests : `tests/debutant-industrie.mjs`.
 - **Règle** : 5 éléments au plus par jour, dont un seul exercice pratique, les plus anciens d'abord. Le total reste dans « Mes
   erreurs », et tout peut se revoir d'un coup depuis « À réviser ».
 - **Sécurité** : une erreur de sécurité à revoir passe avant tout le reste, même quand la dose du jour est faite.
+- **Limite** : une erreur de sécurité de la logique câblée ne passe pas par la révision ; la fiche de son module la montre.
 - **Inchangé** : les délais des boîtes, les 24 h, les seuils. Les erreurs au-delà de la dose attendent le lendemain.
 
 ### Validation

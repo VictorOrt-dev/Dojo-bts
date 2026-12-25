@@ -1523,7 +1523,8 @@ export function renderCalcul({ vue, definirTitre, auNettoyage, params }) {
   const enCours = reprise.lire('calcul', cleSerie);
   const lien = (() => { const p = new URLSearchParams(params ?? ''); p.delete('r'); p.set('reprendre', '1'); return `#/entrainement/calcul?${p}`; })();
   const libelle = seul ? '' : revision ? 'Révision · calculs' : mod ? `Module ${mod.id} · calculs` : `Calculs · niveau ${difficulte(niveau).romain}${dom ? ` · ${domaine(dom).nom.toLowerCase()}` : ''}`;
-  const sauverSerie = () => seul || reprise.enregistrer('calcul', {
+  const dose = revision && params?.get('jour') === '1';   // voir renderReco
+  const sauverSerie = () => seul || dose || reprise.enregistrer('calcul', {
     cle: cleSerie, href: lien, libelle, total: session.exercices.length,
     exercices: session.exercices.map(({ generateur, termine: _termine, ...reste }) => ({ gid: generateur.id, ...reste })),
     resultats: session.resultats, score: session.score, xp: session.xp, rappelsReussis: session.rappelsReussis ?? 0, rappels
@@ -1762,7 +1763,7 @@ export function renderCalcul({ vue, definirTitre, auNettoyage, params }) {
         rejouerLibelle: 'Refaire ce calcul', suite: { href: '#/entrainement/erreurs', libelle: 'Retour à « Mes erreurs »' } });
       return signalerCorrection(vue, 'calcul', seul.id, refait);
     }
-    reprise.effacer('calcul');   // série terminée : plus rien à reprendre
+    if (!dose) reprise.effacer('calcul');   // série terminée : plus rien à reprendre
     if (session.score === TAILLE_SESSION && TAILLE_SESSION >= SEANCE_MIN_BONUS) {
       session.xp += BAREME.sessionParfaite;
       gagnerXP(BAREME.sessionParfaite);

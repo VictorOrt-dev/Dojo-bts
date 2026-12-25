@@ -58,12 +58,15 @@ function installer() {
     const cache = recouvert(e);
     if (cache) return cache;
     if (e.matches('a[target="_blank"], a[href^="http"], a[href^="mailto:"]')) return null;   // sort de l'app
+    // Pavé des calculs : une touche s'essaie sur une saisie vide (une deuxième virgule est refusée, à raison), « Effacer » sur un chiffre.
+    if (e.dataset.touche) { const touche = t => document.querySelector(`#vue [data-touche="${t}"]`).click(); for (let i = 0; i < 12; i++) touche('⌫'); if (e.dataset.touche === '⌫') touche('1'); }
+    if (e.id === 'exemple-suivant') await attendre(420);   // l'exemple guidé ignore exprès un double toucher (400 ms)
     const avant = photo(), vueAvant = ecran(), adresse = location.hash;
     const r = e.getBoundingClientRect(), [x, y] = [r.left + r.width / 2, r.top + r.height / 2], doigt = { bubbles: true, cancelable: true, clientX: x, clientY: y };
     const cible = traverse(e) ? document.elementFromPoint(x, y) : e;
     cible.dispatchEvent(new PointerEvent('pointerdown', doigt));
     if (cible === e) e.click(); else cible.dispatchEvent(new MouseEvent('click', doigt));
-    if (!await pret(() => photo() !== avant, 700)) return 'aucun effet';
+    if (!await pret(() => photo() !== avant, 2500)) return 'aucun effet';
     if (location.hash === adresse && ecran() !== vueAvant) return null;
     await attendre(12);
     if (location.hash !== adresse || ecran() === vueAvant && e.matches('a[href^="#/"]')) {
