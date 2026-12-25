@@ -269,6 +269,9 @@ export default async function ({ t, url: U, navigateur }) {
     t.ok(/KT reçoit-il la tension/.test(await resultat()), 'relais réarmé, Marche toujours maintenue : l\'indice passe à la mesure de KT, sans faire relâcher');
     await action('collegue'); await p.click('.bouton-indice');
     t.ok(/garder le doigt dessus/.test(await resultat()) && !!(await p.$('[data-action="collegue"][data-suggere]')), 'Marche relâchée : l\'indice la fait maintenir avant de mesurer');
+    await p.click('[data-onglet-banc="multimetre"]'); await p.selectOption('#rouge', 'kt1'); await p.selectOption('#noir', 'n0'); await p.click('#mesurer');
+    await action('collegue'); await p.click('.bouton-indice');
+    t.ok(/KT reçoit-il la tension/.test(await resultat()), 'KT mesuré Marche relâchée (0 V attendu) : la mesure ne compte pas, l\'indice la redemande');
     // Une pince lancée relais déclenché lit 0 A : elle ne compte pas comme la mesure demandée.
     await aller(p, '#/entrainement/banc?panne=enroulement-desequilibre', '.bouton-indice'); await p.waitForFunction(() => !document.querySelector('#resultat-banc')?.textContent.trim());
     await action('essai'); await p.click('[data-onglet-banc="pince"]'); await p.click('[data-pince="0"]'); await p.click('#pince'); await action('rearmer'); await p.click('.bouton-indice');

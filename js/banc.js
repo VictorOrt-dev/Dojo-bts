@@ -596,7 +596,7 @@ function demarrer(vue, banc, panne, { tuto = false, libre = false, retour = null
     if (geste === 'consigner') f.add(etat.consigne ? 'consigne' : utile() ? 'deconsigne-apres' : 'deconsigne');
     if (geste === 'controlerFusible' && etat.consigne) f.add(`f:${detail}`);
     if (geste === 'remplacer' && etat.consigne) f.add(`r:${detail}`);
-    if (['collegue', 'rearmer'].includes(geste) && etat.marche && !etat.relais) f.add('marche');
+    if (geste === 'collegue' && etat.marche) f.add('marche');
     if (geste === 'essai') f.add('appui');
     if (geste === 'pince' && !etat.consigne) f.add(`p:${etat.pince}`);
     if (geste === 'rearmer' && !etat.relais && utile()) f.add('rearme-apres');
