@@ -372,7 +372,7 @@ export function toutEffacer() {
   try { retirer(CLE_INSTANTANE); } catch { /* rien à effacer */ }   // « Tout effacer » : la copie aussi
   const ok = enregistrer();
   // Les doutes signalés aussi, mais seulement une fois l'effacement enregistré : jamais la progression sans ses doutes.
-  if (ok) try { retirer(CLE_DOUTES); } catch { /* rien à effacer */ }
+  if (ok) try { retirer(CLE_DOUTES); retirer('elec-learning:erreurs'); } catch { /* rien à effacer */ }   // et les erreurs techniques (secours.js)
   return ok;
 }
 

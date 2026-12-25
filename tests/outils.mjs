@@ -32,7 +32,8 @@ const TYPES = {
 
 // options.version : simule un déploiement (remplace VERSION = 'dev' dans sw.js, comme le workflow GitHub).
 // options.delai : retard de chaque réponse, en ms (réseau faible : barres affichées, réseau inutilisable).
-// Les deux se changent en cours de test avec serveur.regler({ version, delai }).
+// options.cache : en-tête Cache-Control (ex. « max-age=600 », comme GitHub Pages) ; options.modifier(chemin, texte) : contenu servi à la place.
+// Tout se change en cours de test avec serveur.regler({ version, delai, cache, modifier }).
 export function demarrerServeur(racine = RACINE, options = {}) {
   const reglages = { version: null, delai: 0, ...options };
   const serveur = http.createServer((req, res) => {
@@ -46,7 +47,8 @@ export function demarrerServeur(racine = RACINE, options = {}) {
         if (reglages.version && path.basename(fichier) === 'sw.js') {
           contenu = Buffer.from(contenu.toString('utf8').replace("const VERSION = 'dev';", `const VERSION = '${reglages.version}';`));
         }
-        res.writeHead(200, { 'Content-Type': TYPES[path.extname(fichier)] ?? 'application/octet-stream', 'Cache-Control': 'no-store' });
+        if (reglages.modifier) contenu = reglages.modifier(chemin, contenu.toString('utf8')) ?? contenu;
+        res.writeHead(200, { 'Content-Type': TYPES[path.extname(fichier)] ?? 'application/octet-stream', 'Cache-Control': reglages.cache ?? 'no-store' });
         res.end(contenu);
       };
       if (reglages.delai) setTimeout(repondre, reglages.delai); else repondre();

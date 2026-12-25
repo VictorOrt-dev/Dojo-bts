@@ -387,11 +387,12 @@ export default async function ({ t, url: U, navigateur }) {
     const dossier = path.join(RACINE, 'js');
     const sansCommentaires = c => c.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`\\])\/\/.*$/gm, '$1');
     const fichiers = fs.readdirSync(dossier).filter(f => f.endsWith('.js'));
-    const acces = fichiers.filter(f => f !== 'storage.js' && /\b(localStorage|sessionStorage|indexedDB)\b|Storage\.prototype/.test(sansCommentaires(fs.readFileSync(path.join(dossier, f), 'utf8'))));
+    // secours.js note les erreurs techniques sur ses propres clés, jamais la sauvegarde (vérifié par la suite architecture, A7).
+    const acces = fichiers.filter(f => !['storage.js', 'secours.js'].includes(f) && /\b(localStorage|sessionStorage|indexedDB)\b|Storage\.prototype/.test(sansCommentaires(fs.readFileSync(path.join(dossier, f), 'utf8'))));
     const src = sansCommentaires(fs.readFileSync(path.join(dossier, 'storage.js'), 'utf8'));
     const compte = (re, texte = src) => (texte.match(re) ?? []).length;
     const avantDepart = src.slice(0, src.indexOf('const depart'));
-    t.ok(acces.length === 0 && fichiers.length > 50, `aucun des ${fichiers.length - 1} autres modules ne touche au stockage du navigateur (localStorage, sessionStorage, indexedDB)${acces.length ? ` — ${acces.join(', ')}` : ''}`);
+    t.ok(acces.length === 0 && fichiers.length > 50, `hors storage.js et secours.js, aucun des ${fichiers.length - 2} autres modules ne touche au stockage du navigateur (localStorage, sessionStorage, indexedDB)${acces.length ? ` — ${acces.join(', ')}` : ''}`);
     t.ok(compte(/localStorage\.setItem\(/g) === 1 && compte(/localStorage\.removeItem\(/g) === 1 && compte(/localStorage\.clear\(/g) === 0 && compte(/\bls\.(setItem|removeItem)\(/g) === compte(/\bls\.(setItem|removeItem)\(/g, avantDepart)
       && /function ecrire\(cle, valeur, options\) \{\s*if \(verrouille\(options\)\) return false;\s*localStorage\.setItem/.test(src) && /function retirer\(cle, options\) \{\s*if \(verrouille\(options\)\) return false;\s*localStorage\.removeItem/.test(src),
       'storage.js : une seule écriture et un seul retrait dans localStorage, dans ecrire() et retirer(), tous deux derrière le verrou ; le démarrage protégé écrit seulement avant que la session commence');

@@ -94,6 +94,7 @@ const FICHIERS = [
   'js/partage.js',
   'js/alertes-stockage.js',
   'js/dimensions.js',
+  'js/secours.js',
   'js/securite.js',
   'js/reussites.js',
   'js/schema.js',

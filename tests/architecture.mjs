@@ -128,6 +128,12 @@ export default async function ({ t, url: U, navigateur }) {
   t.ok(DOM.test(codeService('insignes.js')) && DOM.test(codeService('alertes-stockage.js')) && DOM.test(codeService('partage.js'))
     && !DOM.test(PERMIS['storage.js']('localStorage.setItem(c, v); navigator.storage.persist();')) && DOM.test(PERMIS['storage.js']('document.body.append(b)')),
     'contrôle du détecteur : les modules d\'affichage (insignes, alertes-stockage, partage) sont bien repérés ; pour storage.js, seuls localStorage et navigator.storage sont tolérés');
+  // Dans toute l'app, deux fichiers seulement touchent localStorage : storage.js, et secours.js (chargé avant l'app, il note les erreurs
+  // techniques sur une clé à lui, jamais sur la sauvegarde).
+  const stockeurs = fs.readdirSync(JS).filter(f => f.endsWith('.js') && /\blocalStorage\b/.test(sansCommentaires(lireJs(f)).replace(/(['"`])(?:\\.|(?!\1).)*\1/g, '""'))).sort();
+  const cles = [...sansCommentaires(lireJs('secours.js')).matchAll(/'(elec-learning:[^']+|dojo:[^']+)'/g)].map(x => x[1]);
+  t.ok(stockeurs.join() === 'secours.js,storage.js' && cles.join() === 'elec-learning:erreurs,elec-learning:relance' && !/^\s*(import|export)\b/m.test(sansCommentaires(lireJs('secours.js'))),
+    `localStorage : seulement ${stockeurs.join(' et ')} ; secours.js n'écrit que ses clés (${cles.join(', ')}) et n'importe rien`);
   // Imports statiques transitifs : un service n'atteint que des services ou des modules de logique (jsconfig.json).
   const atteints = f => { const vus = new Set(); const pile = [...graphe[f]]; while (pile.length) { const i = pile.pop(); if (!vus.has(i)) { vus.add(i); pile.push(...(graphe[i] ?? [])); } } return [...vus]; };
   const fuites = SERVICES.flatMap(f => atteints(f).filter(i => !SERVICES.includes(i) && !logique.includes(i)).map(i => `${f} ⇢ ${i}`));

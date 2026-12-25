@@ -73,7 +73,7 @@ function installer() {
       // Le « ? » du guide du banc, touché à l'étape 1, fait repartir de l'étape 1 : même écran, voulu (suite ergonomie).
       if (!await pret(() => ecran() !== vueAvant, e.matches('[data-guide]') ? 300 : 4000) && !(e.matches('[data-guide]') && adresse.includes('tuto=1'))) return `mène à ${location.hash}, le même écran`;
       await pret(() => document.querySelector('#vue')?.textContent.trim());
-      if (/Page illisible/.test(net(document.querySelector('#vue').textContent)) || !document.querySelector('#vue').textContent.trim()) return `mène à ${location.hash}, un écran vide ou illisible`;
+      if (/ne s'est pas chargé/.test(net(document.querySelector('#vue').textContent)) || !document.querySelector('#vue').textContent.trim()) return `mène à ${location.hash}, un écran vide ou illisible`;
     }
     return null;
   }
