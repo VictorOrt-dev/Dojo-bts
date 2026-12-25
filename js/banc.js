@@ -276,6 +276,11 @@ function demarrer(vue, banc, panne, { tuto = false, libre = false, retour = null
       noter(etait ? jOk : jNon, banc.durees.rearmer);
       const suite = etait ? P.apresRearmer?.(etat) : null;   // ex. différentiel qui redéclenche sur un défaut toujours présent
       if (suite) noter(suite, 0, 'alerte');
+      if (etait && etat.marche && P.sectionneur) {   // Marche maintenue : la machine repart sans nouvel appui
+        const r = essai('collegue');
+        noter('Marche encore maintenue : la machine redémarre au réarmement', 0, 'alerte');
+        return signaler(`${tOk} Marche est encore maintenue : la machine redémarre aussitôt. En vrai, fais toujours relâcher Marche avant de réarmer. ${r.texte}`, 'alerte');
+      }
       signaler(suite ? `${tOk} ${suite}` : etait ? tOk : tNon, suite ? 'alerte' : 'info');
     },
     consigner() {
@@ -574,14 +579,17 @@ function demarrer(vue, banc, panne, { tuto = false, libre = false, retour = null
   // ---------- Indices : la démarche d'un pro (pistes de la panne), étape par étape ----------
   const utile = () => etat.remplacements.some(r => r.utile);
   const cleMesure = (f, a, b) => [`m:${f}:${a}:${b}`, `m:${f}:${b}:${a}`];
+  // Mesures de tension qui suivent « un collègue maintient Marche » dans la démarche.
+  const pistesSousMarche = (panne.pistes ?? []).filter((e, i, l) => e.mesure && e.mesure[0] !== 'ohm' && l.slice(0, i).some(x => x.collegue));
   // Enregistre ce qui vient d'être fait (appelé après chaque geste).
   const constater = (geste, detail) => {
     const f = etat.faits;
-    if (geste === 'mesurer' && etat.mesure.lecture) f.add(cleMesure(etat.mesure.fonction, etat.mesure.rouge, etat.mesure.noir)[0]);
+    // Une mesure sous tension qui suppose Marche maintenue ne prouve rien relais déclenché ou Marche relâchée.
+    if (geste === 'mesurer' && etat.mesure.lecture && !(etat.mesure.fonction !== 'ohm' && pistesSousMarche.some(e => cleMesure(...e.mesure).includes(cleMesure(etat.mesure.fonction, etat.mesure.rouge, etat.mesure.noir)[0])) && (etat.relais || !etat.marche))) f.add(cleMesure(etat.mesure.fonction, etat.mesure.rouge, etat.mesure.noir)[0]);
     if (geste === 'consigner') f.add(etat.consigne ? 'consigne' : utile() ? 'deconsigne-apres' : 'deconsigne');
     if (geste === 'controlerFusible' && etat.consigne) f.add(`f:${detail}`);
     if (geste === 'remplacer' && etat.consigne) f.add(`r:${detail}`);
-    if (geste === 'collegue' && etat.marche) f.add('marche');
+    if (geste === 'collegue' && etat.marche && !etat.relais) f.add('marche');
     if (geste === 'essai') f.add('appui');
     if (geste === 'pince' && !etat.consigne) f.add(`p:${etat.pince}`);
     if (geste === 'rearmer' && !etat.relais && utile()) f.add('rearme-apres');
@@ -617,6 +625,16 @@ function demarrer(vue, banc, panne, { tuto = false, libre = false, retour = null
     if (etape.mesure && etape.mesure[0] !== 'ohm' && etat.consigne) {
       etat.onglet = 'actions'; etat.suggestion = 'consigner';
       return signaler('Pour mesurer une tension, le départ doit être en service : déconsigne d\'abord (onglet Actions).', 'indice', 'Indice');
+    }
+    // Relais déclenché : la commande est coupée, l'étape suivante lirait 0 V ou ne ferait rien. L'état réel passe d'abord.
+    const sousMarche = pistesSousMarche.includes(etape);
+    if (etat.relais && !etat.consigne && !etat.ouverts.has('f2-95') && (sousMarche || etape.collegue || etape.appui || etape.pince !== undefined)) {
+      etat.onglet = 'actions'; etat.suggestion = etat.marche ? 'collegue' : 'rearmer';
+      return signaler(`Le relais thermique est déclenché : il a coupé la commande, KM1 ne peut plus coller. ${etat.marche ? 'Fais d\'abord relâcher Marche, puis réarme-le' : 'Réarme-le'} une fois, juste pour refaire la panne et mesurer. S'il redéclenche, c'est qu'il a raison : cherche la cause.`, 'indice', 'Indice');
+    }
+    if (sousMarche && !etat.marche) {
+      etat.onglet = 'actions'; etat.suggestion = 'collegue';
+      return signaler('Cette mesure se fait pendant le démarrage : demande d\'abord à un collègue de maintenir Marche.', 'indice', 'Indice');
     }
     if (etape.pince !== undefined && etat.consigne) {
       etat.onglet = 'actions'; etat.suggestion = 'consigner';

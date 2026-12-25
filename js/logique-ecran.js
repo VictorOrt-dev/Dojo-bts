@@ -126,10 +126,11 @@ function jouer(vue, ex, def, exercices) {
     partie &&= 'commande';
     vue.innerHTML = `${titre}${bandeau(1)}${onglets(def, partie)}
       <div id="schema-predire">${cadre(dessin(def, simuler(def), { halo: p.halo }))}</div>
+      <p class="discret petit schema-au-repos">Schéma dessiné au repos : personne n'a encore appuyé. À toi d'imaginer la suite.</p>
       ${badgeStatut(`logique:${ex.id}`)}
       <h2 class="question">${esc(typo(p.question))}</h2>
       <div class="choix">${options.map((o, i) => `<button class="choix-btn" type="button" data-i="${i}"><span class="choix-touche">${TOUCHES[i]}</span><span>${esc(typo(o.libelle))}</span></button>`).join('')}</div>
-      <div id="explication" aria-live="polite"></div>${notes(def)}`;
+      <div id="explication" aria-live="polite"></div><div id="notes-schema"></div>`;   // les notes donnent la réponse : elles attendent
     brancherOnglets(() => { vue.querySelector('#schema-predire').innerHTML = cadre(dessin(def, simuler(def), { halo: p.halo })); });
     vue.querySelectorAll('.choix-btn').forEach(b => b.addEventListener('click', () => {
       const choisi = options[Number(b.dataset.i)];
@@ -140,6 +141,7 @@ function jouer(vue, ex, def, exercices) {
       });
       vue.querySelector('.logique-etapes').dataset.commence = '';
       if (juste) gagner();
+      vue.querySelector('#notes-schema').innerHTML = notes(def);
       const bonne = options.find(o => JSON.stringify(o.trace) === attendu);
       vue.querySelector('#explication').innerHTML = `
         <section class="explication ${juste ? 'est-juste' : 'est-faux'}">
@@ -159,9 +161,11 @@ function jouer(vue, ex, def, exercices) {
     // Poussoir : revient seul au relâchement. Le relais thermique aussi (shortcut: réarmé seul au bout de DUREE_APPUI,
     // alors qu'un vrai relais reste déclenché jusqu'au réarmement à la main ; à modéliser si un exercice porte sur le réarmement).
     const poussoir = rep => def.appareils.some(a => a.repere === rep && (a.symbole.startsWith('bp-') || a.symbole === 'contact-thermique'));
+    const marcheArret = def.appareils.some(a => a.symbole === 'bp-arret');   // sinon (éclairage), un poussoir reste un poussoir
     const libelle = rep => {
       const sym = def.appareils.find(a => a.repere === rep && ['contact-thermique', 'commutateur'].includes(a.symbole))?.symbole;
       return sym === 'contact-thermique' ? 'Relais thermique · simuler une surcharge' : sym === 'commutateur' ? 'Commutateur · tourner'
+        : marcheArret && poussoir(rep) ? `${def.appareils.some(a => a.repere === rep && a.symbole === 'bp-arret') ? 'Arrêt' : 'Marche'} · appuyer`
         : poussoir(rep) ? 'Poussoir · appuyer' : 'Interrupteur · basculer';
     };
     const travail = [...new Set(def.appareils.filter(a => a.symbole === 'bobine-travail').map(a => a.repere))];

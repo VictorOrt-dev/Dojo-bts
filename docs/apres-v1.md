@@ -29,3 +29,32 @@ Rien n'est codé. Ce qui change ce que voit l'apprenant passe par `docs/proposit
 ### Pas encore joué
 - S05, S06, S07, H02 et H03 du premier au dernier écran ; hors ligne pendant tout un parcours.
 - Un vrai iPhone : le geste « retour » et le conseil d'installation dans Safari.
+
+## Parcours industrie, 2026-12-24 (iPhone 13 simulé, deux débutants : I01 et I02, puis I03 et I04)
+
+### Détails
+- Mots sans définition : cellule, sectionneur de terre, percuteur, ucc, harmonique, aérotherme, tétrapolaire, chargé
+  d'exploitation, « Déphasage 330° ».
+- Calcul du courant admissible : une réponse 1,7 fois trop grande reçoit un conseil sur la tension simple et composée.
+- Chute de tension en triphasé calculée comme en monophasé (3,91 %) : l'erreur type n'est pas reconnue.
+- Calcul raté : la formule passe derrière « En savoir plus » quand l'app reconnaît l'erreur (« Revoir l'exemple » la redonne).
+- I04 : deux énoncés identiques de suite ; « Prises de réglage » arrive avant « Rapport d'un transformateur ».
+- I04 : une seule pratique suffit pour maîtriser le module, sans ouvrir le cas des serrures.
+- Mesure d'isolement : les conclusions proposées montrent « 0,3 MΩ » avant la mesure.
+- Cas des serrures : deux gestes dangereux, un seul gardé dans « Mes erreurs ».
+- I02 : « 30 contenus à valider » quand la page en liste 29.
+- Fiche des schémas TT, TN, IT difficile à lire en S01 ; fiche hors sujet pour la question différentiel et variateur.
+- Logique câblée : la pastille d'une étape devient verte même après une réponse fausse ; la fiche du module ne dit pas quels
+  exercices sont faits.
+- « 1 / 450 tr/min » coupé en deux lignes ; « Marron (BN) » et « Le brun (BN) » ; « Bobine de KM1 remplacé ».
+- Rapport d'un cas : ne dit pas si cette pratique compte pour le module.
+- Banc départ moteur : des traits traversent « 95 » et « 11 » (« 67 68 » est corrigé sur l'étoile-triangle).
+- Fiches d'I01 : denses pour un débutant (shunter, circuit flottant, PNP et NPN sont maintenant au lexique).
+
+### Idées
+- Aligner les repères KM2 et KM3 (et F1, F2) entre le banc et la logique câblée ; aujourd'hui, le bon d'intervention prévient.
+- P25 et P26 (`docs/propositions-ux.md`).
+
+### Pas encore joué
+- « Temporisations travail et repos », le cas de niveau III d'I02, les pannes de banc non tirées, tout le parcours hors ligne.
+- La fin d'I02 a été jouée sur une sauvegarde reconstruite ; pour I03 et I04, les modules d'avant étaient marqués maîtrisés.

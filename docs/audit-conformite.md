@@ -2,7 +2,7 @@
 
 *Généré par `node outils/audit.mjs` (aussi exécuté par la CI à chaque envoi) : ne pas modifier à la main.*
 
-**288 éléments, 5311 contrôles automatiques, 0 anomalie.**
+**295 éléments, 5332 contrôles automatiques, 0 anomalie.**
 
 | Famille | Éléments | Contrôles | Anomalies |
 |---|---|---|---|
@@ -16,7 +16,7 @@
 | Mesure d'isolement | 8 | 103 | 0 |
 | Dépannage | 3 | 27 | 0 |
 | Couleurs | 7 | 14 | 0 |
-| Lexique | 51 | 1433 | 0 |
+| Lexique | 58 | 1454 | 0 |
 | Modules | 1 | 485 | 0 |
 | Statuts | 1 | 673 | 0 |
 
@@ -443,6 +443,13 @@ Par module du socle et de l'habitat : au moins 8 questions de reconnaissance, 2 
 | Lexique | `cos-phi` | — |  | 3 | ✔ |
 | Lexique | `kva` | — |  | 3 | ✔ |
 | Lexique | `kvar` | — |  | 3 | ✔ |
+| Lexique | `automate` | — |  | 3 | ✔ |
+| Lexique | `detecteur` | — |  | 3 | ✔ |
+| Lexique | `pnp-npn` | — |  | 3 | ✔ |
+| Lexique | `triphase` | — |  | 3 | ✔ |
+| Lexique | `asynchrone` | — |  | 3 | ✔ |
+| Lexique | `shunter` | — |  | 3 | ✔ |
+| Lexique | `flottant` | — |  | 3 | ✔ |
 | Lexique | `couverture-niveau-I` | I |  | 1283 | ✔ |
 | Modules | `rattachement-et-structure` |  |  | 485 | ✔ |
 | Statuts | `registre-des-statuts` |  |  | 673 | ✔ |

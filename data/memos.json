@@ -411,7 +411,7 @@
         "reco-voyant-couleur"
       ]
     },
-    "texte": "Arrêt d'urgence (ISO 13850, NF EN 60204-1) :\n\n- contact **NF à ouverture positive** (sépare même si soudé)\n- arrêt de **catégorie 0** (coupure immédiate) ou **1** (freinage puis coupure), **jamais 2**\n- module de sécurité à **deux canaux** : un seul défaut ne supprime pas l'arrêt\n- réarmement **volontaire**, testé périodiquement\n\nCouleurs des voyants : **rouge** urgence · **jaune** anormal · **vert** normal · **bleu** action obligatoire · **blanc** neutre."
+    "texte": "Arrêt d'urgence (ISO 13850, NF EN 60204-1) :\n\n- contact **NF à ouverture positive** (sépare même si soudé)\n- arrêt de **catégorie 0** (coupure immédiate) ou **1** (freinage puis coupure), **jamais 2**\n- module de sécurité à **deux canaux** : un seul défaut ne supprime pas l'arrêt\n- réarmement **volontaire**, testé périodiquement\n\nCouleurs des voyants : **rouge** urgence · **jaune** anormal · **vert** normal · **bleu** action obligatoire · **blanc** information."
   },
   {
     "id": "lecture-schema",

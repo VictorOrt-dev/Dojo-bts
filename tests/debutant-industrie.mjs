@@ -4,6 +4,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { MODULES } from '../js/modules-donnees.js';
 import { GENERATEURS } from '../js/calcul.js';
+import { trouver, terme } from '../js/lexique.js';
+import { dessinerLogique, derouler, simuler } from '../js/logique.js';
+import { dessiner } from '../js/symboles.js';
 import * as P from '../js/progression.js';
 import { nouvellePage, confiance, RACINE } from './outils.mjs';
 
@@ -12,6 +15,7 @@ const net = t => String(t).replace(/[\u00a0\u202f]/g, ' ').replace(/\s+/g, ' ').
 const M = id => MODULES.find(m => m.id === id);
 const ids = p => MODULES.filter(m => m.parcours === p).map(m => m.id);
 const H = 3_600_000;
+const jour = n => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 
 // Débutant du parcours industrie. maitrises : modules maîtrisés ; pannes : cas réussis ; dus : { mode: [ids] } à revoir maintenant.
 function sauvegarde({ maitrises = [], pannes = [], dus = {}, ...reste } = {}) {
@@ -187,6 +191,113 @@ export default async function ({ t, url: U, navigateur }) {
     await aller(p, '#/entrainement/examen', '#commencer-examen');
     const intro = await texte(p, '.composition-examen');
     t.ok(!/Rien de validé/.test(intro) && /surtout des bases/.test(intro), `« ${intro.slice(0, 160)}… »`);
+    await contexte.close();
+  }
+
+  // ---------------------------------------------------------------------------------------------------------------
+  t.section('Schémas de l\'industrie : le dessin dit la même chose que le courant');
+  {
+    const defs = lire('schemas-industrie.json');
+    const sch = id => (Array.isArray(defs) ? defs : defs.schemas).find(x => x.id === id);
+    const zone = (svg, i) => svg.match(/<g class="sym.*?<\/g>/gs)[i];
+    const rang = (def, repere, symbole) => def.appareils.findIndex(a => a.repere === repere && a.symbole === symbole);
+    const lamesOuvertes = g => [0, 20, 40].filter(x => g.includes(`x1="${x}" y1="26" x2="${x - 9}" y2="12"`)).length;
+    const lamesFermees = g => [0, 20, 40].filter(x => g.includes(`x1="${x}" y1="26" x2="${x - 5}" y2="14"`)).length;
+    for (const id of ['demarrage-direct', 'inversion-sens', 'etoile-triangle']) {
+      const def = sch(id), marche = derouler(def, [['S2'], []]).at(-1);
+      const svg = dessinerLogique(def, marche), repos = dessinerLogique(def, simuler(def));
+      const colle = Object.keys(marche.bobines).filter(k => marche.bobines[k] && rang(def, k, 'contacteur') >= 0);
+      t.ok(colle.length > 0 && colle.every(k => lamesFermees(zone(svg, rang(def, k, 'contacteur'))) === 3 && !lamesOuvertes(zone(svg, rang(def, k, 'contacteur')))),
+        `${id} : contacteur collé (${colle.join(', ')}), ses trois pôles sont dessinés fermés`);
+      t.ok(lamesOuvertes(zone(repos, rang(def, 'KM1', 'contacteur'))) === 3, `${id} : au repos, les trois pôles de KM1 sont ouverts`);
+      const q = rang(def, 'Q1', 'sectionneur-fusible'), pre = rang(def, 'Q1', 'contact-no');
+      const oblique = g => /x2="(-10|10|30)" y2="10"/.test(g);
+      t.ok([svg, repos].every(v => !oblique(zone(v, q)) && [0, 20, 40].every(x => zone(v, q).includes(`x1="${x}" y1="32" x2="${x}" y2="8"`)) && lamesFermees(zone(v, pre)) === 1),
+        `${id} : Q1 en service est dessiné fermé, ses pôles comme son contact 13-14`);
+      const moteur = zone(svg, def.appareils.findIndex(a => a.repere === 'M1'));
+      t.ok(/class="sym actif"/.test(moteur) && /<path d="M60 0V\d+H40" class="pe"/.test(moteur) && /<text class="pe"[^>]*>PE</.test(moteur), `${id} : moteur en marche, son conducteur PE est mis à part`);
+    }
+    t.ok(/x2="-10" y2="10"/.test(dessiner('sectionneur-fusible')), 'planche des symboles : le sectionneur reste dessiné ouvert (convention)');
+    const { contexte, page: p } = await ouvrir(sauvegarde());
+    await aller(p, '#/entrainement/logique?e=logique-etoile-triangle', '#schema-predire svg'); await p.waitForSelector('.terme');
+    t.ok(!(await p.$('.pastille-module .terme')), 'titre de l\'exercice : aucun mot souligné, donc aucune espace perdue (« Démarrageétoile-triangle »)');
+    await aller(p, '#/entrainement/logique?e=logique-demarrage-direct', '#schema-predire svg'); await p.waitForFunction(() => /Démarrage direct/.test(document.querySelector('.pastille-module').textContent));
+    const couleurs = await p.evaluate(async svg => {
+      const d = document.createElement('div'); d.innerHTML = svg; document.body.append(d);
+      const c = s => getComputedStyle(d.querySelector(s));
+      const r = { pe: c('.sym.actif path.pe').stroke, marque: c('.sym.actif text.pe').fill, cercle: c('.sym.actif circle').stroke, trait: parseFloat(c('.sym.actif path.pe').strokeWidth) < parseFloat(c('.sym.actif circle').strokeWidth) };
+      d.remove(); return r;
+    }, dessinerLogique(sch('demarrage-direct'), derouler(sch('demarrage-direct'), [['S2'], []]).at(-1)));
+    t.ok(couleurs.pe === 'rgb(0, 0, 0)' && couleurs.marque === 'rgb(0, 0, 0)' && couleurs.trait && couleurs.cercle === 'rgb(0, 87, 184)', `à l'écran, le PE du moteur n'a jamais la couleur du courant (PE ${couleurs.pe}, moteur ${couleurs.cercle})`);
+
+    // Prédire : rien ne souffle la réponse, et l'état du dessin est dit.
+    t.ok(!(await p.$('.logique-notes')) && /au repos/.test(await texte(p, '.schema-au-repos')), 'Prédire : le schéma est dit « au repos », les notes (qui donnent la réponse) attendent');
+    await p.click('.choix-btn');
+    t.ok(await p.locator('.logique-notes li').count() === sch('demarrage-direct').textes.length, 'après la réponse : toutes les notes du schéma sont là');
+    await p.click('#suivant'); await p.waitForSelector('.commandes');
+    const boutons = Object.fromEntries(await p.$$eval('.commande[data-rep]', l => l.map(b => [b.dataset.rep, b.querySelector('.commande-texte').textContent])));
+    t.ok(/^Arrêt/.test(boutons.S1) && /^Marche/.test(boutons.S2), `Observer : chaque poussoir dit ce qu'il fait (S1 « ${boutons.S1} », S2 « ${boutons.S2} »)`);
+    await aller(p, '#/entrainement/logique?e=logique-automate-capteur', '#question .choix-btn');
+    t.ok(/avant l'arrivée de la pièce/.test(await texte(p, '.schema-au-repos')), 'automate : le dessin est dit « avant l\'arrivée de la pièce »');
+    await contexte.close();
+  }
+
+  // ---------------------------------------------------------------------------------------------------------------
+  t.section('Banc étoile-triangle : l\'indice regarde l\'état réel');
+  {
+    const { contexte, page: p } = await ouvrir(sauvegarde({ preferences: { tutoBanc: true } }));
+    const resultat = () => texte(p, '#resultat-banc');
+    const action = async a => { if (!(await p.isVisible('.onglets-banc'))) await p.click('.poignee-console'); await p.click('[data-onglet-banc="actions"]'); await p.click(`[data-action="${a}"]`); };
+    await aller(p, '#/entrainement/banc?panne=tempo-hs', '.bouton-indice');
+    await action('essai');   // le moteur reste en étoile : le relais thermique déclenche
+    await p.click('.bouton-indice');
+    t.ok(/relais thermique est déclenché/.test(await resultat()) && !/230 V sur KT/.test(await resultat()) && !!(await p.$('[data-action="rearmer"][data-suggere]')),
+      `relais déclenché : l'indice le dit d'abord (« ${(await resultat()).slice(0, 140)}… »)`);
+    await action('collegue'); await p.click('.bouton-indice');
+    t.ok(/relâcher Marche/.test(await resultat()) && !!(await p.$('[data-action="collegue"][data-suggere]')), 'Marche maintenue, relais déclenché : l\'indice fait d\'abord relâcher Marche');
+    await action('rearmer');
+    t.ok(/redémarre aussitôt/.test(await resultat()), 'réarmer pendant que Marche est maintenue : la machine redémarre aussitôt, et l\'app le dit');
+    await action('collegue'); await action('collegue'); await p.click('.bouton-indice');
+    t.ok(/KT reçoit-il la tension/.test(await resultat()), 'relais réarmé, Marche maintenue : l\'indice passe à la mesure de KT');
+    await action('collegue'); await p.click('.bouton-indice');
+    t.ok(/maintenir Marche/.test(await resultat()) && !!(await p.$('[data-action="collegue"][data-suggere]')), 'Marche relâchée : l\'indice la fait maintenir avant de mesurer');
+    await contexte.close();
+    const svg = fs.readFileSync(path.join(RACINE, 'img/banc/etoile-triangle.svg'), 'utf8');
+    const barres = [...svg.matchAll(/M(\d+) (\d+)l(-?9) 17M\1 (\d+)h(-?10)/g)].filter(m => Number(m[4]) === Number(m[2]) + 16 && Math.sign(m[3]) === Math.sign(m[5])).map(m => `${m[1]},${m[2]}`);
+    t.ok(barres.join(' ') === '210,92 300,190 300,256 344,256', `schéma du banc : S1, 55-56 et les deux verrouillages portent la barre du contact NF (${barres.join(' ')})`);
+    const et = lire('banc-etoile-triangle.json'), dm = lire('banc-depart-moteur.json');
+    t.ok(/logique câblée.*KM2 est l'étoile et KM3 le triangle/.test(et.description), 'KM2 et KM3 échangent leurs rôles entre le banc et la logique câblée : le bon d\'intervention le dit');
+    t.ok(/cherche ce qui l'a fait fondre/.test(dm.pannes.find(x => x.id === 'fu1-fondu').methode), 'fusible fondu : la démarche dit de chercher la cause avant d\'en remettre un');
+  }
+
+  // ---------------------------------------------------------------------------------------------------------------
+  t.section('Mots, règles et repères du débutant');
+  {
+    const def = (phrase, id) => trouver(phrase)?.id === id && terme(id).def;
+    const vus = [['Un automate lit ses entrées', 'automate'], ['Détecteur inductif sur un convoyeur', 'detecteur'], ['une sortie PNP', 'pnp-npn'], ['un moteur triphasé', 'triphase'], ['moteur asynchrone', 'asynchrone'],
+      ['shunter un bouton', 'shunter'], ['Circuit flottant : danger', 'flottant']];
+    t.ok(vus.every(([p, id]) => def(p, id)), `${vus.length} mots de l'industrie expliqués d'un toucher (manquent : ${vus.filter(([p, id]) => !def(p, id)).map(x => x[1]).join(', ') || 'aucun'})`);
+    t.ok(!trouver('blanc = neutre (information)') && !trouver('blanc neutre') && trouver('le neutre du réseau')?.id === 'neutre' && trouver('détecteur bipolaire')?.id !== 'detecteur' && trouver('un shunt de mesure')?.id !== 'shunter',
+      'voyant « blanc = neutre », détecteur de tension, shunt de mesure : aucune définition hors sujet');
+    const memo = lire('memos.json').find(m => /Voyants?|voyants/.test(m.texte) && /blanc/.test(m.texte));
+    t.ok(!/blanc\*\* neutre/.test(memo.texte) && /blanc\*\* information/.test(memo.texte), 'fiche des voyants : « blanc » = information, plus de confusion avec le conducteur neutre');
+    const regle = (titre, filtre) => { for (let i = 0; i < 400; i++) { const e = GENERATEURS.find(g => g.id === titre).creer(); if (filtre(e)) return e.explication.split(/(?<=\.) /)[0]; } return ''; };
+    const id = GENERATEURS.find(g => /Intensité nominale/i.test(g.titre)).id;
+    t.ok(/^In = Pu \/ \(√3 × U × η × cos φ\)/.test(regle(id, () => true)), `intensité nominale : la règle de l'exemple donne la formule (« ${regle(id, () => true)} »)`);
+    const et = regle('couplage', e => /Démarrage étoile-triangle/.test(e.enonce));
+    t.ok(/courant de ligne/.test(et) && /divisé par 3/.test(et) && !/√3/.test(et), `courant de démarrage en étoile : la règle parle du courant de ligne, comme le calcul (« ${et} »)`);
+
+    const { contexte, page: p } = await ouvrir(sauvegarde({ maitrises: ids('socle'), activite: { jours: [0, 2, 3].map(n => jour(-n)) }, jokers: [jour(-1)] }));
+    const accueil = await p.evaluate(() => document.body.textContent.match(/(\d+)\s*jours?/)?.[1]);
+    await aller(p, '#/profil', '.vitrine-resume');
+    const carnet = await p.evaluate(() => document.querySelector('.vitrine-resume').textContent.replace(/\s+/g, ' '));
+    t.ok(/série en cours : 4 jours · meilleure : 4 jours/.test(carnet), `Carnet : la même série que l'accueil, jour de joker compris (accueil ${accueil}, « ${carnet} »)`);
+    await aller(p, '#/entrainement/module?m=I01', '.liste-pratique');
+    const metas = await p.$$eval('.liste-pratique a[href*="/banc?panne="]', l => l.map(a => `${a.getAttribute('href').split('=')[1]} ${a.querySelector('.ligne-meta').textContent.trim()}`));
+    t.ok(metas.length === M('I01').banc.length && metas.some(x => /^maintien-coupe Banc de mesure · étoile-triangle/.test(x)) && metas.some(x => /^fu1-fondu Banc de mesure · départ moteur/.test(x)),
+      `fiche I01 : chaque panne cachée annonce sa machine (${metas.join(' ; ')})`);
+    await aller(p, '#/entrainement/carte', '.choix-parcours');
+    t.ok(await texte(p, '#question-parcours') === 'Que veux-tu apprendre ?' && await p.getAttribute('.choix-parcours', 'aria-labelledby') === 'question-parcours', 'Parcours : la question est posée au-dessus de « Les deux / Habitat / Industrie »');
     await contexte.close();
   }
 }

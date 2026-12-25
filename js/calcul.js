@@ -473,7 +473,7 @@ export const GENERATEURS = [
         enonce: `Moteur triphasé 400 V : Pu = ${nb(Pu)} kW, η = ${nb(eta)}, cos φ = ${nb(cos)}. Intensité nominale In ?`,
         unite: 'A', reponse: In, donnees: { Pu, eta, cos },
         solution: `In = Pu / (√3 × U × η × cos φ) = ${nb(Pu * 1000, 0)} / (1,732 × 400 × ${nb(eta)} × ${nb(cos)}) = ${nb(In)} A`,
-        explication: 'La plaque donne la puissance UTILE (mécanique). On remonte à la puissance absorbée Pa = Pu / η, puis au courant : I = Pa / (√3 × U × cos φ). D\'où In = Pu / (√3 × U × η × cos φ).',
+        explication: 'In = Pu / (√3 × U × η × cos φ), avec Pu en watts. Pourquoi : la plaque donne la puissance UTILE (mécanique) ; on remonte à la puissance absorbée Pa = Pu / η, puis au courant : I = Pa / (√3 × U × cos φ).',
         piege: 'Oublier η : on calcule alors le courant d\'un moteur parfait, trop faible. Et convertir les kW en W avant de diviser.',
         erreurs: [
           { valeur: In * eta * cos, message: 'Tu as oublié à la fois η et cos φ : I = Pu / (√3 × U) ne vaudrait que pour un moteur parfait.' },
@@ -543,7 +543,7 @@ export const GENERATEURS = [
             enonce: `Démarrage étoile-triangle : en direct (triangle), le courant de démarrage serait de ${Id} A. Courant de démarrage en étoile ?`,
             unite: 'A', reponse: Id / 3, donnees: { Id },
             solution: `En étoile, le courant de ligne au démarrage est divisé par 3 : ${Id} / 3 = ${nb(Id / 3)} A`,
-            explication: 'En étoile, chaque enroulement reçoit U / √3 au lieu de U : son courant est divisé par √3. Et en triangle, le courant de ligne valait déjà √3 fois le courant d\'enroulement. Au total : √3 × √3 = 3. Le couple de démarrage est lui aussi divisé par 3.',
+            explication: 'Au démarrage en étoile, le courant de ligne (celui du câble) est divisé par 3. Pourquoi 3 : chaque enroulement reçoit U / √3 au lieu de U, son propre courant est divisé par √3. Et en triangle, la ligne portait √3 fois le courant d\'un enroulement ; en étoile, elle en porte une seule fois. Au total : √3 × √3 = 3. Le couple de démarrage est lui aussi divisé par 3.',
             piege: 'Le démarrage étoile-triangle ne convient qu\'aux machines qui démarrent à vide ou peu chargées : avec un couple divisé par 3, une charge lourde ne démarre pas.',
             erreurs: [{ valeur: Id / RACINE3, message: 'Le rapport est 3, pas √3 : la tension par enroulement et le passage triangle → étoile apportent chacun un facteur √3.' }]
           };

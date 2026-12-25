@@ -7,7 +7,8 @@ import { carte, etatModule, moduleParId, lienSeance, texteManque, texteCritiques
 import { assurerMigration } from './contenu.js';
 import { frontispice } from './mise-en-page.js';
 import { esc } from './util.js';
-import { chargerPannes, chargerDepannages } from './donnees.js';
+import { chargerPannes, chargerDepannages, chargerBanc } from './donnees.js';
+import { CIRCUITS } from './banc-profils.js';
 import { badgeStatut, compterStatuts } from './statuts.js';
 import { MODES_MODULE } from './progression.js';
 import { reussiSeul } from './reussites.js';
@@ -74,7 +75,8 @@ export async function renderCarte({ vue, definirTitre }) {
   const ordre = ordreDecouverte(suivis);
   vue.innerHTML = `
     ${frontispice({ surtitre: 'Parcours', titre: 'Ta carte', italique: 'des modules', chapo: 'Le socle d\'abord, puis l\'habitat et l\'industrie. Trois étoiles : tout vu, deux séances réussies à 24 h d\'écart, une mise en pratique réussie.' })}
-    <div class="segments choix-parcours" role="group" aria-label="Parcours suivis">
+    <p class="surtitre" id="question-parcours">Que veux-tu apprendre ?</p>
+    <div class="segments choix-parcours" role="group" aria-labelledby="question-parcours">
       ${[['les-deux', 'Les deux'], ['habitat', 'Habitat'], ['industrie', 'Industrie']].map(([id, l]) => `<button type="button" data-parcours="${id}" aria-pressed="${choix === id}">${l}</button>`).join('')}
     </div>
     <div class="resume-parcours">
@@ -103,18 +105,20 @@ export async function renderModule({ vue, definirTitre, params }) {
   const contenu = await assurerMigration();
   const etat = stockage.lire();
   const e = carte(etat).find(x => x.module.id === m.id) ?? etatModule(etat, m);
-  const [cas, memos, iso, depannages, logique] = await Promise.all([
+  const [cas, memos, iso, depannages, logique, bancs] = await Promise.all([
     chargerPannes().catch(() => []),
     fetch('data/memos.json').then(r => r.json()).catch(() => []),
     fetch('data/isolement.json').then(r => r.json()).catch(() => []),
     chargerDepannages().catch(() => []),
-    exercicesDuModule(m.id).catch(() => [])
+    exercicesDuModule(m.id).catch(() => []),
+    m.banc.length ? Promise.all(CIRCUITS.map(c => chargerBanc(c.id).then(b => ({ nom: c.court, pannes: b.pannes })).catch(() => ({ nom: '', pannes: [] })))) : []
   ]);
   const titreMemo = id => (Array.isArray(memos) ? memos : memos.memos ?? []).find(x => x.id === id)?.titre ?? id;
   const titreIso = id => (Array.isArray(iso) ? iso : iso.scenarios ?? []).find(x => x.id === id)?.titre ?? id;
   const titreCas = id => cas.find(c => c.id === id)?.titre ?? id;
   const niveau = (mode, id) => (mode === 'depannage' ? depannages : contenu[mode])?.find(x => x.id === id)?.niveau;
   const el = (mode, id) => etat.stats?.[mode]?.elements?.[id];
+  const machine = id => { const nom = bancs.find(b => b.pannes.some(p => p.id === id))?.nom; return nom ? ` · ${nom.toLowerCase()}` : ''; };
   // Lot 2 · 2.3 : une réussite seulement avec aide (indices) est distinguée ; elle ne compte pas pour la maîtrise.
   const etatEl = (mode, id) => el(mode, id)?.critique ? '<span class="etat-critique">Erreur de sécurité</span>'
     : reussiSeul(el(mode, id)) ? '<span class="etat-lu">Réussi</span>'
@@ -122,8 +126,8 @@ export async function renderModule({ vue, definirTitre, params }) {
   // Par niveau croissant (cas et dépannages ; banc et mesure, sans niveau affiché, à la suite, dans leur ordre).
   const pratique = [
     ...m.panne.map(id => ({ href: `#/entrainement/panne?c=${encodeURIComponent(id)}`, titre: titreCas(id), type: 'Cas de panne', mode: 'panne', id })),
-    // Banc : la panne reste cachée (son identifiant la trahirait) ; seul son rang est affiché.
-    ...m.banc.map((id, i) => ({ href: `#/entrainement/banc?panne=${encodeURIComponent(id)}`, titre: `Panne cachée n° ${i + 1}`, type: 'Banc de mesure', mode: 'banc', id })),
+    // Banc : la panne reste cachée (son identifiant la trahirait) ; seuls son rang et sa machine sont affichés.
+    ...m.banc.map((id, i) => ({ href: `#/entrainement/banc?panne=${encodeURIComponent(id)}`, titre: `Panne cachée n° ${i + 1}`, type: `Banc de mesure${machine(id)}`, mode: 'banc', id })),
     ...m.isolement.map(id => ({ href: `#/entrainement/isolement?s=${encodeURIComponent(id)}`, titre: titreIso(id), type: 'Mesure d\'isolement', mode: 'isolement', id })),
     ...m.depannage.map(id => ({ href: `#/entrainement/depannage?s=${encodeURIComponent(id)}`, titre: depannages.find(x => x.id === id)?.titre ?? id, type: 'Dépannage', mode: 'depannage', id }))
   ].sort((a, b) => (niveau(a.mode, a.id) ?? 9) - (niveau(b.mode, b.id) ?? 9));
