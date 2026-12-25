@@ -125,7 +125,7 @@ BADGES.push(
     progression: e => ({ valeur: maitrises(e, 'socle'), cible: totalParcours('socle') })
   },
   {
-    id: 'habitat-complet', nom: 'Électricien de l\'habitat', critere: `Maîtriser les ${totalParcours('habitat')} modules du parcours Habitat.`,
+    id: 'habitat-complet', nom: 'Électricien de l\'habitat', critere: `Maîtriser les ${totalParcours('habitat')} modules du parcours Bâtiment.`,
     icone: svg('<path d="M8 24L24 10l16 14"/><path d="M13 21v19h22V21"/><path d="M25 25l-4 7h5l-3 6"/>'),
     progression: e => ({ valeur: maitrises(e, 'habitat'), cible: totalParcours('habitat') })
   },

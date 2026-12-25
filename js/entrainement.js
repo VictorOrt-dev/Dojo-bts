@@ -19,6 +19,7 @@ import { DOMAINES, puceDomaine } from './domaines.js';
 import * as stockage from './storage.js';
 import { ordreModes, conseilBanc, PROFILS } from './parcours.js';
 import { aReviser } from './leitner.js';
+import { doseDuJour, texteDose, lienDose } from './revision-jour.js';
 import { recommandation } from './guidage.js';
 import { vibrer } from './insignes.js';
 import { decernerBadges } from './recompenses.js';
@@ -173,7 +174,7 @@ function tableauDuJour(etat) {
 
 // « Ton parcours » : 5 modules en nœuds sur un circuit, dans l'ordre de découverte, à partir du module en cours (charte
 // Étincelle). Le code seul sous le nœud ; le titre et l'état complets pour le lecteur d'écran.
-const NOMS_PARCOURS = { socle: 'Socle commun', habitat: 'Habitat', industrie: 'Industrie' };   // « Socle commun » : pas le socle des 4 piliers
+const NOMS_PARCOURS = { socle: 'Socle commun', habitat: 'Bâtiment', industrie: 'Industrie' };   // « Socle commun » : pas le socle des 4 piliers
 const COURT = { verrouille: 'À venir', ouvert: 'À venir', 'en-cours': 'En cours', maitrise: 'Maîtrisé', 'a-revoir': 'À revoir' };
 function tonParcours(etat, courant) {
   const etats = new Map(carteModules(etat).map(e => [e.module.id, e]));
@@ -208,10 +209,18 @@ export async function renderEntrainement({ vue, definirTitre }) {
   const cas = await chargerPannes().catch(() => []);
   const etat = stockage.lire();
   decernerBadges();   // un état importé ou ancien peut déjà mériter des insignes
-  const revisionDue = aReviser(etat).length;
+  // P25 : une petite dose par jour, jamais le total (il reste dans « Mes erreurs »). Une erreur de sécurité passe en premier.
+  const dose = doseDuJour(etat);
+  const securite = dose.filter(r => etat.stats[r.mode].elements[r.id].critique).length;
+  const revisionDue = dose.length ? aReviser(etat).length : 0;
+  const revision = dose.length ? { titre: `Révision du jour : ${texteDose(dose)}`, href: lienDose(dose),
+    desc: securite ? `${securite > 1 ? `${securite} erreurs` : 'Une erreur'} de sécurité à corriger en premier.` : 'Des erreurs passées, pour ne plus les refaire.' } : null;
+  const calculee = prochaineModule(etat, { revisionDue });
+  // La prochaine séance annonce déjà l'erreur de sécurité de son module, et mène à la fiche qui la montre.
+  const dejaDite = calculee.etat?.bloqueSecurite || (calculee.type === 'a-revoir' && calculee.etat.critiques.length > 0);
   const prochaine = etat.profil === 'confirme' && !etat.positionnement
     ? { type: 'positionnement', titre: 'Test de positionnement', desc: '12 questions (reconnaissance, calculs, cas de panne), environ 6 minutes : il place ton point de départ et ouvre les modules que tu maîtrises déjà.', href: '#/entrainement/positionnement', module: null, etat: null, manque: null }
-    : prochaineModule(etat, { revisionDue });
+    : revision && (calculee.type === 'revision' || (securite && !dejaDite)) ? { type: 'revision', module: null, etat: null, manque: null, ...revision } : calculee;
   const guide = recommandation(etat, contenu, { code: '', href: prochaine.href, titre: prochaine.titre, desc: prochaine.desc }, cas);
   const lacune = guide.type === 'lacune' ? guide : null;
   const rang = rangPour(carteModules(etat).filter(e => e.maitrise).length);
@@ -224,27 +233,27 @@ export async function renderEntrainement({ vue, definirTitre }) {
       <span class="carte-socle-desc">Tension, courant, résistance, phase / neutre / terre, puis 3 questions sans piège.</span>
       <span class="carte-socle-go" aria-hidden="true">${LECTURE}Commencer le socle</span>
     </a>` : '';
-  const rappel = revisionDue ? `<a class="rappel-revision" href="#/entrainement/revision"><strong>À réviser :</strong> ${revisionDue} erreur${revisionDue > 1 ? 's' : ''} à revoir aujourd'hui →</a>` : '';
+  const rappel = revision && prochaine.type !== 'revision' ? `<a class="rappel-revision" href="${revision.href}"><strong>${esc(revision.titre)}</strong>${securite ? ` · ${esc(revision.desc)}` : ''} →</a>` : '';
   // Grand débutant (audit D5) : en tête, une seule carte, son bouton visible sans défiler (décisions du porteur, 10 et
   // 16 décembre) : le socle tant qu'il n'est pas fait (l'ordre du parcours d'abord, même après une séance faite hors
-  // parcours), sinon une série quittée en route (la plus récente), sinon la révision du jour, sinon la prochaine séance.
+  // parcours), sinon une erreur de sécurité à revoir (P25), sinon une série quittée en route (la plus récente), sinon la révision du jour, sinon la prochaine séance.
   // Une notion ratée au socle attend sous « Tout voir » (le bilan du socle annonce sa révision « à quelques jours
   // d'écart »). Tout le reste sous « Tout voir », replié à chaque visite, et annoncé dans son résumé.
   const commence = ['reco', 'calcul', 'panne', 'banc', 'isolement', 'depannage', 'examen', 'schema'].some(m => statsMode(m).sessions > 0);
   const reprises = debutant ? seriesEnCours().sort((a, b) => b.date - a.date) : [];
-  const seance = debutant && prochaine.type === 'revision' ? prochaineModule(etat) : prochaine;   // la révision a sa carte
+  const seance = prochaine.type === 'revision' ? prochaineModule(etat) : prochaine;   // la révision a sa carte
+  const ensuite = seance.module ? `<p class="ensuite">Ensuite : <strong>${esc(`${seance.module.id} · ${typo(seance.module.titre)}`)}</strong></p>` : '';
   const carteSeance = debutant ? carteProchaine(seance, null) : '';
-  const pluriel = revisionDue > 1 ? 's' : '';
   // Carte à part (pas « .prochaine ») : l'accueil ne montre qu'un chemin « Ta prochaine séance ».
-  const carteRevision = debutant && revisionDue ? `
-    <a class="carte-revision" href="#/entrainement/revision" data-type="revision">
-      <span class="prochaine-surtitre">Révision du jour</span>
-      <span class="prochaine-titre">À réviser</span>
-      <span class="prochaine-desc">${revisionDue} erreur${pluriel} passée${pluriel} à revoir aujourd'hui, tous modules mélangés.</span>
+  const carteRevision = debutant && revision ? `
+    <a class="carte-revision" href="${revision.href}" data-type="revision">
+      <span class="prochaine-surtitre">À réviser</span>
+      <span class="prochaine-titre">${esc(revision.titre)}</span>
+      <span class="prochaine-desc">${esc(revision.desc)}</span>
       <span class="prochaine-go" aria-hidden="true">${LECTURE}Commencer la révision</span>
     </a>` : '';
-  const enTete = carteSocle ? 'socle' : reprises.length ? 'reprise' : revisionDue && commence ? 'revision' : 'seance';
-  const carteEnTete = { reprise: cartesReprise(reprises.slice(0, 1)), revision: carteRevision, socle: carteSocle, seance: carteSeance }[enTete];
+  const enTete = carteSocle ? 'socle' : securite ? 'revision' : reprises.length ? 'reprise' : revision && commence ? 'revision' : 'seance';
+  const carteEnTete = { reprise: cartesReprise(reprises.slice(0, 1)), revision: carteRevision + ensuite, socle: carteSocle, seance: carteSeance }[enTete];
   const autres = enTete === 'reprise' ? reprises.slice(1) : reprises;   // socle en tête : toutes les séries restent sous « Tout voir »
   const replie = [
     [cartesReprise(autres), !autres.length ? '' : enTete === 'reprise' ? (autres.length > 1 ? 'tes autres séries à reprendre' : 'ton autre série à reprendre') : autres.length > 1 ? 'tes séries à reprendre' : 'ta série à reprendre'],
@@ -255,7 +264,7 @@ export async function renderEntrainement({ vue, definirTitre }) {
   ].filter(([html, libelle]) => html && libelle);
   const resume = [...replie.map(([, libelle]) => libelle), 'ta journée', 'ta progression', 'le parcours en 3 blocs', 'l\'entraînement libre'].join(', ');
   const serie = serieEnCours(joursDeSerie(etat));
-  const courant = (debutant ? seance : prochaine).module?.id;
+  const courant = seance.module?.id;
   const tete = debutant ? `
     <header class="salut salut-simple">
       <p class="salut-date">${esc(jour)}</p>
@@ -284,6 +293,7 @@ export async function renderEntrainement({ vue, definirTitre }) {
     <div class="accueil-grille">
       <div class="accueil-principal">
         ${carteProchaine(prochaine, lacune)}
+        ${prochaine.type === 'revision' ? ensuite : ''}
         ${conseilInstallation(etat)}
         ${cartesReprise()}
         ${rappel}

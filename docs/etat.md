@@ -7,26 +7,26 @@ Mis à jour en fin de session (skill `clore-session`), 40 lignes au plus. Récap
 - En ligne : lots 1 et 2 (2.1 à 2.3) ; relecture sécurité ; D2, D4, D5, D6 ; délégation ; V1 bâtiment (#26 à #33) ; lot 4
   (#35 à #42) ; charte « Étincelle » (#43 à #45) ; 7 photos de matériel (#46) ; lot 5 · 5.1 à 5.3, symboles et schémas
   du bâtiment (#47) ; logique câblée du bâtiment (#49) et de l'industrie (#53) ; 5.4 : type AC, schémas industrie (#50, #51) ; finition (#56).
-- CI ≈ 4 min ; revue Sourcery, ou code-reviewer s'il est indisponible. main protégée (PR, CI verte, branche à jour).
+- CI ≈ 8 min (les suites « aucun bouton mort » en ajoutent 3) ; revue Sourcery, ou code-reviewer s'il est indisponible. main protégée (PR, CI verte, branche à jour).
   Échec passager de Pages : relancer tout le workflow sur main (`workflow_dispatch`), jamais le seul job.
 
-## Objectif en cours : V1 présentable (fixé par le porteur le 2026-12-19)
-L'app prête à être testée par 3 ou 4 vrais débutants, en bâtiment ET en industrie. Dans l'ordre :
-1. Schémas interactifs de logique câblée : fait (bâtiment #49, industrie #53 : 4 + 4 exercices en relecture ; limites
-   dans `docs/doutes-contenu.md` : verrouillage mécanique, inertie, réarmement du thermique).
-2. Finition pour le débutant : fait (#56, #59) : lexique (57 termes), « Erreur de sécurité »
-   touchable et dite en clair, logique câblée à l'accueil, exemple guidé au premier calcul (P19), « Mes erreurs » et confiance (2.4,
-   D12), barre cachée en séance et sortie confirmée (P22 ; geste « retour » à essayer sur un vrai iPhone).
-3. Parcours complets, sans module trop mince : fait, en relecture (2026-12-24) : I03 et I04 au seuil V1, exercice du variateur
-   (I02, P21, D13, #63), exercice de l'automate (I01, P20, D15, #66). Industrie jouée en entier (point 4).
-4. Joués par avocat-debutant : fait et corrigé, bâtiment (D14, #65) et industrie (D16, #68) ; reste dans `docs/apres-v1.md`.
-   **Étape suivante proposée : l'essai par 3 ou 4 vrais débutants.**
-Après la V1 : schémas du TGBT et du poste HTA/BT, exercice des serrures (`docs/parcours-industrie-manques.md`) ; P24 (`docs/apres-v1.md`) ; présentable à un formateur (P3), faute de formateur.
+## V1 présentable : GELÉE le 2026-12-25 (porteur)
+**Seuls les défauts bloquants ou de sécurité sont corrigés ; tout le reste s'écrit dans `docs/apres-v1.md`, sans être codé.**
+L'app doit être testée par 3 ou 4 vrais débutants, en bâtiment ET en industrie. Fait :
+1. Schémas interactifs de logique câblée (#49, #53) ; limites dans `docs/doutes-contenu.md`.
+2. Finition pour le débutant (#56, #59) : lexique, « Erreur de sécurité » dite en clair, exemple guidé (P19), « Mes erreurs »
+   (2.4, D12), barre cachée en séance et sortie confirmée (P22 ; geste « retour » à essayer sur un vrai iPhone).
+3. Parcours complets, en relecture : I03 et I04 (seuil V1), variateur (P21, D13, #63), automate (P20, D15, #66).
+4. Tous les modules, exercices et pannes de banc joués par avocat-debutant (#65, #68, puis 2026-12-25), et corrigés.
+5. Révision du jour (P25, D17) et choix Bâtiment / Industrie à la fin du socle (P26) ; suites « aucun bouton mort ».
+**Étape suivante : bouton « Copier mon bilan de test » (maquette à valider par le porteur AVANT de coder), puis l'essai.**
+Après la V1 : schémas du TGBT et du poste HTA/BT, exercice des serrures (`docs/parcours-industrie-manques.md`) ; `docs/apres-v1.md`.
 
 ## En attente de tes décisions (doutes mineurs : `docs/doutes-contenu.md`)
 - Étendre D5 aux distracteurs de reconnaissance ? · Lot 4 : consignation en étapes à chaque intervention ?
-- Goût (`docs/propositions-ux.md`) : P25 et P26 (accueil, industrie) ; P15 à P17, logique câblée ; rangs et insignes ; séance qui ne compte pas avant
-  24 h ; « Belle séance. » à 6/8 ; « À vérifier » et « Objectifs à relire… » montrés au débutant.
+- Trois réponses fausses mais prudentes (« 10 Ω », « 40 ms », « 100 MΩ ») : erreur de sécurité ou erreur ordinaire ?
+- Goût (`docs/propositions-ux.md`) : P15 à P17, logique câblée ; rangs et insignes ; séance qui ne compte pas avant 24 h ;
+  « Belle séance. » à 6/8 ; « À vérifier » et « Objectifs à relire… » montrés au débutant.
 - Au formateur : arrêt seul ou étiquette = « danger » ? sectionneur ouvert en charge ? seuils proportionnels ? précoupure
   de Q1, KM2 puis KM1 en étoile-triangle (avec †) ? modéliser le verrouillage mécanique ? Type AC tranché (D11).
 - Photos : recherche suspendue le 2026-12-19, 7 photos gardées, les autres appareils en dessin (`docs/photos-a-prendre.md`).

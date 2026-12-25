@@ -304,9 +304,9 @@ P21 A et P20 A codées (règles : `docs/decisions.md`, D13 et D15).
   confirmation si la séance est commencée, et disent si elle se reprend ou non.
 - **Effort** : petit (une règle CSS et ses tests).
 
-## Parcours industrie joué en entier (avocat-debutant, 2026-12-24, rien n'est codé)
+## Parcours industrie joué en entier (avocat-debutant, 2026-12-24)
 
-### P25 · Le lendemain, la révision cache la prochaine séance (statut : proposée)
+### P25 · Le lendemain, la révision cache la prochaine séance (statut : appliquée le 2026-12-25, choix du porteur : ligne « Ensuite » ET dose de 5, D17)
 
 - **Problème constaté** : après une bonne journée, l'accueil ne montre que « 13 erreurs passées à revoir ». « Ensuite : I02 »
   n'apparaît nulle part : le débutant croit reculer. C'est l'un des endroits où il aurait abandonné.
@@ -314,7 +314,7 @@ P21 A et P20 A codées (règles : `docs/decisions.md`, D13 et D15).
   Autre voie : couper la révision en paquets de 5.
 - **Effort** : petit.
 
-### P26 · Annoncer l'industrie dès le début (statut : proposée)
+### P26 · Annoncer l'industrie dès le début (statut : appliquée le 2026-12-25, choix du porteur : Bâtiment, Industrie, Je ne sais pas encore)
 
 - **Problème constaté** : ni l'accueil ni la fin du socle ne disent qu'un parcours Industrie existe. Il se choisit dans
   l'onglet Parcours, où la question « Que veux-tu apprendre ? » est maintenant posée (appliqué par délégation).

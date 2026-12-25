@@ -664,7 +664,7 @@
       "reference": 72,
       "cause": "Le conducteur X1 : 1 → S1 : 11 du câble du pupitre est coupé (câble écrasé dans le chemin de câbles).",
       "methode": "230 V sur X1 : 1 dans l'armoire, rien de franc sur S1 : 11 au pupitre : la coupure est entre les deux, dans le câble. Le mode LoZ supprime la fausse lecture ; hors tension, la continuité X1 : 1 → S1 : 11 confirme (OL). Sur le terrain, les deux points sont loin l'un de l'autre : rallonge de mesure, ou boucle sur un conducteur voisin ponté à l'autre bout.",
-      "piege": "La tension fantôme : sur S1 : 11 ou KM1 : 13, un multimètre classique affiche environ 90 V au lieu de 0. On croit à une tension « faible » et on soupçonne le transformateur ou un contact résistif. Le mode LoZ (ou un VAT) tranche.",
+      "piege": "La tension fantôme : sur S1 : 11 ou KM1 : 13, un multimètre classique affiche environ 90 V au lieu de 0. On croit à une tension « faible » et on soupçonne le transformateur ou un contact résistif. Le mode LoZ (ou un VAT) tranche, mais LoZ ne remplace jamais la VAT avant de toucher.",
       "risque": "Un câble écrasé a son isolant blessé : la coupure franche d'aujourd'hui peut devenir un court-circuit demain. Si le conducteur de Marche touche celui de l'alimentation en aval du bouton Arrêt, la pompe démarre toute seule.",
       "norme": "NF EN 60204-1 (§ 13)",
       "pistes": [

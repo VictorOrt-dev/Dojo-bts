@@ -85,6 +85,13 @@ export const QUIZ = [
   }
 ];
 
+// P26 (porteur, 2026-12-25) : change seulement ce qui est proposé ; le tronc commun (bases, sécurité) vient d'abord pour tous.
+const PARCOURS_AU_CHOIX = [
+  ['habitat', 'Bâtiment', 'Le logement : tableau, éclairage, borne de recharge'],
+  ['industrie', 'Industrie', 'Les machines : moteurs, armoires, automates'],
+  ['les-deux', 'Je ne sais pas encore', 'On te propose les deux, tu verras en route']
+];
+
 // Réponse à une question : { juste, explication }.
 export function corriger(q, i) {
   return { juste: i === q.bonne, explication: q.explication };
@@ -238,12 +245,24 @@ export function renderSocle({ vue, definirTitre, params }) {
         <p class="bilan-xp">${score === QUIZ.length ? 'Les 4 piliers sont en place.' : 'Les notions manquées reviendront dans ta révision, à quelques jours d\'écart.'}</p>
       </section>
       <ul class="stats socle-recap">${PILIERS.map(p => `<li><span>${p.numero}. ${esc(p.titre)}</span><span class="mono">${esc(p.unite)}</span></li>`).join('')}</ul>
+      <section class="choix-fin-socle">
+        <h3 class="section-courte" id="question-parcours">Que veux-tu apprendre ?</h3>
+        <div class="choix-parcours choix-parcours-colonne" role="group" aria-labelledby="question-parcours">
+          ${PARCOURS_AU_CHOIX.map(([id, nom, desc]) => `<button type="button" data-parcours="${id}" aria-pressed="${stockage.lire().parcoursChoisi === id}"><span>${nom}</span><small>${desc}</small></button>`).join('')}
+        </div>
+        <p class="discret petit">Tu commences par les bases et la sécurité, comme tout le monde. Rien n'est verrouillé, et tu changes d'avis quand tu veux dans l'onglet Parcours.</p>
+      </section>
       <p class="discret espace">Ta prochaine étape : reconnaître les appareils et les symboles, une séance à la fois. Un mot te bloque ? Touche-le : sa définition s'affiche.</p>
       <p class="avertissement-habilitation">Elec learning ne remplace ni une formation ni l'habilitation électrique, obligatoire pour intervenir, délivrée par l'employeur pour des opérations précises.</p>
       <div class="actions pousse-bas">
         <a class="btn principal" href="#/entrainement">Commencer mon parcours</a>
         <a class="btn" href="#/entrainement/socle?r=${Date.now()}">Revoir le socle</a>
       </div>`;
+    const choix = vue.querySelectorAll('[data-parcours]');
+    choix.forEach(b => b.addEventListener('click', () => {
+      stockage.modifier(e => { e.parcoursChoisi = b.dataset.parcours; });
+      choix.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    }));
     window.scrollTo(0, 0);
   };
 

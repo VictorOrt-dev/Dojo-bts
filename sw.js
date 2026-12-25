@@ -50,6 +50,7 @@ const FICHIERS = [
   'js/tuteur.js',
   'js/normes.js',
   'js/leitner.js',
+  'js/revision-jour.js',
   'js/journal.js',
   'js/journal-ecran.js',
   'js/refaire.js',

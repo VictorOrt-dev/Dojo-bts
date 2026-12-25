@@ -27,7 +27,7 @@
       {
         "texte": "Conforme : isolement très au-dessus du seuil",
         "bon": true,
-        "explication": "Plusieurs centaines de MΩ entre chaque conducteur actif et le PE : l'isolant est sain, le circuit peut être mis sous tension."
+        "explication": "Plusieurs centaines de MΩ entre chaque conducteur actif et le PE : l'isolant est sain. Avant la mise sous tension, on vérifie aussi la continuité du PE."
       },
       {
         "texte": "Non conforme : il faut au moins 1 000 MΩ",
@@ -42,7 +42,7 @@
     ],
     "conclusion": {
       "cause": "Installation neuve et saine : chaque conducteur actif est isolé du PE par plusieurs centaines de MΩ.",
-      "remede": "Consigner le résultat dans le rapport de vérification (valeurs, tension d'essai, date), puis mettre sous tension.",
+      "remede": "Consigner le résultat dans le rapport de vérification (valeurs, tension d'essai, date). Si la continuité du PE est bonne aussi, mettre sous tension, puis essayer le différentiel avant de brancher quoi que ce soit.",
       "piege": "Mesurer seulement la phase : le neutre aussi doit être isolé du PE, sinon le différentiel déclenchera dès la mise en service.",
       "risque": "Un défaut d'isolement non détecté à la mise en service met une masse sous tension au premier appareil branché : électrisation, ou déclenchement à répétition.",
       "norme": "IEC 60364-6 (vérification initiale) · NF C 15-100 · IEC 61557-2"
@@ -202,7 +202,7 @@
     ],
     "conclusion": {
       "cause": "Un conducteur du +24 V, blessé contre une tôle, frotte sur la masse : 0,08 MΩ.",
-      "remede": "Suivre les conducteurs du +24 V, réparer et protéger le fil blessé (passe-fil, goulotte), remesurer, puis rebrancher l'automate.",
+      "remede": "Suivre les conducteurs du +24 V, réparer et protéger le fil blessé (passe-fil, goulotte), remesurer, refermer la liaison 0 V-PE (sans elle, un défaut à la masse ne fait plus couper la protection), puis rebrancher l'automate.",
       "piege": "Mesurer un circuit 24 V sous 500 ou 1 000 V DC, cartes raccordées : on détruit les entrées de l'automate. En TBTS ou TBTP, l'essai se fait sous 250 V, électronique débranchée et liaison 0 V-PE ouverte.",
       "risque": "Deux défauts d'isolement sur un circuit de commande peuvent shunter un bouton Marche ou une sécurité : démarrage intempestif, happement.",
       "norme": "IEC 60364-6 (TBTS, TBTP : 250 V, 0,5 MΩ) · NF EN 60204-1 (§ 9.4.3)"

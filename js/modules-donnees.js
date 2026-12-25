@@ -5,7 +5,7 @@
 
 export const PARCOURS = [
   { id: 'socle', nom: 'Socle commun', court: 'Socle', desc: 'Ce que tout électricien doit savoir, en partant de zéro.' },
-  { id: 'habitat', nom: 'Habitat', court: 'Habitat', desc: 'Le logement, de son tableau à ses usages récents.' },
+  { id: 'habitat', nom: 'Bâtiment', court: 'Bâtiment', desc: 'Le logement, de son tableau à ses usages récents.' },
   { id: 'industrie', nom: 'Industrie', court: 'Industrie', desc: "L'armoire et la production : plus complet, plus complexe." }
 ];
 

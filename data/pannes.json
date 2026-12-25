@@ -145,7 +145,7 @@
           {
             "texte": "Isoler le câble abîmé avec deux couches de ruban et la rendre",
             "verdict": "mauvais",
-            "explication": "Le ruban adhésif ne rend ni l'isolation ni la résistance mécanique d'origine : le défaut reviendra. Un câble d'appareil abîmé se remplace."
+            "explication": "Le ruban adhésif ne rend ni l'isolation ni la résistance mécanique d'origine : le défaut reviendra, et la prochaine personne qui la prend en main risque l'électrisation. Un câble d'appareil abîmé se remplace."
           },
           {
             "texte": "La brancher sur une prise sans différentiel pour finir le travail",
@@ -579,7 +579,7 @@
       "securite"
     ],
     "titre": "Décharge électrique en changeant une ampoule, interrupteur éteint",
-    "contexte": "Bureau d'atelier, circuit d'éclairage 230 V protégé par un disjoncteur 10 A et un différentiel 30 mA. Un collègue a ressenti une décharge en changeant une ampoule, l'interrupteur étant éteint. Il va bien. Tu es habilité BR ; tu dois trouver pourquoi.",
+    "contexte": "Bureau d'atelier, circuit d'éclairage 230 V protégé par un disjoncteur 10 A et un différentiel 30 mA. Un collègue a ressenti une décharge en changeant une ampoule, l'interrupteur étant éteint. Il a été vu par un médecin. Tu es habilité BR ; tu dois trouver pourquoi.",
     "etapes": [
       {
         "situation": "Le luminaire est un plafonnier à douille E27 ; l'interrupteur simple est près de la porte.",
@@ -911,7 +911,7 @@
           {
             "texte": "Désactiver la détection de surtension du bus",
             "verdict": "danger",
-            "explication": "Cette protection évite la destruction des condensateurs et des semi-conducteurs du bus. La neutraliser, c'est risquer la casse du variateur."
+            "explication": "Cette protection évite la destruction des condensateurs et des semi-conducteurs du bus. La neutraliser, c'est risquer leur explosion : variateur détruit, départ de feu, brûlures pour qui est à côté."
           }
         ]
       },
@@ -943,7 +943,7 @@
           {
             "texte": "Consigner, attendre la décharge, vérifier 0 V sur le bus + / −",
             "verdict": "bon",
-            "explication": "Les condensateurs du bus restent chargés plusieurs minutes après la coupure, à plusieurs centaines de volts. On attend le temps indiqué sur l'appareil et on vérifie avec un appareil adapté au continu."
+            "explication": "Les condensateurs du bus restent chargés plusieurs minutes après la coupure, à plusieurs centaines de volts. On attend le temps indiqué sur l'appareil et on vérifie avec un VAT prévu pour le continu à cette tension, testé avant et après."
           },
           {
             "texte": "Consigner, puis intervenir dès que l'afficheur est éteint",
@@ -975,7 +975,7 @@
       "tri"
     ],
     "titre": "Le différentiel général déclenche « sans raison »",
-    "contexte": "Atelier en schéma TT, protégé en tête par un différentiel 300 mA. Plusieurs fois par jour, il déclenche sans défaut franc visible. Jamais la nuit, quand les machines sont arrêtées. L'atelier compte trois machines équipées de variateurs de vitesse.",
+    "contexte": "Atelier en schéma TT, protégé en tête par un différentiel 300 mA. Plusieurs fois par jour, il déclenche sans défaut franc visible. Jamais la nuit, quand les machines sont arrêtées. L'atelier compte trois machines équipées de variateurs de vitesse. Tu es habilité pour ces mesures sous tension, et tu portes tes EPI.",
     "etapes": [
       {
         "situation": "Le responsable de production te demande de « régler le problème vite ».",
@@ -1453,7 +1453,7 @@
           {
             "texte": "Réarmer le défaut et relancer : l'eau va sécher en tournant",
             "verdict": "mauvais",
-            "explication": "Relancer sur un isolement affaibli entretient la fuite et peut amorcer un arc dans le bobinage : on mesure d'abord."
+            "explication": "Relancer sur un isolement affaibli entretient la fuite, peut amorcer un arc dans le bobinage et mettre la carcasse mouillée sous tension, au risque d'électriser qui la touche : on mesure d'abord."
           },
           {
             "texte": "Désactiver la détection de défaut terre le temps du séchage",
@@ -1463,7 +1463,7 @@
         ]
       },
       {
-        "situation": "Variateur consigné, VAT faite. Tu prépares le mégohmmètre, 500 V DC.",
+        "situation": "Variateur consigné, temps de décharge attendu, VAT faite, bus continu compris. Tu prépares le mégohmmètre, 500 V DC.",
         "question": "Où le branches-tu ?",
         "choix": [
           {
@@ -1495,7 +1495,7 @@
           {
             "texte": "Remettre en service : 0,3 MΩ, cela fait encore 300 000 Ω",
             "verdict": "mauvais",
-            "explication": "Pour l'isolement d'un moteur, on raisonne en MΩ : 0,3 MΩ est bien en dessous des valeurs minimales usuelles."
+            "explication": "Pour l'isolement d'un moteur, on raisonne en MΩ : 0,3 MΩ est bien en dessous des valeurs minimales usuelles. Remise en service, sa carcasse mouillée peut se retrouver sous tension : danger pour qui la touche."
           },
           {
             "texte": "Remplacer le moteur par celui du magasin, sans autre contrôle",
@@ -1507,7 +1507,7 @@
     ],
     "conclusion": {
       "cause": "Eau infiltrée dans la boîte à bornes et le bobinage pendant le lavage haute pression : sous tension, l'eau ouvre vers la masse un chemin de fuite assez franc pour que le variateur le détecte ; hors tension, le mégohmmètre confirme un isolement effondré à 0,3 MΩ.",
-      "remede": "Sécher le moteur, remesurer l'isolement jusqu'à une valeur stable et conforme, refaire l'étanchéité de la boîte à bornes et des presse-étoupes, vérifier que l'indice de protection convient au lavage (IPX5, IPX6 ou IP69K selon le procédé) ou protéger le moteur pendant le nettoyage.",
+      "remede": "Sécher le moteur, remesurer l'isolement jusqu'à une valeur stable et conforme, refaire l'étanchéité de la boîte à bornes et des presse-étoupes, vérifier que l'indice de protection convient au lavage (IPX5, IPX6 ou IP69K selon le procédé) ou protéger le moteur pendant le nettoyage. Après chaque essai à 500 V, laisser le mégohmmètre décharger le moteur et son câble avant d'y toucher.",
       "lecon": "Isolement et continuité ne se mesurent pas avec le même appareil : l'isolement se mesure au mégohmmètre, sous 500 V DC, hors tension, électronique débranchée.",
       "piege": "Mégohmmètre branché sur un circuit qui comporte un variateur : les 500 V DC peuvent détruire son électronique, et la mesure ne veut plus rien dire.",
       "risque": "Un moteur à 0,3 MΩ remis sous tension dans un local mouillé peut porter sa carcasse à un potentiel dangereux si la liaison à la terre est imparfaite ; l'arc interne finit de détruire le bobinage.",
@@ -1522,7 +1522,7 @@
       "mono-bt"
     ],
     "titre": "Schéma IT : le contrôleur d'isolement sonne en pleine production",
-    "contexte": "Usine de chimie en marche continue, distribution en schéma IT (neutre isolé) surveillée par un contrôleur permanent d'isolement (CPI). L'alarme sonne : isolement 8 kΩ pour un seuil d'alarme réglé à 50 kΩ.",
+    "contexte": "Usine de chimie en marche continue, distribution en schéma IT (neutre isolé) surveillée par un contrôleur permanent d'isolement (CPI). L'alarme sonne : isolement 8 kΩ pour un seuil d'alarme réglé à 50 kΩ. Tu es habilité pour ces mesures sous tension, et tu portes tes EPI.",
     "etapes": [
       {
         "situation": "Le chef de quart te demande d'acquitter l'alarme et de revenir à l'arrêt annuel.",
@@ -1536,7 +1536,7 @@
           {
             "texte": "D'accord : en IT, un premier défaut n'est jamais dangereux",
             "verdict": "danger",
-            "explication": "Seul, il ne l'est pas. Mais il fait d'un second défaut un court-circuit entre phases à travers les masses."
+            "explication": "Il ne coupe rien, mais il prépare un accident : un second défaut sur une autre phase crée un court-circuit à travers les masses, et toucher deux machines à la fois peut alors électrocuter."
           },
           {
             "texte": "On coupe tout le site pour trouver le défaut plus vite",
@@ -1567,7 +1567,7 @@
         ]
       },
       {
-        "situation": "Défaut localisé : le câble d'une pompe doseuse, une phase à 6 kΩ de la masse. La pompe est indispensable.",
+        "situation": "Défaut localisé : le câble d'une pompe doseuse, une phase à 9 kΩ de la masse. La pompe est indispensable.",
         "question": "Que fais-tu ?",
         "choix": [
           {
@@ -1589,7 +1589,7 @@
       }
     ],
     "conclusion": {
-      "cause": "Le câble d'une pompe doseuse est abîmé : une phase touche la masse. En IT, ce premier défaut ne fait circuler qu'un faible courant par les capacités du réseau : rien ne déclenche, le CPI alerte.",
+      "cause": "Le câble d'une pompe doseuse est abîmé : une phase fuit vers la masse. En IT, ce premier défaut ne fait circuler qu'un faible courant par les capacités du réseau : rien ne déclenche, le CPI alerte.",
       "remede": "Localiser le départ avec l'injecteur et les tores, confirmer à la pince de recherche, réparer dès que possible hors production, vérifier que l'isolement remonte au-dessus du seuil.",
       "lecon": "En IT, l'alarme du CPI n'est pas une gêne : c'est le délai que le schéma donne pour réparer avant le second défaut.",
       "piege": "Un second défaut sur une autre phase transforme le réseau en court-circuit entre phases à travers les masses : les protections coupent alors comme en TN, et la production s'arrête quand même.",
@@ -2373,7 +2373,7 @@
           {
             "texte": "Shunter le contact 95-96 pour finir la journée sans arrêt",
             "verdict": "danger",
-            "explication": "Sans relais thermique, plus rien ne protège le moteur contre la surcharge : il chauffe jusqu'à la destruction.",
+            "explication": "Sans relais thermique, plus rien ne protège le moteur contre la surcharge : il chauffe jusqu'à la destruction, avec un risque de brûlure et de départ de feu.",
             "vers": "grille",
             "consequence": {
               "texte": "Sans protection, le moteur tourne en surcharge vingt minutes : fumée à la boîte à bornes, le bobinage est grillé. Moteur à remplacer.",
@@ -2490,7 +2490,7 @@
       "remede": "Consigner, chercher la cause mécanique (arbre dur à la main), dégager la roue, relancer et mesurer les courants des trois phases. Installer une grille ou un panier en amont de l'aspiration.",
       "lecon": "Un relais thermique qui déclenche a mesuré quelque chose : on cherche la cause avant de réarmer.",
       "piege": "Réarmer « pour voir », puis monter le réglage ou shunter le relais : chaque démarrage en surcharge cuit l'isolant, et le moteur finit grillé alors qu'un chiffon suffisait à tout expliquer.",
-      "risque": "Un moteur qui grille en surcharge peut mettre sa carcasse sous tension et faire déclencher tout le départ ; une pompe de relevage à l'arrêt, c'est une fosse qui déborde, parfois dans un local électrique.",
+      "risque": "Un moteur qui grille peut mettre sa carcasse sous tension ; une pompe à l'arrêt, c'est une fosse qui déborde. Ne descends jamais dans la fosse, même pour aider quelqu'un : gaz toxiques ou manque d'oxygène, réservé à une équipe formée aux espaces confinés.",
       "norme": "IEC 60947-4-1 (relais thermiques) · NF EN 60204-1 (§ 7.3, protection des moteurs)"
     }
   },

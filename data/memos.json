@@ -477,7 +477,7 @@
         "iso-moteur-vernis"
       ]
     },
-    "texte": "**Hors tension**, électronique **débranchée**, puis chaque conducteur actif contre le PE. Lecture à **1 minute**.\n\nTension d'essai et seuil (IEC 60364-6) :\n\n- TBTS, TBTP : **250 V DC**, ≥ **0,5 MΩ** (TBTF : comme la BT)\n- jusqu'à 500 V : **500 V DC**, ≥ **1 MΩ**\n- au-delà : **1 000 V DC**, ≥ **1 MΩ**\n\nEnroulement de machine : essai de **10 min**. `IP = R10 min / R1 min` : < 2 douteux (humidité, vernis vieilli), ≥ 2 bon.\n\nCâble long : R baisse, `R = R(km) / L(km)`.\n\n> Une valeur ne dit rien seule : seuil, durée, **température**, historique."
+    "texte": "**Consigné, VAT faite**, électronique **débranchée** : chaque conducteur actif contre le PE. Lecture à **1 minute**, puis laisser l'appareil **décharger** le circuit.\n\nTension d'essai et seuil (IEC 60364-6) :\n\n- TBTS, TBTP : **250 V DC**, ≥ **0,5 MΩ** (TBTF : comme la BT)\n- jusqu'à 500 V : **500 V DC**, ≥ **1 MΩ**\n- au-delà : **1 000 V DC**, ≥ **1 MΩ**\n\nEnroulement de machine : essai de **10 min**. `IP = R10 min / R1 min` : < 2 douteux (humidité, vernis vieilli), ≥ 2 bon.\n\nCâble long : `R = R(km) / L(km)`.\n\n> Une valeur ne dit rien seule : seuil, durée, **température**, historique."
   },
   {
     "id": "variateurs",
@@ -520,7 +520,7 @@
         "pv-onduleur-remplacement"
       ]
     },
-    "texte": "**Borne de recharge (IRVE)**\n\n- Plus de 3,7 kW : pose par un installateur **qualifié IRVE**\n- Circuit **dédié**, dimensionné pour des heures à pleine charge\n- Différentiel **30 mA type B**, ou type A + détection **6 mA DC** dans la borne\n\n**Photovoltaïque (PV)**\n\n- Au jour, les panneaux produisent **toujours** : des centaines de volts **continus**\n- Côté continu : câbles sous tension tant qu'il fait jour\n- Habilitation et formation PV pour intervenir\n- Jamais de connecteur débranché **en charge** : l'arc continu ne s'éteint pas\n\n> Deux sources de tension : on consigne les deux."
+    "texte": "**Borne de recharge (IRVE)**\n\n- Plus de 3,7 kW : installateur **qualifié IRVE** ; jusque-là, électricien\n- Circuit **dédié**, dimensionné pour des heures à pleine charge\n- Différentiel **30 mA type B**, ou type A + détection **6 mA DC** dans la borne\n\n**Photovoltaïque (PV)**\n\n- Au jour, les panneaux produisent **toujours** : des centaines de volts **continus**\n- Côté continu : câbles sous tension tant qu'il fait jour\n- N'y touche pas : réservé à un pro **habilité et formé PV**\n- Jamais de connecteur débranché **en charge** : l'arc continu ne s'éteint pas\n\n> Deux sources de tension : on consigne les deux."
   },
   {
     "id": "verifications-installation",
