@@ -38,8 +38,8 @@ export function texteDose(dose) {
 /** Adresse d'un exercice pratique à refaire ; null pour une question ou un calcul. @param {{ mode: string, id: string }} r */
 export const lienExercice = r => LIENS[r.mode] ? `#/entrainement/${LIENS[r.mode]}${encodeURIComponent(r.id)}` : null;
 
-/** Adresse de ce qui commence la dose. `r` : toujours une nouvelle adresse, sinon le bouton du rapport ne ferait rien. @param {Element[]} dose */
-export const lienDose = dose => lienExercice(dose[0]) ?? `#/entrainement/${dose[0].mode}?revision=1&jour=1&r=${Date.now()}`;
+/** Adresse de ce qui commence la dose. @param {Element[]} dose */
+export const lienDose = dose => lienExercice(dose[0]) ?? `#/entrainement/${dose[0].mode}?revision=1&jour=1`;
 
 /** Questions ou calculs à revoir : la dose du jour (?jour=1), ou tout ce qui est dû. @param {any} etat @param {string} mode @param {URLSearchParams | null} params */
 export const idsARevoir = (etat, mode, params) =>

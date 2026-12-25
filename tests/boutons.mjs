@@ -30,7 +30,9 @@ function installer() {
   const attendre = ms => new Promise(r => setTimeout(r, ms));
   const net = x => String(x).replace(/\s+/g, ' ').trim();
   const ecran = () => (document.querySelector('#vue')?.outerHTML ?? '').replace(/<[^>]*id="chrono"[^>]*>[^<]*/g, '').replace(/r=\d{10,}/g, '');
-  const photo = () => [location.hash, window.__effets, Math.round(scrollY), document.documentElement.outerHTML.replace(/<[^>]*id="chrono"[^>]*>[^<]*/g, ''),
+  // Une fête, un insigne ou son annonce qui arrive pendant le toucher n'est pas l'effet du bouton.
+  const fetes = () => [...document.querySelectorAll('.celebration, .felicitation, .insigne-obtenu, #annonce')].map(e => e.outerHTML);
+  const photo = () => [location.hash, window.__effets, Math.round(scrollY), fetes().reduce((s, f) => s.replace(f, ''), document.documentElement.outerHTML).replace(/<[^>]*id="chrono"[^>]*>[^<]*/g, ''),
     JSON.stringify(localStorage), [...document.querySelectorAll('input, select, details')].map(e => e.value ?? e.open).join()].join('\u0001');
   const nom = e => net(e.getAttribute('aria-label') ?? e.textContent).slice(0, 60) || [...e.attributes].map(a => `${a.name}=${a.value}`).join(' ').slice(0, 60);
   const actif = e => ['aria-pressed', 'aria-selected', 'aria-checked'].some(a => e.getAttribute(a) === 'true') || e.hasAttribute('aria-current');
@@ -201,6 +203,8 @@ export async function promener({ t, url: U, navigateur }, groupes) {
   const erreurs = { ...maitre, stats: { ...maitre.stats, reco: { ...maitre.stats.reco, elements: tous(questions.slice(0, 7).map(q => q.id), RATE) }, calcul: { ...maitre.stats.calcul, elements: tous(['ohm', 'puissance'], RATE) },
     panne: { ...maitre.stats.panne, elements: { 'commande-hs': { ...RATE, critique: Date.now() - H } } } } };
   const calculs = { ...maitre, stats: { ...maitre.stats, calcul: erreurs.stats.calcul } };
+  // Une erreur de sécurité ratée de nouveau reste due : « Suite de ta révision » mène à la même séance, qui doit recommencer.
+  const critique = { ...maitre, stats: { ...maitre.stats, reco: { ...maitre.stats.reco, elements: { [questions[0].id]: { ...RATE, critique: Date.now() - H } } } } };
   const E = '#/entrainement';
   const taches = [];
   const ajouter = (groupe, etat, h, options = {}, action = '__explorer') => taches.push({ groupe, etat, h, options, action });
@@ -214,6 +218,7 @@ export async function promener({ t, url: U, navigateur }, groupes) {
     if (mode === 'reco') ajouter('rapports', { ...etatDuModule(m, 'pratique'), modules: { ...etatDuModule(m, 'pratique').modules, [m.id]: { seances: [{ t: Date.now() - 30 * H, score: 8, total: 8, mode: 'reco' }] } } }, `${E}/reco?m=${m.id}`, { reponses }, '__rapport');
   }
   for (const h of ['reco?revision=1', 'reco?revision=1&jour=1', 'calcul?revision=1', 'calcul?revision=1&jour=1', 'reco?n=1', 'calcul?n=1']) ajouter('rapports', h.startsWith('calcul') ? calculs : erreurs, `${E}/${h}`, { parties: 1 }, '__rapport');
+  ajouter('rapports', critique, `${E}/reco?revision=1&jour=1`, { parties: 1 }, '__rapport');
   for (const c of lire('pannes.json')) ajouter('cas', maitre, `${E}/panne?c=${c.id}`);
   for (const f of ['depart-moteur', 'eclairage', 'etoile-triangle', 'tableau-logement']) for (const p of lire(`banc-${f}.json`)) ajouter('banc', maitre, `${E}/banc?panne=${p.id}`);
   for (const s of lire('isolement.json')) ajouter('isolement', maitre, `${E}/isolement?s=${s.id}`);

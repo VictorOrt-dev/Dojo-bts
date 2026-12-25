@@ -1,5 +1,9 @@
 # Après la V1 : détails et idées mis de côté
 
+**La V1 est gelée depuis le 2026-12-25 (porteur).** Jusqu'à l'essai par les débutants, seuls sont corrigés un défaut bloquant
+(l'apprenant ne peut plus avancer, ou perd sa progression) et un défaut de sécurité (une phrase ou un geste qui peut faire
+croire à tort qu'on est en sécurité). Tout le reste s'écrit ici, sans être codé.
+
 Demandé par le porteur le 2026-12-24 : les détails et les nouvelles idées trouvés par `avocat-debutant` attendent ici.
 Rien n'est codé. Ce qui change ce que voit l'apprenant passe par `docs/propositions-ux.md` avant d'être fait.
 
@@ -27,7 +31,7 @@ Rien n'est codé. Ce qui change ce que voit l'apprenant passe par `docs/proposit
   « Mes erreurs ». Le dire au bilan, ou noter aussi « Prédire » et « Comprendre ».
 
 ### Pas encore joué
-- S05, S06, S07, H02 et H03 du premier au dernier écran ; hors ligne pendant tout un parcours.
+- S05, S06, S07, H02 et H03 : joués en entier le 2026-12-25 (plus bas), S06 et H03 hors ligne.
 - Un vrai iPhone : le geste « retour » et le conseil d'installation dans Safari.
 
 ## Parcours industrie, 2026-12-24 (iPhone 13 simulé, deux débutants : I01 et I02, puis I03 et I04)
@@ -54,8 +58,34 @@ Rien n'est codé. Ce qui change ce que voit l'apprenant passe par `docs/proposit
 
 ### Idées
 - Aligner les repères KM2 et KM3 (et F1, F2) entre le banc et la logique câblée ; aujourd'hui, le bon d'intervention prévient.
-- P25 et P26 (`docs/propositions-ux.md`).
+- P25 et P26 : faits le 2026-12-25.
 
 ### Pas encore joué
-- « Temporisations travail et repos », le cas de niveau III d'I02, les pannes de banc non tirées, tout le parcours hors ligne.
+- « Temporisations travail et repos », le cas de niveau III d'I02 et les pannes de banc restantes : joués le 2026-12-25 (plus bas).
 - La fin d'I02 a été jouée sur une sauvegarde reconstruite ; pour I03 et I04, les modules d'avant étaient marqués maîtrisés.
+
+## Derniers modules et exercices, 2026-12-25 (S05 à S07, H02, H03, temporisations, cas de niveau III, bancs)
+
+Aucun blocage. Les défauts de sécurité trouvés sont corrigés ; restent :
+
+### Détails
+- Temporisations, « Au 0 V » : le schéma est dessiné alimenté alors que le texte dit que la protection a coupé.
+- Temporisations : le texte d'état ne dit jamais « KA1 temporisation » ; une note est coupée en deux puces.
+- Banc étoile-triangle, `enroulement-desequilibre` : temps de référence de 74 min, or le moteur seul demande 240 min.
+- Banc étoile-triangle, `basculement-colle` : la pastille d'état suffit à trouver la panne sans mesurer.
+- Banc étoile-triangle : l'indice redemande une mesure de KT déjà faite Marche relâchée.
+- Banc départ moteur : « Réarmer une troisième fois » après un seul réarmement ; `fusible-l2`, l'indice revient au début.
+- Banc d'éclairage : indice S1 après la déconsignation ; « bobine alimentée en continu » ; tableau de logement : l'indice et le
+  bouton du radiateur ne disent pas la même chose, mot « Marche », « 3 circuits » au lieu de 4, « remplacé remplacé ».
+- Banc : pas de bouton pour refaire la même panne ; l'ancienne panne reste dans l'adresse.
+- Rapport du banc : « il faut une panne sans indice » alors que la pratique est déjà acquise ; rapport de logique câblée :
+  « refais-le pour le gagner » alors qu'il est gagné.
+- `variateur-surtension` : la suite du cas ne tient pas compte de la roue libre choisie avant.
+- Calcul d'isolement en MΩ·km : conseil sur U et V sans rapport. Fiche S07 : deux lignes identiques.
+- `reco-irve-prise-renforcee` : la question dit « chaque nuit », l'explication « occasionnelle ».
+- Va-et-vient en logique câblée : lettres A et C des bornes à expliquer.
+- La fenêtre de nouveau rang ne rappelle pas « ne vaut pas habilitation » ; aucun écran de fin n'oriente vers une formation.
+
+### À surveiller à l'essai
+- Un écran vide vu une fois, hors ligne, à l'ouverture d'un banc : pas reproduit. À rejouer sur un vrai téléphone.
+- Non joués : un vrai iPhone, le geste « retour » d'iOS, VoiceOver.

@@ -31,7 +31,7 @@ export default async function ({ t, url: U, navigateur }) {
   t.ok(ids(doseDuJour(etat({ neuve: du(0, { revoir: MIDI - 1000 }) }), MIDI)) === 'neuve', 'une première erreur faite aujourd\'hui se revoit tout de suite, comme avant');
   const pratiques = etat(serie(6), { panne: { c1: du(-9), c2: du(-8) }, banc: { b1: du(-7) } });
   t.ok(ids(doseDuJour(pratiques, MIDI)) === 'c1,q1,q2,q3,q4' && texteDose(doseDuJour(pratiques, MIDI)) === '4 questions et 1 exercice pratique', 'un seul exercice pratique par jour, annoncé (« 4 questions et 1 exercice pratique »)');
-  t.ok(lienDose(doseDuJour(pratiques, MIDI)) === '#/entrainement/panne?c=c1' && /^#\/entrainement\/reco\?revision=1&jour=1&r=\d+$/.test(lienDose(doseDuJour(etat(serie(2)), MIDI))), 'le lien ouvre ce qui passe en premier : le cas, ou la séance de questions');
+  t.ok(lienDose(doseDuJour(pratiques, MIDI)) === '#/entrainement/panne?c=c1' && lienDose(doseDuJour(etat(serie(2)), MIDI)) === '#/entrainement/reco?revision=1&jour=1', 'le lien ouvre ce qui passe en premier : le cas, ou la séance de questions');
   t.ok(['banc?panne=x', 'isolement?s=x', 'depannage?s=x'].every((l, i) => lienDose([{ mode: ['banc', 'isolement', 'depannage'][i], id: 'x' }]) === `#/entrainement/${l}`), 'liens du banc, de l\'isolement et du dépannage');
   const jour = new URLSearchParams('revision=1&jour=1');
   t.ok(idsARevoir(etat(serie(13)), 'reco', jour).length === 5 && idsARevoir(etat(serie(13)), 'reco', new URLSearchParams('revision=1')).length === 13, 'la séance du jour prend la dose ; « Réviser 13 questions » les prend toujours toutes');

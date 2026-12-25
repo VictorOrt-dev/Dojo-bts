@@ -501,3 +501,20 @@ Appliquée dans `js/isolement.js` ; tests : `tests/debutant-industrie.mjs`.
 - Validé par : — (nom du formateur)
 - Le : — (AAAA-MM-JJ)
 - Décision et remarques : —
+
+## D17 · Révision du jour : 5 éléments au plus, la sécurité toujours en premier (P25)
+
+**Statut : décidée par le porteur le 2026-12-25 ; non validée par un formateur.** Appliquée dans `js/revision-jour.js` et
+`js/entrainement.js` ; tests : `tests/revision-jour.mjs`.
+
+- **Avant** : l'accueil annonçait le total (« 13 erreurs passées à revoir ») et cachait le module suivant.
+- **Règle** : 5 éléments au plus par jour, dont un seul exercice pratique, les plus anciens d'abord. Le total reste dans « Mes
+  erreurs », et tout peut se revoir d'un coup depuis « À réviser ».
+- **Sécurité** : une erreur de sécurité à revoir passe avant tout le reste, même quand la dose du jour est faite.
+- **Inchangé** : les délais des boîtes, les 24 h, les seuils. Les erreurs au-delà de la dose attendent le lendemain.
+
+### Validation
+
+- Validé par : — (nom du formateur)
+- Le : — (AAAA-MM-JJ)
+- Décision et remarques : —
