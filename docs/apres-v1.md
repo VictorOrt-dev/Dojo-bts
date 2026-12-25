@@ -49,6 +49,7 @@ Rien n'est codé. Ce qui change ce que voit l'apprenant passe par `docs/proposit
 - « 1 / 450 tr/min » coupé en deux lignes ; « Marron (BN) » et « Le brun (BN) » ; « Bobine de KM1 remplacé ».
 - Rapport d'un cas : ne dit pas si cette pratique compte pour le module.
 - Banc départ moteur : des traits traversent « 95 » et « 11 » (« 67 68 » est corrigé sur l'étoile-triangle).
+- Banc d'éclairage, bobine du télérupteur : une mesure faite S3 relâché (0 V, normal) compte comme l'étape demandée.
 - Fiches d'I01 : denses pour un débutant (shunter, circuit flottant, PNP et NPN sont maintenant au lexique).
 
 ### Idées
