@@ -531,7 +531,17 @@
 .etincelle .bloc-erreurs li.sur b { background: var(--etincelle-fond); color: var(--etincelle-texte); }
 .etincelle .bloc-erreurs li.ok b { background: var(--succes-fond); color: var(--succes-texte); }
 .etincelle .bloc-erreurs .btn { width: 100%; margin: 0; }
+.etincelle .bloc-testeur { margin: 0 0 20px; }
 
+/* Mon bilan de test (bilan-ecran.js) */
+.etincelle .bilan-test { display: grid; gap: 10px; }
+.etincelle .bilan-test > * { margin: 0; }
+.etincelle .bilan-test .reglage-titre { margin-top: 10px; }
+.etincelle .bilan-test textarea { width: 100%; box-sizing: border-box; padding: 12px; border: 2px solid var(--bordure); border-radius: 14px; background: var(--surface); color: var(--texte); font: 400 16px/22px var(--police-corps); }
+.etincelle .bilan-test .actions { gap: 10px; margin-top: 4px; }
+.etincelle .bilan-test .btn { width: 100%; margin: 0; }
+.etincelle .bilan-test-etat { color: var(--succes-texte); font-weight: 600; }
+.etincelle .bilan-test-texte { padding: 14px; border: 2px solid var(--bordure); border-radius: 18px; background: var(--surface); color: var(--texte-2); font: 400 13px/20px var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
 .etincelle .ecran-secours > p { margin: 0 0 12px; }
 
 .etincelle .journal-groupe { margin-top: 22px; }

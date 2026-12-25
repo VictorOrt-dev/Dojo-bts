@@ -66,6 +66,7 @@ const SUITES = {
   'melange': { fichier: './melange.mjs', navigateur: true, titre: 'D6 · la maîtrise résiste au mélange ancien / nouveau JS après une mise en ligne (navigateur iPhone 13)' },
   'simulation': { fichier: './simulation.mjs', navigateur: true, titre: 'Mention « Simulation pédagogique — ne vaut pas autorisation d\'intervenir » (Node + navigateur iPhone 13)' },
   'ecran-vide': { fichier: './ecran-vide.mjs', navigateur: true, titre: 'Plus jamais d\'écran vide : relance seule, message clair, erreurs notées (navigateur iPhone 13)' },
+  'bilan-test': { fichier: './bilan-test.mjs', navigateur: true, titre: 'Mon bilan de test : texte copié mot pour mot, rien n\'est envoyé (Node + navigateur iPhone 13)' },
   'service-worker': { fichier: './service-worker.mjs', navigateur: true, titre: 'Service worker en production : réseau lent, hors ligne, mise à jour' }
 };
 

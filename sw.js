@@ -30,6 +30,8 @@ const FICHIERS = [
   'js/banc.js',
   'js/tutoriel-banc.js',
   'js/bienvenue.js',
+  'js/bilan-ecran.js',
+  'js/bilan-test.js',
   'js/calcul.js',
   'js/circuit.js',
   'js/difficulte.js',

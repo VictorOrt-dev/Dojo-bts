@@ -227,7 +227,7 @@ export async function promener({ t, url: U, navigateur }, groupes) {
   for (const s of lire('isolement.json')) ajouter('isolement', maitre, `${E}/isolement?s=${s.id}`);
   for (const s of lire('depannage.json')) ajouter('dépannage', maitre, `${E}/depannage?s=${s.id}`);
   for (const id of MODULES.flatMap(m => m.logique ?? [])) ajouter('logique', maitre, `${E}/logique?e=${id}`);
-  for (const h of ['reco', 'calcul', 'panne', 'banc?tuto=1', 'banc?libre=1', 'isolement', 'depannage', 'logique', 'schema', 'examen', 'socle', 'positionnement', 'lexique', 'memos', 'carte', 'revision', 'erreurs', 'reco?n=2', 'calcul?n=2', 'reco?refaire=sym-bobine', 'calcul?refaire=ohm'])
+  for (const h of ['reco', 'calcul', 'panne', 'banc?tuto=1', 'banc?libre=1', 'isolement', 'depannage', 'logique', 'schema', 'examen', 'socle', 'positionnement', 'lexique', 'memos', 'carte', 'bilan-test', 'revision', 'erreurs', 'reco?n=2', 'calcul?n=2', 'reco?refaire=sym-bobine', 'calcul?refaire=ohm'])
     ajouter('autres écrans', erreurs, `${E}/${h}`);
   for (const etat of [erreurs, { version: 4, profil: 'debutant' }]) for (const h of ['#/profil', '#/credits']) ajouter('autres écrans', etat, h);
 

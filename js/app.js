@@ -64,7 +64,7 @@ function lireHash() {
 
 // Page vers laquelle revient le bouton "Retour" (null = pas de bouton).
 function pageParente({ page, id }) {
-  if (page === 'entrainement' && id === 'erreurs') return '#/profil';
+  if (page === 'entrainement' && ['erreurs', 'bilan-test'].includes(id)) return '#/profil';
   if (page === 'entrainement' && id) return '#/entrainement';
   if (page === 'credits') return '#/profil';
   return null;
@@ -114,7 +114,7 @@ async function naviguer() {
 
   const route = lireHash();
   const { page, id, params } = route;
-  const onglet = page === 'entrainement' && id === 'banc' ? 'banc' : page === 'entrainement' && ['carte', 'module'].includes(id) ? 'parcours' : id === 'erreurs' ? 'profil' : page;
+  const onglet = page === 'entrainement' && id === 'banc' ? 'banc' : page === 'entrainement' && ['carte', 'module'].includes(id) ? 'parcours' : ['erreurs', 'bilan-test'].includes(id) ? 'profil' : page;
   document.querySelectorAll('.tabbar a').forEach(a =>
     a.toggleAttribute('aria-current', a.dataset.onglet === onglet));
   boutonRetour.hidden = !pageParente(route);
@@ -143,6 +143,7 @@ async function naviguer() {
         else if (id === 'positionnement') await renderPositionnement(ctx);
         else if (id === 'revision') await renderRevision(ctx);
         else if (id === 'erreurs') await renderErreurs(ctx);
+        else if (id === 'bilan-test') await (await import('./bilan-ecran.js')).renderBilanTest(ctx);   // chargé à la demande : jamais une raison de plus de ne pas démarrer
         else if (id === 'isolement') await renderIsolement(ctx);
         else if (id === 'depannage') await renderDepannage(ctx);
         else if (id === 'examen') await renderExamen(ctx);

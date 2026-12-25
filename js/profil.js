@@ -162,6 +162,12 @@ export async function renderProfil({ vue, definirTitre }) {
     ${frontispice({ surtitre: 'Registre personnel', titre: 'Le carnet', italique: "de l'opérateur" })}
     ${stockage.disponible() !== false ? '' : `<p class="note-marge">Le stockage du navigateur est bloqué (navigation privée ?). Rien ne sera enregistré.</p>`}
 
+    <section class="bloc-erreurs bloc-testeur">
+      <h3>Tu testes l'app ?</h3>
+      <p>Dis ce que tu en as pensé, en une minute.</p>
+      <a class="btn principal" href="#/entrainement/bilan-test">Mon bilan de test</a>
+    </section>
+
     ${carteNiveau()}
 
     ${carteErreurs(etat)}
