@@ -7,7 +7,7 @@
     "tri",
     "tbt-cc"
   ],
-  "description": "Ventilateur de tour aéroréfrigérante, moteur 15 kW 400/690 V couplé en triangle sur 400 V (28 A). Q1 sectionneur à fusibles aM, KM1 contacteur de ligne, KM3 étoile, KM2 triangle, relais thermique F2 réglé sur le courant d'enroulement. Commande 230 V par T1 : Arrêt S1, Marche S2, temporisateur KT (55-56 au repos, 67-68 au travail, 6 s), verrouillages croisés NF entre KM2 et KM3.",
+  "description": "Ventilateur de tour aéroréfrigérante, moteur 15 kW 400/690 V couplé en triangle sur 400 V (28 A). Q1 sectionneur à fusibles aM, KM1 contacteur de ligne, KM3 étoile, KM2 triangle, relais thermique F2 réglé sur le courant d'enroulement. Commande 230 V par T1 : Arrêt S1, Marche S2, temporisateur KT, temporisé au travail (après 6 s, son contact 55-56 s'ouvre et son 67-68 se ferme), verrouillages croisés NF entre KM2 et KM3. Attention aux repères : dans l'exercice de logique câblée, KM2 est l'étoile et KM3 le triangle. Lis toujours le schéma de la machine.",
   "noeuds": [
     {
       "id": "L1",

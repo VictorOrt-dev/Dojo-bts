@@ -12,7 +12,7 @@ export const LEXIQUE = [
   { id: 'tension', terme: 'Tension', motifs: [{ re: 'tensions?', i: true }], def: 'Différence de « pression » électrique entre deux points, en volts (V). C\'est elle qui pousse le courant.' },
   { id: 'courant', terme: 'Courant', motifs: [{ re: 'courants?', i: true }, { re: 'intensités?', i: true }], def: 'Électricité qui circule dans un circuit fermé, en ampères (A). C\'est lui qui chauffe, brûle et électrise.' },
   { id: 'phase', terme: 'Phase', motifs: [{ re: 'phases?', i: true }], def: 'Conducteur sous tension par rapport à la terre : marron (BN), noir (BK) ou gris (GY). Dangereux au toucher.' },
-  { id: 'neutre', terme: 'Neutre', motifs: [{ re: 'neutres?', i: true }], def: 'Conducteur bleu clair (BU) où revient le courant. Peut être sous tension : jamais touché sans consignation, par un habilité.' },
+  { id: 'neutre', terme: 'Neutre', motifs: [{ re: '(?<!blanc\\s(?:=\\s)?)neutres?', i: true }], def: 'Conducteur bleu clair (BU) où revient le courant. Peut être sous tension : jamais touché sans consignation, par un habilité.' },
   { id: 'pe', terme: 'PE (terre de protection)', motifs: [{ re: 'PE' }, { re: 'vert-jaune', i: true }, { re: 'terre de protection', i: true }], def: 'Conducteur vert-jaune (GNYE) relié aux carcasses métalliques : il évacue un courant de défaut vers la terre.' },
   { id: 'multimetre', terme: 'Multimètre', motifs: [{ re: 'multimètres?', i: true }], def: 'Appareil qui mesure tension (V), courant (A) et résistance (Ω). Pointe rouge sur le point testé, COM en référence.' },
   { id: 'loz', terme: 'LoZ', motifs: [{ re: 'LoZ' }], def: 'Fonction basse impédance du multimètre : une tension fantôme tombe à 0 V, une vraie tension reste.' },
@@ -62,7 +62,18 @@ export const LEXIQUE = [
   // Seulement après un contacteur, un relais ou une bobine ; jamais « reste collé » (contacts soudés) ni « retomber en défaut ».
   { id: 'coller', terme: 'Coller, retomber', motifs: [{ re: '(?<=(?:K[MA]\\d*|contacteurs?|relais|bobines?|électrovannes?) )(?:coll(?:e|ent)|retomb(?:e|ent))', i: true }], def: 'Coller : la bobine attire la partie mobile, les contacts changent d\'état. Retomber : bobine coupée, retour au repos.' },
   // KM, KA seulement : Q1, F1, S1, M1 sont aussi une puissance réactive, une sortie d'automate, un câble (-W1)… dans d'autres textes.
-  { id: 'reperes', terme: 'Repères (Q, F, KM, KA, S, M)', motifs: [{ re: 'K[MA]\\d*' }], def: 'Repère d\'un appareil (usage français) : Q sectionneur ou disjoncteur, F protection, KM contacteur, KA relais, S bouton, M moteur.' }
+  { id: 'reperes', terme: 'Repères (Q, F, KM, KA, S, M)', motifs: [{ re: 'K[MA]\\d*' }], def: 'Repère d\'un appareil (usage français) : Q sectionneur ou disjoncteur, F protection, KM contacteur, KA relais, S bouton, M moteur.' },
+  { id: 'cos-phi', terme: 'cos φ (facteur de puissance)', motifs: [{ re: 'cos φ' }, { re: 'facteurs? de puissance', i: true }], def: 'Part de la puissance apparente (kVA) qui travaille vraiment (kW), de 0 à 1. Moteur chargé : environ 0,8.' },
+  { id: 'kva', terme: 'kVA (puissance apparente)', motifs: [{ re: 'kVA' }, { re: 'puissances? apparentes?', i: true }], def: 'Toute la puissance que le câble et le transformateur doivent porter, utile et réactive ensemble (pas additionnées simplement).' },
+  { id: 'kvar', terme: 'kvar (puissance réactive)', motifs: [{ re: 'kvar' }, { re: 'puissances? réactives?', i: true }, { re: 'réactif' }], def: 'Puissance qui magnétise moteurs et transformateurs : aucun travail utile, mais elle charge les câbles.' },
+  // Mots de la commande industrielle et du moteur (parcours industrie joué par avocat-debutant, 2026-12-24).
+  { id: 'automate', terme: 'Automate', motifs: [{ re: 'automates?(?: programmables?)?', i: true }], def: 'Petit ordinateur industriel : il lit ses entrées (boutons, détecteurs), suit un programme et commande ses sorties.' },
+  { id: 'detecteur', terme: 'Détecteur (de pièce)', motifs: [{ re: 'détecteurs? (?:inductifs?|capacitifs?|photoélectriques?|de proximité|de position)', i: true }], def: 'Appareil qui repère un objet et envoie un signal électrique, souvent à l\'automate. L\'inductif ne voit que le métal.' },
+  { id: 'pnp-npn', terme: 'PNP, NPN', motifs: [{ re: 'PNP' }, { re: 'NPN' }], def: 'Sortie d\'un détecteur. Active, une sortie PNP donne du +24 V, une sortie NPN se relie au 0 V.' },
+  { id: 'triphase', terme: 'Triphasé', motifs: [{ re: 'triphasée?s?', i: true }], def: 'Alimenté par trois phases décalées. Réseau courant : 400 V entre deux phases, 230 V entre phase et neutre.' },
+  { id: 'asynchrone', terme: 'Asynchrone (moteur)', motifs: [{ re: 'asynchrones?', i: true }], def: 'Moteur le plus courant en industrie : il tourne un peu moins vite que le champ magnétique de ses enroulements.' },
+  { id: 'shunter', terme: 'Shunter', motifs: [{ re: 'shunt(?:er|e|ent|é|ée|és|ées)', i: true }], def: 'Relier deux points par un fil pour sauter un contact ou un appareil. Jamais sur une sécurité ou une protection.' },
+  { id: 'flottant', terme: 'Circuit flottant', motifs: [{ re: 'circuits? (?:de commande )?flottants?', i: true }], def: 'Circuit non relié à la terre : un premier défaut y passe inaperçu, le suivant peut démarrer la machine.' }
 ];
 
 // Expressions compilées : le terme ne doit pas être collé à une autre lettre ou un chiffre (« BT » ≠ « TBT »).
@@ -99,7 +110,7 @@ export function termePour(fragment) {
 
 // Là où un mot ne doit pas devenir touchable : commandes (un bouton dans un bouton est interdit), listes, afficheurs,
 // schémas, et les épreuves sans aide (examen blanc, positionnement : [data-sans-lexique]).
-const EXCLUS = 'button, a, select, option, summary, label, input, textarea, svg, code, pre, dialog, .terme, .nixie, .tabbar, .topbar, .puce-domaine, .bilan-score, [data-sans-lexique], .frontispice, .titre-chapitre, .mention-simulation';
+const EXCLUS = 'button, a, select, option, summary, label, input, textarea, svg, code, pre, dialog, .terme, .nixie, .tabbar, .topbar, .puce-domaine, .pastille-module, .bilan-score, [data-sans-lexique], .frontispice, .titre-chapitre, .mention-simulation';
 
 // Texte invisible pour l'instant : dans un volet replié ou une zone masquée. On attend qu'il s'ouvre.
 const cache = el => !!el.closest('[hidden]') || [...ancetres(el)].some(a => a.tagName === 'DETAILS' && !a.open && !el.closest('summary'));

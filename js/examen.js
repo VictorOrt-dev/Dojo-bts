@@ -146,7 +146,7 @@ export async function renderExamen({ vue, definirTitre, params, auNettoyage }) {
     ${frontispice({ surtitre: 'Bilan', titre: 'Examen', italique: 'blanc', chapo: 'Quinze questions et calculs tirés au sort dans les cinq domaines. Comme le jour J : pas de fiche mémo, pas de correction avant la fin.' })}
     <div class="composition-examen">
       <p><strong>${compo.complet ? 'Examen complet, tous niveaux' : 'Calibré sur ton niveau'}</strong> : ${repartition}.</p>
-      <p class="discret">${compo.complet ? 'Le niveau III compte pour un tiers : c\'est l\'épreuve des confirmés.' : compo.niveau === 0 ? 'Rien de validé pour l\'instant : surtout des bases, un peu de pratique courante, aucun cas complexe.' : `Niveau ${DIFFICULTES.find(d => d.n === compo.niveau).romain} franchi : la difficulté monte d'un cran.`}</p>
+      <p class="discret">${compo.complet ? 'Le niveau III compte pour un tiers : c\'est l\'épreuve des confirmés.' : compo.niveau === 0 ? 'Pour commencer : surtout des bases, un peu de pratique courante, aucun cas complexe.' : `Niveau ${DIFFICULTES.find(d => d.n === compo.niveau).romain} franchi : la difficulté monte d'un cran.`}</p>
       <a class="lien-composition" href="#/entrainement/examen${compo.complet ? '' : '?complet=1'}">${compo.complet ? 'Revenir à l\'examen calibré' : 'Passer à l\'examen complet (tous niveaux)'}</a>
     </div>
     <ul class="stats regles-examen">

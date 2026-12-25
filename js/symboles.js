@@ -27,7 +27,10 @@ export const STYLE = [
   `.schema .sym{stroke:#000}`,
   `.schema .sym.actif{stroke-width:${TRAIT_ACTIF}}`,
   `.schema.couleur .sym.actif{stroke:${COULEUR_INTERACTION}}`,
-  `.schema.couleur .sym.actif text{fill:${COULEUR_INTERACTION}}`
+  `.schema.couleur .sym.actif text{fill:${COULEUR_INTERACTION}}`,
+  // Le PE d'un moteur en marche ne porte aucun courant : jamais mis en évidence avec lui.
+  `.schema .sym.actif path.pe{stroke:#000;stroke-width:${TRAIT}}`,
+  `.schema .sym.actif text.pe{fill:#000}`
 ].join('\n');
 
 const n = v => +v.toFixed(2);
@@ -54,7 +57,7 @@ const lameNO = dx => L(dx, 26, dx - 9, 12);
 const lameNF = dx => L(dx, 14, dx + 6, 14) + L(dx, 26, dx + 8, 11);
 const MILIEU_NO = { x: -4.5, y: 19 };
 // État travail (logique câblée) : lame NO posée sur le contact fixe, lame NF écartée, inverseur basculé vers 14.
-const LAME_NO_FERMEE = L(0, 26, -5, 14) + L(-6, 14, 0, 14);
+const lameNOFermee = dx => L(dx, 26, dx - 5, 14) + L(dx - 6, 14, dx, 14);
 const LAME_NF_OUVERTE = L(0, 26, 10, 17);
 const INVERSEUR_REPOS = L(0, 14, 6, 14) + L(0, 26, 8, 11);
 const INVERSEUR_TRAVAIL = L(0, 14, 6, 14) + L(0, 26, -9, 13);
@@ -97,7 +100,7 @@ function versCercle(x, y, cx, cy, r) {
 function moteur(cy, six) {
   const haut = [0, 40].map(x => { const p = versCercle(x, 14, 20, cy, 20); return P(`M${x} 0V14L${n(p.x)} ${n(p.y)}`); }).join('');
   const bas = six ? [0, 40].map(x => { const p = versCercle(x, 66, 20, cy, 20); return P(`M${x} 80V66L${n(p.x)} ${n(p.y)}`); }).join('') + L(20, cy + 20, 20, 80) : '';
-  return `<circle cx="20" cy="${cy}" r="20"/>` + L(20, 0, 20, cy - 20) + haut + bas + P(`M60 0V${cy}H40`) +
+  return `<circle cx="20" cy="${cy}" r="20"/>` + L(20, 0, 20, cy - 20) + haut + bas + P(`M60 0V${cy}H40`, ' class="pe"') +
     texte(20, cy + 1, 'M', { taille: 12, ancre: 'middle' }) + texte(20, cy + 12, '3~', { taille: 8, ancre: 'middle' });
 }
 
@@ -153,13 +156,13 @@ export const SYMBOLES = [
   {
     id: 'sectionneur-fusible', nom: 'Sectionneur porte-fusibles', famille: 'puissance', repere: { fr: 'Q', iec: 'QB' }, poles: 3,
     bornes: bornesPoles, boite: multi(-12, 5),
-    trace: poles => {
-      // Lame du sectionneur portant la cartouche : pivot (0, 32), extrémité (-10, 10).
-      const ux = -10 / Math.hypot(10, 22), uy = -22 / Math.hypot(10, 22);
+    trace: (poles, ferme = false) => {
+      // Lame du sectionneur portant la cartouche : pivot (0, 32), extrémité (-10, 10) ouvert, (0, 8) fermé.
+      const [ex, ey] = ferme ? [0, 8] : [-10, 10], d = Math.hypot(ex, ey - 32), ux = ex / d, uy = (ey - 32) / d;
       const pt = (dx, s, k) => `${n(dx + ux * s - uy * k)} ${n(32 + uy * s + ux * k)}`;
-      return pour(poles, dx => L(dx, 0, dx, 8) + L(dx - 4, 8, dx + 4, 8) + L(dx, 32, dx, 40) + L(dx, 32, dx - 10, 10) +
+      return pour(poles, dx => L(dx, 0, dx, 8) + L(dx - 4, 8, dx + 4, 8) + L(dx, 32, dx, 40) + L(dx, 32, dx + ex, ey) +
         P(`M${pt(dx, 5, 3)}L${pt(dx, 19, 3)}L${pt(dx, 19, -3)}L${pt(dx, 5, -3)}Z`)) +
-        (poles > 1 ? liaison(-5, (poles - 1) * ECART_POLES - 5, 21) : '');
+        (poles > 1 ? liaison(ex / 2, (poles - 1) * ECART_POLES + ex / 2, 21) : '');
     }
   },
   {
@@ -262,15 +265,15 @@ export const SYMBOLES = [
   },
   {
     id: 'nf-temporise-travail', nom: 'Contact NF temporisé à l’ouverture (travail)', famille: 'commande', repere: { fr: 'KA (KT)', iec: 'KF' },
-    bornes: B2('55', '56'), boite: unPole([-1, 0, 18, 40]),
-    trace: () => fixes(0) + lameNF(0) + parachute(MILIEU_NF.x, MILIEU_NF.y, 1),
-    doute: 'Sens du parachute : la lame s’ouvre vers la gauche, l’arc derrière le mouvement (à droite). Marquage 55-56 du bloc temporisé, à vérifier selon l’appareil.'
+    bornes: B2('55', '56'), boite: unPole([-10, 0, 8, 40]),
+    trace: () => fixes(0) + lameNF(0) + parachute(MILIEU_NF.x, MILIEU_NF.y, -1),
+    doute: 'Sens du parachute : la lame s’ouvre vers la droite (LAME_NF_OUVERTE), l’arc derrière le mouvement (à gauche), comme le 67-68 du même bloc. Marquage 55-56 du bloc temporisé, à vérifier selon l’appareil.'
   },
   {
     id: 'nf-temporise-repos', nom: 'Contact NF temporisé à la fermeture (repos)', famille: 'commande', repere: { fr: 'KA (KT)', iec: 'KF' },
-    bornes: B2('55', '56'), boite: unPole([-10, 0, 8, 40]),
-    trace: () => fixes(0) + lameNF(0) + parachute(MILIEU_NF.x, MILIEU_NF.y, -1),
-    doute: 'Sens du parachute : la lame revient vers la droite, l’arc derrière le mouvement (à gauche).'
+    bornes: B2('55', '56'), boite: unPole([-1, 0, 18, 40]),
+    trace: () => fixes(0) + lameNF(0) + parachute(MILIEU_NF.x, MILIEU_NF.y, 1),
+    doute: 'Sens du parachute : la lame revient vers la gauche, l’arc derrière le mouvement (à droite).'
   },
   {
     id: 'bp-marche', nom: 'Bouton-poussoir à fermeture (marche)', famille: 'commande', repere: { fr: 'S', iec: 'SF' },
@@ -497,7 +500,7 @@ export function dessiner(id, { x = 0, y = 0, repere = '', poles, marquages = tru
   // Marquage sous la borne du haut, au-dessus des autres : toujours à l'intérieur du symbole.
   const placees = marquages && !s.sansMarquage && !['conventions', 'architecture'].includes(s.famille) ? bornesPlacees(s, np, 0, 0, retourne) : [];
   const haut = Math.min(...placees.map(b => b.y));
-  const etiquettes = placees.map(b => texte(b.x + 2.5, b.y === haut ? b.y + 6 : b.y - 2, b.id, { taille: 5 })).join('');
+  const etiquettes = placees.map(b => texte(b.x + 2.5, b.y === haut ? b.y + 6 : b.y - 2, b.id, { taille: 5 }).replace('<text', b.id === 'PE' ? '<text class="pe"' : '<text')).join('');
   // Repère à gauche ; à droite quand la gauche est prise (liaison d'un verrouillage mécanique, par exemple).
   const nom = !repere ? '' : repereADroite ? texte(xmax + 4, (yhaut + ybas) / 2 + 3, repere, { taille: 8, gras: true }) :
     texte(xmin - 4, (yhaut + ybas) / 2 + 3, repere, { taille: 8, ancre: 'end', gras: true });
@@ -507,11 +510,11 @@ export function dessiner(id, { x = 0, y = 0, repere = '', poles, marquages = tru
     trace + etiquettes + nom + '</g>';
 }
 
-/** Dessin à l'état travail (contacts d'un seul pôle en x = 0) : sans effet sur un symbole sans lame. */
+/** Dessin à l'état travail (tous les pôles, sectionneur fermé) : sans effet sur un symbole sans lame. */
 function enTravail(s, np) {
-  const t = s.trace(np);
+  const t = s.trace(np, true);
   if (s.id === 'inverseur') return t.replace(INVERSEUR_REPOS, INVERSEUR_TRAVAIL);
-  return t.replace(lameNO(0), LAME_NO_FERMEE).replace(L(0, 26, 8, 11), LAME_NF_OUVERTE);
+  return Array.from({ length: np }, (_, i) => i * ECART_POLES).reduce((d, dx) => d.replace(lameNO(dx), lameNOFermee(dx)), t).replace(L(0, 26, 8, 11), LAME_NF_OUVERTE);
 }
 
 /** Axe du retournement haut-bas : la somme de la plus haute et de la plus basse borne (y devient axe − y). */

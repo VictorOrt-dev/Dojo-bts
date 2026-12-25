@@ -483,7 +483,7 @@
       ],
       "reference": 31,
       "cause": "Le fusible de commande FU1 a fondu, après un court-circuit fugitif sur la commande.",
-      "methode": "Voyant éteint : on remonte vers la source. 230 V au secondaire de T1, 0 V en sortie de FU1 : le fusible est en cause. Hors tension, on le retire pour le mesurer.",
+      "methode": "Voyant éteint : on remonte vers la source. 230 V au secondaire de T1, 0 V en sortie de FU1 : le fusible est en cause. Hors tension, on le retire pour le mesurer. Le neuf : même type, même calibre. Et avant de remettre en service, on cherche ce qui l'a fait fondre : sinon il peut fondre aussi.",
       "piege": "Mesuré en place, un fusible fondu affiche quelques kΩ au lieu de « OL » : tu mesures alors le voyant et l'enroulement du transformateur, branchés en parallèle. Un fusible se contrôle sorti de son support.",
       "risque": "Remplacer un fusible de commande par un calibre plus fort, ou par un fil, pour « que ça tienne » : au prochain défaut, c'est l'isolant du câblage qui fond au lieu du fusible, et un court-circuit entre fils de commande peut provoquer un démarrage intempestif.",
       "norme": "NF EN 60204-1 (§ 7.2.4)",

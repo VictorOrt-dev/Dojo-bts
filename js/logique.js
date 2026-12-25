@@ -414,9 +414,12 @@ export function dessinerLogique(def, res, { halo = '', points = [] } = {}) {
   const cadreHalo = cible ? `<rect class="halo" x="${cible.x - 24}" y="${cible.y - 6}" width="40" height="52" rx="8" fill="#FFB020" fill-opacity=".28" stroke="#E08A00" stroke-width="1.2" stroke-dasharray="2 2"/>` : '';
   const pastilles = points.map(p => `<circle cx="${Number(p.x)}" cy="${Number(p.y)}" r="5.5" fill="${COULEUR_INTERACTION}" stroke="none"/><text x="${Number(p.x)}" y="${Number(p.y) + 2.3}" font-size="6.5" font-weight="700" fill="#fff" stroke="none" text-anchor="middle">${xml(p.t)}</text>`).join('');
   const organes = res?.organes ?? [];
-  const travail = [...new Set(organes.filter(o => CONTACTS.has(o.nature) && (o.nature === 'NF' || o.nature === 'NFT' ? !o.ferme : o.ferme) &&
+  // C : sectionneur en service, dessiné fermé, puisque le courant le traverse.
+  const travail = [...new Set(organes.filter(o => (o.nature === 'C' || CONTACTS.has(o.nature)) && (o.nature === 'NF' || o.nature === 'NFT' ? !o.ferme : o.ferme) &&
     !(o.symbole === 'inverseur' && o.nature === 'NF')).map(o => o.rang))];
-  const actifs = organes.filter(o => (o.nature === 'R' || o.nature === 'B') && o.etat === 'courant').map(o => o.repere);
+  // Bleu = courant (légende) : un contact ouvert d'un contacteur collé reste noir.
+  const enService = new Set(organes.filter(o => (o.nature === 'R' || o.nature === 'B') && o.etat === 'courant').map(o => o.repere));
+  const actifs = organes.filter(o => enService.has(o.repere) && o.etat === 'courant').map(o => o.rang);
   const calque = `${cadreHalo}<g class="etat" fill="none" stroke="${COULEUR_INTERACTION}">${blanc.replaceAll('stroke="#fff"', 'stroke="#fff" class="fond"')}${bleu}</g>${points1}${pastilles}`;
   const svg = dessinerSchema({ ...def, textes: [] }, { couleur: true, echelle: 1, cadre: false, travail, actif: actifs, calque });
   // Nom accessible : le lecteur d'écran ne lit pas les repères un à un, l'état est donné en texte à côté.

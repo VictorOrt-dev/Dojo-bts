@@ -276,6 +276,11 @@ function demarrer(vue, banc, panne, { tuto = false, libre = false, retour = null
       noter(etait ? jOk : jNon, banc.durees.rearmer);
       const suite = etait ? P.apresRearmer?.(etat) : null;   // ex. différentiel qui redéclenche sur un défaut toujours présent
       if (suite) noter(suite, 0, 'alerte');
+      if (etait && etat.marche && P.sectionneur) {   // Marche maintenue : la machine repart sans nouvel appui
+        const r = essai('collegue');
+        noter('Marche encore maintenue : nouveau démarrage dès le réarmement', 0, 'alerte');
+        return signaler(`${tOk} Marche est encore maintenue : la commande est remise sous tension aussitôt, sans nouvel appui. En vrai, fais toujours relâcher Marche avant de réarmer. ${r.texte}`, 'alerte');
+      }
       signaler(suite ? `${tOk} ${suite}` : etait ? tOk : tNon, suite ? 'alerte' : 'info');
     },
     consigner() {
@@ -549,7 +554,10 @@ function demarrer(vue, banc, panne, { tuto = false, libre = false, retour = null
       constater('mesurer');
       afficher();
     });
-    vue.querySelector('#pince')?.addEventListener('click', () => { geste(); actions.pince(); if (etat.suggestion === 'pince') etat.suggestion = null; constater('pince'); apres(); });
+    vue.querySelector('#pince')?.addEventListener('click', () => {
+      const coupee = P.sectionneur && etat.relais;   // commande coupée avant l'essai : 0 A partout, la mesure ne compte pas
+      geste(); actions.pince(); if (etat.suggestion === 'pince') etat.suggestion = null; if (!coupee) constater('pince'); apres();
+    });
     vue.querySelectorAll('[data-action]').forEach(b => b.addEventListener('click', () => {
       const a = b.dataset.action;
       geste();
@@ -574,10 +582,17 @@ function demarrer(vue, banc, panne, { tuto = false, libre = false, retour = null
   // ---------- Indices : la démarche d'un pro (pistes de la panne), étape par étape ----------
   const utile = () => etat.remplacements.some(r => r.utile);
   const cleMesure = (f, a, b) => [`m:${f}:${a}:${b}`, `m:${f}:${b}:${a}`];
+  // Départs moteur : mesures de tension qui suivent « un collègue maintient Marche » dans la démarche.
+  const pistesSousMarche = !P.sectionneur ? [] : (panne.pistes ?? []).filter((e, i, l) => e.mesure && e.mesure[0] !== 'ohm' && l.slice(0, i).some(x => x.collegue));
   // Enregistre ce qui vient d'être fait (appelé après chaque geste).
   const constater = (geste, detail) => {
     const f = etat.faits;
-    if (geste === 'mesurer' && etat.mesure.lecture) f.add(cleMesure(etat.mesure.fonction, etat.mesure.rouge, etat.mesure.noir)[0]);
+    // Une mesure sous tension qui suppose Marche maintenue ne prouve rien relais déclenché ou Marche relâchée.
+    if (geste === 'mesurer' && etat.mesure.lecture) {
+      const cle = cleMesure(etat.mesure.fonction, etat.mesure.rouge, etat.mesure.noir)[0];
+      const enMarche = etat.marche && !etat.relais;
+      if (enMarche || !pistesSousMarche.some(e => cleMesure(...e.mesure).includes(cle))) f.add(cle);
+    }
     if (geste === 'consigner') f.add(etat.consigne ? 'consigne' : utile() ? 'deconsigne-apres' : 'deconsigne');
     if (geste === 'controlerFusible' && etat.consigne) f.add(`f:${detail}`);
     if (geste === 'remplacer' && etat.consigne) f.add(`r:${detail}`);
@@ -617,6 +632,16 @@ function demarrer(vue, banc, panne, { tuto = false, libre = false, retour = null
     if (etape.mesure && etape.mesure[0] !== 'ohm' && etat.consigne) {
       etat.onglet = 'actions'; etat.suggestion = 'consigner';
       return signaler('Pour mesurer une tension, le départ doit être en service : déconsigne d\'abord (onglet Actions).', 'indice', 'Indice');
+    }
+    // Départs moteur (ailleurs, `relais` est un différentiel). Relais déclenché : la commande est coupée, l'étape suivante lirait 0 V ou ne ferait rien. L'état réel passe d'abord.
+    const sousMarche = pistesSousMarche.includes(etape);
+    if (P.sectionneur && etat.relais && !etat.consigne && !etat.ouverts.has('f2-95') && (sousMarche || etape.collegue || etape.appui || etape.pince !== undefined)) {
+      etat.onglet = 'actions'; etat.suggestion = etat.marche ? 'collegue' : 'rearmer';
+      return signaler(`Le relais thermique est déclenché : il a coupé la commande, KM1 ne peut plus coller. Un relais qui déclenche a une raison. ${etat.marche ? 'Fais d\'abord relâcher Marche. ' : ''}Laisse-le refroidir, vérifie que personne n'est près de la machine, puis réarme-le une seule fois, pour mesurer.`, 'indice', 'Indice');
+    }
+    if (sousMarche && !etat.marche) {
+      etat.onglet = 'actions'; etat.suggestion = 'collegue';
+      return signaler('Cette mesure se fait avec Marche maintenue : demande d\'abord à un collègue de garder le doigt dessus.', 'indice', 'Indice');
     }
     if (etape.pince !== undefined && etat.consigne) {
       etat.onglet = 'actions'; etat.suggestion = 'consigner';

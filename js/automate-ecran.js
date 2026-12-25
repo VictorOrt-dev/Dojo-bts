@@ -130,7 +130,7 @@ export function jouerAutomate({ vue, ex, bandeau, rejouer }) {
 
   const predire = () => {
     const allumes = JSON.stringify(CHAINE.filter(k => etat(JUSTE, true)[k]));
-    poser(1, `${programme}${convoyeur(etat(JUSTE, false), false)}<p class="discret">${t(ex.automate)}</p>${schema(JUSTE, null)}${badgeStatut(`logique:${ex.id}`)}<div id="question"></div>${mots}`);
+    poser(1, `${programme}${convoyeur(etat(JUSTE, false), false)}<p class="discret">${t(ex.automate)}</p>${schema(JUSTE, null)}<p class="discret petit schema-avant">Dessin d'avant l'arrivée de la pièce : à toi d'imaginer la suite.</p>${badgeStatut(`logique:${ex.id}`)}<div id="question"></div>${mots}`);
     demander({ ...ex.predire, juste: o => JSON.stringify(o.voyants) === allumes, montrer: true, premier: true,
       suite: (o, bon) => ({ texte: `<p>${t(bon ? ex.predire.juste : o.pourquoi)}</p><p>Fais passer la pièce toi-même et regarde.</p>`, bouton: 'Observer', aller: observer }) });
   };

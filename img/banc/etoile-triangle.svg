@@ -45,13 +45,13 @@
   </g>
   <g fill="#6B5D50" stroke="none" font-size="9">
     <text x="276" y="144">13-14</text>
-    <text x="308" y="200">55-56</text><text x="352" y="200">67</text><text x="352" y="210">68</text>
+    <text x="308" y="200">55-56</text><text x="361" y="200">67</text><text x="361" y="210">68</text>
     <text x="308" y="268">NF</text><text x="308" y="278">KM2</text><text x="352" y="268">NF</text><text x="352" y="278">KM3</text>
   </g>
   <!-- chaîne série : FU1, 95-96, S1 -->
   <path d="M210 22V42"/><rect x="206" y="42" width="8" height="16"/>
   <path d="M210 58V68"/><rect x="204" y="68" width="12" height="14"/>
-  <path d="M210 82V92M210 92l8 12M210 96h7M210 108V116"/>
+  <path d="M210 82V92M210 92l9 17M210 108h10M210 108V116"/>
   <!-- S2 Marche (NO) en parallèle avec KM1 13-14 (maintien) -->
   <path d="M210 116H260M210 116V122M210 122l8 12M210 136V148M260 116V122M260 122l8 12M260 136V148M210 148H344"/>
   <circle cx="210" cy="116" r="2.2" fill="#1A120D"/><circle cx="210" cy="148" r="2.2" fill="#1A120D"/>
@@ -59,10 +59,10 @@
   <path d="M210 148V378M254 148V378M300 148V190M344 148V190"/>
   <circle cx="254" cy="148" r="2.2" fill="#1A120D"/><circle cx="300" cy="148" r="2.2" fill="#1A120D"/>
   <!-- KT 55-56 (repos, temporisé) et 67-68 (travail, temporisé) -->
-  <path d="M300 190l-8 14M300 190v0M300 206V256M292 196a6 6 0 0 0 0 8"/>
+  <path d="M300 190l-9 17M300 206h-10M300 206V256M298 196a6 6 0 0 1 0 8"/>
   <path d="M344 190l8 14M344 206V256M352 196a6 6 0 0 1 0 8"/>
   <!-- verrouillages croisés NF -->
-  <path d="M300 256l-8 14M300 272V378M344 256l-8 14M344 272V378"/>
+  <path d="M300 256l-9 17M300 272h-10M300 272V378M344 256l-9 17M344 272h-10M344 272V378"/>
   <!-- bobines -->
   <rect x="194" y="378" width="32" height="18" fill="#F4EEE4"/><rect x="238" y="378" width="32" height="18" fill="#F4EEE4"/>
   <rect x="284" y="378" width="32" height="18" fill="#F4EEE4"/><rect x="328" y="378" width="32" height="18" fill="#F4EEE4"/>

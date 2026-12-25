@@ -3,7 +3,7 @@
 // juste après une mise en ligne (cache GitHub Pages, README).
 
 import { gagnerXP } from './xp.js';
-import { carte as carteModules } from './progression.js';
+import { carte as carteModules, resumeParcours } from './progression.js';
 import { rangPour, BONUS_MODULE } from './gamification.js';
 import { etoiles } from './carte.js';
 import { celebrer } from './celebration.js';
@@ -18,12 +18,14 @@ export function feterModule(mod, apres) {
   const n = carteModules(stockage.lire()).filter(e => e.maitrise).length;
   const rang = rangPour(n);
   const monte = rangPour(n - 1).index < rang.index;
+  const parcours = mod.parcours !== 'socle' && resumeParcours(stockage.lire()).find(r => r.parcours === mod.parcours && r.maitrises === r.total);
+  const fin = parcours ? `Parcours ${mod.parcours === 'habitat' ? 'Habitat' : 'Industrie'} terminé : ${parcours.total} modules sur ${parcours.total}. ` : '';
   const fiabilite = apres.confirme ? 'confirmé' : 'provisoire';
   setTimeout(() => celebrer({
     cle: `module-${mod.id}`,
     surtitre: `${monte ? 'Nouveau rang' : 'Module maîtrisé'} · ${fiabilite}`,
     titre: monte ? rang.nom : `${mod.id} · ${mod.titre}`,
-    texte: monte ? typo(`Module ${mod.id} maîtrisé : tu passes « ${rang.nom} ». +${BONUS_MODULE} XP.${apres.confirme ? '' : ' Provisoire : le contenu du module n\'est pas encore validé par un formateur.'}`) : `Tout vu, deux séances réussies à 24 h d'écart${apres.pratiqueRequise ? ', une mise en pratique' : ''}. +${BONUS_MODULE} XP.${apres.confirme ? '' : ' Provisoire : le contenu du module n\'est pas encore validé par un formateur.'}`,
+    texte: fin + (monte ? typo(`Module ${mod.id} maîtrisé : tu passes « ${rang.nom} ». +${BONUS_MODULE} XP.${apres.confirme ? '' : ' Provisoire : le contenu du module n\'est pas encore validé par un formateur.'}`) : `Tout vu, deux séances réussies à 24 h d'écart${apres.pratiqueRequise ? ', une mise en pratique' : ''}. +${BONUS_MODULE} XP.${apres.confirme ? '' : ' Provisoire : le contenu du module n\'est pas encore validé par un formateur.'}`),
     visuel: `<span class="celebration-etoiles">${etoiles(3)}</span>`,
     action: { href: '#/entrainement/carte', libelle: 'Voir la carte' }
   }), 450);

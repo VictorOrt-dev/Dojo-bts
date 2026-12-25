@@ -484,3 +484,20 @@ Appliquée dans `js/tuteur.js`, `js/progression.js` et `js/carte.js` ; tests : `
 - Validé par : — (nom du formateur)
 - Le : — (AAAA-MM-JJ)
 - Décision et remarques : —
+
+## D16 · Débrancher ou rebrancher l'électronique sans consigner est une erreur de sécurité
+
+**Statut : appliquée par délégation le 2026-12-24 (parcours industrie d'`avocat-debutant`) ; non validée par un formateur.**
+Appliquée dans `js/isolement.js` ; tests : `tests/debutant-industrie.mjs`.
+
+- **Avant** : dans une mesure d'isolement, l'app laissait débrancher le variateur, l'automate ou le régulateur d'une
+  installation en service, sans rien dire, puis affichait « Mesure de pro ».
+- **Règle** : le geste est refusé, son vrai danger est expliqué, et il compte comme les autres alertes de sécurité de la mesure
+  (bonne conclusion, « mais pas en sécurité »).
+- **Variateur** : la décharge des condensateurs est rappelée dès la consignation, avant de débrancher.
+
+### Validation
+
+- Validé par : — (nom du formateur)
+- Le : — (AAAA-MM-JJ)
+- Décision et remarques : —

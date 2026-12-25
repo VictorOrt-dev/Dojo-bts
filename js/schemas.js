@@ -132,8 +132,8 @@ export function anomalies(def) {
 /**
  * Le schéma complet en SVG autonome, dans son folio (colonnes numérotées, cartouche). Noir sur blanc.
  * @param {Schema} def
- * @param {{ couleur?: boolean, actif?: string | string[], echelle?: number, cadre?: boolean, travail?: number[], calque?: string }} [o]
- *   actif : repère(s) des appareils mis en évidence ; cadre : folio, cartouche et notes (sans : vue recadrée, pour l'écran
+ * @param {{ couleur?: boolean, actif?: string | (string | number)[], echelle?: number, cadre?: boolean, travail?: number[], calque?: string }} [o]
+ *   actif : repère(s) ou rang(s) des appareils mis en évidence ; cadre : folio, cartouche et notes (sans : vue recadrée, pour l'écran
  *   de logique câblée) ; travail : rangs des appareils dessinés actionnés ; calque : SVG posé sur les conducteurs.
  */
 export function dessinerSchema(def, { couleur = false, actif = '', echelle = 2, cadre = true, travail = [], calque = '' } = {}) {
@@ -150,7 +150,7 @@ export function dessinerSchema(def, { couleur = false, actif = '', echelle = 2, 
   ].join('');
   // Sur un plan, un appareil se lit par sa canalisation, pas par un repère : le repère ne sert qu'aux calculs.
   const actifs = [actif].flat();
-  const appareils = def.appareils.map((a, i) => dessiner(a.symbole, { x: a.x, y: a.y, repere: symbole(a.symbole)?.famille === 'architecture' ? '' : a.repere, poles: a.poles, marquages: a.marquages ?? true, actif: actifs.includes(a.repere), retourne: a.retourne, travail: travail.includes(i), repereADroite: a.repereADroite })).join('');
+  const appareils = def.appareils.map((a, i) => dessiner(a.symbole, { x: a.x, y: a.y, repere: symbole(a.symbole)?.famille === 'architecture' ? '' : a.repere, poles: a.poles, marquages: a.marquages ?? true, actif: actifs.includes(a.repere) || actifs.includes(i), retourne: a.retourne, travail: travail.includes(i), repereADroite: a.repereADroite })).join('');
   const etiquettes = (def.potentiels ?? []).map(p => texte(p.x - 3, p.y + 2.5, p.nom, { taille: 7, ancre: 'end', gras: true })).join('');
   const notes = !cadre ? '' : (def.textes ?? []).map(t => texte(t.x, t.y, t.t, { taille: 6 })).join('');
   const obliques = (def.traits ?? []).map(t => traits(t)).join('');

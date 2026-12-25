@@ -4,6 +4,7 @@
 
 import * as stockage from './storage.js';
 import { BADGES, badge, serieEnCours, meilleureSerie, badgeConfirme } from './badges.js';
+import { joursDeSerie } from './gamification.js';
 import { INSIGNES_SENSIBLES, NOTE_INSIGNE } from './simulation.js';
 import { ecouter } from './evenements.js';
 import { esc } from './util.js';
@@ -37,7 +38,7 @@ export function brancherAnnoncesInsignes() {
 
 // Petit indicateur de série pour l'accueil (rien tant qu'aucun jour n'est enregistré).
 export function indicateurSerie(etat) {
-  const n = serieEnCours(etat.activite?.jours);
+  const n = serieEnCours(joursDeSerie(etat));
   if (!n) return '';
   return `<p class="serie-jours" aria-label="Série en cours : ${n} jour${n > 1 ? 's' : ''} d'entraînement consécutifs"><span class="serie-marques" aria-hidden="true">${'<span></span>'.repeat(Math.min(n, 7))}</span>Série : ${n} jour${n > 1 ? 's' : ''}</p>`;
 }
@@ -47,8 +48,8 @@ const DATE = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', 
 // Vitrine « Qualifications & insignes » du Carnet.
 export function vitrine(etat) {
   const obtenus = BADGES.filter(b => etat.badges?.[b.id]).length;
-  const serie = serieEnCours(etat.activite?.jours);
-  const meilleure = meilleureSerie(etat.activite?.jours);
+  const jours = joursDeSerie(etat);   // jokers compris, comme à l'accueil
+  const serie = serieEnCours(jours), meilleure = meilleureSerie(jours);
   return `
     <p class="vitrine-resume"><strong>${obtenus}/${BADGES.length}</strong> insignes · série en cours : <strong>${serie} jour${serie > 1 ? 's' : ''}</strong> · meilleure : ${meilleure} jour${meilleure > 1 ? 's' : ''}</p>
     <ul class="vitrine">

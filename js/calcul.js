@@ -473,7 +473,7 @@ export const GENERATEURS = [
         enonce: `Moteur triphasé 400 V : Pu = ${nb(Pu)} kW, η = ${nb(eta)}, cos φ = ${nb(cos)}. Intensité nominale In ?`,
         unite: 'A', reponse: In, donnees: { Pu, eta, cos },
         solution: `In = Pu / (√3 × U × η × cos φ) = ${nb(Pu * 1000, 0)} / (1,732 × 400 × ${nb(eta)} × ${nb(cos)}) = ${nb(In)} A`,
-        explication: 'La plaque donne la puissance UTILE (mécanique). On remonte à la puissance absorbée Pa = Pu / η, puis au courant : I = Pa / (√3 × U × cos φ). D\'où In = Pu / (√3 × U × η × cos φ).',
+        explication: 'In = Pu / (√3 × U × η × cos φ), avec Pu en watts. Pourquoi : la plaque donne la puissance UTILE (mécanique) ; on remonte à la puissance absorbée Pa = Pu / η, puis au courant : I = Pa / (√3 × U × cos φ).',
         piege: 'Oublier η : on calcule alors le courant d\'un moteur parfait, trop faible. Et convertir les kW en W avant de diviser.',
         erreurs: [
           { valeur: In * eta * cos, message: 'Tu as oublié à la fois η et cos φ : I = Pu / (√3 × U) ne vaudrait que pour un moteur parfait.' },
@@ -543,7 +543,7 @@ export const GENERATEURS = [
             enonce: `Démarrage étoile-triangle : en direct (triangle), le courant de démarrage serait de ${Id} A. Courant de démarrage en étoile ?`,
             unite: 'A', reponse: Id / 3, donnees: { Id },
             solution: `En étoile, le courant de ligne au démarrage est divisé par 3 : ${Id} / 3 = ${nb(Id / 3)} A`,
-            explication: 'En étoile, chaque enroulement reçoit U / √3 au lieu de U : son courant est divisé par √3. Et en triangle, le courant de ligne valait déjà √3 fois le courant d\'enroulement. Au total : √3 × √3 = 3. Le couple de démarrage est lui aussi divisé par 3.',
+            explication: 'Au démarrage en étoile, le courant de ligne (celui du câble) est divisé par 3. Pourquoi 3 : chaque enroulement reçoit U / √3 au lieu de U, son propre courant est divisé par √3. Et en triangle, la ligne portait √3 fois le courant d\'un enroulement ; en étoile, elle en porte une seule fois. Au total : √3 × √3 = 3. Le couple de démarrage est lui aussi divisé par 3.',
             piege: 'Le démarrage étoile-triangle ne convient qu\'aux machines qui démarrent à vide ou peu chargées : avec un couple divisé par 3, une charge lourde ne démarre pas.',
             erreurs: [{ valeur: Id / RACINE3, message: 'Le rapport est 3, pas √3 : la tension par enroulement et le passage triangle → étoile apportent chacun un facteur √3.' }]
           };
@@ -850,9 +850,9 @@ export const GENERATEURS = [
       const t2 = tanDe(cos2);
       const Qc = P * (t1 - t2);
       return {
-        enonce: `Atelier : P = ${P} kW, cos φ = ${nb(cos1)}. On veut relever le cos φ à ${nb(cos2)}. Puissance réactive des condensateurs Qc ?`,
+        enonce: `Atelier : P = ${P} kW, cos φ = ${nb(cos1)}. On veut relever le cos φ à ${nb(cos2)}. On donne tan φ1 = ${nb(t1, 3)} et tan φ2 = ${nb(t2, 3)}. Puissance réactive des condensateurs Qc ?`,
         unite: 'kvar', reponse: Qc, donnees: { P, cos1, cos2 },
-        solution: `tan φ1 = tan(arccos ${nb(cos1)}) = ${nb(t1, 3)} ; tan φ2 = tan(arccos ${nb(cos2)}) = ${nb(t2, 3)} ; Qc = P × (tan φ1 − tan φ2) = ${P} × (${nb(t1, 3)} − ${nb(t2, 3)}) = ${nb(Qc)} kvar`,
+        solution: `tan φ1 = ${nb(t1, 3)} et tan φ2 = ${nb(t2, 3)} (donnés ; sinon, calculatrice scientifique : tan(arccos ${nb(cos1)})) ; Qc = P × (tan φ1 − tan φ2) = ${P} × (${nb(t1, 3)} − ${nb(t2, 3)}) = ${nb(Qc)} kvar`,
         explication: 'Avant compensation, l\'atelier consomme Q1 = P × tan φ1 ; on veut ne plus prendre au réseau que Q2 = P × tan φ2. Les condensateurs fournissent la différence : Qc = P × (tan φ1 − tan φ2). P ne change pas : un condensateur ne consomme quasiment pas de puissance active.',
         piege: 'Soustraire les cos φ au lieu des tan φ, ou arrondir les tan φ trop tôt (garde au moins 3 décimales).',
         erreurs: [
@@ -880,13 +880,13 @@ export const GENERATEURS = [
       const S = Math.sqrt(P * P + Q1 * Q1);
       const sommeS = P1 / cos1 + P2;
       const versI = s => s * 1000 / (RACINE3 * 400);
-      const contexte = `Sur un même départ 400 V : un moteur de ${P1} kW absorbés (cos φ = ${nb(cos1)}) et un four résistif de ${P2} kW.`;
+      const contexte = `Sur un même départ 400 V : un moteur de ${P1} kW absorbés (cos φ = ${nb(cos1)}, soit tan φ = ${nb(tanDe(cos1), 3)}) et un four résistif de ${P2} kW.`;
       const commun = {
         donnees: { P1, cos1, P2 },
         explication: 'Méthode de Boucherot : P totale = ΣP, Q totale = ΣQ (le four résistif a Q = 0, le moteur Q = P × tan φ), puis S = √(P² + Q²) et I = S / (√3 × U). On n\'additionne jamais directement les S ni les courants.',
         piege: 'Additionner les puissances apparentes ou les courants de chaque récepteur : ils ne sont pas en phase, la somme arithmétique est fausse (et surestime le courant).'
       };
-      const etapes = `Q1 = ${P1} × tan(arccos ${nb(cos1)}) = ${nb(Q1)} kvar ; P = ${P1} + ${P2} = ${P} kW ; S = √(${P}² + ${nb(Q1)}²) = ${nb(S)} kVA`;
+      const etapes = `Q1 = P1 × tan φ = ${P1} × ${nb(tanDe(cos1), 3)} = ${nb(Q1)} kvar ; P = ${P1} + ${P2} = ${P} kW ; S = √(${P}² + ${nb(Q1)}²) = ${nb(S)} kVA`;
       return parmi([
         () => ({
           ...commun,

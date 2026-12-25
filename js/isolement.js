@@ -28,6 +28,12 @@ import { modulesMaitrises, feterMaitrisesPratique } from './fete-module.js';
 export const TENSIONS_ESSAI = [250, 500, 1000];
 export const DUREES = [{ s: 15, nom: '15 s' }, { s: 60, nom: '1 min' }, { s: 600, nom: '10 min · IP' }];
 const NOMS_ELECTRONIQUE = { variateur: 'le variateur', automate: 'les cartes de l\'automate', regulateur: 'le régulateur de tension (AVR)' };
+// Ce qui attend celui qui touche aux fils sans consigner.
+const DANGERS_SANS_CONSIGNER = {
+  variateur: 'Ses bornes sont sous tension : tu risques l\'électrisation et l\'arc électrique.',
+  automate: 'En 24 V, le danger n\'est pas le choc électrique : la machine peut démarrer et te happer, et l\'armoire peut contenir du 230 ou du 400 V. La carte peut aussi être détruite.',
+  regulateur: 'Un groupe de secours peut démarrer seul : pièces en rotation, et 400 V aux bornes.'
+};
 
 const deuxDec = v => v.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const arrondi = v => Math.round(v * 100) / 100;
@@ -134,7 +140,7 @@ export async function renderIsolement({ vue, definirTitre, params }) {
 function jouer(vue, s, scenarios) {
   const etat = essaiCourant = {
     consigne: false, debranche: false, tension: 500, duree: 60, a: s.points[0], b: s.points[s.points.length - 1],
-    journal: [], dangers: [], degats: [], methode: [], valides: new Set(), ip: new Set(), dernier: null, fini: false, choix: null
+    journal: [], dangers: [], degats: [], methode: [], notePrep: null, valides: new Set(), ip: new Set(), dernier: null, fini: false, choix: null
   };
   const ordreVerdicts = melanger(s.verdicts.map((_, i) => i));
 
@@ -157,6 +163,7 @@ function jouer(vue, s, scenarios) {
           <button type="button" class="btn${etat.consigne ? ' fait' : ''}" data-prep="consigne" aria-pressed="${etat.consigne}">${etat.consigne ? '✓ Consigné, absence de tension vérifiée' : 'Consigner et vérifier l\'absence de tension'}</button>
           ${s.electronique ? `<button type="button" class="btn${etat.debranche ? ' fait' : ''}" data-prep="debranche" aria-pressed="${etat.debranche}">${etat.debranche ? `✓ ${NOMS_ELECTRONIQUE[s.electronique]} débranché${s.electronique === 'automate' ? 'es' : ''}` : `Débrancher ${NOMS_ELECTRONIQUE[s.electronique]}`}</button>` : ''}
         </div>
+        ${etat.notePrep ? `<p class="note-preparation${etat.notePrep.refus ? ' alerte' : ''}" role="status">${esc(typo(etat.notePrep.texte))}</p>` : ''}
       </section>
 
       <section class="iso-etape instrument megohmmetre">
@@ -195,8 +202,17 @@ function jouer(vue, s, scenarios) {
 
     vue.querySelectorAll('[data-prep]').forEach(b => b.addEventListener('click', () => {
       const p = b.dataset.prep;
+      etat.notePrep = null;
+      if (p === 'debranche' && !etat.consigne) {   // débrancher ou rebrancher : jamais sans consigner, même en 24 V (D15 suppose la consignation)
+        const geste = `${etat.debranche ? 'Rebrancher' : 'Débrancher'} ${NOMS_ELECTRONIQUE[s.electronique]} sans consigner`;
+        if (!etat.dangers.includes(geste)) etat.dangers.push(geste);
+        etat.notePrep = { refus: true, texte: `Refusé : rien n'est consigné. ${DANGERS_SANS_CONSIGNER[s.electronique]} Consigne d'abord, vérifie l'absence de tension, puis touche aux fils.` };
+        etat.journal.push(`${geste} : refusé.`);
+        return afficher();
+      }
       if (p === 'consigne') etat.consigne = !etat.consigne;
       else etat.debranche = !etat.debranche;
+      if (p === 'consigne' && etat.consigne && s.electronique === 'variateur') etat.notePrep = { texte: 'Coupé n\'est pas déchargé : avant de toucher aux bornes d\'un variateur, attends la décharge de ses condensateurs (temps de la notice), puis vérifie l\'absence de tension, bus continu compris (plus de 500 V), avec un VAT prévu pour le continu.' };
       etat.journal.push(p === 'consigne' ? (etat.consigne ? 'Circuit consigné, VAT faite.' : 'Circuit déconsigné.') : (etat.debranche ? 'Électronique débranchée.' : 'Électronique rebranchée.'));
       afficher();
     }));
