@@ -31,7 +31,7 @@ locales. En ligne : https://victorort-dev.github.io/Dojo-bts/ (dépôt `VictorOr
 
 - **Interface** : un écran = `render…({ vue, definirTitre, id, params })`, branché dans le `switch` de `js/app.js`
   (routeur par hash `#/entrainement/...`, `#/profil`). Tout texte injecté dans `innerHTML` passe par `esc()`.
-- **Services sans DOM** : `storage.js` (SEUL accès à `localStorage`, par `lire()` et `modifier(e => …)`), `xp.js`,
+- **Services sans DOM** : `storage.js` (SEUL accès à `localStorage`, par `lire()` et `modifier(e => …)` ; exception : `secours.js`, sa clé d'erreurs), `xp.js`,
   `recompenses.js`, `contenu.js`, `donnees.js` (questions, pannes, isolement, bancs), `evenements.js` (l'interface
   s'abonne). `memos.js`, `statuts.js` et `carte.js` chargent encore eux-mêmes leurs fichiers `data/`.
 - **Logique pure** (liste `files` de `jsconfig.json`) : `seuils`, `validation`, `progression`, `securite`,

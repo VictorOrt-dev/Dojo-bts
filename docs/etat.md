@@ -19,12 +19,12 @@ L'app doit être testée par 3 ou 4 vrais débutants, en bâtiment ET en industr
 3. Parcours complets, en relecture : I03 et I04 (seuil V1), variateur (P21, D13, #63), automate (P20, D15, #66).
 4. Tous les modules, exercices et pannes de banc joués par avocat-debutant (#65, #68, puis 2026-12-25), et corrigés.
 5. Révision du jour (P25, D17) et choix Bâtiment / Industrie à la fin du socle (P26) ; suites « aucun bouton mort ».
-**Étape suivante : bouton « Copier mon bilan de test » (maquette à valider par le porteur AVANT de coder), puis l'essai.**
+6. Plus d'écran vide (`js/secours.js`), réponses trop prudentes = erreurs ordinaires (D18), « Mon bilan de test » dans le Carnet.
+**Étape suivante : l'essai. Rien avant les retours des testeurs, sauf défaut bloquant ou de sécurité (porteur, 2026-12-25).**
 Après la V1 : schémas du TGBT et du poste HTA/BT, exercice des serrures (`docs/parcours-industrie-manques.md`) ; `docs/apres-v1.md`.
 
 ## En attente de tes décisions (doutes mineurs : `docs/doutes-contenu.md`)
 - Étendre D5 aux distracteurs de reconnaissance ? · Lot 4 : consignation en étapes à chaque intervention ?
-- Trois réponses fausses mais prudentes (« 10 Ω », « 40 ms », « 100 MΩ ») : erreur de sécurité ou erreur ordinaire ?
 - Goût (`docs/propositions-ux.md`) : P15 à P17, logique câblée ; rangs et insignes ; séance qui ne compte pas avant 24 h ;
   « Belle séance. » à 6/8 ; « À vérifier » et « Objectifs à relire… » montrés au débutant.
 - Au formateur : arrêt seul ou étiquette = « danger » ? sectionneur ouvert en charge ? seuils proportionnels ? précoupure

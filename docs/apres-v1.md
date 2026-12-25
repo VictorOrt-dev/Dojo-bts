@@ -87,5 +87,6 @@ Aucun blocage. Les défauts de sécurité trouvés sont corrigés ; restent :
 - La fenêtre de nouveau rang ne rappelle pas « ne vaut pas habilitation » ; aucun écran de fin n'oriente vers une formation.
 
 ### À surveiller à l'essai
-- Un écran vide vu une fois, hors ligne, à l'ouverture d'un banc : pas reproduit. À rejouer sur un vrai téléphone.
+- Écran vide : cause trouvée et filet posé le 2026-12-25 (README, « Plus jamais d'écran vide »). À lire dans les bilans des
+  testeurs : combien de « Fichier non chargé » sur de vrais téléphones ?
 - Non joués : un vrai iPhone, le geste « retour » d'iOS, VoiceOver.

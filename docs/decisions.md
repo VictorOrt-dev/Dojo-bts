@@ -519,3 +519,24 @@ Appliquée dans `js/isolement.js` ; tests : `tests/debutant-industrie.mjs`.
 - Validé par : — (nom du formateur)
 - Le : — (AAAA-MM-JJ)
 - Décision et remarques : —
+
+## D18 · Une réponse fausse mais plus prudente que la norme est une erreur ordinaire
+
+**Statut : décidée par le porteur le 2026-12-25 ; non validée par un formateur.** Appliquée dans `js/prudentes.js`, `js/quiz.js`,
+`js/examen.js` et `js/sauvegarde.js` ; tests : `tests/securite.mjs`.
+
+- **Avant** : toute mauvaise réponse à une question du domaine sécurité comptait « Erreur de sécurité », même « 10 Ω au plus »
+  pour une terre admise à 100 Ω.
+- **Règle** : une réponse fausse, mais plus sévère que la norme, ne met personne en danger : « Pas encore. », en révision.
+- **Réponses citées par le porteur** : « 10 Ω », « 40 ms », « 100 MΩ ». **Ajoutées par application de la règle** : « 1 Ω » (même
+  question de terre), « CAT IV 1000 V » (catégorie au TGBT).
+- **Dans le doute**, une réponse reste une erreur de sécurité : « 10 A, au minimum » (continuité), « Dès 5 mA »,
+  « 1 000 V », « Rouge » (`docs/doutes-contenu.md`).
+- **Erreur déjà en attente** : elle devient ordinaire à la lecture de la sauvegarde seulement si le journal montre un choix plus
+  prudent ; choix dangereux ou inconnu, elle reste une erreur de sécurité.
+
+### Validation
+
+- Validé par : — (nom du formateur)
+- Le : — (AAAA-MM-JJ)
+- Décision et remarques : —
