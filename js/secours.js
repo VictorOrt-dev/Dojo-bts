@@ -9,7 +9,7 @@
 // app.js s'en sert aussi (globalThis.secours) quand un écran échoue ou met trop de temps.
 (() => {
   const CLE = 'elec-learning:erreurs', MAX = 10, DELAI = 10000;   // clé effacée aussi par « Tout effacer » (storage.js)
-  const RELANCE = 'elec-learning:relance', REPIT = 60000;         // une relance automatique par minute au plus : jamais en boucle
+  const RELANCE = 'elec-learning:relance';   // posée par la relance automatique, effacée quand l'app s'ouvre : une seule, jamais en boucle
 
   const lire = () => {
     try { const l = JSON.parse(localStorage.getItem(CLE)); return Array.isArray(l) ? l.filter(e => typeof e?.quoi === 'string' && Number.isFinite(e.t)) : []; }
@@ -68,16 +68,16 @@
   // demarrage : l'app n'a pas pu s'ouvrir, rien n'est commencé. On la relance une fois sans rien demander.
   function echec(demarrage) {
     if (affiche() && !document.querySelector('.ecran-secours[data-attente]')) return;   // le message d'attente, lui, laisse la place
-    let derniere = Infinity;   // stockage bloqué : pas de relance automatique, elle pourrait tourner en boucle
-    try { derniere = Number(sessionStorage.getItem(RELANCE)); } catch { /* navigation privée stricte */ }
-    if (demarrage && rechargeable() && Date.now() - derniere > REPIT) {
-      sessionStorage.setItem(RELANCE, String(Date.now()));
-      relancer();
-    } else montrer();
+    let relancable = false;   // stockage bloqué : pas de relance automatique, elle pourrait tourner en boucle
+    try {
+      relancable = demarrage && rechargeable() && !sessionStorage.getItem(RELANCE);
+      if (relancable) sessionStorage.setItem(RELANCE, '1');
+    } catch { relancable = false; }
+    if (relancable) relancer(); else montrer();
   }
 
   let demarree = false;   // vrai dès qu'un premier écran est apparu
-  const guet = new MutationObserver(() => { if (!enPanne()) { demarree = true; guet.disconnect(); } });
+  const guet = new MutationObserver(() => { if (!enPanne()) { demarree = true; guet.disconnect(); try { sessionStorage.removeItem(RELANCE); } catch { /* bloqué */ } } });
   guet.observe(document, { childList: true, subtree: true });
   // Après une erreur : le temps que l'écran suivant se dessine, puis le message s'il ne reste rien. Avant le premier écran, une erreur
   // sans gravité ne dit rien : l'app se charge peut-être encore, le délai ci-dessous veille.

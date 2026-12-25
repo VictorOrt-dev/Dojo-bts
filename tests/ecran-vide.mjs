@@ -149,6 +149,22 @@ export default async function ({ t, navigateur }) {
         await p.waitForTimeout(5500);   // au-delà des 5 s que « Réessayer » accorde aux fichiers
         t.ok(dit && ouvert && essais === 2 && await p.evaluate(() => globalThis.temoin === 1) && await p.locator('.clavier').count() === 1, '« Réessayer » touché, puis l\'exercice s\'ouvre de lui-même : pas de rechargement, la réponse en cours n\'est pas perdue');
       }),
+      // Une connexion peut n'échouer qu'au bout d'une minute ou plus : la relance déjà tentée compte toujours. Stockage de session
+      // refusé en écriture : aucune relance, le message tout de suite.
+      ...[['relance déjà tentée il y a 2 minutes', () => { if (!sessionStorage['elec-learning:relance']) sessionStorage['elec-learning:relance'] = String(Date.now() - 120000); }],
+        ['stockage de session refusé en écriture', () => { const vrai = Storage.prototype.setItem; Storage.prototype.setItem = function (...a) { if (this === sessionStorage) throw new Error('refusé'); return vrai.apply(this, a); }; }]
+      ].map(([nom, preparer]) => essayer(nom, async () => {
+        const { contexte: c, page: p } = await nouvellePage(navigateur, { serviceWorkers: 'block', profil: null });
+        ouvertes.push(c);
+        let chargements = 0;
+        p.on('request', r => { if (r.isNavigationRequest()) chargements++; });
+        await p.addInitScript(preparer);
+        await c.route('**/js/banc.js', r => r.abort());
+        await p.goto(U, { waitUntil: 'commit' });
+        const dit = await attendreVue(p, MESSAGE, 5000);
+        await p.waitForTimeout(1000);
+        t.ok(dit && chargements === 1, `un fichier échoue, ${nom} : le message, sans relance (${chargements} ouvertures)`);
+      })),
       essayer('message d\'attente, puis échec', async () => {
         const { contexte: c, page: p } = await nouvellePage(navigateur, { serviceWorkers: 'block' });
         ouvertes.push(c);
@@ -192,6 +208,8 @@ export default async function ({ t, navigateur }) {
 
     await essayer('écran qui se vide', async () => {
       const { p } = await installee();
+      await p.evaluate(() => { sessionStorage['elec-learning:relance'] = '1'; }); await p.reload(); await p.waitForSelector('.carte-rang');
+      t.ok(await p.evaluate(() => sessionStorage['elec-learning:relance'] === undefined), 'app ouverte : la relance automatique est de nouveau disponible pour une prochaine fois');
       // Un exercice plante après avoir vidé son écran : l'app marche, l'apprenant ne doit pas rester devant rien.
       let chargements = 0;
       p.on('request', r => { if (r.isNavigationRequest()) chargements++; });
