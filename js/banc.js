@@ -60,7 +60,7 @@ const IDEES_LIBRE = [
   'Même paire de points en V~ puis en V~ LoZ : sur un circuit sain, la valeur ne bouge pas. Si elle s\'effondre en LoZ, c\'était une tension fantôme.',
   'Suis le courant : COM sur la référence (0 V ou neutre), et promène la pointe rouge de la source vers le récepteur. Partout, la tension doit être là.',
   'Touche le petit viseur à côté d\'une pointe : tu la poses directement sur le schéma.',
-  'Essaie l\'ohmmètre sans consigner : l\'appareil t\'arrête. Ici rien ne compte : c\'est fait pour apprendre le bon réflexe.',
+  'Essaie l\'ohmmètre sans consigner : ici, l\'app t\'arrête ; un vrai multimètre, non. Ici rien ne compte : c\'est fait pour apprendre le bon réflexe.',
   'Consigne, puis mesure en Ω une bobine ou un enroulement : tu lis sa résistance. Sur un contact fermé, tu lis presque 0 (continuité).',
   'Onglet Pince : lance un essai pince en place. Tu lis le courant d\'un circuit sain : c\'est ta référence pour repérer une anomalie plus tard.'
 ];
@@ -201,7 +201,7 @@ function demarrer(vue, banc, panne, { tuto = false, libre = false, retour = null
   // Ce que veut dire une lecture en volts, en une phrase.
   const lireEnClair = (m, amont) => {
     if (m.instable && m.valeur > 2) return 'L\'afficheur hésite : conducteur en l\'air ? Refais la mesure en LoZ.';
-    if (amont) return 'Attention : l\'amont du sectionneur reste sous tension, même consigné.';
+    if (amont) return `Attention : l'amont de ${P.organe} reste sous tension, même consigné.`;
     if (m.valeur >= 300) return '≈ 400 V : la tension entre deux phases.';
     if (m.valeur >= 180) return '≈ 230 V : la tension arrive bien entre ces deux points.';
     if (m.valeur < 5) return '0 V : pas de tension entre ces deux points.';
@@ -232,11 +232,11 @@ function demarrer(vue, banc, panne, { tuto = false, libre = false, retour = null
         }
         if (P.amont.some(n => n === rouge || n === noir)) {
           etat.mesure.lecture = null;
-          return danger('Ohmmètre sur l\'amont du sectionneur', 'L\'amont de ' + P.organe + ' reste sous tension même consigné : jamais d\'ohmmètre sur les bornes d\'arrivée. Fusible du multimètre grillé.', 15);
+          return danger(`Ohmmètre sur l'amont de ${P.organe}`, 'L\'amont de ' + P.organe + ' reste sous tension même consigné : jamais d\'ohmmètre sur les bornes d\'arrivée. Fusible du multimètre grillé.', 15);
         }
         const r = resistance(banc, fermes(), rouge, noir);
         etat.mesure.lecture = { valeur: r === Infinity ? 'OL' : r < 1 ? nb(r, 2) : r < 100 ? nb(r, 1) : r < 1000 ? nb(r, 0) : nb(r / 1000, 2), unite: r !== Infinity && r >= 1000 ? 'kΩ' : 'Ω',
-          note: P.terreIsolee && r > 1 && r !== Infinity && [rouge, noir].filter(n => P.terreIsolee.includes(n)).length === 1 ? 'Entre un conducteur et la terre, on attend OL. Ici, un courant peut fuir vers la terre : c\'est un défaut d\'isolement.'
+          note: P.terreIsolee && r > 1 && r !== Infinity && [rouge, noir].filter(n => P.terreIsolee.includes(n)).length === 1 ? 'Entre un conducteur actif (phase ou neutre) et la terre, on attend OL. Ici, un courant peut fuir vers la terre : c\'est un défaut d\'isolement.'
             : r === Infinity ? 'OL : circuit ouvert, le courant ne passe pas entre ces deux points.' : r < 1 ? 'Bip : continuité, le courant passe.' : 'Résistance d\'un récepteur (bobine, voyant, enroulement).' };
         noter(`Ω ${label(rouge)} → ${label(noir)} : ${etat.mesure.lecture.valeur} ${etat.mesure.lecture.unite}`, banc.durees.mesure);
       } else {
@@ -270,7 +270,7 @@ function demarrer(vue, banc, panne, { tuto = false, libre = false, retour = null
       } else {
         P.relacher?.(etat, lire);
         const tourne = P.sectionneur && etat.moteur !== 'arrêté';
-        signaler(`${P.collegueJournal[1]}.${tourne ? ' Le moteur continue de tourner : l\'auto-maintien garde KM1 collé. Relâcher Marche n\'arrête pas une machine, c\'est le rôle d\'Arrêt.' : ''}`, 'info');
+        signaler(`${P.collegueJournal[1]}.${tourne ? ' Le moteur continue de tourner : l\'auto-maintien garde KM1 collé. Avec un auto-maintien, relâcher Marche n\'arrête pas la machine : c\'est le rôle d\'Arrêt.' : ''}`, 'info');
       }
     },
     rearmer() {
@@ -284,7 +284,7 @@ function demarrer(vue, banc, panne, { tuto = false, libre = false, retour = null
       if (etait && etat.marche && P.sectionneur) {   // Marche maintenue : la machine repart sans nouvel appui
         const r = essai('collegue');
         noter('Marche encore maintenue : nouveau démarrage dès le réarmement', 0, 'alerte');
-        etat.reparti = true;   // réparé : le rapport s'affiche aussitôt, il garde l'avertissement
+        etat.reparti = r.courants.some(x => x > 0);   // réparé : le rapport s'affiche aussitôt, il garde l'avertissement
         return signaler(`${tOk} Marche est encore maintenue : la commande est remise sous tension aussitôt, sans nouvel appui. En vrai, fais toujours relâcher Marche avant de réarmer. ${r.texte}`, 'alerte');
       }
       signaler(suite ? `${tOk} ${suite}` : etait ? tOk : tNon, suite ? 'alerte' : 'info');
@@ -496,7 +496,7 @@ function demarrer(vue, banc, panne, { tuto = false, libre = false, retour = null
     const console_ = vue.querySelector('.console-banc');
     const reserver = () => vue.style.setProperty('--console-h', `${console_.offsetHeight}px`);
     reserver();
-    requestAnimationFrame(reserver);   // premier affichage : l'écran n'est pas encore dans la page, sa hauteur se lit 0
+    new ResizeObserver(reserver).observe(console_);   // premier affichage : l'écran n'est pas encore dans la page, sa hauteur se lit 0
 
     // Le bon d'intervention se replie dès le premier geste ; l'utilisateur peut le rouvrir (son choix est gardé).
     // (L'ouverture initiale déclenche aussi « toggle » : on ne retient que les changements faits par l'utilisateur.)
@@ -764,7 +764,7 @@ function demarrer(vue, banc, panne, { tuto = false, libre = false, retour = null
       ${aideRecue ? `<div class="lecon aide-recente"><p class="lecon-titre">Pour la maîtrise du module</p><p>Réparée sans indice, mais tu as vu les indices de cette panne il y a moins de ${SEUILS.module.aideHeures} h : elle compte encore comme une réussite avec aide. Répare une autre panne du module sans indice, ou celle-ci de nouveau ${SEUILS.module.aideHeures} h après les indices.</p></div>` : ''}
       ${etat.resolu && etat.dangers.length ? `<div class="diagnostic"><p class="lecon-titre">Pas encore validée</p><p>La panne est réparée, mais avec une alerte de sécurité : refais une intervention sans geste dangereux pour la valider.</p></div>` : ''}
       ${etat.dangers.length ? `<div class="alerte-securite"><p class="lecon-titre">Gestes dangereux</p><p>${etat.dangers.map(d => esc(d)).join(' · ')}</p></div>` : ''}
-      ${etat.reparti ? '<div class="alerte-securite"><p class="lecon-titre">La machine est repartie seule</p><p>Marche était encore maintenue quand tu as réarmé : le moteur a démarré sans nouvel appui. En vrai, fais toujours relâcher Marche avant de réarmer.</p></div>' : ''}
+      ${etat.reparti ? '<div class="alerte-securite"><p class="lecon-titre">La machine est repartie seule</p><p>Marche était encore maintenue quand tu as réarmé : le moteur a été réalimenté sans nouvel appui. En vrai, fais toujours relâcher Marche avant de réarmer.</p></div>' : ''}
       ${inutiles.length ? `<div class="diagnostic"><p class="lecon-titre">Fausses pistes payées en pièces</p><p>${inutiles.map(r => esc(r.libelle)).join(' · ')}</p></div>` : ''}
       ${etat.surFaux ? blocSurFaux() : ''}
       <p class="reco-domaines">${pucesDomaines(panne.domaines)}</p>

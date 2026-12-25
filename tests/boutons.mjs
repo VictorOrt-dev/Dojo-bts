@@ -2,6 +2,7 @@
 // rapports, chaque commande visible est touchée et doit faire quelque chose : changer d'écran, de réglage, de sauvegarde ou de
 // position, ouvrir une fenêtre du téléphone (partage, fichier, copie). Recouverte par un autre élément, elle est morte aussi.
 // Une commande déjà active (aria-pressed, aria-current) n'a rien à changer. Tirages figés (graine), 4 pages en parallèle.
+// Deux suites : « boutons » (fiches, accueil, rapports) et « boutons-exercices » (le reste), pour partager le temps.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -76,29 +77,36 @@ function installer() {
     graine = 42;   // les mêmes tirages à chaque retour : l'exploration se termine
     document.querySelectorAll('dialog[open]').forEach(d => d.close());
     if (location.hash === h) { const avant = document.querySelector('#vue'); location.hash = h === '#/credits' ? '#/profil' : '#/credits'; await pret(() => document.querySelector('#vue') !== avant); }
-    const milieu = document.querySelector('#vue'); location.hash = h; return pret(() => document.querySelector('#vue') !== milieu && document.querySelector('#vue').textContent.trim());
+    const milieu = document.querySelector('#vue'); location.hash = h;
+    const affiche = await pret(() => document.querySelector('#vue') !== milieu && document.querySelector('#vue').textContent.trim());
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));   // la mise en page finie, comme pour un doigt
+    return affiche;
   };
 
   // Explore un écran : toujours la commande la moins touchée ; quand on en sort, on y revient. S'arrête quand tout ce qui a été
   // vu a été touché, ou après `pas` touches. Clé d'une commande : son texte et le titre de l'état où elle se trouve.
-  window.__explorer = async (h, { pas = 500, zone = '#vue, #sas, header', liens = null } = {}) => {
+  window.__explorer = async (h, { pas = 900, zone = '#vue, #sas, header', liens = null } = {}) => {
     const morts = new Set(), vus = new Map(), sorties = new Set();
     if (!await aller(h)) return { h, morts: ['écran vide'], touches: 0, vus: 0, rapports: 0 };
+    // Un volet de même nom, un point d'un même circuit : une fois.
+    const lien = e => e.getAttribute('href') ?? (e.matches('summary') ? `volet ${nom(e)}` : e.matches('.point-schema') ? `volet ${nom(e)} ${net(document.querySelector('#vue h2')?.textContent)}` : null);
     let touches = 0, rapports = 0;
     const depart = location.hash;
     for (; touches < pas; touches++) {
       const titre = net(document.querySelector('#vue .bilan') ? 'rapport' : [...document.querySelectorAll('#vue :is(.surtitre, h2, h1, .question)')].map(x => x.textContent).join(' ')).replace(/\d+ ?[:h] ?\d+/g, '').slice(0, 160);
       if (titre === 'rapport') rapports++;
       const l = commandes(zone).map(e => [e, `${e.matches('.terme') ? 'mot du lexique' : e.matches('.choix-btn') ? nom(e).slice(1) : nom(e).replace(/\(\d+\)/, '')} [${e.closest('header.entete, body > header, dialog') ? 'partout' : titre}]`]);
-      for (const [, k] of l) if (!vus.has(k)) vus.set(k, 0);
+      for (const [e, k] of l) if (!vus.has(k)) vus.set(k, e.matches('summary') && liens?.includes(lien(e)) ? 1 : 0);
       if (!l.length) { if (location.hash === depart && touches) break; if (!await aller(h)) break; continue; }
       const cout = k => vus.get(k) + (sorties.has(k) ? 1000 : 0);   // une sortie déjà essayée : en dernier
       const [e, k] = l.reduce((a, b) => cout(b[1]) < cout(a[1]) ? b : a);
       if (vus.get(k) && [...vus.values()].every(n => n)) break;
+      // Sous la console ouverte du banc : on la replie, comme un doigt le ferait, puis on y revient.
+      if (!e.closest('.console-banc') && recouvert(e)) { const poignee = document.querySelector('.console-banc.ouverte .poignee-console'); if (poignee) { poignee.click(); continue; } }
       vus.set(k, vus.get(k) + 1);
-      // Un même lien, vu dans des dizaines d'états, n'est suivi qu'une fois (sauf une révision, dont l'effet dépend de l'état).
-      const href = e.getAttribute('href');
-      if (liens && href?.startsWith('#/') && !href.includes('revision') && href !== location.hash) {
+      // Un même lien ou volet, vu dans des dizaines d'états, n'est suivi qu'une fois (sauf une révision, dont l'effet dépend de l'état).
+      const href = lien(e);
+      if (liens && href && /^(#\/|volet )/.test(href) && !href.includes('revision') && href !== location.hash) {
         if (liens.includes(href)) { const souci = recouvert(e); if (souci) morts.add(`« ${k} » : ${souci}`); continue; }
         liens.push(href);
       }
@@ -106,11 +114,11 @@ function installer() {
       if (souci) morts.add(`« ${k} » : ${souci}`);
       if (location.hash !== depart) { sorties.add(k); await aller(h); }
     }
-    return { h, morts: [...morts], touches, vus: vus.size, rapports, liens, oublies: [...vus].filter(([, n]) => !n).map(([k]) => k) };
+    return { h, morts: [...morts], touches, vus: vus.size, rapports, liens, oublies: [...vus].filter(([k, n]) => !n && ![...vus].some(([j, m]) => m && j.split(' [')[0] === k.split(' [')[0])).map(([k]) => k) };   // jamais touchée, dans aucun état de l'exercice
   };
 
-  // Joue une séance jusqu'au rapport (la bonne réponse si elle est donnée, sinon « Je ne sais pas encore »), y touche une
-  // commande pas encore touchée, et rejoue la séance tant qu'il en reste. Le lexique est touché ailleurs.
+  // Joue une séance jusqu'au rapport (la bonne réponse si elle est donnée, sinon « Je ne sais pas encore »), puis y
+  // touche chaque commande. Le lexique est touché ailleurs.
   window.__rapport = async (h, { reponses = null, touchees = [], parties = 8 } = {}) => {
     const morts = [];
     let reste = true;
@@ -124,12 +132,20 @@ function installer() {
         const avant = ecran(); document.querySelector('#suivant').click(); await pret(() => ecran() !== avant, 1500);
       }
       if (!document.querySelector('#vue .bilan')) return { h, morts: [...morts, 'jamais de rapport'], touchees };
-      const l = commandes('#vue').filter(e => !e.matches('.terme') && !touchees.includes(nom(e)));
-      reste = l.length > 1;
-      if (!l.length) break;
-      touchees.push(nom(l[0]));
-      const souci = await toucher(l[0]);
-      if (souci) morts.push(`rapport, « ${touchees.at(-1)} » : ${souci}`);
+      // Les boutons d'abord (un bouton qui quitte le rapport fait rejouer la séance), puis chaque lien : le même rapport, ses
+      // écouteurs compris, est remis en place après chaque départ, sans rejouer la séance.
+      const restantes = () => commandes('#vue').filter(e => !e.matches('.terme') && !touchees.includes(nom(e))).sort((a, b) => Number(a.matches('a')) - Number(b.matches('a')));
+      const enfants = [...document.querySelector('#vue').children];
+      for (let e; (e = restantes()[0]);) {
+        const lien = e.matches('a');
+        touchees.push(nom(e));
+        const souci = await toucher(e);
+        if (souci) morts.push(`rapport, « ${touchees.at(-1)} » : ${souci}`);
+        if (enfants[0].isConnected) continue;
+        if (!lien) break;
+        await aller(h); document.querySelector('#vue').replaceChildren(...enfants);
+      }
+      reste = enfants[0].isConnected ? restantes().length > 0 : true;
     }
     return { h, morts, touchees, reste };
   };
@@ -168,8 +184,10 @@ export function etatDuModule(m, nom, maintenant = Date.now()) {
 }
 export const ETATS = ['verrouille', 'neuf', 'commence', 'attente', 'pratique', 'assistee', 'securite', 'maitrise', 'a-revoir'];
 
-export default async function ({ t, url: U, navigateur }) {
-  t.section('Aucun bouton mort : tous les modules, tous les états, tous les exercices, tous les rapports');
+export default ctx => promener(ctx, ['fiches', 'accueil', 'rapports']);
+
+export async function promener({ t, url: U, navigateur }, groupes) {
+  t.section(`Aucun bouton mort : ${groupes.join(', ')}`);
   const questions = lire('reconnaissance.json');
   const reponses = {};
   for (const q of questions) (reponses[q.question.replace(/\s/g, '')] ??= []).push(q.nom.replace(/\s/g, ''));
@@ -205,7 +223,8 @@ export default async function ({ t, url: U, navigateur }) {
     ajouter('autres écrans', erreurs, `${E}/${h}`);
   for (const etat of [erreurs, { version: 4, profil: 'debutant' }]) for (const h of ['#/profil', '#/credits']) ajouter('autres écrans', etat, h);
 
-  if (process.env.BOUTONS) taches.splice(0, taches.length, ...taches.filter(x => x.groupe === process.env.BOUTONS));   // mise au point : un seul groupe
+  // BOUTONS=<groupe> : un seul groupe, pour la mise au point.
+  taches.splice(0, taches.length, ...taches.filter(x => groupes.includes(x.groupe) && (!process.env.BOUTONS || x.groupe === process.env.BOUTONS)));
   const resultats = [], erreursJs = [], liens = new Set();
   const suivante = (i => () => taches[i++])(0);
   await Promise.all(Array.from({ length: 4 }, async () => {
@@ -233,5 +252,8 @@ export default async function ({ t, url: U, navigateur }) {
     t.ok(l.length === taches.filter(x => x.groupe === groupe).length && !morts.length,
       `${groupe} : ${l.length} écrans, aucun bouton mort` + (morts.length ? ` — ${morts.length} : ${morts.slice(0, 40).join(' ; ')}` : ''));
   }
+  // L'exploration n'oublie rien : tout ce qui a été vu a été touché (tirages sans fin exclus : révisions, séances).
+  const oublies = resultats.filter(r => ['fiches', 'cas', 'banc', 'logique', 'dépannage'].includes(r.groupe) && r.oublies?.length);
+  t.ok(!oublies.length, 'fiches, cas, banc, dépannages, logique câblée : chaque commande vue a été touchée' + (oublies.length ? ' — ' + oublies.slice(0, 5).map(r => `${r.h} : ${r.oublies.slice(0, 3).join(' ; ')}`).join(' | ') : ''));
   t.ok(!erreursJs.length, 'aucune erreur dans la console' + (erreursJs.length ? ' — ' + [...new Set(erreursJs)].slice(0, 5).join(' | ') : ''));
 }

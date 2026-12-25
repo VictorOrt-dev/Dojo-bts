@@ -24,7 +24,7 @@ export const LANCEUR = path.join(path.dirname(fileURLToPath(import.meta.url)), '
 // suite. Suites de 20 s et plus, mesurées le 9 décembre 2026 (4 processus sur 4 cœurs) : banc 163 s, non-regression
 // 120 s, architecture 35 s, ergonomie 31 s, migration 27 s, lancement 26 s, reprise 25 s ; les autres, de 3 à 23 s.
 // Cet ordre ne change que la durée totale, jamais les vérifications ni l'ordre du journal.
-export const LES_PLUS_LONGUES = ['banc', 'non-regression', 'architecture', 'ergonomie', 'migration', 'lancement', 'reprise'];
+export const LES_PLUS_LONGUES = ['banc', 'boutons-exercices', 'non-regression', 'boutons', 'architecture', 'ergonomie', 'migration', 'lancement', 'reprise'];
 
 /** Noms des suites, dans l'ordre du journal, lus dans tests/lancer.mjs lui-même (option --liste). */
 export function listeDesSuites(lanceur = LANCEUR) {

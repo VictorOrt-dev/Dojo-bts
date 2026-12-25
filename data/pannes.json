@@ -943,7 +943,7 @@
           {
             "texte": "Consigner, attendre la décharge, vérifier 0 V sur le bus + / −",
             "verdict": "bon",
-            "explication": "Les condensateurs du bus restent chargés plusieurs minutes après la coupure, à plusieurs centaines de volts. On attend le temps indiqué sur l'appareil et on vérifie avec un VAT prévu pour le continu à cette tension."
+            "explication": "Les condensateurs du bus restent chargés plusieurs minutes après la coupure, à plusieurs centaines de volts. On attend le temps indiqué sur l'appareil et on vérifie avec un VAT prévu pour le continu à cette tension, testé avant et après."
           },
           {
             "texte": "Consigner, puis intervenir dès que l'afficheur est éteint",
@@ -975,7 +975,7 @@
       "tri"
     ],
     "titre": "Le différentiel général déclenche « sans raison »",
-    "contexte": "Atelier en schéma TT, protégé en tête par un différentiel 300 mA. Plusieurs fois par jour, il déclenche sans défaut franc visible. Jamais la nuit, quand les machines sont arrêtées. L'atelier compte trois machines équipées de variateurs de vitesse. Tu es habilité BR et équipé pour mesurer sous tension.",
+    "contexte": "Atelier en schéma TT, protégé en tête par un différentiel 300 mA. Plusieurs fois par jour, il déclenche sans défaut franc visible. Jamais la nuit, quand les machines sont arrêtées. L'atelier compte trois machines équipées de variateurs de vitesse. Tu es habilité pour ces mesures sous tension, et tu portes tes EPI.",
     "etapes": [
       {
         "situation": "Le responsable de production te demande de « régler le problème vite ».",
@@ -1463,7 +1463,7 @@
         ]
       },
       {
-        "situation": "Variateur consigné, temps de décharge du bus continu attendu, VAT faite. Tu prépares le mégohmmètre, 500 V DC.",
+        "situation": "Variateur consigné, temps de décharge attendu, VAT faite, bus continu compris. Tu prépares le mégohmmètre, 500 V DC.",
         "question": "Où le branches-tu ?",
         "choix": [
           {
@@ -1507,7 +1507,7 @@
     ],
     "conclusion": {
       "cause": "Eau infiltrée dans la boîte à bornes et le bobinage pendant le lavage haute pression : sous tension, l'eau ouvre vers la masse un chemin de fuite assez franc pour que le variateur le détecte ; hors tension, le mégohmmètre confirme un isolement effondré à 0,3 MΩ.",
-      "remede": "Sécher le moteur, remesurer l'isolement jusqu'à une valeur stable et conforme, refaire l'étanchéité de la boîte à bornes et des presse-étoupes, vérifier que l'indice de protection convient au lavage (IPX5, IPX6 ou IP69K selon le procédé) ou protéger le moteur pendant le nettoyage. Après chaque essai à 500 V, laisser le mégohmmètre décharger le câble avant d'y toucher.",
+      "remede": "Sécher le moteur, remesurer l'isolement jusqu'à une valeur stable et conforme, refaire l'étanchéité de la boîte à bornes et des presse-étoupes, vérifier que l'indice de protection convient au lavage (IPX5, IPX6 ou IP69K selon le procédé) ou protéger le moteur pendant le nettoyage. Après chaque essai à 500 V, laisser le mégohmmètre décharger le moteur et son câble avant d'y toucher.",
       "lecon": "Isolement et continuité ne se mesurent pas avec le même appareil : l'isolement se mesure au mégohmmètre, sous 500 V DC, hors tension, électronique débranchée.",
       "piege": "Mégohmmètre branché sur un circuit qui comporte un variateur : les 500 V DC peuvent détruire son électronique, et la mesure ne veut plus rien dire.",
       "risque": "Un moteur à 0,3 MΩ remis sous tension dans un local mouillé peut porter sa carcasse à un potentiel dangereux si la liaison à la terre est imparfaite ; l'arc interne finit de détruire le bobinage.",
@@ -1522,7 +1522,7 @@
       "mono-bt"
     ],
     "titre": "Schéma IT : le contrôleur d'isolement sonne en pleine production",
-    "contexte": "Usine de chimie en marche continue, distribution en schéma IT (neutre isolé) surveillée par un contrôleur permanent d'isolement (CPI). L'alarme sonne : isolement 8 kΩ pour un seuil d'alarme réglé à 50 kΩ. Tu es habilité BR et équipé pour mesurer sous tension.",
+    "contexte": "Usine de chimie en marche continue, distribution en schéma IT (neutre isolé) surveillée par un contrôleur permanent d'isolement (CPI). L'alarme sonne : isolement 8 kΩ pour un seuil d'alarme réglé à 50 kΩ. Tu es habilité pour ces mesures sous tension, et tu portes tes EPI.",
     "etapes": [
       {
         "situation": "Le chef de quart te demande d'acquitter l'alarme et de revenir à l'arrêt annuel.",
@@ -1567,7 +1567,7 @@
         ]
       },
       {
-        "situation": "Défaut localisé : le câble d'une pompe doseuse, une phase à 6 kΩ de la masse. La pompe est indispensable.",
+        "situation": "Défaut localisé : le câble d'une pompe doseuse, une phase à 9 kΩ de la masse. La pompe est indispensable.",
         "question": "Que fais-tu ?",
         "choix": [
           {
@@ -1589,7 +1589,7 @@
       }
     ],
     "conclusion": {
-      "cause": "Le câble d'une pompe doseuse est abîmé : une phase touche la masse. En IT, ce premier défaut ne fait circuler qu'un faible courant par les capacités du réseau : rien ne déclenche, le CPI alerte.",
+      "cause": "Le câble d'une pompe doseuse est abîmé : une phase fuit vers la masse. En IT, ce premier défaut ne fait circuler qu'un faible courant par les capacités du réseau : rien ne déclenche, le CPI alerte.",
       "remede": "Localiser le départ avec l'injecteur et les tores, confirmer à la pince de recherche, réparer dès que possible hors production, vérifier que l'isolement remonte au-dessus du seuil.",
       "lecon": "En IT, l'alarme du CPI n'est pas une gêne : c'est le délai que le schéma donne pour réparer avant le second défaut.",
       "piege": "Un second défaut sur une autre phase transforme le réseau en court-circuit entre phases à travers les masses : les protections coupent alors comme en TN, et la production s'arrête quand même.",
@@ -2490,7 +2490,7 @@
       "remede": "Consigner, chercher la cause mécanique (arbre dur à la main), dégager la roue, relancer et mesurer les courants des trois phases. Installer une grille ou un panier en amont de l'aspiration.",
       "lecon": "Un relais thermique qui déclenche a mesuré quelque chose : on cherche la cause avant de réarmer.",
       "piege": "Réarmer « pour voir », puis monter le réglage ou shunter le relais : chaque démarrage en surcharge cuit l'isolant, et le moteur finit grillé alors qu'un chiffon suffisait à tout expliquer.",
-      "risque": "Un moteur qui grille en surcharge peut mettre sa carcasse sous tension et faire déclencher tout le départ ; une pompe de relevage à l'arrêt, c'est une fosse qui déborde, parfois dans un local électrique. Gaz toxiques possibles : on n'y descend jamais sans contrôle de l'air.",
+      "risque": "Un moteur qui grille peut mettre sa carcasse sous tension ; une pompe à l'arrêt, c'est une fosse qui déborde. Ne descends jamais dans la fosse, même pour aider quelqu'un : gaz toxiques ou manque d'oxygène, réservé à une équipe formée aux espaces confinés.",
       "norme": "IEC 60947-4-1 (relais thermiques) · NF EN 60204-1 (§ 7.3, protection des moteurs)"
     }
   },

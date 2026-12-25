@@ -520,7 +520,7 @@
         "pv-onduleur-remplacement"
       ]
     },
-    "texte": "**Borne de recharge (IRVE)**\n\n- Plus de 3,7 kW : installateur **qualifié IRVE** ; en dessous, électricien\n- Circuit **dédié**, dimensionné pour des heures à pleine charge\n- Différentiel **30 mA type B**, ou type A + détection **6 mA DC** dans la borne\n\n**Photovoltaïque (PV)**\n\n- Au jour, les panneaux produisent **toujours** : des centaines de volts **continus**\n- Côté continu : câbles sous tension tant qu'il fait jour\n- N'y touche pas : réservé à un pro **habilité et formé PV**\n- Connecteur débranché en charge : l'arc continu ne s'éteint pas\n\n> Deux sources de tension : on consigne les deux."
+    "texte": "**Borne de recharge (IRVE)**\n\n- Plus de 3,7 kW : installateur **qualifié IRVE** ; jusque-là, électricien\n- Circuit **dédié**, dimensionné pour des heures à pleine charge\n- Différentiel **30 mA type B**, ou type A + détection **6 mA DC** dans la borne\n\n**Photovoltaïque (PV)**\n\n- Au jour, les panneaux produisent **toujours** : des centaines de volts **continus**\n- Côté continu : câbles sous tension tant qu'il fait jour\n- N'y touche pas : réservé à un pro **habilité et formé PV**\n- Jamais de connecteur débranché **en charge** : l'arc continu ne s'éteint pas\n\n> Deux sources de tension : on consigne les deux."
   },
   {
     "id": "verifications-installation",

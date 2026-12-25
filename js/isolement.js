@@ -230,7 +230,7 @@ function jouer(vue, s, scenarios) {
         etat.journal.push(`${etat.a} – ${etat.b} sous ${etat.tension} V DC, ${duree} : ${formater(r.valeur)}${r.ip ? ` (DAR ${deuxDec(r.ip.dar)}, IP ${deuxDec(r.ip.ip)})` : ''}${r.degat ? ' (électronique raccordée)' : ''}${r.liaison ? ' (à travers l\'enroulement)' : ''}`);
         if (!r.degat && !r.methode) etat.valides.add(cle(etat.a, etat.b));
         if (r.ip && !r.degat && !r.methode) etat.ip.add(cle(etat.a, etat.b));
-      } else if (r.danger) etat.journal.push(`Essai arrêté par l'app, un vrai appareil ne t'arrête pas : ${r.danger.toLowerCase()}.`);
+      } else if (r.danger) etat.journal.push(`Essai arrêté par l'app (ne compte jamais sur un vrai appareil pour t'arrêter) : ${r.danger.toLowerCase()}.`);
       afficher();
       vue.querySelector('.megohmmetre').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     });
