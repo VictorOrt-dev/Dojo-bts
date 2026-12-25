@@ -20,6 +20,8 @@ import { badgeStatut, noteCorrection } from './statuts.js';
 import { mentionSimulation } from './simulation.js';
 import * as stockage from './storage.js';
 import { modulesMaitrises, feterMaitrisesPratique } from './fete-module.js';
+import { MODULES } from './modules-donnees.js';
+import { lienModule } from './progression.js';
 
 // suite : le choix permet-il de passer à l'étape suivante ?
 const VERDICTS = {
@@ -217,7 +219,10 @@ function jouer(vue, c, tousLesCas) {
     const cause = resume(c.conclusion.cause, MOTS_POURQUOI);
     // « Cas terminé » : certains cas n'ont pas de panne à trouver (consignation) ; un geste dangereux est nommé tel quel.
     const message = parfait ? 'Intervention exemplaire.' : partie.alertes ? 'Cas terminé, avec un geste dangereux : relis l\'alerte sécurité.' : 'Cas terminé.';
-    const prochain = tousLesCas[tousLesCas.indexOf(c) + 1];
+    // La suite reste dans le module : un cas pas encore réussi, sinon sa fiche. Cas hors module : le suivant de la liste.
+    const mod = MODULES.find(m => m.panne.includes(c.id));
+    const elements = stockage.lire().stats?.panne?.elements ?? {};
+    const prochain = mod ? tousLesCas.find(x => x !== c && mod.panne.includes(x.id) && !(elements[x.id]?.reussites > 0)) : tousLesCas[tousLesCas.indexOf(c) + 1];
     vue.innerHTML = `
       <section class="bilan">
         <p class="surtitre">Diagnostic final</p>
@@ -243,8 +248,8 @@ function jouer(vue, c, tousLesCas) {
           ${ligneNorme(c.conclusion.norme)}`, 'En savoir plus : remède, piège, à retenir, norme')}
       </section>
       <div class="actions pousse-bas">
-        ${prochain ? `<a class="btn principal" href="#/entrainement/panne?c=${encodeURIComponent(prochain.id)}">Cas suivant</a>` : ''}
-        <button id="recommencer" class="btn${prochain ? '' : ' principal'}" type="button">Refaire ce cas</button>
+        ${prochain ? `<a class="btn principal" href="#/entrainement/panne?c=${encodeURIComponent(prochain.id)}">Cas suivant</a>` : mod ? `<a class="btn principal" href="${lienModule(mod)}">Retour au module</a>` : ''}
+        <button id="recommencer" class="btn${prochain || mod ? '' : ' principal'}" type="button">Refaire ce cas</button>
         <a class="btn" href="#/entrainement/panne">Tous les cas</a>
       </div>`;
     signalerCorrection(vue, 'panne', c.id, refait);

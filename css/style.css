@@ -1055,8 +1055,8 @@ code { font-size: .85em; padding: 1px 6px; border-radius: 6px; background: var(-
 .actions-iso { display: grid; gap: 10px; }
 .actions-iso .btn { min-height: 52px; }
 .btn.fait { box-shadow: inset 0 0 0 1px var(--juste); color: var(--juste); }
-.megohmmetre .note-mesure { margin: 0; font-size: 14px; font-weight: 600; color: var(--texte-2); }
-.megohmmetre .note-mesure.alerte { color: var(--attention); }
+.megohmmetre .note-mesure, .note-preparation { margin: 0; font-size: 14px; font-weight: 600; color: var(--texte-2); }
+.megohmmetre .note-mesure.alerte, .note-preparation.alerte { color: var(--attention); }
 .megohmmetre .nixie-valeur { font-size: 32px; }
 .megohmmetre #tester { min-height: 56px; }
 .iso-ip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin: 0; }
@@ -1113,6 +1113,7 @@ code { font-size: .85em; padding: 1px 6px; border-radius: 6px; background: var(-
 .memo-corps ul { margin: 0 0 10px; padding-left: 20px; display: grid; gap: 6px; }
 .memo-corps code { font: 600 14px/1.4 var(--mono); padding: 1px 5px; border-radius: 6px; background: var(--surface-3); }
 .memo-schema { margin: 0 0 10px; padding: 12px; border-radius: 10px; background: var(--surface-3); font: 500 13px/1.5 var(--mono); white-space: pre; overflow-x: auto; color: var(--texte-1); }
+.memo-formules { white-space: pre-wrap; }
 .memo-regle { padding: 8px 12px; border-left: 3px solid var(--attention); font-weight: 700; }
 .memo-lien { margin: 6px 0 0 !important; font-size: 14px; }
 .memo-lien a { color: var(--lien); }
@@ -1139,7 +1140,7 @@ code { font-size: .85em; padding: 1px 6px; border-radius: 6px; background: var(-
 
 /* Annonce d'un insigne : un tampon qui se pose, sans bloquer l'écran */
 .insigne-obtenu {
-  position: fixed; top: calc(env(safe-area-inset-top) + 64px); left: 16px; right: 16px; z-index: 21;
+  position: fixed; top: calc(env(safe-area-inset-top) + 64px); left: 16px; right: 16px; z-index: 61;   /* devant la fenêtre « Module maîtrisé » (60) */
   display: flex; align-items: center; gap: 14px; max-width: 560px; margin: 0 auto; padding: 14px 18px;
   border-radius: 18px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--juste), var(--ombre);
   color: var(--texte-1); pointer-events: none; animation: insigne-entree 260ms ease-out;

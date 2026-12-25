@@ -54,6 +54,10 @@ export async function renderRevision({ vue, definirTitre }) {
     const n = dus.filter(r => r.mode === mode).length;
     return n ? `<a class="btn principal" href="#/entrainement/${mode}?revision=1">Réviser ${n} ${mode === 'reco' ? `question${n > 1 ? 's' : ''}` : `calcul${n > 1 ? 's' : ''}`}</a>` : '';
   };
+  const REFAIRE = { panne: 'Refaire ce cas', banc: 'Refaire cette panne', isolement: 'Refaire cette mesure', depannage: 'Refaire ce dépannage' };
+  const refaire = mode => { const r = dus.find(x => x.mode === mode); return r ? `<a class="btn principal" href="${lien(r)}">${REFAIRE[mode]}</a>` : ''; };
+  // Ce qui est à faire maintenant d'abord : un cas à revoir ne se cache plus sous une section à 0.
+  const modes = MODES_REVISION.filter(m => existants.some(r => r.mode === m)).sort((a, b) => dus.some(r => r.mode === b) - dus.some(r => r.mode === a));
   const ligne = r => {
     const href = lien(r);
     const contenu = `<span class="revision-titre">${esc(typo(titre(r)))}</span>
@@ -64,14 +68,13 @@ export async function renderRevision({ vue, definirTitre }) {
   vue.innerHTML = `
     ${frontispice({ surtitre: 'Carnet', titre: 'À', italique: 'réviser', chapo: 'Chaque erreur revient ici, puis s\'espace à chaque réussite : tout de suite, le lendemain, à 3, 7 puis 15 jours. Les erreurs de sécurité y reviennent comme les autres, jusqu\'à ce qu\'elles soient acquises.' })}
     ${existants.length ? '' : '<p class="vide-revision">Rien à réviser : aucune erreur enregistrée pour l\'instant. Elles viendront s\'ajouter ici d\'elles-mêmes.</p>'}
-    ${MODES_REVISION.map(mode => {
+    ${modes.map((mode, i) => {
       const liste = existants.filter(r => r.mode === mode);
-      if (!liste.length) return '';
       const n = liste.filter(r => r.du).length;
       return `<section class="bloc-revision" data-mode="${mode}">
-        ${titreSection(String(MODES_REVISION.indexOf(mode) + 1).padStart(2, '0'), `${NOMS[mode]} · ${n} à revoir maintenant`)}
+        ${titreSection(String(i + 1).padStart(2, '0'), `${NOMS[mode]} · ${n} à revoir maintenant`)}
         <ul class="liste-revision">${liste.map(ligne).join('')}</ul>
-        ${['reco', 'calcul'].includes(mode) ? `<div class="actions">${lancer(mode)}</div>` : ''}
+        <div class="actions">${REFAIRE[mode] ? refaire(mode) : lancer(mode)}</div>
       </section>`;
     }).join('')}
     <div class="actions pousse-bas"><a class="btn" href="#/profil">Retour au Carnet</a></div>`;

@@ -134,7 +134,7 @@ export async function renderIsolement({ vue, definirTitre, params }) {
 function jouer(vue, s, scenarios) {
   const etat = essaiCourant = {
     consigne: false, debranche: false, tension: 500, duree: 60, a: s.points[0], b: s.points[s.points.length - 1],
-    journal: [], dangers: [], degats: [], methode: [], valides: new Set(), ip: new Set(), dernier: null, fini: false, choix: null
+    journal: [], dangers: [], degats: [], methode: [], notePrep: null, valides: new Set(), ip: new Set(), dernier: null, fini: false, choix: null
   };
   const ordreVerdicts = melanger(s.verdicts.map((_, i) => i));
 
@@ -157,6 +157,7 @@ function jouer(vue, s, scenarios) {
           <button type="button" class="btn${etat.consigne ? ' fait' : ''}" data-prep="consigne" aria-pressed="${etat.consigne}">${etat.consigne ? '✓ Consigné, absence de tension vérifiée' : 'Consigner et vérifier l\'absence de tension'}</button>
           ${s.electronique ? `<button type="button" class="btn${etat.debranche ? ' fait' : ''}" data-prep="debranche" aria-pressed="${etat.debranche}">${etat.debranche ? `✓ ${NOMS_ELECTRONIQUE[s.electronique]} débranché${s.electronique === 'automate' ? 'es' : ''}` : `Débrancher ${NOMS_ELECTRONIQUE[s.electronique]}`}</button>` : ''}
         </div>
+        ${etat.notePrep ? `<p class="note-preparation${etat.notePrep.refus ? ' alerte' : ''}" role="status">${esc(typo(etat.notePrep.texte))}</p>` : ''}
       </section>
 
       <section class="iso-etape instrument megohmmetre">
@@ -195,8 +196,19 @@ function jouer(vue, s, scenarios) {
 
     vue.querySelectorAll('[data-prep]').forEach(b => b.addEventListener('click', () => {
       const p = b.dataset.prep;
+      etat.notePrep = null;
+      if (p === 'debranche' && !etat.consigne) {   // débrancher ou rebrancher : jamais sous tension
+        const tbt = s.tensionReseau <= 50;   // en 24 V, c'est le matériel qui souffre (même esprit que D15)
+        const geste = `${etat.debranche ? 'Rebrancher' : 'Débrancher'} ${NOMS_ELECTRONIQUE[s.electronique]} sous tension`;
+        const erreurs = tbt ? etat.methode : etat.dangers;
+        if (!erreurs.includes(geste)) erreurs.push(geste);
+        etat.notePrep = { refus: true, texte: `Refusé : le circuit n'est pas consigné. ${tbt ? 'Débrancher ou rebrancher une carte sous tension peut la détruire.' : 'Les bornes sont sous tension : tu risques l\'électrisation et l\'arc électrique.'} Consigne d'abord, vérifie l'absence de tension, puis touche aux fils.` };
+        etat.journal.push(`${geste} : refusé.`);
+        return afficher();
+      }
       if (p === 'consigne') etat.consigne = !etat.consigne;
       else etat.debranche = !etat.debranche;
+      if (p === 'debranche' && etat.debranche && s.electronique === 'variateur') etat.notePrep = { texte: 'Coupé n\'est pas déchargé : avant d\'ouvrir un variateur, on attend la décharge de ses condensateurs (temps de la notice), puis on vérifie l\'absence de tension sur le bus continu.' };
       etat.journal.push(p === 'consigne' ? (etat.consigne ? 'Circuit consigné, VAT faite.' : 'Circuit déconsigné.') : (etat.debranche ? 'Électronique débranchée.' : 'Électronique rebranchée.'));
       afficher();
     }));

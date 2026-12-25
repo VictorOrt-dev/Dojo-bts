@@ -24,6 +24,14 @@ const enLigne = t => esc(typo(t))
   .replace(/`([^`]+)`/g, (_, c) => `<code>${c}</code>`)
   .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
 
+// Bloc ``` : une formule par ligne (dans data/memos.json, plusieurs se suivent, séparées par des espaces), sinon la fin est
+// hors de l'écran d'un téléphone et « Icc ≈ In × 100 » se lit comme une formule entière. Un dessin garde ses alignements.
+const blocTexte = lignes => {
+  const texte = lignes.join('\n');
+  if (/[─│┬└]/.test(texte)) return `<pre class="memo-schema">${esc(texte)}</pre><p class="discret petit memo-glisser">Schéma plus large que l'écran ? Fais-le glisser vers la gauche.</p>`;
+  return `<pre class="memo-schema memo-formules">${esc(lignes.flatMap(l => l.replace(/ : +(?=.*=)/, ' :\n').split(/\n| {3,}/)).join('\n'))}</pre>`;
+};
+
 export function markdown(md) {
   const html = [];
   let liste = null, bloc = null, paragraphe = [];
@@ -31,7 +39,7 @@ export function markdown(md) {
   const fermerListe = () => { if (liste) { html.push(`<ul>${liste.map(li => `<li>${enLigne(li)}</li>`).join('')}</ul>`); liste = null; } };
   for (const ligne of String(md ?? '').split('\n')) {
     if (ligne.trim().startsWith('```')) {
-      if (bloc) { html.push(`<pre class="memo-schema">${esc(bloc.join('\n'))}</pre>`); bloc = null; }
+      if (bloc) { html.push(blocTexte(bloc)); bloc = null; }
       else { fermerParagraphe(); fermerListe(); bloc = []; }
       continue;
     }
@@ -42,7 +50,7 @@ export function markdown(md) {
     fermerListe();
     paragraphe.push(ligne.trim());
   }
-  if (bloc) html.push(`<pre class="memo-schema">${esc(bloc.join('\n'))}</pre>`);
+  if (bloc) html.push(blocTexte(bloc));
   fermerParagraphe(); fermerListe();
   return html.join('');
 }

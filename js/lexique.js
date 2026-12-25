@@ -62,7 +62,10 @@ export const LEXIQUE = [
   // Seulement après un contacteur, un relais ou une bobine ; jamais « reste collé » (contacts soudés) ni « retomber en défaut ».
   { id: 'coller', terme: 'Coller, retomber', motifs: [{ re: '(?<=(?:K[MA]\\d*|contacteurs?|relais|bobines?|électrovannes?) )(?:coll(?:e|ent)|retomb(?:e|ent))', i: true }], def: 'Coller : la bobine attire la partie mobile, les contacts changent d\'état. Retomber : bobine coupée, retour au repos.' },
   // KM, KA seulement : Q1, F1, S1, M1 sont aussi une puissance réactive, une sortie d'automate, un câble (-W1)… dans d'autres textes.
-  { id: 'reperes', terme: 'Repères (Q, F, KM, KA, S, M)', motifs: [{ re: 'K[MA]\\d*' }], def: 'Repère d\'un appareil (usage français) : Q sectionneur ou disjoncteur, F protection, KM contacteur, KA relais, S bouton, M moteur.' }
+  { id: 'reperes', terme: 'Repères (Q, F, KM, KA, S, M)', motifs: [{ re: 'K[MA]\\d*' }], def: 'Repère d\'un appareil (usage français) : Q sectionneur ou disjoncteur, F protection, KM contacteur, KA relais, S bouton, M moteur.' },
+  { id: 'cos-phi', terme: 'cos φ (facteur de puissance)', motifs: [{ re: 'cos φ' }, { re: 'facteurs? de puissance', i: true }], def: 'Part utile de la puissance appelée, entre 0 et 1 : environ 0,8 pour un moteur, 1 pour un chauffage.' },
+  { id: 'kva', terme: 'kVA (puissance apparente)', motifs: [{ re: 'kVA' }, { re: 'puissances? apparentes?', i: true }], def: 'Toute la puissance que le câble et le transformateur doivent porter, utile et réactive ensemble (pas additionnées simplement).' },
+  { id: 'kvar', terme: 'kvar (puissance réactive)', motifs: [{ re: 'kvar' }, { re: 'puissances? réactives?', i: true }, { re: 'réactif' }], def: 'Puissance qui magnétise moteurs et transformateurs : aucun travail utile, mais elle charge les câbles.' }
 ];
 
 // Expressions compilées : le terme ne doit pas être collé à une autre lettre ou un chiffre (« BT » ≠ « TBT »).

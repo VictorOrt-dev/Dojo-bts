@@ -140,7 +140,7 @@ function carteProchaine(p, lacune) {
       <span class="prochaine-desc">${esc(p.desc)}</span>
       ${e && e.total ? `<span class="prochaine-etape"><span class="prochaine-jauge">${circuitQuestions(e)}</span></span>` : ''}
       ${p.manque ? `<span class="prochaine-manque">${e?.maitrise ? '' : 'Pour maîtriser : '}${esc(p.manque)}</span>` : ''}
-      <span class="prochaine-go" aria-hidden="true">${LECTURE}${p.type === 'positionnement' ? 'Commencer le test' : p.href.includes('/module?') ? 'Ouvrir le module' : 'Commencer la séance'}</span>
+      <span class="prochaine-go" aria-hidden="true">${LECTURE}${p.type === 'positionnement' ? 'Commencer le test' : p.href.includes('/module?') ? 'Ouvrir le module' : p.href.endsWith('/carte') ? 'Voir les modules' : 'Commencer la séance'}</span>
     </a>
     ${carteLacune(lacune)}`;
 }

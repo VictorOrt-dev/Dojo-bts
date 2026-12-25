@@ -227,7 +227,19 @@ export function prochaineSeance(etat, { revisionDue = 0, maintenant = Date.now()
   }
   const nouveau = dans.find(e => e.statut === 'ouvert');
   if (nouveau) return { type: 'decouverte', titre: nouveau.module.titre, desc: nouveau.module.objectifs[0], ...base(nouveau) };
+  const termine = parcoursTermine(etats, etat.parcoursChoisi);
+  if (termine) {
+    const autre = etats.some(e => e.module.parcours !== 'socle' && !e.maitrise) && NOMS_FIN[etat.parcoursChoisi === 'habitat' ? 'industrie' : 'habitat'];
+    return { type: 'libre', titre: termine.titre, desc: `${termine.compte}. ${autre ? `Pour continuer, choisis le parcours ${autre} en haut de la carte des modules.` : 'Continue à t\'exercer : banc, examen d\'entraînement, révision.'}`, href: autre ? '#/entrainement/carte' : '#/entrainement/banc', module: null, etat: null, manque: null };
+  }
   return { type: 'libre', titre: 'Entraînement libre', desc: 'Tous tes modules sont maîtrisés ou attendent leurs prérequis : banc, examen d\'entraînement, révision.', href: '#/entrainement/banc', module: null, etat: null, manque: null };
+}
+
+const NOMS_FIN = { habitat: 'Habitat', industrie: 'Industrie' };
+/** Habitat ou Industrie entièrement maîtrisé : de quoi le dire, sinon null. @param {EtatModule[]} etats @param {string | null | undefined} parcours */
+function parcoursTermine(etats, parcours) {
+  const l = etats.filter(e => e.module.parcours === parcours);
+  return parcours && parcours in NOMS_FIN && l.every(e => e.maitrise) ? { titre: `Parcours ${NOMS_FIN[parcours]} terminé`, compte: `${l.length} modules sur ${l.length} maîtrisés` } : null;
 }
 
 /** Résumé par parcours : modules maîtrisés / total. */

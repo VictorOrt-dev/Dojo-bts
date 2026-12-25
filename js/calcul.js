@@ -850,9 +850,9 @@ export const GENERATEURS = [
       const t2 = tanDe(cos2);
       const Qc = P * (t1 - t2);
       return {
-        enonce: `Atelier : P = ${P} kW, cos φ = ${nb(cos1)}. On veut relever le cos φ à ${nb(cos2)}. Puissance réactive des condensateurs Qc ?`,
+        enonce: `Atelier : P = ${P} kW, cos φ = ${nb(cos1)}. On veut relever le cos φ à ${nb(cos2)}. On donne tan φ1 = ${nb(t1, 3)} et tan φ2 = ${nb(t2, 3)}. Puissance réactive des condensateurs Qc ?`,
         unite: 'kvar', reponse: Qc, donnees: { P, cos1, cos2 },
-        solution: `tan φ1 = tan(arccos ${nb(cos1)}) = ${nb(t1, 3)} ; tan φ2 = tan(arccos ${nb(cos2)}) = ${nb(t2, 3)} ; Qc = P × (tan φ1 − tan φ2) = ${P} × (${nb(t1, 3)} − ${nb(t2, 3)}) = ${nb(Qc)} kvar`,
+        solution: `tan φ1 = ${nb(t1, 3)} et tan φ2 = ${nb(t2, 3)} (donnés ; sinon, calculatrice scientifique : tan(arccos ${nb(cos1)})) ; Qc = P × (tan φ1 − tan φ2) = ${P} × (${nb(t1, 3)} − ${nb(t2, 3)}) = ${nb(Qc)} kvar`,
         explication: 'Avant compensation, l\'atelier consomme Q1 = P × tan φ1 ; on veut ne plus prendre au réseau que Q2 = P × tan φ2. Les condensateurs fournissent la différence : Qc = P × (tan φ1 − tan φ2). P ne change pas : un condensateur ne consomme quasiment pas de puissance active.',
         piege: 'Soustraire les cos φ au lieu des tan φ, ou arrondir les tan φ trop tôt (garde au moins 3 décimales).',
         erreurs: [
@@ -880,13 +880,13 @@ export const GENERATEURS = [
       const S = Math.sqrt(P * P + Q1 * Q1);
       const sommeS = P1 / cos1 + P2;
       const versI = s => s * 1000 / (RACINE3 * 400);
-      const contexte = `Sur un même départ 400 V : un moteur de ${P1} kW absorbés (cos φ = ${nb(cos1)}) et un four résistif de ${P2} kW.`;
+      const contexte = `Sur un même départ 400 V : un moteur de ${P1} kW absorbés (cos φ = ${nb(cos1)}, soit tan φ = ${nb(tanDe(cos1), 3)}) et un four résistif de ${P2} kW.`;
       const commun = {
         donnees: { P1, cos1, P2 },
         explication: 'Méthode de Boucherot : P totale = ΣP, Q totale = ΣQ (le four résistif a Q = 0, le moteur Q = P × tan φ), puis S = √(P² + Q²) et I = S / (√3 × U). On n\'additionne jamais directement les S ni les courants.',
         piege: 'Additionner les puissances apparentes ou les courants de chaque récepteur : ils ne sont pas en phase, la somme arithmétique est fausse (et surestime le courant).'
       };
-      const etapes = `Q1 = ${P1} × tan(arccos ${nb(cos1)}) = ${nb(Q1)} kvar ; P = ${P1} + ${P2} = ${P} kW ; S = √(${P}² + ${nb(Q1)}²) = ${nb(S)} kVA`;
+      const etapes = `Q1 = P1 × tan φ = ${P1} × ${nb(tanDe(cos1), 3)} = ${nb(Q1)} kvar ; P = ${P1} + ${P2} = ${P} kW ; S = √(${P}² + ${nb(Q1)}²) = ${nb(S)} kVA`;
       return parmi([
         () => ({
           ...commun,

@@ -58,6 +58,7 @@ const SUITES = {
   'reussites': { fichier: './reussites.mjs', navigateur: true, titre: 'Lot 2 · qualité des réussites : avec aide, autonome, différée, transfert (Node + navigateur iPhone 13)' },
   'journal': { fichier: './journal.mjs', navigateur: true, titre: 'Lot 2 · journal des erreurs, confiance, exercice refait sans XP (Node + navigateur iPhone 13)' },
   'debutant-batiment': { fichier: './debutant-batiment.mjs', navigateur: true, titre: 'V1 présentable · 4 : parcours bâtiment d\'avocat-debutant, un contrôle par constat corrigé (navigateur iPhone 13)' },
+  'debutant-industrie': { fichier: './debutant-industrie.mjs', navigateur: true, titre: 'V1 présentable · 4 : parcours industrie d\'avocat-debutant, un contrôle par constat (navigateur iPhone 13)' },
   'retour': { fichier: './retour.mjs', navigateur: true, titre: 'P22 · barre cachée en séance, « Retour » et geste « retour » confirmés (navigateur iPhone 13)' },
   'melange': { fichier: './melange.mjs', navigateur: true, titre: 'D6 · la maîtrise résiste au mélange ancien / nouveau JS après une mise en ligne (navigateur iPhone 13)' },
   'simulation': { fichier: './simulation.mjs', navigateur: true, titre: 'Mention « Simulation pédagogique — ne vaut pas autorisation d\'intervenir » (Node + navigateur iPhone 13)' },
