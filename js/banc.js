@@ -554,7 +554,10 @@ function demarrer(vue, banc, panne, { tuto = false, libre = false, retour = null
       constater('mesurer');
       afficher();
     });
-    vue.querySelector('#pince')?.addEventListener('click', () => { geste(); actions.pince(); if (etat.suggestion === 'pince') etat.suggestion = null; constater('pince'); apres(); });
+    vue.querySelector('#pince')?.addEventListener('click', () => {
+      const coupee = P.sectionneur && etat.relais;   // commande coupée avant l'essai : 0 A partout, la mesure ne compte pas
+      geste(); actions.pince(); if (etat.suggestion === 'pince') etat.suggestion = null; if (!coupee) constater('pince'); apres();
+    });
     vue.querySelectorAll('[data-action]').forEach(b => b.addEventListener('click', () => {
       const a = b.dataset.action;
       geste();
@@ -579,17 +582,21 @@ function demarrer(vue, banc, panne, { tuto = false, libre = false, retour = null
   // ---------- Indices : la démarche d'un pro (pistes de la panne), étape par étape ----------
   const utile = () => etat.remplacements.some(r => r.utile);
   const cleMesure = (f, a, b) => [`m:${f}:${a}:${b}`, `m:${f}:${b}:${a}`];
-  // Mesures de tension qui suivent « un collègue maintient Marche » dans la démarche.
-  const pistesSousMarche = (panne.pistes ?? []).filter((e, i, l) => e.mesure && e.mesure[0] !== 'ohm' && l.slice(0, i).some(x => x.collegue));
+  // Départs moteur : mesures de tension qui suivent « un collègue maintient Marche » dans la démarche.
+  const pistesSousMarche = !P.sectionneur ? [] : (panne.pistes ?? []).filter((e, i, l) => e.mesure && e.mesure[0] !== 'ohm' && l.slice(0, i).some(x => x.collegue));
   // Enregistre ce qui vient d'être fait (appelé après chaque geste).
   const constater = (geste, detail) => {
     const f = etat.faits;
     // Une mesure sous tension qui suppose Marche maintenue ne prouve rien relais déclenché ou Marche relâchée.
-    if (geste === 'mesurer' && etat.mesure.lecture && !(etat.mesure.fonction !== 'ohm' && pistesSousMarche.some(e => cleMesure(...e.mesure).includes(cleMesure(etat.mesure.fonction, etat.mesure.rouge, etat.mesure.noir)[0])) && (etat.relais || !etat.marche))) f.add(cleMesure(etat.mesure.fonction, etat.mesure.rouge, etat.mesure.noir)[0]);
+    if (geste === 'mesurer' && etat.mesure.lecture) {
+      const cle = cleMesure(etat.mesure.fonction, etat.mesure.rouge, etat.mesure.noir)[0];
+      const enMarche = etat.marche && !etat.relais;
+      if (enMarche || !pistesSousMarche.some(e => cleMesure(...e.mesure).includes(cle))) f.add(cle);
+    }
     if (geste === 'consigner') f.add(etat.consigne ? 'consigne' : utile() ? 'deconsigne-apres' : 'deconsigne');
     if (geste === 'controlerFusible' && etat.consigne) f.add(`f:${detail}`);
     if (geste === 'remplacer' && etat.consigne) f.add(`r:${detail}`);
-    if (geste === 'collegue' && etat.marche && !etat.relais) f.add('marche');
+    if (['collegue', 'rearmer'].includes(geste) && etat.marche && !etat.relais) f.add('marche');
     if (geste === 'essai') f.add('appui');
     if (geste === 'pince' && !etat.consigne) f.add(`p:${etat.pince}`);
     if (geste === 'rearmer' && !etat.relais && utile()) f.add('rearme-apres');

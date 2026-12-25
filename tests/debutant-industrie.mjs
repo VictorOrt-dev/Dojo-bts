@@ -265,10 +265,19 @@ export default async function ({ t, url: U, navigateur }) {
     t.ok(/relâcher Marche/.test(await resultat()) && !!(await p.$('[data-action="collegue"][data-suggere]')), 'Marche maintenue, relais déclenché : l\'indice fait d\'abord relâcher Marche');
     await action('rearmer');
     t.ok(/remise sous tension aussitôt, sans nouvel appui/.test(await resultat()), 'réarmer pendant que Marche est maintenue : tout repart sans nouvel appui, et l\'app le dit');
-    await action('collegue'); await action('collegue'); await p.click('.bouton-indice');
-    t.ok(/KT reçoit-il la tension/.test(await resultat()), 'relais réarmé, Marche maintenue : l\'indice passe à la mesure de KT');
+    await p.click('.bouton-indice');
+    t.ok(/KT reçoit-il la tension/.test(await resultat()), 'relais réarmé, Marche toujours maintenue : l\'indice passe à la mesure de KT, sans faire relâcher');
     await action('collegue'); await p.click('.bouton-indice');
     t.ok(/garder le doigt dessus/.test(await resultat()) && !!(await p.$('[data-action="collegue"][data-suggere]')), 'Marche relâchée : l\'indice la fait maintenir avant de mesurer');
+    // Une pince lancée relais déclenché lit 0 A : elle ne compte pas comme la mesure demandée.
+    await aller(p, '#/entrainement/banc?panne=enroulement-desequilibre', '.bouton-indice'); await p.waitForFunction(() => !document.querySelector('#resultat-banc')?.textContent.trim());
+    await action('essai'); await p.click('[data-onglet-banc="pince"]'); await p.click('[data-pince="0"]'); await p.click('#pince'); await action('rearmer'); await p.click('.bouton-indice');
+    t.ok(/La pince est en place sur L1/.test(await resultat()), 'pince relais déclenché : l\'indice redemande la mesure sur L1');
+    // Éclairage : pas de bouton Marche, et une mesure avant le poussoir se lit sans lui.
+    await aller(p, '#/entrainement/banc?panne=cable-s3', '.bouton-indice'); await p.waitForFunction(() => /S3/.test(document.querySelector('.bon-intervention, #vue').textContent));
+    await action('collegue'); await action('collegue'); await p.click('.bouton-indice');
+    const eclairage = await resultat(); await p.click('#mesurer'); await p.click('.bouton-indice');
+    t.ok(!/Marche/.test(eclairage) && /Pointes placées/.test(eclairage) && await resultat() !== eclairage && !/Marche/.test(await resultat()), `banc d'éclairage : jamais « Marche », et la mesure faite compte (« ${(await resultat()).slice(0, 90)}… »)`);
     // Ailleurs, `relais` est un différentiel : ni relais thermique, ni KM1 dans un logement (relecture technique).
     await aller(p, '#/entrainement/banc?panne=radiateur-isolement', '.bouton-indice'); await p.waitForFunction(() => /AGCP/.test(document.querySelector('#vue').textContent));
     await p.click('.bouton-indice');
