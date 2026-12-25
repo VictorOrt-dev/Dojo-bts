@@ -89,4 +89,6 @@ Aucun blocage. Les défauts de sécurité trouvés sont corrigés ; restent :
 ### À surveiller à l'essai
 - Écran vide : cause trouvée et filet posé le 2026-12-25 (README, « Plus jamais d'écran vide »). À lire dans les bilans des
   testeurs : combien de « Fichier non chargé » sur de vrais téléphones ?
+- Premier lancement sur un réseau très lent : le message « L'app met du temps à s'ouvrir » peut réapparaître un instant derrière le
+  choix du profil, puis il part seul.
 - Non joués : un vrai iPhone, le geste « retour » d'iOS, VoiceOver.

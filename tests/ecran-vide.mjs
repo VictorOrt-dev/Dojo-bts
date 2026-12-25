@@ -107,17 +107,18 @@ export default async function ({ t, navigateur }) {
         'un fichier JS qui n\'arrive jamais, sans aucune erreur du navigateur : le message s\'affiche après 10 s');
     });
 
-    await essayer('versions mélangées', async () => {
-      // Sans service worker : l'ancien util.js (gardé 10 min par le navigateur) avec le nouveau reste de l'app.
+    // Sans service worker : un ancien fichier (gardé 10 min par le navigateur) avec le nouveau reste de l'app. Export manquant : les fichiers
+    // ne s'assemblent pas (util.js), ou app.js s'arrête en cours de route (storage.js, importé d'un bloc).
+    for (const [ancien, motif, erreur] of [['/js/util.js', 'export function esc', /does not provide an export/], ['/js/storage.js', 'export async function demanderPersistance', /demanderPersistance is not a function/]]) await essayer(`versions mélangées, ${ancien}`, async () => {
       const { contexte: c, page: p } = await nouvellePage(navigateur, { serviceWorkers: 'block' });
       ouvertes.push(c);
       let demandes = 0;
-      serveur.regler({ cache: 'max-age=600', modifier: (f, texte) => (f === '/js/util.js' && ++demandes === 1 ? texte.replace('export function esc', 'function esc') : undefined) });
+      serveur.regler({ cache: 'max-age=600', modifier: (f, texte) => (f === ancien && ++demandes === 1 ? texte.replace(motif, motif.slice(7)) : undefined) });
       await p.goto(U + '#/entrainement/calcul?n=1', { waitUntil: 'commit' });
       const ouvert = await p.waitForSelector('.clavier', { timeout: 9000 }).then(() => true, () => false);
       serveur.regler({ cache: null, modifier: null });
-      t.ok(ouvert && demandes === 2 && /does not provide an export|export/.test((await notees(p))[0]?.quoi ?? ''),
-        `juste après une mise en ligne, un ancien fichier mélangé aux nouveaux : tout est redemandé, l'app s'ouvre${ouvert ? '' : ` — écran « ${await vue(p)} »`}`);
+      t.ok(ouvert && demandes === 2 && erreur.test((await notees(p))[0]?.quoi ?? ''),
+        `juste après une mise en ligne, un ancien fichier mélangé aux nouveaux (${ancien}) : tout est redemandé, l'app s'ouvre${ouvert ? '' : ` — écran « ${await vue(p)} »`}`);
     });
 
     await essayer('sans réseau ni installation', async () => {
@@ -147,6 +148,16 @@ export default async function ({ t, navigateur }) {
         const ouvert = await p.waitForSelector('.clavier', { timeout: 3000 }).then(() => true, () => false);
         await p.waitForTimeout(5500);   // au-delà des 5 s que « Réessayer » accorde aux fichiers
         t.ok(dit && ouvert && essais === 2 && await p.evaluate(() => globalThis.temoin === 1) && await p.locator('.clavier').count() === 1, '« Réessayer » touché, puis l\'exercice s\'ouvre de lui-même : pas de rechargement, la réponse en cours n\'est pas perdue');
+      }),
+      essayer('message d\'attente, puis échec', async () => {
+        const { contexte: c, page: p } = await nouvellePage(navigateur, { serviceWorkers: 'block' });
+        ouvertes.push(c);
+        let chargements = 0;
+        p.on('request', r => { if (r.isNavigationRequest()) chargements++; });
+        await c.route('**/js/banc.js', async r => { if (chargements === 1) await new Promise(ok => setTimeout(ok, 11500)); await r.abort().catch(() => {}); });
+        await p.goto(U, { waitUntil: 'commit' });
+        const patiente = await attendreVue(p, ATTENTE, 13000), dit = await attendreVue(p, MESSAGE, 8000);
+        t.ok(patiente && dit && chargements === 2, `« elle se charge encore », puis un fichier échoue : relance, puis le vrai message, jamais une attente sans fin (${chargements} ouvertures)`);
       }),
       essayer('premier lancement, données lentes', async () => {
         const { contexte: c, page: p } = await nouvellePage(navigateur, { serviceWorkers: 'block', profil: null });
@@ -186,7 +197,7 @@ export default async function ({ t, navigateur }) {
       p.on('request', r => { if (r.isNavigationRequest()) chargements++; });
       await p.evaluate(() => setTimeout(() => { document.querySelector('#vue').innerHTML = ''; throw new Error('essai : exercice qui plante'); }, 0));
       const dit = await attendreVue(p, MESSAGE);
-      t.ok(dit && chargements === 0 && (await notees(p))[0]?.quoi.includes('essai : exercice qui plante'), 'un écran qui se vide en plein exercice : message, sans relance automatique, erreur notée');
+      t.ok(dit && chargements === 0 && await p.evaluate(() => globalThis.secours.pret) && (await notees(p))[0]?.quoi.includes('essai : exercice qui plante'), 'un écran qui se vide en plein exercice : message, sans relance automatique, erreur notée');
       await p.evaluate(() => { location.hash = '#/profil'; });
       t.ok(await p.waitForSelector('#btn-export', { timeout: 6000 }).then(() => true, () => false), 'les onglets marchent encore depuis le message');
       await p.evaluate(() => setTimeout(() => { throw new Error('essai : sans gravité'); }, 0));

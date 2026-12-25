@@ -248,3 +248,4 @@ router();
 
 // Mode hors ligne et mises à jour (voir sw.js et mise-a-jour.js).
 activerHorsConnexion();
+if (globalThis.secours) globalThis.secours.pret = true;   // tout est assemblé : une erreur ne veut plus dire que rien ne démarrera
