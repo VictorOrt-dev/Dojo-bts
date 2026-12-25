@@ -1056,7 +1056,8 @@ Un entraînement en conditions d'épreuve, pas un examen du diplôme : ni note s
 - **Cause** : l'app est faite de près de 90 fichiers JS ; un seul qui n'arrive pas, et aucun ne s'exécute. Le navigateur abandonne
   parfois un fichier au démarrage (`net::ERR_ABORTED`), même en cache, même en ligne.
 - **Filet** : `secours.js`, script classique chargé avant `app.js`, relance l'app une fois (une par minute au plus) ; ensuite, ou si un
-  écran reste vide, il affiche un message, « Réessayer » et « Retour à l'accueil ». `app.js` l'utilise aussi quand un écran échoue
+  écran reste vide, il affiche un message, « Réessayer » et « Retour à l'accueil ». Une erreur sans gravité pendant l'ouverture est
+  seulement notée ; sans aucune erreur, après 10 s : « L'app met du temps à s'ouvrir. » `app.js` l'utilise aussi quand un écran échoue
   ou dépasse 8 s. Hors de portée : le téléphone a effacé tout le cache et il n'y a pas de réseau (page d'erreur du navigateur).
 - **Erreurs notées** : 10 au plus, sur le téléphone, clé `elec-learning:erreurs`, effacée par « Tout effacer ».
 - **Mon bilan de test** (`#/entrainement/bilan-test`, depuis le Carnet) : l'aperçu est le texte copié, mot pour mot. Rien n'est

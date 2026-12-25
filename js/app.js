@@ -234,7 +234,7 @@ window.addEventListener('popstate', () => {
 
 appliquerTheme();
 appliquerProfil();
-stockage.demanderPersistance();
+stockage.demanderPersistance().catch(() => {});   // refusée : l'app marche pareil
 brancherLexique();
 brancherRaccourcisChoix();
 suivreVerdicts(section => {

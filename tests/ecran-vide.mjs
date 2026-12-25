@@ -8,6 +8,7 @@ import path from 'node:path';
 import { RACINE, demarrerServeur, nouvellePage } from './outils.mjs';
 
 const MESSAGE = /Cet écran ne s'est pas chargé\. Ta progression est gardée\. Touche «\sRéessayer\s»\.\s*Réessayer\s*Retour à l'accueil/;
+const ATTENTE = /L'app met du temps à s'ouvrir\. Elle se charge encore, ou le réseau est trop lent\. Ta progression est gardée\. Tu peux attendre, ou toucher «\sRéessayer\s»\.\s*Réessayer\s*Retour à l'accueil/;
 const net = s => s.replace(/[\s\u00a0\u202f]+/g, ' ').trim();
 
 export default async function ({ t, navigateur }) {
@@ -100,7 +101,7 @@ export default async function ({ t, navigateur }) {
       await oublier(p, 'js/banc.js');
       await p.goto('about:blank'); serveur.regler({ delai: 60000 });
       await p.goto(U + BANC, { waitUntil: 'commit' });
-      const dit = await attendreVue(p, MESSAGE, 13000);
+      const dit = await attendreVue(p, ATTENTE, 13000);
       serveur.regler({ delai: 0 });
       t.ok(dit && /ne s'est pas ouverte en 10 s/.test((await notees(p))[0]?.quoi ?? '') && await xp(p) === 321,
         'un fichier JS qui n\'arrive jamais, sans aucune erreur du navigateur : le message s\'affiche après 10 s');
@@ -130,6 +131,49 @@ export default async function ({ t, navigateur }) {
       t.ok(dit && await attendreVue(p, /Pas de réseau, et l'app n'est pas encore prête hors connexion\. Ta progression est gardée\. Retrouve du réseau/),
         'réseau coupé pendant la toute première ouverture : « Réessayer » le dit, sans tomber sur la page d\'erreur du navigateur');
     });
+
+    // Défauts trouvés à la relecture : le filet ne doit jamais gêner une app qui s'ouvre. Trois cas indépendants, joués ensemble.
+    await Promise.all([
+      essayer('« Réessayer », puis l\'app arrive quand même', async () => {
+        const { contexte: c, page: p } = await nouvellePage(navigateur, { serviceWorkers: 'block' });
+        ouvertes.push(c);
+        let liberer, essais = 0;
+        const attente = new Promise(ok => { liberer = ok; });
+        await c.route('**/js/banc.js', async r => { await attente; await r.continue().catch(() => {}); });
+        await c.route('**/js/app.js', async r => { if (essais++) await new Promise(ok => setTimeout(ok, 3500)); await r.continue().catch(() => {}); });   // redemandé par « Réessayer » : lent
+        await p.goto(U + '#/entrainement/calcul?n=1', { waitUntil: 'commit' });
+        const dit = await attendreVue(p, ATTENTE, 13000);
+        await p.evaluate(() => { globalThis.temoin = 1; }); await p.click('[data-secours="reessayer"]'); liberer();
+        const ouvert = await p.waitForSelector('.clavier', { timeout: 3000 }).then(() => true, () => false);
+        await p.waitForTimeout(5500);   // au-delà des 5 s que « Réessayer » accorde aux fichiers
+        t.ok(dit && ouvert && essais === 2 && await p.evaluate(() => globalThis.temoin === 1) && await p.locator('.clavier').count() === 1, '« Réessayer » touché, puis l\'exercice s\'ouvre de lui-même : pas de rechargement, la réponse en cours n\'est pas perdue');
+      }),
+      essayer('premier lancement, données lentes', async () => {
+        const { contexte: c, page: p } = await nouvellePage(navigateur, { serviceWorkers: 'block', profil: null });
+        ouvertes.push(c);
+        await p.addInitScript(() => new MutationObserver(() => { if (document.querySelector('.ecran-secours')) globalThis.vuSecours = true; }).observe(document, { childList: true, subtree: true }));
+        await c.route('**/data/*.json', async r => { await new Promise(ok => setTimeout(ok, 1500)); await r.continue().catch(() => {}); });
+        await p.goto(U, { waitUntil: 'commit' }); await p.waitForSelector('#sas [data-profil="debutant"]');
+        await p.waitForFunction(() => performance.now() > 9300); await p.tap('#sas [data-profil="debutant"]');
+        await p.waitForFunction(() => performance.now() > 11000 && document.querySelector('#vue').textContent.trim());
+        t.ok(!await p.evaluate(() => globalThis.vuSecours) && !(await notees(p)).length, 'choix du profil lu pendant 9 s, puis données lentes : aucun message, aucune fausse erreur notée');
+      }),
+      essayer('erreur sans gravité pendant l\'ouverture', async () => {
+        const { contexte: c, page: p } = await nouvellePage(navigateur, { serviceWorkers: 'block' });
+        ouvertes.push(c);
+        let chargements = 0;
+        p.on('request', r => { if (r.isNavigationRequest()) chargements++; });
+        await p.addInitScript(() => {
+          new MutationObserver(() => { if (document.querySelector('.ecran-secours')) globalThis.vuSecours = true; }).observe(document, { childList: true, subtree: true });
+          navigator.storage.persisted = async () => false; navigator.storage.persist = async () => { throw new Error('refusé'); };
+          setTimeout(() => { Promise.reject(new Error('essai : promesse sans gravité')); setTimeout(() => { throw new Error('essai : erreur sans gravité'); }); }, 50);
+        });
+        await c.route('**/data/*.json', async r => { await new Promise(ok => setTimeout(ok, 1500)); await r.continue().catch(() => {}); });
+        await p.goto(U + BANC, { waitUntil: 'commit' });
+        const ouvert = await attendreVue(p, /Guide du banc/, 9000), l = (await notees(p)).map(e => e.quoi);
+        t.ok(ouvert && chargements === 1 && !await p.evaluate(() => globalThis.vuSecours) && l.length === 2 && l.every(q => /sans gravité/.test(q)), `erreurs sans gravité pendant que le premier écran se charge : notées, ni relance ni message${ouvert && chargements === 1 ? '' : ` — ${chargements} ouvertures, notées : ${l.join(' ; ')}`}`);
+      })
+    ]);
 
     await essayer('écran qui se vide', async () => {
       const { p } = await installee();

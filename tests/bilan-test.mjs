@@ -32,13 +32,17 @@ export default async function ({ t, url: U, navigateur }) {
   const appareils = [
     [`Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X)${S}Version/18.2 Mobile/15E148 Safari/604.1`, 5, 'iPhone, iOS 18.2 · Safari'],
     [`Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X)${S}CriOS/126.0 Mobile/15E148 Safari/604.1`, 5, 'iPhone, iOS 17.5 · Chrome'],
-    [`Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)${S}Version/17.4 Safari/605.1.15`, 5, 'iPad · Safari'],
+    [`Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)${S}Version/17.4 Safari/605.1.15`, 5, 'iPad, iPadOS 17.4 · Safari'],
     [`Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)${S}Version/17.4 Safari/605.1.15`, 0, 'ordinateur Mac · Safari'],
     [`Mozilla/5.0 (Linux; Android 14; SM-S911B)${S}SamsungBrowser/24.0 Chrome/117.0 Mobile Safari/537.36`, 5, 'téléphone Android 14 · Samsung Internet'],
     [`Mozilla/5.0 (Linux; Android 13; SM-X200)${S}Chrome/120.0 Safari/537.36`, 5, 'tablette Android 13 · Chrome'],
     [`Mozilla/5.0 (Windows NT 10.0; Win64; x64)${S}Chrome/120.0 Safari/537.36 Edg/120.0`, 0, 'ordinateur Windows · Edge'],
     ['Mozilla/5.0 (X11; Linux x86_64; rv:120.0) Gecko/20100101 Firefox/120.0', 0, 'ordinateur · Firefox'], ['', 0, 'ordinateur · navigateur inconnu']
   ];
+  // Numéros figés par les navigateurs eux-mêmes : « Android 10; K » (Chrome), « OS 18_6 » ou « 18_7 » (iPhone à jour). Ne jamais afficher un numéro faux.
+  appareils.push(['Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36', 5, 'téléphone Android · Chrome'],
+    [`Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X)${S}Version/26.1 Mobile/15E148 Safari/604.1`, 5, 'iPhone, iOS 26.1 · Safari'],
+    [`Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X)${S}Mobile/15E148`, 5, 'iPhone, iOS 18.7 ou plus récent · Safari']);
   const faux = appareils.filter(([ua, doigts, attendu]) => decrireAppareil(ua, { doigts }) !== attendu).map(([ua, doigts, a]) => `${a} ← ${decrireAppareil(ua, { doigts })}`);
   t.ok(!faux.length && appareils.every(([ua, doigts]) => !/SM-/.test(decrireAppareil(ua, { doigts }))), `${appareils.length} appareils reconnus, sans jamais le modèle exact${faux.length ? ` — ${faux.join(' ; ')}` : ''}`);
 
@@ -88,6 +92,11 @@ export default async function ({ t, url: U, navigateur }) {
   t.ok((await apercu()).includes('m\'a perdu') && await p.inputValue('#bt-texte') === 'Le banc <b>m\'a perdu</b> & "voilà"' && await p.locator('.bilan-test button[aria-pressed="true"]').count() === 3, '« Retour » mène au Carnet ; en revenant, les réponses sont encore là');
   const avecRessenti = await p.evaluate(() => Object.entries(localStorage).some(([, v]) => /perdu/.test(v)));
   t.ok(avant === await p.evaluate(() => localStorage.getItem('elec-learning:v1')) && !avecRessenti && requetes.length === 0, `sauvegarde inchangée, réponses jamais enregistrées, aucune requête réseau (${requetes.length})`);
+  p.on('dialog', d => d.accept());
+  await p.goto(U + '#/profil'); await p.waitForSelector('#btn-effacer'); await p.evaluate(() => document.querySelector('#btn-effacer').click());
+  await p.waitForSelector('#sas [data-profil="debutant"]'); await p.tap('#sas [data-profil="debutant"]'); await p.waitForSelector('#sas', { state: 'detached' });
+  await p.evaluate(() => { location.hash = '#/entrainement/bilan-test'; }); await p.waitForSelector('.bilan-test-texte');
+  t.ok(!/perdu/.test(await apercu()) && await p.inputValue('#bt-texte') === '' && (await apercu()).split('pas répondu').length === 4, '« Tout effacer » : les réponses du bilan aussi (téléphone prêté à un autre testeur)');
   t.ok(!p.erreurs.length, `aucune erreur dans la console${p.erreurs.length ? ` — ${p.erreurs.join(' | ')}` : ''}`);
   await contexte.close();
 }

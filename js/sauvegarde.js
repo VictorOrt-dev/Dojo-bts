@@ -376,9 +376,11 @@ export function controler(donnees) {
   }
   if (donnees.journal !== undefined) etat.journal = controlerJournal(donnees.journal, anomalies);
   rendreOrdinaire(etat, 'schema', 'logique-temporisations');
-  // D18 (2026-12-25) : idem pour une réponse plus prudente que la norme. Le journal garde le choix fait : sans lui, ou si c'était
-  // un autre choix de la question, l'erreur reste de sécurité.
-  for (const e of (etat.journal ?? []).filter(x => x.mode === 'reco' && !x.corrige && estPrudente(x.id, x.geste))) rendreOrdinaire(etat, e.mode, e.id);
+  // D18 (2026-12-25) : idem pour une réponse plus prudente que la norme. Le journal garde le dernier choix : sans lui, si
+  // c'était un autre choix, ou si plusieurs échecs se suivent (le premier a pu être dangereux), l'erreur reste de sécurité.
+  for (const e of (etat.journal ?? []).filter(x => x.mode === 'reco' && !x.corrige && estPrudente(x.id, x.geste))) {
+    if (/(^|1)0$/.test(etat.stats.reco?.elements[e.id]?.recents ?? '')) rendreOrdinaire(etat, e.mode, e.id);
+  }
 
   return { etat, anomalies };
 }

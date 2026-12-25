@@ -30,9 +30,13 @@ const HEURE = new Intl.DateTimeFormat('fr-FR', { day: '2-digit', month: '2-digit
  * @param {string} ua @param {{ doigts?: number }} [options]  doigts : navigator.maxTouchPoints (un iPad se présente comme un Mac)
  */
 export function decrireAppareil(ua, { doigts = 0 } = {}) {
-  const ios = ua.match(/ OS (\d+)[._](\d+)/), android = ua.match(/Android (\d+)/);
-  const appareil = /iPhone/.test(ua) ? `iPhone${ios ? `, iOS ${ios[1]}.${ios[2]}` : ''}`
-    : /iPad/.test(ua) || (/Macintosh/.test(ua) && doigts > 1) ? `iPad${ios ? `, iPadOS ${ios[1]}.${ios[2]}` : ''}`
+  const ios = ua.match(/ OS (\d+)[._](\d+)/), safari = ua.match(/Version\/(\d+\.\d+)/)?.[1];
+  // Les navigateurs figent parfois ces numéros : « Android 10; K » pour tous, « OS 18_6 » ou « 18_7 » pour un iPhone plus récent. Safari
+  // donne le vrai dans « Version/ », sauf dans l'app installée.
+  const android = /Android 10; K\b/.test(ua) ? null : ua.match(/Android (\d+)/);
+  const version = safari ?? (ios ? `${ios[1]}.${ios[2]}${ios[1] === '18' && Number(ios[2]) >= 6 ? ' ou plus récent' : ''}` : '');
+  const appareil = /iPhone/.test(ua) ? `iPhone${version && `, iOS ${version}`}`
+    : /iPad/.test(ua) || (/Macintosh/.test(ua) && doigts > 1) ? `iPad${version && `, iPadOS ${version}`}`
       : /Android/.test(ua) ? `${/Mobile/.test(ua) ? 'téléphone' : 'tablette'} Android${android ? ` ${android[1]}` : ''}`
         : /Windows/.test(ua) ? 'ordinateur Windows' : /Macintosh/.test(ua) ? 'ordinateur Mac' : 'ordinateur';
   const navigateur = [[/SamsungBrowser/, 'Samsung Internet'], [/Edg/, 'Edge'], [/OPR|OPiOS/, 'Opera'], [/Firefox|FxiOS/, 'Firefox'], [/CriOS|Chrome/, 'Chrome'], [/Safari|iPhone|iPad/, 'Safari']]

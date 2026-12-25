@@ -521,17 +521,17 @@
 
 /* ---------- Lot 2 · 2.4 : « Mes erreurs » (Carnet et écran), confiance, exercice refait ---------- */
 .etincelle .bloc-titre, .etincelle .confiance-question { margin: 0; color: var(--texte); font: 700 18px/1.3 var(--police-titre); }
-.etincelle .bloc-erreurs { margin-top: 16px; padding: 16px; border: 2px solid var(--bordure); border-radius: var(--rayon-carte); background: var(--surface); }
-.etincelle .bloc-erreurs h3 { margin: 0 0 10px; color: var(--texte); font: 700 18px/1.3 var(--police-titre); }
-.etincelle .bloc-erreurs > p { margin: 0 0 14px; color: var(--texte-2); }
+.etincelle .bloc-erreurs, .etincelle .bloc-testeur { margin-top: 16px; padding: 16px; border: 2px solid var(--bordure); border-radius: var(--rayon-carte); background: var(--surface); }
+.etincelle .bloc-erreurs h3, .etincelle .bloc-testeur h3 { margin: 0 0 10px; color: var(--texte); font: 700 18px/1.3 var(--police-titre); }
+.etincelle .bloc-erreurs > p, .etincelle .bloc-testeur > p { margin: 0 0 14px; color: var(--texte-2); }
 .etincelle .bloc-erreurs ul { display: grid; gap: 8px; margin: 0 0 14px; padding: 0; list-style: none; }
 .etincelle .bloc-erreurs li { display: flex; align-items: center; gap: 10px; color: var(--texte); font: 500 15px/1.4 var(--police-corps); }
 .etincelle .bloc-erreurs li b { min-width: 28px; padding: 3px 0; border-radius: 8px; background: var(--surface-2); color: var(--texte-2); font: 700 14px/1.4 var(--police-corps); text-align: center; }
 .etincelle .bloc-erreurs li.secu b { background: var(--danger-fond); color: var(--danger-texte); }
 .etincelle .bloc-erreurs li.sur b { background: var(--etincelle-fond); color: var(--etincelle-texte); }
 .etincelle .bloc-erreurs li.ok b { background: var(--succes-fond); color: var(--succes-texte); }
-.etincelle .bloc-erreurs .btn { width: 100%; margin: 0; }
-.etincelle .bloc-testeur { margin: 0 0 20px; }
+.etincelle .bloc-erreurs .btn, .etincelle .bloc-testeur .btn { width: 100%; margin: 0; }
+.etincelle .bloc-testeur { margin-top: 0; margin-bottom: 20px; }
 
 /* Mon bilan de test (bilan-ecran.js) */
 .etincelle .bilan-test { display: grid; gap: 10px; }

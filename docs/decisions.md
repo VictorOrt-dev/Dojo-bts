@@ -533,7 +533,7 @@ Appliquée dans `js/isolement.js` ; tests : `tests/debutant-industrie.mjs`.
 - **Dans le doute**, une réponse reste une erreur de sécurité : « 10 A, au minimum » (continuité), « Dès 5 mA »,
   « 1 000 V », « Rouge » (`docs/doutes-contenu.md`).
 - **Erreur déjà en attente** : elle devient ordinaire à la lecture de la sauvegarde seulement si le journal montre un choix plus
-  prudent ; choix dangereux ou inconnu, elle reste une erreur de sécurité.
+  prudent et qu'il n'y a eu qu'un échec depuis la dernière réussite ; choix dangereux ou inconnu, elle reste de sécurité.
 
 ### Validation
 

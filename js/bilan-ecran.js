@@ -7,6 +7,8 @@ import { QUESTIONS, TEXTE_MAX, decrireAppareil, texteBilan } from './bilan-test.
 import { esc } from './util.js';
 
 const ressenti = {};
+// « Tout effacer » (plus de profil) : ces réponses aussi.
+addEventListener('hashchange', () => { if (!stockage.lire().profil) for (const k of Object.keys(ressenti)) delete ressenti[k]; });
 
 // Le cache hors connexion porte le numéro de la version (sw.js). S'il y en a deux, le premier créé est en service, l'autre attend.
 async function versionApp() {

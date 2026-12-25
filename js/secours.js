@@ -28,21 +28,26 @@
   const affiche = () => { const v = document.querySelector('#vue'); return !!document.querySelector('#sas') || !!v && (!!v.textContent.trim() || !!v.querySelector('img, svg')); };
   // Recharger sans réseau, quand l'app n'est pas encore installée hors connexion, donnerait la page d'erreur du navigateur.
   const rechargeable = () => navigator.onLine || !!navigator.serviceWorker?.controller;
-  async function relancer() {
+  const enPanne = () => !affiche() || !!document.querySelector('.ecran-secours');
+  async function relancer(accueil) {
     // Sans service worker, le cache du navigateur (10 min) peut mélanger deux versions : on redemande chaque fichier.
     if (!navigator.serviceWorker?.controller) {
       const fichiers = performance.getEntriesByType('resource').map(e => e.name).filter(u => u.startsWith(location.origin));
       await Promise.race([Promise.allSettled(fichiers.map(u => fetch(u, { cache: 'reload' }))), new Promise(r => setTimeout(r, 5000))]);
+      // L'app a pu s'ouvrir pendant ce temps : recharger ferait perdre la réponse en cours.
+      if (!enPanne()) { if (accueil) location.hash = '#/entrainement'; return; }
     }
+    if (accueil) history.replaceState(history.state, '', '#/entrainement');
     location.reload();
   }
 
-  function montrer(zone = document.querySelector('#vue')) {
+  // attente : aucune erreur vue, l'app se charge peut-être encore (réseau très lent).
+  function montrer(zone = document.querySelector('#vue'), attente = false) {
     const local = location.protocol === 'file:';
     zone.innerHTML = `
       <div class="ecran-secours" role="alert">
-        <header class="frontispice"><p class="surtitre">Oups</p><h2 class="titre-chapitre">Cet écran ne s'est pas chargé.</h2></header>
-        <p class="secours-texte">Ta progression est gardée. Touche « Réessayer ».</p>
+        <header class="frontispice"><p class="surtitre">Oups</p><h2 class="titre-chapitre">${attente ? 'L\'app met du temps à s\'ouvrir.' : 'Cet écran ne s\'est pas chargé.'}</h2></header>
+        <p class="secours-texte">${attente ? 'Elle se charge encore, ou le réseau est trop lent. Ta progression est gardée. Tu peux attendre, ou toucher « Réessayer ».' : 'Ta progression est gardée. Touche « Réessayer ».'}</p>
         ${local ? '<p>Le fichier a été ouvert directement. Lance un petit serveur : <code>python3 -m http.server</code>, puis ouvre <code>http://localhost:8000</code>.</p>' : ''}
         <div class="actions">
           <button class="btn principal" type="button" data-secours="reessayer">Réessayer</button>
@@ -54,9 +59,8 @@
         zone.querySelector('.secours-texte').textContent = 'Pas de réseau, et l\'app n\'est pas encore prête hors connexion. Ta progression est gardée. Retrouve du réseau, puis touche « Réessayer ».';
         return;
       }
-      if (b.dataset.secours === 'accueil') history.replaceState(history.state, '', '#/entrainement');
       b.disabled = true;
-      relancer();
+      relancer(b.dataset.secours === 'accueil');
     }));
   }
 
@@ -74,6 +78,9 @@
   let demarree = false;   // vrai dès qu'un premier écran est apparu
   const guet = new MutationObserver(() => { if (affiche()) { demarree = true; guet.disconnect(); } });
   guet.observe(document, { childList: true, subtree: true });
+  // Après une erreur : le temps que l'écran suivant se dessine, puis le message s'il ne reste rien. Avant le premier écran, une erreur
+  // sans gravité ne dit rien : l'app se charge peut-être encore, le délai ci-dessous veille.
+  const verifier = () => { if (demarree) setTimeout(() => echec(false), 300); };
   addEventListener('error', ev => {
     const balise = ev.target instanceof Element ? ev.target : null;
     if (balise) {
@@ -83,12 +90,13 @@
     }
     if (/ResizeObserver/.test(ev.message)) return;    // avertissement sans effet du navigateur
     noter(ev.message);
-    const demarrage = !demarree && ev.filename?.startsWith(location.origin);
-    setTimeout(() => echec(demarrage), 300);          // le temps que l'écran suivant se dessine
+    // Versions mélangées : les fichiers ne s'assemblent pas, rien ne démarrera.
+    if (!demarree && ev.error instanceof SyntaxError) echec(true); else verifier();
   }, true);
-  addEventListener('unhandledrejection', ev => { noter(ev.reason); const demarrage = !demarree; setTimeout(() => echec(demarrage), 300); });
-  // Ni erreur ni écran : un fichier n'arrive jamais. L'app qui finit par démarrer remplace le message.
-  setTimeout(() => { if (!affiche()) { noter('L\'app ne s\'est pas ouverte en 10 s'); montrer(); } }, DELAI);
+  addEventListener('unhandledrejection', ev => { noter(ev.reason); verifier(); });
+  // Ni erreur ni écran : un fichier n'arrive jamais. L'app qui finit par démarrer remplace le message. Une fois l'app démarrée, c'est
+  // app.js qui surveille chaque écran (DELAI_ECRAN).
+  setTimeout(() => { if (!demarree && !affiche()) { noter('L\'app ne s\'est pas ouverte en 10 s'); montrer(undefined, true); } }, DELAI);
 
   globalThis.secours = { lire, noter, montrer };
 })();
