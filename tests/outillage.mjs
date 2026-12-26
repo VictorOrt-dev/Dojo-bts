@@ -10,6 +10,7 @@
 // O6 : bonnes pratiques BP1 à BP8 : détail dans les skills etape-lot et bilan-etape, une ligne de renvoi dans CLAUDE.md.
 // O7 : délégation : fusion seulement après la fin de la revue de Sourcery.
 // O8 : V1 « bâtiment complet » (outils/v1.mjs) : critères par module, audit et tableau de bord ; V1 close, 10 modules complets.
+// O9 : dossier de relecture (outils/dossier-relecture.mjs) : rien d'oublié, aucun module couvert à moitié.
 
 import fs from 'node:fs';
 import os from 'node:os';
@@ -364,4 +365,30 @@ export default async function ({ t }) {
     `contenu réel : ${resumeV1(reel, false)} ; même état dans docs/audit-conformite.md et le tableau de bord`);
   // Clôture de la V1 (2026-12-15) : les 10 modules sont complets ; aucun ne doit repasser sous ses critères.
   t.ok(reel.length === 10 && reel.every(e => e.complet), `V1 close : les 10 modules du socle et de l'habitat restent complets${reel.some(e => !e.complet) ? ` — à compléter : ${reel.filter(e => !e.complet).map(e => `${e.id} (${e.manque.join(', ')})`).join(' ; ')}` : ''}`);
+
+  t.section('O9. Dossier de relecture pour un formateur (outils/dossier-relecture.mjs)');
+  {
+    const { construire, POINTS } = await import('../outils/dossier-relecture.mjs');
+    const { esc } = await import('../js/util.js');
+    const relecture = construire(['S02', 'S03']);
+    const plat = x => x.replace(/\u00A0/g, ' ');
+    const page = plat(relecture.html);
+    const relus = MODULES.filter(m => ['S02', 'S03'].includes(m.id));
+    const attendus = relus.flatMap(m => [...m.reco.map(id => `reco:${id}`), ...m.calcul.map(id => `calcul:${id}`), ...m.panne.map(id => `panne:${id}`), ...m.memos.map(id => `memo:${id}`)]);
+    const questions = JSON.parse(lire('data/reconnaissance.json')).filter(q => relus.some(m => m.reco.includes(q.id)));
+    const textes = [
+      ...questions.flatMap(q => [q.question, q.nom, q.explication, q.reperage, q.role, q.risque, ...q.faux, ...Object.values(q.pourquoiPas)]),
+      ...cas.filter(c => relus.some(m => m.panne.includes(c.id))).flatMap(c => [c.titre, c.contexte, ...c.etapes.flatMap(e => [e.situation, e.question, ...e.choix.flatMap(x => [x.texte, x.explication])]),
+        ...['cause', 'remede', 'lecon', 'piege', 'risque'].map(k => c.conclusion[k])])
+    ];
+    const oublies = textes.filter(x => !page.includes(plat(esc(x))));
+    t.ok(isDeepStrictEqual(relecture.contenus, attendus) && textes.length > 200 && oublies.length === 0,
+      `S02 et S03 : ${relecture.contenus.length} contenus, ${textes.length} textes de l'app tous repris${oublies.length ? ` — oubliés : ${oublies.slice(0, 3).join(' | ')}` : ''}`);
+    t.ok([50, 230, 400].every(u => page.includes(`${u} V`) && page.includes(`I = U / R = ${u} / `)), 'calcul tiré au hasard : les trois énoncés et leurs résultats sont montrés');
+    const registre = JSON.parse(lire('data/statuts.json')).elements;
+    t.ok(Object.keys(POINTS).every(c => registre[c]) && attendus.filter(c => POINTS[c]).every(c => POINTS[c].every(x => page.includes(plat(esc(x))))), 'questions posées au relecteur : chacune vise un contenu du registre et figure dans le dossier');
+    let refus = '';
+    try { construire(['S07']); } catch (e) { refus = e.message; }
+    t.ok(refus.includes('isolement'), 'module avec un exercice non pris en charge : refusé, jamais un dossier incomplet');
+  }
 }
