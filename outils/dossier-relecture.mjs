@@ -56,7 +56,7 @@ function calcul(g) {
   for (let i = 0; i < 400; i++) {
     const c = g.creer();
     tirages.set(c.solution, c);
-    const forme = c.enonce.replace(/\d+/g, '#');
+    const forme = c.enonce.replace(/[\d\s]+/g, '#');
     if (!exemples.has(forme) || c.solution < exemples.get(forme).solution) exemples.set(forme, c);
   }
   const trier = m => [...m.values()].sort((a, b) => a.solution.localeCompare(b.solution, 'fr', { numeric: true }));

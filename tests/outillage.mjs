@@ -384,7 +384,7 @@ export default async function ({ t }) {
     const oublies = textes.filter(x => !page.includes(plat(esc(x))));
     t.ok(isDeepStrictEqual(relecture.contenus, attendus) && textes.length > 200 && oublies.length === 0,
       `S02 et S03 : ${relecture.contenus.length} contenus, ${textes.length} textes de l'app tous repris${oublies.length ? ` — oubliés : ${oublies.slice(0, 3).join(' | ')}` : ''}`);
-    t.ok([50, 230, 400].every(u => page.includes(`${u} V`) && page.includes(`I = U / R = ${u} / `)), 'calcul tiré au hasard : les trois énoncés et leurs résultats sont montrés');
+    t.ok([50, 230, 400].every(u => page.includes(`${u} V`) && page.includes(`I = U / R = ${u} / `)) && page.split('Courant qui traverse le corps, en mA').length === 4, 'calcul tiré au hasard : les trois énoncés, une fois chacun, et leurs résultats sont montrés');
     const registre = JSON.parse(lire('data/statuts.json')).elements;
     t.ok(Object.keys(POINTS).every(c => registre[c]) && attendus.filter(c => POINTS[c]).every(c => POINTS[c].every(x => page.includes(plat(esc(x))))), 'questions posées au relecteur : chacune vise un contenu du registre et figure dans le dossier');
     let refus = '';
