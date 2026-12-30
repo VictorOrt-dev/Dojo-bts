@@ -136,7 +136,8 @@ skills (`etape-lot`, `bilan-etape`, `verifier-production`) ; les invariants ci-d
   (fusion, garde-fous, contenu existant), n'agir qu'avec son accord écrit dans la conversation, ou dans le cadre de la
   section « Délégation » (fusion sur CI verte et revue de Sourcery terminée, correction plus prudente ou plus exacte).
 - Refusé avant d'agir : modifier `js/circuit.js` (y compris par fusion ou cherry-pick qui le changerait) ; `git push`
-  vers main ; supprimer, vider ou sortir un fichier de `tests/` ; réduire le nombre de `t.ok(` d'une suite ou de suites
+  vers main (seule exception, ouverte par le porteur le 2026-12-30 : un autre dépôt à lui, `DEPOT_LIBRE`, et seulement sous
+  la forme `git push <adresse complète> main`, sans option) ; supprimer, vider ou sortir un fichier de `tests/` ; réduire le nombre de `t.ok(` d'une suite ou de suites
   dans `tests/lancer.mjs` ; écrire un statut `valide` ou une ligne qui déclare une validation (« Validé par : <nom> »,
   « Statut : validé ») dans `data/`, `docs/` ou un autre `.json` / `.md` du projet (le mot seul passe : « non validé par
   un formateur ») ; retirer un identifiant de `tests/ids-figes.json` ; commiter l'un de ces changements. Permis :

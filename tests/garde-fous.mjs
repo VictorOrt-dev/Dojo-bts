@@ -16,6 +16,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import { spawnSync, execFileSync } from 'node:child_process';
 import { RACINE } from './outils.mjs';
 
@@ -35,6 +36,7 @@ export default async function ({ t }) {
   };
   const faux = (o = {}) => ({
     racine: R,
+    depotLibre: o.depotLibre,
     lire: f => (o.fichiers ?? FICHIERS)[f] ?? null,
     estDossier: f => [`${R}/js`, `${R}/tests`, '/tmp'].includes(f),
     branche: d => (d?.startsWith('/autre') ? 'main' : o.branche ?? 'outillage-claude'),
@@ -84,6 +86,21 @@ export default async function ({ t }) {
   const d = tableau(pushMain, 'deny'); const e = tableau(pushSurMain, 'deny', { branche: 'main' }); const f = tableau(pushPermis, 'passe');
   t.ok(d.ok && e.ok && f.ok,
     `push : ${pushMain.length} pushs vers main refusés (refspec, +, :main, --delete, --all, --mirror, -C) et ${pushSurMain.length} sans destination depuis la branche main ; ${pushPermis.length} pushs de branches de travail passent${[...d.faux, ...e.faux, ...f.faux].length ? ` — FAUX : ${[...d.faux, ...e.faux, ...f.faux].join(' | ')}` : ''}`);
+
+  // Un seul autre dépôt est laissé libre par le porteur, reconnu à l'empreinte de son adresse (ici, un faux : o/libre).
+  const libre = { depotLibre: createHash('sha256').update('https://github.com/o/libre').digest('hex') };
+  const URL_LIBRE = 'https://github.com/o/libre';
+  const libres = [`git push ${URL_LIBRE} main`, `git push ${URL_LIBRE} travail:main`, `git push ${URL_LIBRE} HEAD:main 2>&1 | tail -1`,
+    `cd /autre && git push ${URL_LIBRE} main`, 'git push https://github.com/O/Libre.git main'];
+  const presqueLibres = [`git push --force ${URL_LIBRE} main`, `git push ${URL_LIBRE} main --force`, `git push ${URL_LIBRE} +main`, `git push ${URL_LIBRE} :main`,
+    `git push --delete ${URL_LIBRE} main`, `git push --all ${URL_LIBRE}`, `git push --mirror ${URL_LIBRE}`, 'git push https://github.com/o/projet main',
+    `git push https://github.com/o/projet main ${URL_LIBRE}`, 'git push https://github.com/o/libre-bis main', 'git push https://x@github.com/o/libre main',
+    `git -c url.https://github.com/o/projet.insteadOf=${URL_LIBRE} push ${URL_LIBRE} main`, `echo --force | xargs git push ${URL_LIBRE} main`,
+    `git push ${URL_LIBRE} main && git push origin main`, 'cd /libre && git push origin main', 'git -C /libre push origin main'];
+  const l1 = tableau(libres, 'passe', libre); const l2 = tableau(presqueLibres, 'deny', libre); const l3 = tableau(libres, 'deny');
+  const reelle = G.environnementReel(RACINE).depotLibre;
+  t.ok(l1.ok && l2.ok && l3.ok && /^[0-9a-f]{64}$/.test(reelle) && reelle !== createHash('sha256').update('https://github.com/victorort-dev/dojo-bts').digest('hex'),
+    `dépôt laissé libre : ${libres.length} pushs vers son main passent, adresse complète écrite ; ${presqueLibres.length} voisins refusés (--force, +, suppression, --all, autre dépôt, -c, xargs, « origin ») ; sans dépôt libre, tout est refusé ; ce n'est jamais Elec learning${ecarts(l1, l2, l3)}`);
 
   const fusions = ['gh pr merge 12 --merge', 'gh pr merge --squash', 'gh api -X PUT repos/o/r/pulls/12/merge', 'gh api repos/o/r/merges -f base=main -f head=x'];
   const ghPermis = ['gh pr create --base main --title x --body y', 'gh pr view 12', 'gh run list --limit 3', 'gh workflow run "Tests et déploiement" --ref main'];
