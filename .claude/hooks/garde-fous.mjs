@@ -4,7 +4,7 @@
 //      Le remettre en état (git restore / git checkout depuis HEAD ou main) reste permis.
 //   2. Rien sur main sans l'accord du porteur : tout « git push » vers main est refusé (y compris après un git switch main
 //      dans la même commande) ; la fusion d'une pull request (gh pr merge) demande une confirmation explicite.
-//      Seul autre main ouvert : celui du dépôt DEPOT_LIBRE, et seulement son adresse complète écrite dans la commande.
+//      Seuls autres main ouverts : ceux des dépôts DEPOTS_LIBRES, et seulement leur adresse complète écrite dans la commande.
 //   3. Aucun test supprimé : ni fichier de tests/ effacé, déplacé hors de tests/ ou vidé, ni vérification t.ok(…)
 //      retirée d'une suite, ni suite retirée de tests/lancer.mjs, ni commit qui le ferait.
 //   4. Jamais « validé » par Claude (audit du 6 décembre 2026, B4) : refus d'écrire un statut « valide » dans le
@@ -34,8 +34,9 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
-/** Seul autre dépôt dont le porteur ouvre main (30 décembre 2026) : empreinte de son adresse, car il est privé et ce fichier est public. */
-const DEPOT_LIBRE = '1b4258e0b4e56741a122b9c5220dbeb309301055c38ba99c26865d249cab10c7';
+/** Seuls autres dépôts dont le porteur ouvre main (30 décembre 2026, 1er janvier 2027) : empreintes de leurs adresses, car ce fichier est public. */
+const DEPOTS_LIBRES = ['1b4258e0b4e56741a122b9c5220dbeb309301055c38ba99c26865d249cab10c7',
+  'e88ec81c64e4941788588e71d198fd2a6269b9bd9918757cc696030a1b95edbe'];
 const empreinte = adresse => createHash('sha256').update(adresse.toLowerCase().replace(/(\.git)?\/?$/, '')).digest('hex');
 const CIRCUIT = 'js/circuit.js';
 const LANCEUR = 'tests/lancer.mjs';
@@ -612,7 +613,7 @@ function pushVersMain(liste, ctx) {
   if (g?.sous !== 'push') return null;
   // Forme exacte « git push <adresse complète> main », sans option : ni dossier courant ni nom de remote à deviner, ni --force ni suppression.
   const envoi = liste.filter(m => !/^\d*[<>]/.test(m));
-  if (!liste.xargs && envoi.length === 4 && /^([\w./-]+:)?main$/.test(envoi[3]) && empreinte(envoi[2]) === ctx.env.depotLibre) return null;
+  if (!liste.xargs && envoi.length === 4 && /^([\w./-]+:)?main$/.test(envoi[3]) && ctx.env.depotsLibres?.includes(empreinte(envoi[2]))) return null;
   const deny = { decision: 'deny', raison: `Push vers main refusé. ${RAPPEL_ACCORD} Pousse la branche de travail, puis, après son accord, ouvre une pull request (gh pr create) et fusionne-la (gh pr merge : il confirmera). Autre dépôt dont il a ouvert main : écris l'adresse complète, sans option (git push https://… main).` };
   const inconnue = { decision: 'ask', raison: 'git push après un changement de branche dont le nom n\'est pas connu d\'avance (git switch -, --detach) : à confirmer seulement si la branche poussée n\'est pas main.' };
   const calculee = { decision: 'ask', raison: 'git push vers une destination calculée ($…) : à confirmer seulement si elle ne désigne pas main.' };
@@ -934,7 +935,7 @@ export function environnementReel(racine) {
   const depot = (() => { try { return gitTexte(['rev-parse', '--is-inside-work-tree']).trim() === 'true'; } catch { return false; } })();
   return {
     racine,
-    depotLibre: DEPOT_LIBRE,
+    depotsLibres: DEPOTS_LIBRES,
     lire,
     estDossier: chemin => { try { return fs.statSync(chemin).isDirectory(); } catch { return false; } },
     branche: dossier => { try { return gitTexte(['rev-parse', '--abbrev-ref', 'HEAD'], dossier).trim(); } catch { return null; } },
